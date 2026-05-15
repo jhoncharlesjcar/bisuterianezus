@@ -23,8 +23,8 @@ export function AdminHeader({ title, subtitle, description, icon, actions, class
                     </div>
                 )}
                 <div className="space-y-1">
-                    <h1 className="text-3xl font-serif font-light tracking-tight text-white uppercase">{title}</h1>
-                    {sub && <p className="text-white/70 text-sm font-light tracking-wide">{sub}</p>}
+                    <h1 className="text-3xl font-serif font-light tracking-tight text-black uppercase">{title}</h1>
+                    {sub && <p className="text-black/60 text-sm font-light tracking-wide">{sub}</p>}
                 </div>
             </div>
             

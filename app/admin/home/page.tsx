@@ -2,13 +2,14 @@
 
 import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Plus, Trash2, Layout, Save, Eye, MoveVertical, Image as ImageIcon } from "lucide-react"
+import { Plus, Trash2, Layout, Save, MoveVertical, Image as ImageIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useToast } from "@/hooks/use-toast"
 import { AdminHeader } from "@/components/admin/admin-header"
+import { cn } from "@/lib/utils"
 
 interface Banner {
   id: string
@@ -75,8 +76,6 @@ export default function HomeCMSPage() {
   const handleSaveAll = async () => {
     setIsSaving(true)
     try {
-      // En una implementación real, aquí se procesarían los cambios en lote o uno a uno
-      // Por ahora simularemos el guardado de los nuevos
       for (const banner of banners) {
         if (banner.id.startsWith("temp-")) {
           const { id, ...rest } = banner
@@ -95,66 +94,82 @@ export default function HomeCMSPage() {
     }
   }
 
+  if (loading) {
+    return (
+        <div className="flex h-[60vh] items-center justify-center">
+            <div className="flex flex-col items-center gap-4">
+                <div className="h-10 w-10 border-2 border-black/10 border-t-black rounded-full animate-spin" />
+                <p className="text-[10px] uppercase tracking-widest font-bold text-black/40">Cargando constructor...</p>
+            </div>
+        </div>
+    )
+  }
+
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white p-4 md:p-8">
+    <div className="space-y-12 admin-animate-in pb-20">
       <AdminHeader 
-        title="Home Experience Builder" 
-        description="Gestiona el contenido visual de tu página de inicio"
+        title="Home Builder" 
+        description="Personaliza la experiencia visual del escaparate principal de Nezus."
       />
 
-      <div className="max-w-6xl mx-auto space-y-8 mt-8">
+      <div className="max-w-6xl space-y-10">
         {/* Banner Section */}
-        <section className="space-y-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Layout className="w-6 h-6 text-[#D4AF37]" />
-              <h2 className="text-xl font-light tracking-tight uppercase">Hero Slider <span className="text-white/60 italic">(Carrusel)</span></h2>
+        <section className="space-y-8">
+          <div className="flex items-center justify-between border-b border-black/5 pb-6">
+            <div className="flex items-center gap-4">
+              <div className="h-10 w-10 bg-black flex items-center justify-center text-white">
+                <Layout className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-sm font-bold tracking-widest uppercase text-black">Hero Slider <span className="text-black/30 italic lowercase font-normal">(Carrusel Principal)</span></h2>
+                <p className="text-[10px] text-black/40 font-bold uppercase tracking-widest mt-1">Imágenes de alto impacto y llamadas a la acción</p>
+              </div>
             </div>
             <Button 
               onClick={handleAddBanner}
-              className="bg-[#D4AF37] hover:bg-[#B8962E] text-black font-medium uppercase tracking-widest text-[10px] px-6 h-10 rounded-none transition-all"
+              className="admin-btn-primary h-12 px-8"
             >
               <Plus className="w-4 h-4 mr-2" /> Agregar Banner
             </Button>
           </div>
 
-          <div className="grid gap-6">
+          <div className="grid gap-8">
             <AnimatePresence>
               {banners.map((banner, index) => (
                 <motion.div
                   key={banner.id}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 20 }}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ delay: index * 0.1 }}
                 >
-                  <Card className="bg-[#111] border-[#222] overflow-hidden group">
+                  <Card className="bg-white border-black/5 rounded-none shadow-sm overflow-hidden group hover:border-black/20 transition-all duration-500">
                     <CardContent className="p-0">
-                      <div className="flex flex-col md:flex-row">
+                      <div className="flex flex-col lg:flex-row">
                         {/* Preview Image */}
-                        <div className="w-full md:w-64 h-48 bg-[#0a0a0a] relative flex items-center justify-center border-r border-[#222]">
+                        <div className="w-full lg:w-72 h-56 bg-black/5 relative flex items-center justify-center border-r border-black/5">
                           {banner.image_url ? (
                             <img 
                               src={banner.image_url} 
-                              className="w-full h-full object-cover" 
+                              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
                               alt="Preview" 
                             />
                           ) : (
-                            <div className="flex flex-col items-center gap-2 text-white/30">
-                              <ImageIcon className="w-8 h-8" />
-                              <span className="text-[9px] uppercase tracking-widest font-light">Sin Imagen</span>
+                            <div className="flex flex-col items-center gap-2 text-black/10">
+                              <ImageIcon className="w-10 h-10" strokeWidth={1} />
+                              <span className="text-[8px] uppercase tracking-[0.3em] font-bold">Sin Imagen</span>
                             </div>
                           )}
-                          <div className="absolute top-2 left-2 bg-black/80 px-2 py-1 rounded text-[10px] font-medium text-[#D4AF37] tracking-widest">
-                            ORDEN #{index + 1}
+                          <div className="absolute top-4 left-4 bg-black text-white px-3 py-1.5 text-[9px] font-bold tracking-widest uppercase">
+                            DIAPOSITIVA {index + 1}
                           </div>
                         </div>
 
                         {/* Editor Form */}
-                        <div className="flex-1 p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-                          <div className="space-y-4">
-                            <div>
-                               <Label className="text-[10px] uppercase tracking-widest text-white/50 font-medium">URL de Imagen</Label>
+                        <div className="flex-1 p-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+                          <div className="space-y-5">
+                            <div className="space-y-2">
+                               <Label className="text-[10px] uppercase tracking-widest text-black/40 font-bold">URL de Imagen (Fondo)</Label>
                                <Input 
                                  value={banner.image_url}
                                  onChange={(e) => {
@@ -162,12 +177,12 @@ export default function HomeCMSPage() {
                                    newBanners[index].image_url = e.target.value
                                    setBanners(newBanners)
                                  }}
-                                 className="bg-[#0a0a0a] border-[#222] text-sm focus:border-[#D4AF37] font-light"
-                                 placeholder="https://..."
+                                 className="admin-input h-12"
+                                 placeholder="https://images.unsplash.com/..."
                                />
                              </div>
-                             <div>
-                               <Label className="text-[10px] uppercase tracking-widest text-white/50 font-medium">Título Principal</Label>
+                             <div className="space-y-2">
+                               <Label className="text-[10px] uppercase tracking-widest text-black/40 font-bold">Título de Impacto</Label>
                                <Input 
                                  value={banner.title}
                                  onChange={(e) => {
@@ -175,14 +190,14 @@ export default function HomeCMSPage() {
                                    newBanners[index].title = e.target.value
                                    setBanners(newBanners)
                                  }}
-                                 className="bg-[#0a0a0a] border-[#222] text-sm focus:border-[#D4AF37] font-light"
+                                 className="admin-input h-12 font-medium"
                                />
                              </div>
                            </div>
                            
-                           <div className="space-y-4">
-                             <div>
-                               <Label className="text-[10px] uppercase tracking-widest text-white/50 font-medium">Subtítulo / Eslógan</Label>
+                           <div className="space-y-5">
+                             <div className="space-y-2">
+                               <Label className="text-[10px] uppercase tracking-widest text-black/40 font-bold">Subtítulo Descriptivo</Label>
                                <Input 
                                  value={banner.subtitle}
                                  onChange={(e) => {
@@ -190,12 +205,12 @@ export default function HomeCMSPage() {
                                    newBanners[index].subtitle = e.target.value
                                    setBanners(newBanners)
                                  }}
-                                 className="bg-[#0a0a0a] border-[#222] text-sm focus:border-[#D4AF37] font-light"
+                                 className="admin-input h-12"
                                />
                              </div>
-                             <div className="grid grid-cols-2 gap-2">
-                               <div>
-                                 <Label className="text-[10px] uppercase tracking-widest text-white/50 font-medium">Texto Botón</Label>
+                             <div className="grid grid-cols-2 gap-4">
+                               <div className="space-y-2">
+                                 <Label className="text-[10px] uppercase tracking-widest text-black/40 font-bold">Texto CTA</Label>
                                  <Input 
                                    value={banner.button_text}
                                    onChange={(e) => {
@@ -203,11 +218,11 @@ export default function HomeCMSPage() {
                                      newBanners[index].button_text = e.target.value
                                      setBanners(newBanners)
                                    }}
-                                   className="bg-[#0a0a0a] border-[#222] text-sm focus:border-[#D4AF37] font-light"
+                                   className="admin-input h-12"
                                  />
                                </div>
-                               <div>
-                                 <Label className="text-[10px] uppercase tracking-widest text-white/50 font-medium">Link Botón</Label>
+                               <div className="space-y-2">
+                                 <Label className="text-[10px] uppercase tracking-widest text-black/40 font-bold">Enlace</Label>
                                  <Input 
                                    value={banner.button_link}
                                    onChange={(e) => {
@@ -215,7 +230,7 @@ export default function HomeCMSPage() {
                                      newBanners[index].button_link = e.target.value
                                      setBanners(newBanners)
                                    }}
-                                   className="bg-[#0a0a0a] border-[#222] text-sm focus:border-[#D4AF37] font-light"
+                                   className="admin-input h-12"
                                  />
                                </div>
                              </div>
@@ -223,22 +238,16 @@ export default function HomeCMSPage() {
                         </div>
 
                         {/* Actions */}
-                        <div className="bg-[#0a0a0a] p-4 flex md:flex-col justify-center items-center gap-4 border-l border-[#222]">
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            className="text-white/50 hover:text-white"
-                          >
-                            <MoveVertical className="w-4 h-4" />
-                          </Button>
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
+                        <div className="bg-white p-6 flex lg:flex-col justify-center items-center gap-4 border-l border-black/5">
+                          <button className="h-10 w-10 flex items-center justify-center text-black/20 hover:text-black transition-colors cursor-move">
+                            <MoveVertical className="w-5 h-5" strokeWidth={1.5} />
+                          </button>
+                          <button 
                             onClick={() => handleDeleteBanner(banner.id)}
-                            className="text-white/50 hover:text-red-500"
+                            className="h-10 w-10 flex items-center justify-center text-black/20 hover:text-red-600 hover:bg-red-50 transition-all"
                           >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
+                            <Trash2 className="w-5 h-5" strokeWidth={1.5} />
+                          </button>
                         </div>
                       </div>
                     </CardContent>
@@ -248,14 +257,14 @@ export default function HomeCMSPage() {
             </AnimatePresence>
           </div>
 
-          <div className="flex justify-end pt-8">
+          <div className="flex justify-end pt-10">
             <Button 
               disabled={isSaving || banners.length === 0}
               onClick={handleSaveAll}
-              className="bg-[#D4AF37] hover:bg-[#B8962E] text-black font-medium px-12 py-6 rounded-none uppercase tracking-widest text-xs transition-all"
+              className="admin-btn-primary min-w-[280px] h-14"
             >
-              {isSaving ? "Publicando..." : "Publicar Cambios en Home"}
-              <Save className="w-4 h-4 ml-2" />
+              {isSaving ? "Sincronizando..." : "Publicar Cambios"}
+              <Save className="w-4 h-4 ml-3" />
             </Button>
           </div>
         </section>
