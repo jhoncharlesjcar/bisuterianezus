@@ -26,7 +26,7 @@ import { useAdmin } from "@/lib/admin-context"
 import { useSiteConfig } from "@/hooks/use-site-config"
 import { SearchOverlay } from "./search-overlay"
 
-import { categoryImages } from "@/lib/constants"
+import { categoryImages, fallbackCategories } from "@/lib/constants"
 
 const defaultMessages = [
   "Envíos gratis a todo el Perú en compras mayores a S/100",
@@ -106,23 +106,20 @@ export function Header({ variant = "transparent", hideTicker = false }: { varian
 
   const loadCategories = async () => {
     try {
-        const { data } = await supabase
+        const { data, error } = await supabase
           .from("categories")
           .select("*")
           .order("name")
         
-        if (data && data.length > 0) {
+        if (!error && data && data.length > 0) {
             setCategories(data)
         } else {
-            // Fallback en caso de que la tabla esté vacía o no responda
-            setCategories([
-                { id: "1", name: "Aretes", slug: "aretes", image_url: "", created_at: new Date().toISOString() },
-                { id: "2", name: "Collares", slug: "collares", image_url: "", created_at: new Date().toISOString() },
-                { id: "3", name: "Pulseras", slug: "pulseras", image_url: "", created_at: new Date().toISOString() }
-            ])
+            console.warn("Using fallback categories due to missing data or error:", error)
+            setCategories(fallbackCategories)
         }
     } catch (error) {
         console.error("Error loading categories:", error)
+        setCategories(fallbackCategories)
     }
   }
 
@@ -193,7 +190,7 @@ export function Header({ variant = "transparent", hideTicker = false }: { varian
                         {isAdmin && (
                           <Link 
                             href="/admin" 
-                            className="block text-sm font-medium tracking-[0.2em] uppercase text-amber-600 hover:opacity-60 border border-amber-600/20 py-3 mt-2"
+                            className="block text-sm font-medium tracking-[0.2em] uppercase text-black hover:opacity-60 border border-black/10 py-3 mt-2 bg-black/5"
                           >
                             Panel Admin
                           </Link>
