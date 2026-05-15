@@ -8,7 +8,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { MagneticButton } from "@/components/ui/magnetic-button"
 
-const slides = [
+const STATIC_SLIDES = [
   {
     id: 1,
     title: "El Despertar\nde la Luz",
@@ -16,7 +16,7 @@ const slides = [
     description: "Maestría peruana que captura la belleza pura de la luz. Revela tu brillo interior con cristales y piedras concebidos para deslumbrar.",
     cta: "Descubrir la Colección",
     ctaLink: "/tienda",
-    video: "https://res.cloudinary.com/dn36m0jer/video/upload/f_auto,q_auto/v1771803952/nezus/videos/Generate_a_video_202602212203.mp4",
+    image: "https://res.cloudinary.com/dn36m0jer/video/upload/f_auto,q_auto/v1771803952/nezus/videos/Generate_a_video_202602212203.mp4",
   },
   {
     id: 2,
@@ -25,7 +25,7 @@ const slides = [
     description: "Magia en cada detalle. Un despliegue de resplandor diseñado para transformar lo cotidiano en algo verdaderamente extraordinario.",
     cta: "Explorar el Privilegio",
     ctaLink: "/tienda?category=aretes",
-    video: "https://res.cloudinary.com/dn36m0jer/video/upload/f_auto,q_auto/v1771803957/nezus/videos/Generate_a_video_202602212221.mp4",
+    image: "https://res.cloudinary.com/dn36m0jer/video/upload/f_auto,q_auto/v1771803957/nezus/videos/Generate_a_video_202602212221.mp4",
   },
   {
     id: 3,
@@ -34,7 +34,7 @@ const slides = [
     description: "El virtuosismo de la bisutería fina se encuentra con el poder de la luz. Calidad inigualable que ilumina cada uno de tus instantes.",
     cta: "Conocer el Legado",
     ctaLink: "/#nosotros",
-    video: "https://res.cloudinary.com/dn36m0jer/video/upload/f_auto,q_auto/v1771803955/nezus/videos/Generate_a_video_202602212208.mp4",
+    image: "https://res.cloudinary.com/dn36m0jer/video/upload/f_auto,q_auto/v1771803955/nezus/videos/Generate_a_video_202602212208.mp4",
   },
 ]
 
@@ -42,7 +42,7 @@ const slides = [
 function HeroTitle({ text, slideKey }: { text: string; slideKey: number }) {
   const lines = text.split("\n")
   return (
-    <h1 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-serif text-white mb-8 leading-[1.05] tracking-tight font-light">
+    <h1 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-serif text-white mb-8 leading-[1.05] tracking-tight font-normal">
       {lines.map((line, lineIdx) => (
         <span key={`${slideKey}-${lineIdx}`} className="block">
           {line.split(" ").map((word, wordIdx) => (
@@ -95,16 +95,41 @@ function HeroSubtitle({ text, slideKey }: { text: string; slideKey: number }) {
 }
 
 export function Hero() {
+  const [slides, setSlides] = useState<any[]>(STATIC_SLIDES)
   const [currentSlide, setCurrentSlide] = useState(0)
   const [isAutoPlaying, setIsAutoPlaying] = useState(true)
 
+  useEffect(() => {
+    async function loadBanners() {
+      try {
+        const res = await fetch("/api/admin/banners")
+        const data = await res.json()
+        if (data.banners && data.banners.length > 0) {
+          const dynamicSlides = data.banners.map((b: any) => ({
+            id: b.id,
+            title: b.title || "Nezus Bisutería",
+            subtitle: b.subtitle || "Colección Exclusiva",
+            description: "", // Opcional, se puede añadir a la tabla después
+            cta: b.button_text || "Ver Colección",
+            ctaLink: b.button_link || "/tienda",
+            image: b.image_url,
+          }))
+          setSlides(dynamicSlides)
+        }
+      } catch (error) {
+        console.error("Error loading banners, using static:", error)
+      }
+    }
+    loadBanners()
+  }, [])
+
   const nextSlide = useCallback(() => {
     setCurrentSlide((prev) => (prev + 1) % slides.length)
-  }, [])
+  }, [slides.length])
 
   const prevSlide = useCallback(() => {
     setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length)
-  }, [])
+  }, [slides.length])
 
   useEffect(() => {
     if (!isAutoPlaying) return
@@ -114,14 +139,13 @@ export function Hero() {
 
   return (
     <>
-      <link rel="preload" as="image" href={slides[0].video.replace('.mp4', '.jpg')} fetchPriority="high" />
       <section
         id="inicio"
         className="relative w-full min-h-[500px] h-[80vh] lg:h-[96vh] bg-black overflow-hidden flex items-center"
         onMouseEnter={() => setIsAutoPlaying(false)}
         onMouseLeave={() => setIsAutoPlaying(true)}
       >
-        {/* --- BACKGROUND VIDEO WITH KEN BURNS --- */}
+        {/* --- BACKGROUND MEDIA WITH KEN BURNS --- */}
         <div className="absolute inset-0 z-0">
           <AnimatePresence mode="wait">
             <motion.div
@@ -135,16 +159,22 @@ export function Hero() {
               }}
               className="w-full h-full relative"
             >
-              <video
-                src={slides[currentSlide].video}
-                poster={slides[currentSlide].video.replace('.mp4', '.jpg')}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="auto"
-                className="w-full h-full object-cover"
-              />
+              {slides[currentSlide].image.endsWith(".mp4") ? (
+                <video
+                  src={slides[currentSlide].image}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <img
+                  src={slides[currentSlide].image}
+                  className="w-full h-full object-cover"
+                  alt={slides[currentSlide].title}
+                />
+              )}
               {/* Gradient Overlay */}
               <div className="absolute inset-0 bg-black/30 md:bg-gradient-to-r md:from-black/80 md:via-black/50 md:to-transparent" />
             </motion.div>
@@ -167,7 +197,7 @@ export function Hero() {
               <HeroTitle text={slides[currentSlide].title} slideKey={currentSlide} />
 
               <motion.p
-                className="text-[11px] md:text-[14px] text-white/80 mb-6 md:mb-12 font-light leading-relaxed max-w-xl md:pr-12 md:mx-0 mx-auto tracking-wide"
+                className="text-[11px] md:text-[14px] text-white mb-6 md:mb-12 font-normal leading-relaxed max-w-xl md:pr-12 md:mx-0 mx-auto tracking-wide"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.7, ease: [0.25, 0.4, 0, 1] }}
@@ -183,7 +213,7 @@ export function Hero() {
               >
                 <MagneticButton strength={0.15}>
                   <Link href={slides[currentSlide].ctaLink}>
-                    <Button className="bg-white hover:bg-white/90 text-black px-6 py-4 md:px-12 md:py-7 rounded-none text-[11px] md:text-xs tracking-[0.25em] uppercase font-bold transition-all duration-700 shadow-2xl hover:shadow-[0_20px_60px_rgba(255,255,255,0.3)] border border-[#D4AF37]/30 hover:border-[#D4AF37]/60">
+                    <Button className="bg-black text-white hover:bg-white hover:text-black px-6 py-4 md:px-12 md:py-7 rounded-none text-[11px] md:text-xs tracking-[0.25em] uppercase font-bold transition-all duration-300 border border-white/10 shadow-2xl">
                       {slides[currentSlide].cta}
                     </Button>
                   </Link>

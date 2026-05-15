@@ -2,13 +2,16 @@ import type React from "react"
 import type { Metadata } from "next"
 import { Playfair_Display, Inter } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
-import { Toaster } from "@/components/ui/toaster"
+import { Toaster } from "sonner"
 import { Providers } from "@/components/layout/providers"
 import { PageTransition } from "@/components/animations/page-transition"
+import { ThemeProvider } from "@/components/theme-provider"
+import { Footer } from "@/components/layout/footer"
+import { MarketingPopup } from "@/components/layout/marketing-popup"
 import "./globals.css"
 
-const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-sans" })
-const inter = Inter({ subsets: ["latin"], variable: "--font-body" })
+const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-serif" })
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://nezusbisuteria.com"),
@@ -55,19 +58,28 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode
-}>) {
+}) {
   return (
-    <html lang="es" data-scroll-behavior="smooth" suppressHydrationWarning>
-      <body className={`${inter.className} antialiased`}>
-        <Providers>
-          <PageTransition>
-            {children}
-          </PageTransition>
-          <Toaster />
-          <Analytics />
-        </Providers>
+    <html lang="es" className="scroll-smooth" suppressHydrationWarning>
+      <body className={`${inter.variable} ${playfair.variable} font-sans bg-[#050505] text-white selection:bg-amber-500/30 selection:text-amber-200`}>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <Providers>
+            <PageTransition>
+              {children}
+            </PageTransition>
+            <Footer />
+            <MarketingPopup />
+            <Toaster position="top-center" richColors />
+            <Analytics />
+          </Providers>
+        </ThemeProvider>
       </body>
     </html>
   )

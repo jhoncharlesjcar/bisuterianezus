@@ -1,0 +1,92 @@
+import { NextResponse } from "next/server"
+import { createClient } from "@/lib/supabase/server"
+import { isUserAdmin, getCurrentUser } from "@/lib/admin-utils"
+import { createClient as createSupabaseClient } from "@supabase/supabase-js"
+
+// GET - Obtener configuración del sitio
+export async function GET() {
+    try {
+        const supabase = await createClient()
+        
+        // Verificar admin
+        const isAdmin = await isUserAdmin(supabase)
+        if (!isAdmin) {
+            return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+        }
+
+        // Obtener configuración (asumimos que solo hay una fila)
+        const { data, error } = await supabase
+            .from("site_config")
+            .select("*")
+            .maybeSingle()
+
+        if (error && error.code !== "PGRST116") {
+            console.error("Error fetching config:", error)
+            return NextResponse.json({ error: error.message }, { status: 500 })
+        }
+
+        return NextResponse.json({ config: data || {} })
+    } catch (error) {
+        console.error("Config GET Error:", error)
+        return NextResponse.json({ error: "Error interno" }, { status: 500 })
+    }
+}
+
+// PUT - Actualizar configuración
+export async function PUT(request: Request) {
+    try {
+        const supabase = await createClient()
+        const user = await getCurrentUser(supabase)
+        
+        if (!user) {
+            return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+        }
+
+        const isAdmin = await isUserAdmin(supabase)
+        if (!isAdmin) {
+            return NextResponse.json({ error: "Acceso denegado" }, { status: 403 })
+        }
+
+        const body = await request.json()
+
+        // Usar adminClient para saltar RLS si la tabla aún no tiene políticas
+        const adminClient = createSupabaseClient(
+            process.env.NEXT_PUBLIC_SUPABASE_URL!,
+            process.env.SUPABASE_SERVICE_ROLE_KEY!
+        )
+
+        // Intentar obtener el ID de la fila existente
+        const { data: existing } = await adminClient
+            .from("site_config")
+            .select("id")
+            .maybeSingle()
+
+        let result;
+        if (existing) {
+            // Actualizar
+            result = await adminClient
+                .from("site_config")
+                .update(body)
+                .eq("id", existing.id)
+                .select()
+                .single()
+        } else {
+            // Crear por primera vez
+            result = await adminClient
+                .from("site_config")
+                .insert([body])
+                .select()
+                .single()
+        }
+
+        if (result.error) {
+            console.error("Admin Config Update Error:", result.error)
+            return NextResponse.json({ error: result.error.message }, { status: 500 })
+        }
+
+        return NextResponse.json({ config: result.data })
+    } catch (error: any) {
+        console.error("Config PUT Error:", error)
+        return NextResponse.json({ error: error.message }, { status: 500 })
+    }
+}

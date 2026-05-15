@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useMemo } from "react"
+import { usePathname } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
 import { SiTiktok, SiWhatsapp, SiInstagram, SiFacebook } from "@icons-pack/react-simple-icons"
@@ -10,24 +11,47 @@ import { useToast } from "@/hooks/use-toast"
 import { motion, AnimatePresence } from "framer-motion"
 import { createClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
+import { useSiteConfig } from "@/hooks/use-site-config"
 
-const contactMethods = [
-  {
-    icon: SiFacebook,
-    href: "https://www.facebook.com/share/1GAMLHfNR1/",
-  },
-  {
-    icon: SiInstagram,
-    href: "https://instagram.com/bisuterianezus",
-  },
-  {
-    icon: SiTiktok,
-    href: "https://tiktok.com/@bisuteria.nezus",
-  },
-]
+const DEFAULT_CONFIG = {
+  whatsapp_number: "51935128673",
+  contact_email: "bisuterianezus@gmail.com",
+  instagram_url: "https://instagram.com/bisuterianezus",
+  facebook_url: "https://www.facebook.com/share/1GAMLHfNR1/",
+  tiktok_url: "https://tiktok.com/@bisuteria.nezus",
+  address: "Jr. José Gálvez 444 stand N°25 Magdalena del Mar, Lima, Perú"
+}
 
 export function Footer() {
+  const pathname = usePathname()
   const supabase = useMemo(() => createClient(), [])
+  const { config } = useSiteConfig()
+
+  if (pathname.startsWith("/admin")) return null
+  
+  const currentConfig = {
+    whatsapp_number: config?.whatsapp_number || DEFAULT_CONFIG.whatsapp_number,
+    contact_email: config?.contact_email || DEFAULT_CONFIG.contact_email,
+    instagram_url: config?.instagram_url || DEFAULT_CONFIG.instagram_url,
+    facebook_url: config?.facebook_url || DEFAULT_CONFIG.facebook_url,
+    tiktok_url: config?.tiktok_url || DEFAULT_CONFIG.tiktok_url,
+    address: config?.address || DEFAULT_CONFIG.address
+  }
+
+  const contactMethods = [
+    {
+      icon: SiFacebook,
+      href: currentConfig.facebook_url,
+    },
+    {
+      icon: SiInstagram,
+      href: currentConfig.instagram_url,
+    },
+    {
+      icon: SiTiktok,
+      href: currentConfig.tiktok_url,
+    },
+  ]
 
   return (
     <>
@@ -52,12 +76,12 @@ export function Footer() {
                   transition={{ delay: i * 0.1, duration: 0.6 }}
                   className="group relative flex items-start gap-4 transition-all duration-300 hover:translate-x-1"
                 >
-                  <div className="w-5 h-5 shrink-0 flex items-center justify-center text-white/40 transition-transform duration-500 group-hover:scale-110 group-hover:text-white mt-1">
+                  <div className="w-5 h-5 shrink-0 flex items-center justify-center text-white transition-transform duration-500 group-hover:scale-110 mt-1">
                     <item.icon className="w-full h-full" strokeWidth={1} />
                   </div>
                   <div className="flex flex-col">
                     <h4 className="font-swarovski text-[11px] mb-[2px] text-white leading-none">{item.title}</h4>
-                    <p className="text-[8px] text-white/40 uppercase tracking-[0.15em] leading-[1.2] transition-colors group-hover:text-white/60">{item.desc}</p>
+                    <p className="text-[8px] text-white/80 uppercase tracking-[0.15em] leading-[1.2] transition-colors group-hover:text-white">{item.desc}</p>
                   </div>
                 </motion.div>
               ))}
@@ -77,10 +101,10 @@ export function Footer() {
               >
                 <Link href="/" className="inline-block mb-6 group relative">
                   <span className="font-sans text-5xl font-medium tracking-normal block leading-none text-white">NEZUS</span>
-                  <span className="text-[10px] tracking-[0.4em] font-light text-white/40 uppercase block mt-1">Bisutería Artesanal Fina</span>
+                  <span className="text-[10px] tracking-[0.4em] font-light text-white/70 uppercase block mt-1">Bisutería Artesanal Fina</span>
                 </Link>
 
-                <p className="text-white/50 text-[14px] font-swarovski leading-relaxed max-w-sm mb-16">
+                <p className="text-white/90 text-[14px] font-swarovski leading-relaxed max-w-sm mb-16">
                   Elevando la esencia de la mujer peruana con piezas que combinan tradición, modernidad y un brillo inigualable.
                 </p>
               </motion.div>
@@ -120,7 +144,7 @@ export function Footer() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.6 }}
-                  className="text-[11px] uppercase tracking-[0.3em] text-white font-bold mb-8 font-swarovski"
+                  className="text-[11px] uppercase tracking-[0.3em] text-white font-medium mb-8 font-swarovski"
                 >
                   Explora Nezus
                 </motion.h3>
@@ -146,7 +170,7 @@ export function Footer() {
                     >
                       <Link
                         href={item.href || `/tienda?category=${item.value}`}
-                        className="group relative flex items-center gap-2 transition-all duration-300 hover:translate-x-1 font-swarovski text-[13px] tracking-wide leading-none text-white/60 hover:text-white"
+                        className="group relative flex items-center gap-2 transition-all duration-300 hover:translate-x-1 font-swarovski text-[13px] tracking-wide leading-none text-white hover:text-white/80"
                       >
                         <span className="w-1 h-[1px] bg-white/0 group-hover:bg-white/40 group-hover:w-2 transition-all duration-300" />
                         {item.label}
@@ -164,7 +188,7 @@ export function Footer() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.6 }}
-                  className="text-[11px] uppercase tracking-[0.3em] text-white font-bold mb-8 whitespace-nowrap font-swarovski"
+                  className="text-[11px] uppercase tracking-[0.3em] text-white font-medium mb-8 whitespace-nowrap font-swarovski"
                 >
                   Condiciones Legales
                 </motion.h3>
@@ -182,7 +206,7 @@ export function Footer() {
                     >
                       <Link
                         href={item.href}
-                        className="group relative flex items-center gap-2 transition-all duration-300 hover:translate-x-1 font-swarovski text-[13px] tracking-wide leading-none text-white/60 hover:text-white whitespace-nowrap"
+                        className="group relative flex items-center gap-2 transition-all duration-300 hover:translate-x-1 font-swarovski text-[13px] tracking-wide leading-none text-white/80 hover:text-white whitespace-nowrap"
                       >
                         <span className="w-1 h-[1px] bg-white/0 group-hover:bg-white/40 group-hover:w-2 transition-all duration-300" />
                         {item.label}
@@ -201,14 +225,14 @@ export function Footer() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.6 }}
-                  className="text-[11px] uppercase tracking-[0.3em] text-white font-bold mb-8 text-left font-swarovski"
+                  className="text-[11px] uppercase tracking-[0.3em] text-white font-medium mb-8 text-left font-swarovski"
                 >
                   CONTACTO
                 </motion.h3>
 
                 <div className="flex flex-col space-y-6">
                   <motion.a
-                    href="https://wa.me/51935128673"
+                    href={`https://wa.me/${currentConfig.whatsapp_number.replace(/\D/g, "")}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     initial={{ opacity: 0, y: 20 }}
@@ -217,36 +241,36 @@ export function Footer() {
                     transition={{ delay: 0.1, duration: 0.6 }}
                     className="group relative flex items-start gap-4 transition-all duration-300 hover:translate-x-1"
                   >
-                    <div className="w-5 h-5 shrink-0 flex items-center justify-center text-white/40 transition-transform duration-500 group-hover:scale-110 group-hover:text-white mt-1">
+                    <div className="w-5 h-5 shrink-0 flex items-center justify-center text-white transition-transform duration-500 group-hover:scale-110 mt-1">
                       <SiWhatsapp className="w-full h-full" strokeWidth={1} />
                     </div>
                     <div className="flex flex-col text-left">
-                      <h4 className="font-swarovski font-bold text-[14px] mb-[2px] text-white leading-none">Asesoría Vía WhatsApp</h4>
-                      <p className="text-[9px] text-white/40 uppercase tracking-[0.2em] leading-[1.2] mb-1 group-hover:text-white/60 transition-colors font-swarovski">Respuesta inmediata</p>
-                      <span className="text-[14px] text-white/80 font-swarovski tracking-tight">935 128 673</span>
+                      <h4 className="font-swarovski font-medium text-[14px] mb-[2px] text-white leading-none">Asesoría Vía WhatsApp</h4>
+                      <p className="text-[9px] text-white/80 uppercase tracking-[0.2em] leading-[1.2] mb-1 group-hover:text-white transition-colors font-swarovski">Respuesta inmediata</p>
+                      <span className="text-[14px] text-white font-swarovski tracking-tight">{currentConfig.whatsapp_number}</span>
                     </div>
                   </motion.a>
 
                   <motion.a
-                    href="mailto:bisuterianezus@gmail.com"
+                    href={`mailto:${currentConfig.contact_email}`}
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: 0.05, duration: 0.6 }}
                     className="group relative flex items-start gap-4 transition-all duration-300 hover:translate-x-1"
                   >
-                    <div className="w-5 h-5 shrink-0 flex items-center justify-center text-white/40 transition-transform duration-500 group-hover:scale-110 group-hover:text-white mt-1">
+                    <div className="w-5 h-5 shrink-0 flex items-center justify-center text-white transition-transform duration-500 group-hover:scale-110 mt-1">
                       <Mail className="w-full h-full" strokeWidth={1} />
                     </div>
                     <div className="flex flex-col text-left">
-                      <h4 className="font-swarovski font-bold text-[14px] mb-[2px] text-white leading-none">Correo</h4>
-                      <p className="text-[9px] text-white/40 uppercase tracking-[0.2em] font-swarovski leading-[1.2] mb-1 group-hover:text-white/60 transition-colors">Te respondemos en 24h</p>
-                      <span className="text-[14px] text-white/80 font-swarovski tracking-tight">bisuterianezus@gmail.com</span>
+                      <h4 className="font-swarovski font-medium text-[14px] mb-[2px] text-white leading-none">Correo</h4>
+                      <p className="text-[9px] text-white/80 uppercase tracking-[0.2em] font-swarovski leading-[1.2] mb-1 group-hover:text-white transition-colors">Te respondemos en 24h</p>
+                      <span className="text-[14px] text-white font-swarovski tracking-tight">{currentConfig.contact_email}</span>
                     </div>
                   </motion.a>
 
                   <motion.a
-                    href="https://maps.app.goo.gl/MhwmnLjs8V2FPFKv5"
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(currentConfig.address)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     initial={{ opacity: 0, y: 20 }}
@@ -255,13 +279,13 @@ export function Footer() {
                     transition={{ delay: 0.2, duration: 0.6 }}
                     className="group relative flex items-start gap-4 transition-all duration-300 hover:translate-x-1"
                   >
-                    <div className="w-5 h-5 shrink-0 flex items-center justify-center text-white/40 transition-transform duration-500 group-hover:scale-110 group-hover:text-white mt-1">
+                    <div className="w-5 h-5 shrink-0 flex items-center justify-center text-white transition-transform duration-500 group-hover:scale-110 mt-1">
                       <MapPin className="w-full h-full" strokeWidth={1} />
                     </div>
                     <div className="flex flex-col text-left">
-                      <h4 className="font-swarovski font-bold text-[14px] mb-[2px] text-white leading-none">Ubicación</h4>
-                      <p className="text-[9px] text-white/40 uppercase tracking-[0.2em] font-swarovski leading-[1.2] mb-1 group-hover:text-white/60 transition-colors">Visítanos</p>
-                      <span className="text-[14px] text-white/80 font-swarovski leading-snug tracking-tight">Jr. José Gálvez 444 stand N°25<br /> Magdalena del Mar, Lima, Perú</span>
+                      <h4 className="font-swarovski font-medium text-[14px] mb-[2px] text-white leading-none">Ubicación</h4>
+                      <p className="text-[9px] text-white/70 uppercase tracking-[0.2em] font-swarovski leading-[1.2] mb-1 group-hover:text-white transition-colors">Visítanos</p>
+                      <span className="text-[14px] text-white font-swarovski leading-snug tracking-tight">{currentConfig.address}</span>
                     </div>
                   </motion.a>
                 </div>
@@ -273,7 +297,7 @@ export function Footer() {
         <div className="border-t border-[#D4AF37]/15">
           <div className="container mx-auto px-4 md:px-8 lg:px-16 py-8 max-w-[1400px]">
             <div className="flex flex-col md:flex-row justify-between items-center gap-8">
-              <p className="text-[8px] text-white/30 uppercase tracking-[0.25em] font-light text-center md:text-left leading-relaxed max-w-md font-swarovski">
+              <p className="text-[8px] text-white/80 uppercase tracking-[0.25em] font-light text-center md:text-left leading-relaxed max-w-md font-swarovski">
                 &copy; {new Date().getFullYear()} Nezus Bisutería Artesanal Fina. Todos los derechos reservados. Diseñado por Jcar Labs.
               </p>
 

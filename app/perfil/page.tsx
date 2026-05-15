@@ -17,7 +17,6 @@ import { Badge } from "@/components/ui/badge"
 import { useToast } from "@/hooks/use-toast"
 import { Loader2, User, Package, Heart, LogOut, ChevronRight, Settings } from "lucide-react"
 import { Header } from "@/components/layout/header"
-import { Footer } from "@/components/layout/footer"
 import { formatPrice, cn } from "@/lib/utils"
 import type { Order, WishlistItem } from "@/lib/types"
 import Image from "next/image"
@@ -183,9 +182,8 @@ export default function ProfilePage() {
               </p>
             </div>
             <Button
-              variant="outline"
               onClick={handleSignOut}
-              className="rounded-none border-black/20 text-[10px] uppercase tracking-widest font-medium hover:bg-black hover:text-white transition-colors h-10 px-6"
+              className="rounded-none bg-black text-white border border-black hover:bg-white hover:text-black transition-all duration-300 h-10 px-6 text-[10px] uppercase tracking-widest font-medium"
             >
               <LogOut className="mr-2 h-3 w-3" />
               Cerrar Sesión
@@ -395,8 +393,7 @@ export default function ProfilePage() {
                                 </div>
                                 <Button
                                   asChild
-                                  variant="outline"
-                                  className="w-full mt-4 rounded-none border-black/20 text-[10px] uppercase tracking-widest font-medium hover:bg-black hover:text-white transition-colors h-10"
+                                  className="w-full mt-4 rounded-none bg-black text-white border border-black hover:bg-white hover:text-black transition-all duration-300 h-10 text-[10px] uppercase tracking-widest font-medium"
                                 >
                                   <Link href={`/producto/${item.product.slug ? item.product.slug : item.product.name.toLowerCase().replace(/ /g, "-")}`}>Ver Producto</Link>
                                 </Button>
@@ -413,7 +410,6 @@ export default function ProfilePage() {
           </Tabs>
         </motion.div>
       </main>
-      <Footer />
     </div>
   )
 }

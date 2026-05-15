@@ -1,0 +1,249 @@
+/* =============================================
+   NEZUS ADMIN — Premium Light Panel (B&W)
+   ============================================= */
+
+/* Custom scrollbar */
+.admin-panel ::-webkit-scrollbar {
+  width: 6px;
+}
+.admin-panel ::-webkit-scrollbar-track {
+  background: transparent;
+}
+.admin-panel ::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 999px;
+}
+.admin-panel ::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+/* Base admin tokens — Light Mode Monochromatic */
+.admin-panel {
+  --admin-bg: #FAFAFA;
+  --admin-surface: #FFFFFF;
+  --admin-surface-2: #F3F4F6;
+  --admin-surface-3: #E5E7EB;
+  --admin-border: rgba(0, 0, 0, 0.08);
+  --admin-border-hover: rgba(0, 0, 0, 0.15);
+  --admin-text: #000000;
+  --admin-text-secondary: #666666;
+  --admin-text-muted: #999999;
+  --admin-gold: #000000; /* Standardized to black */
+  --admin-gold-soft: rgba(0, 0, 0, 0.05);
+  --admin-gold-glow: rgba(0, 0, 0, 0.02);
+  --admin-success: #10b981;
+  --admin-warning: #f59e0b;
+  --admin-error: #ef4444;
+  --admin-info: #3b82f6;
+}
+
+/* Glass card — Light version */
+.admin-glass {
+  background: #FFFFFF;
+  border: 1px solid var(--admin-border);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+  transition: all 0.3s ease;
+}
+.admin-glass:hover {
+  border-color: var(--admin-border-hover);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+/* Stat card with black accent line */
+.admin-stat-card {
+  position: relative;
+  overflow: hidden;
+}
+.admin-stat-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #000000;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.admin-stat-card:hover::before {
+  opacity: 1;
+}
+
+/* Stat icon container */
+.admin-stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #F9FAFB;
+  border: 1px solid rgba(0,0,0,0.05);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.admin-stat-card:hover .admin-stat-icon {
+  transform: translateY(-2px);
+  background: #000000;
+  color: #FFFFFF !important;
+}
+
+/* Sidebar nav active state */
+.admin-nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 0px; /* Monochromatic sharp design */
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--admin-text-secondary);
+  transition: all 0.25s ease;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+.admin-nav-link:hover {
+  color: var(--admin-text);
+  background: rgba(0, 0, 0, 0.03);
+}
+.admin-nav-link.active {
+  color: #000000;
+  background: #F3F4F6;
+  font-weight: 600;
+}
+.admin-nav-link.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 24px;
+  background: #000000;
+}
+
+/* Table row hover */
+.admin-table-row {
+  transition: background 0.2s ease;
+}
+.admin-table-row:hover {
+  background: #F9FAFB;
+}
+
+/* Badge variants — Cleaner Light version */
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.admin-badge-success {
+  background: #ecfdf5;
+  color: #065f46;
+}
+.admin-badge-warning {
+  background: #fffbeb;
+  color: #92400e;
+}
+.admin-badge-error {
+  background: #fef2f2;
+  color: #991b1b;
+}
+.admin-badge-info {
+  background: #eff6ff;
+  color: #1e40af;
+}
+.admin-badge-neutral {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+.admin-badge-gold {
+  background: #000000;
+  color: #FFFFFF;
+}
+
+/* Admin button primary — Premium Black */
+.admin-btn-primary {
+  background: #000000;
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  border: 1px solid #000000;
+  padding: 12px 24px;
+  border-radius: 0px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.admin-btn-primary:hover {
+  background: #FFFFFF;
+  color: #000000;
+}
+
+/* Admin button outline */
+.admin-btn-outline {
+  background: transparent;
+  color: #000000;
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  border: 1px solid #000000;
+  padding: 10px 20px;
+  border-radius: 0px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  text-transform: uppercase;
+}
+.admin-btn-outline:hover {
+  background: #000000;
+  color: #FFFFFF;
+}
+
+/* Input styling */
+.admin-input {
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  color: #000000;
+  border-radius: 0px;
+  padding: 12px 16px;
+  font-size: 13px;
+  transition: all 0.25s ease;
+  width: 100%;
+}
+.admin-input:focus {
+  outline: none;
+  border-color: #000000;
+  box-shadow: 0 0 0 1px #000000;
+}
+.admin-input::placeholder {
+  color: #999999;
+}
+
+/* Loading skeleton pulse */
+@keyframes admin-pulse {
+  0%, 100% { background-color: #F3F4F6; }
+  50% { background-color: #E5E7EB; }
+}
+.admin-skeleton {
+  animation: admin-pulse 2s ease-in-out infinite;
+}
+
+/* Modal overlay */
+.admin-modal-overlay {
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+}
+
+/* Panel Background Decoration */
+.admin-panel main {
+  background-color: var(--admin-bg);
+}
+

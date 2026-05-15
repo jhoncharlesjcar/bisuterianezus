@@ -129,7 +129,7 @@ export function Contact() {
 
             <Button
               onClick={() => { setIsModalOpen(true); setModalStep(1); }}
-              className="h-12 md:h-14 px-12 md:px-16 bg-black text-white hover:bg-black/90 rounded-none text-sm font-medium transition-all duration-700 border border-[#D4AF37]/30 hover:border-[#D4AF37]/60"
+              className="h-12 md:h-14 px-12 md:px-16 bg-white text-black border border-black hover:bg-black hover:text-white rounded-none text-sm font-medium transition-all duration-300"
             >
               Únete al club
             </Button>
@@ -164,7 +164,7 @@ export function Contact() {
           {modalStep === 1 ? (
             <div className="flex flex-col p-8 sm:p-12">
               <h2 className="text-2xl sm:text-3xl font-serif text-black mb-3 text-center tracking-wide">Iniciar sesión o crear una cuenta nueva</h2>
-              <p className="text-sm font-light text-black/60 mb-8 text-center">Reconoceremos si ya tienes una cuenta</p>
+              <p className="text-sm font-normal text-black/80 mb-8 text-center">Reconoceremos si ya tienes una cuenta</p>
 
               <form onSubmit={handleEmailSubmit} className="w-full space-y-8">
                 <div className="space-y-2">
@@ -174,7 +174,7 @@ export function Contact() {
                     required
                     value={email}
                     onChange={e => setEmail(e.target.value)}
-                    className="h-14 font-light rounded-none border-x-0 border-t-0 border-b border-black/20 focus-visible:ring-0 focus-visible:border-black shadow-none px-0"
+                    className="h-14 font-normal rounded-none border-x-0 border-t-0 border-b border-black/20 focus-visible:ring-0 focus-visible:border-black shadow-none px-0"
                   />
                 </div>
                 <Button type="submit" className="w-full h-14 bg-black text-white hover:bg-black/90 rounded-none text-sm font-medium transition-colors mt-4">
@@ -188,15 +188,15 @@ export function Contact() {
 
               <form onSubmit={handleRegister} className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-4">
-                  <Input placeholder="Nombre *" required value={firstName} onChange={e => setFirstName(e.target.value)} className="h-12 font-light rounded-none border-x-0 border-t-0 border-b border-black/20 focus-visible:ring-0 focus-visible:border-black shadow-none px-0" />
-                  <Input placeholder="Apellido *" required value={lastName} onChange={e => setLastName(e.target.value)} className="h-12 font-light rounded-none border-x-0 border-t-0 border-b border-black/20 focus-visible:ring-0 focus-visible:border-black shadow-none px-0" />
+                  <Input placeholder="Nombre *" required value={firstName} onChange={e => setFirstName(e.target.value)} className="h-12 font-normal rounded-none border-x-0 border-t-0 border-b border-black/20 focus-visible:ring-0 focus-visible:border-black shadow-none px-0" />
+                  <Input placeholder="Apellido *" required value={lastName} onChange={e => setLastName(e.target.value)} className="h-12 font-normal rounded-none border-x-0 border-t-0 border-b border-black/20 focus-visible:ring-0 focus-visible:border-black shadow-none px-0" />
                 </div>
 
 
-                <Input placeholder="Dirección *" required value={address} onChange={e => setAddress(e.target.value)} className="h-12 font-light rounded-none border-x-0 border-t-0 border-b border-black/20 focus-visible:ring-0 focus-visible:border-black shadow-none px-0" />
+                <Input placeholder="Dirección *" required value={address} onChange={e => setAddress(e.target.value)} className="h-12 font-normal rounded-none border-x-0 border-t-0 border-b border-black/20 focus-visible:ring-0 focus-visible:border-black shadow-none px-0" />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <Input placeholder="N°*" required value={addressNumber} onChange={e => setAddressNumber(e.target.value)} className="h-12 font-light rounded-none border-x-0 border-t-0 border-b border-black/20 focus-visible:ring-0 focus-visible:border-black shadow-none px-0" />
+                  <Input placeholder="N°*" required value={addressNumber} onChange={e => setAddressNumber(e.target.value)} className="h-12 font-normal rounded-none border-x-0 border-t-0 border-b border-black/20 focus-visible:ring-0 focus-visible:border-black shadow-none px-0" />
                 </div>
 
                 <Select value={country} onValueChange={(val) => { setCountry(val); setRegion(""); setProvincia(""); setDistrito(""); }}>
@@ -252,9 +252,9 @@ export function Contact() {
                   </>
                 )}
 
-                <Input type="text" onFocus={(e) => (e.target.type = "date")} onBlur={(e) => (e.target.value === "" ? e.target.type = "text" : null)} placeholder="Fecha de nacimiento" className="h-12 font-light rounded-none border-x-0 border-t-0 border-b border-black/20 focus-visible:ring-0 focus-visible:border-black shadow-none px-0" />
+                <Input type="text" onFocus={(e) => (e.target.type = "date")} onBlur={(e) => (e.target.value === "" ? e.target.type = "text" : null)} placeholder="Fecha de nacimiento" className="h-12 font-normal rounded-none border-x-0 border-t-0 border-b border-black/20 focus-visible:ring-0 focus-visible:border-black shadow-none px-0" />
 
-                <Input type="tel" inputMode="numeric" placeholder="+ Teléfono *" required value={phone} onChange={e => setPhone(e.target.value)} className="h-12 font-light rounded-none border-x-0 border-t-0 border-b border-black/20 focus-visible:ring-0 focus-visible:border-black shadow-none px-0" />
+                <Input type="tel" inputMode="numeric" placeholder="+ Teléfono *" required value={phone} onChange={e => setPhone(e.target.value)} className="h-12 font-normal rounded-none border-x-0 border-t-0 border-b border-black/20 focus-visible:ring-0 focus-visible:border-black shadow-none px-0" />
 
                 <Input type="email" value={email} readOnly className="h-12 font-light rounded-none border-x-0 border-t-0 border-b border-black/20 focus-visible:ring-0 shadow-none px-0 text-black/60" />
 

@@ -15,7 +15,6 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { useToast } from "@/hooks/use-toast"
 import { Loader2, Eye, EyeOff } from "lucide-react"
 import { Header } from "@/components/layout/header"
-import { Footer } from "@/components/layout/footer"
 
 const registerSchema = z.object({
   fullName: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
@@ -76,7 +75,7 @@ export default function RegisterPage() {
         >
           <Card>
             <CardHeader className="space-y-1 text-center">
-              <CardTitle className="text-2xl font-bold">Crear Cuenta</CardTitle>
+              <CardTitle className="text-2xl font-light">Crear Cuenta</CardTitle>
               <CardDescription>
                 Regístrate para acceder a todas las funciones
               </CardDescription>
@@ -148,11 +147,11 @@ export default function RegisterPage() {
                 </div>
               </CardContent>
               <CardFooter className="flex flex-col space-y-4">
-                <Button type="submit" className="w-full" disabled={isLoading}>
+                <Button type="submit" className="w-full bg-black text-white border border-black hover:bg-white hover:text-black rounded-none transition-all duration-300" disabled={isLoading}>
                   {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Crear Cuenta
                 </Button>
-                <p className="text-sm text-muted-foreground text-center">
+                <p className="text-sm text-black/60 text-center font-light">
                   ¿Ya tienes cuenta?{" "}
                   <Link href="/login" className="text-accent hover:underline">
                     Inicia sesión
@@ -163,7 +162,6 @@ export default function RegisterPage() {
           </Card>
         </motion.div>
       </main>
-      <Footer />
     </div>
   )
 }

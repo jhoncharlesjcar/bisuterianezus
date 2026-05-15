@@ -3,7 +3,6 @@ import { notFound } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { ProductDetails } from "@/features/products/product-details"
 import { Header } from "@/components/layout/header"
-import { Footer } from "@/components/layout/footer"
 
 import { ProductReviews } from "@/features/products/product-reviews"
 import { WriteReviewForm } from "@/features/products/write-review-form"
@@ -79,7 +78,7 @@ export default async function ProductPage({ params }: PageProps) {
         <section className="container mx-auto px-4 py-12">
           <div className="max-w-4xl mx-auto space-y-8">
             <div>
-              <h2 className="text-2xl font-bold mb-4">Escribe una Reseña</h2>
+              <h2 className="text-2xl font-light mb-4">Escribe una Reseña</h2>
               <Suspense fallback={<div>Cargando formulario...</div>}>
                 <WriteReviewForm
                   productId={product.id}
@@ -99,7 +98,7 @@ export default async function ProductPage({ params }: PageProps) {
 
 
       </main>
-      <Footer />
+      </main>
     </div>
   )
 }

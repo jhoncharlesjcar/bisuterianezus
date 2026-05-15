@@ -93,8 +93,7 @@ export function FeaturedProductsContent({ products }: { products: Product[] }) {
                     <MagneticButton>
                         <Link href="/tienda">
                             <Button
-                                variant="outline"
-                                className="h-14 px-10 rounded-none border-black/20 text-black hover:bg-black hover:text-white transition-colors uppercase tracking-widest text-xs font-medium"
+                                className="h-14 px-10 rounded-none bg-white text-black border border-black hover:bg-black hover:text-white transition-all duration-300 uppercase tracking-[0.2em] text-xs font-medium"
                             >
                                 Ver toda la colección
                             </Button>

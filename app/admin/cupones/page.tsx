@@ -1,10 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
 import { Switch } from "@/components/ui/switch"
 import {
     Select,
@@ -21,8 +18,9 @@ import {
     DialogTrigger,
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
-import { Plus, Trash2, Pencil, Tag, Percent } from "lucide-react"
+import { Plus, Trash2, Pencil, Tag, Percent, Calendar, Settings2, Sparkles } from "lucide-react"
 import { toast } from "sonner"
+import { cn } from "@/lib/utils"
 
 interface Coupon {
     id: string
@@ -168,49 +166,49 @@ export default function AdminCouponsPage() {
     }
 
     return (
-        <div className="space-y-6">
-            <div className="flex items-center justify-between">
+        <div className="space-y-8 admin-animate-in">
+            {/* Header section */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold">Cupones</h1>
-                    <p className="text-muted-foreground">
-                        Gestiona los cupones de descuento
-                    </p>
+                    <h1 className="text-3xl font-light text-white uppercase tracking-tighter">Marketing <span className="text-amber-500 italic">& Cupones</span></h1>
+                    <p className="text-[10px] text-white/70 uppercase tracking-[0.3em] font-light mt-1">Gestión de incentivos y promociones</p>
                 </div>
                 <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) resetForm() }}>
                     <DialogTrigger asChild>
-                        <Button>
-                            <Plus className="mr-2 h-4 w-4" />
+                        <Button className="admin-btn-primary h-12 px-6 gap-2">
+                            <Plus className="h-4 w-4" />
                             Nuevo Cupón
                         </Button>
                     </DialogTrigger>
-                    <DialogContent>
+                    <DialogContent className="bg-[#0a0a0a] border-white/10 text-white max-w-md">
                         <DialogHeader>
-                            <DialogTitle>
-                                {editingCoupon ? "Editar Cupón" : "Nuevo Cupón"}
+                            <DialogTitle className="text-xl font-bold uppercase tracking-tight">
+                                {editingCoupon ? "Editar" : "Nuevo"} <span className="text-amber-500">Cupón</span>
                             </DialogTitle>
                         </DialogHeader>
-                        <form onSubmit={handleSubmit} className="space-y-4">
+                        <form onSubmit={handleSubmit} className="space-y-6 pt-4">
                             <div className="space-y-2">
-                                <Label>Código</Label>
-                                <Input
+                                <Label className="text-[10px] uppercase tracking-widest text-white/50 font-medium">Código del Cupón</Label>
+                                <input
                                     value={formData.code}
                                     onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
                                     placeholder="DESCUENTO20"
                                     required
+                                    className="admin-input h-12 uppercase font-mono"
                                 />
                             </div>
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <Label>Tipo de descuento</Label>
+                                    <Label className="text-[10px] uppercase tracking-widest text-white/50 font-medium">Tipo</Label>
                                     <Select
                                         value={formData.discount_type}
                                         onValueChange={(v) => setFormData({ ...formData, discount_type: v as "percentage" | "fixed" })}
                                     >
-                                        <SelectTrigger>
+                                        <SelectTrigger className="admin-input h-12 border-white/5 bg-[#111111]">
                                             <SelectValue />
                                         </SelectTrigger>
-                                        <SelectContent>
+                                        <SelectContent className="bg-[#111111] border-white/10 text-white">
                                             <SelectItem value="percentage">Porcentaje (%)</SelectItem>
                                             <SelectItem value="fixed">Monto fijo (S/)</SelectItem>
                                         </SelectContent>
@@ -218,57 +216,61 @@ export default function AdminCouponsPage() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label>Valor</Label>
-                                    <Input
+                                    <Label className="text-[10px] uppercase tracking-widest text-white/50 font-medium">Valor</Label>
+                                    <input
                                         type="number"
                                         value={formData.discount_value}
                                         onChange={(e) => setFormData({ ...formData, discount_value: e.target.value })}
                                         placeholder={formData.discount_type === "percentage" ? "20" : "10.00"}
                                         required
+                                        className="admin-input h-12 font-mono"
                                     />
                                 </div>
                             </div>
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <Label>Compra mínima (opcional)</Label>
-                                    <Input
+                                    <Label className="text-[10px] uppercase tracking-widest text-white/50 font-medium">Compra Mínima</Label>
+                                    <input
                                         type="number"
                                         value={formData.min_purchase}
                                         onChange={(e) => setFormData({ ...formData, min_purchase: e.target.value })}
                                         placeholder="50.00"
+                                        className="admin-input h-12 font-mono"
                                     />
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label>Usos máximos (opcional)</Label>
-                                    <Input
+                                    <Label className="text-[10px] uppercase tracking-widest text-white/50 font-medium">Usos Máximos</Label>
+                                    <input
                                         type="number"
                                         value={formData.max_uses}
                                         onChange={(e) => setFormData({ ...formData, max_uses: e.target.value })}
                                         placeholder="100"
+                                        className="admin-input h-12 font-mono"
                                     />
                                 </div>
                             </div>
 
                             <div className="space-y-2">
-                                <Label>Fecha de expiración (opcional)</Label>
-                                <Input
+                                <Label className="text-[10px] uppercase tracking-widest text-white/50 font-medium">Fecha de Expiración</Label>
+                                <input
                                     type="date"
                                     value={formData.expires_at}
                                     onChange={(e) => setFormData({ ...formData, expires_at: e.target.value })}
+                                    className="admin-input h-12"
                                 />
                             </div>
 
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-3 p-3 admin-glass rounded-xl">
                                 <Switch
                                     checked={formData.is_active}
                                     onCheckedChange={(checked) => setFormData({ ...formData, is_active: checked })}
                                 />
-                                <Label>Cupón activo</Label>
+                                <Label className="text-xs font-bold uppercase tracking-wider text-[#8a8a8a]">Cupón Activo</Label>
                             </div>
 
-                            <Button type="submit" className="w-full">
+                            <Button type="submit" className="admin-btn-primary w-full h-12 text-xs uppercase tracking-widest font-bold">
                                 {editingCoupon ? "Actualizar" : "Crear Cupón"}
                             </Button>
                         </form>
@@ -276,77 +278,127 @@ export default function AdminCouponsPage() {
                 </Dialog>
             </div>
 
-            <Card>
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <Tag className="h-5 w-5" />
-                        Todos los cupones
-                    </CardTitle>
-                </CardHeader>
-                <CardContent>
-                    {loading ? (
-                        <p className="text-center py-8">Cargando cupones...</p>
-                    ) : coupons.length === 0 ? (
-                        <p className="text-center text-muted-foreground py-8">
-                            No hay cupones creados
-                        </p>
-                    ) : (
-                        <div className="divide-y">
-                            {coupons.map((coupon) => (
-                                <div
-                                    key={coupon.id}
-                                    className="flex items-center justify-between py-4"
-                                >
-                                    <div className="flex items-center gap-4">
-                                        <div className="w-12 h-12 rounded-lg bg-accent/10 flex items-center justify-center">
-                                            <Percent className="h-6 w-6 text-accent" />
-                                        </div>
-                                        <div>
-                                            <div className="flex items-center gap-2">
-                                                <span className="font-mono font-bold text-lg">
+            {/* List Section */}
+            <div className="admin-glass rounded-2xl overflow-hidden">
+                <div className="p-6 border-b border-white/5 bg-white/[0.02] flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                        <div className="h-8 w-8 rounded-lg bg-amber-500/10 flex items-center justify-center border border-amber-500/20">
+                            <Tag className="h-4 w-4 text-amber-500" />
+                        </div>
+                        <h2 className="text-sm font-medium text-white uppercase tracking-wider">Cupones Disponibles</h2>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <div className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
+                        <span className="text-[10px] font-bold text-white/50 uppercase tracking-widest">{coupons.length} Registrados</span>
+                    </div>
+                </div>
+
+                <div className="overflow-x-auto">
+                    <table className="w-full">
+                        <thead>
+                            <tr className="bg-white/[0.01] border-b border-white/5">
+                                <th className="px-6 py-4 text-left text-[10px] font-medium text-white/70 uppercase tracking-widest">Código</th>
+                                <th className="px-6 py-4 text-left text-[10px] font-medium text-white/70 uppercase tracking-widest">Descuento</th>
+                                <th className="px-6 py-4 text-left text-[10px] font-medium text-white/70 uppercase tracking-widest">Condiciones</th>
+                                <th className="px-6 py-4 text-left text-[10px] font-medium text-white/70 uppercase tracking-widest">Estado</th>
+                                <th className="px-6 py-4 text-right text-[10px] font-medium text-white/70 uppercase tracking-widest">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-white/5">
+                            {loading ? (
+                                Array(3).fill(0).map((_, i) => (
+                                    <tr key={i} className="animate-pulse">
+                                        <td colSpan={5} className="px-6 py-8">
+                                            <div className="h-8 bg-white/5 rounded-lg w-full" />
+                                        </td>
+                                    </tr>
+                                ))
+                            ) : coupons.length === 0 ? (
+                                <tr>
+                                    <td colSpan={5} className="px-6 py-12 text-center">
+                                        <Sparkles className="h-12 w-12 text-white/5 mx-auto mb-4" />
+                                        <p className="text-sm text-[#555555] uppercase tracking-widest font-bold">No se encontraron cupones</p>
+                                    </td>
+                                </tr>
+                            ) : (
+                                coupons.map((coupon) => (
+                                    <tr key={coupon.id} className="admin-table-row group">
+                                        <td className="px-6 py-4">
+                                            <div className="flex items-center gap-3">
+                                                <div className="h-10 w-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/10 group-hover:border-amber-500/30 transition-colors">
+                                                    <Percent className="h-5 w-5 text-[#8a8a8a] group-hover:text-amber-500 transition-colors" />
+                                                </div>
+                                                <span className="font-mono font-medium text-white text-base tracking-tighter">
                                                     {coupon.code}
                                                 </span>
-                                                <Badge variant={coupon.is_active ? "default" : "secondary"}>
-                                                    {coupon.is_active ? "Activo" : "Inactivo"}
-                                                </Badge>
                                             </div>
-                                            <p className="text-sm text-muted-foreground">
-                                                {coupon.discount_type === "percentage"
-                                                    ? `${coupon.discount_value}% de descuento`
-                                                    : `S/ ${coupon.discount_value} de descuento`}
-                                                {coupon.min_purchase && ` • Mín: S/${coupon.min_purchase}`}
-                                                {coupon.max_uses && ` • ${coupon.current_uses}/${coupon.max_uses} usos`}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <div className="flex items-center gap-2">
-                                        <Switch
-                                            checked={coupon.is_active}
-                                            onCheckedChange={() => toggleActive(coupon)}
-                                        />
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            onClick={() => openEditDialog(coupon)}
-                                        >
-                                            <Pencil className="h-4 w-4" />
-                                        </Button>
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            className="text-destructive"
-                                            onClick={() => handleDelete(coupon.id)}
-                                        >
-                                            <Trash2 className="h-4 w-4" />
-                                        </Button>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    )}
-                </CardContent>
-            </Card>
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            <div className="space-y-1">
+                                                <p className="text-sm font-bold text-white">
+                                                    {coupon.discount_type === "percentage"
+                                                        ? `${coupon.discount_value}%`
+                                                        : `S/ ${coupon.discount_value}`}
+                                                </p>
+                                                <p className="text-[10px] text-white/50 uppercase tracking-wider font-light">
+                                                    Dcto. {coupon.discount_type === "percentage" ? "Relativo" : "Fijo"}
+                                                </p>
+                                            </div>
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            <div className="space-y-1">
+                                                <div className="flex items-center gap-2 text-[10px] text-white/70 uppercase tracking-wider">
+                                                    <Calendar className="h-3 w-3" />
+                                                    Exp: {coupon.expires_at ? new Date(coupon.expires_at).toLocaleDateString() : "Indefinido"}
+                                                </div>
+                                                <div className="flex items-center gap-2 text-[10px] text-white/70 uppercase tracking-wider">
+                                                    <Settings2 className="h-3 w-3" />
+                                                    {coupon.min_purchase ? `Min: S/ ${coupon.min_purchase}` : "Sin mínimo"}
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            <div className="flex items-center gap-3">
+                                                <Switch
+                                                    checked={coupon.is_active}
+                                                    onCheckedChange={() => toggleActive(coupon)}
+                                                />
+                                                <span className={cn(
+                                                    "admin-badge text-[9px]",
+                                                    coupon.is_active ? "admin-badge-success" : "admin-badge-error"
+                                                )}>
+                                                    {coupon.is_active ? "Activo" : "Inactivo"}
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td className="px-6 py-4 text-right">
+                                            <div className="flex items-center justify-end gap-1">
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    onClick={() => openEditDialog(coupon)}
+                                                    className="h-8 w-8 rounded-full hover:bg-white/5 text-[#8a8a8a] hover:text-amber-500"
+                                                >
+                                                    <Pencil className="h-3.5 w-3.5" />
+                                                </Button>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    onClick={() => handleDelete(coupon.id)}
+                                                    className="h-8 w-8 rounded-full hover:bg-white/5 text-[#8a8a8a] hover:text-red-500"
+                                                >
+                                                    <Trash2 className="h-3.5 w-3.5" />
+                                                </Button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     )
 }
+

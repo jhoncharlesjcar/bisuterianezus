@@ -1,92 +1,65 @@
 import { NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
+import { createServerClient } from "@supabase/ssr"
+import { cookies } from "next/headers"
 
 export async function GET() {
-    try {
-        const supabase = await createClient()
-
-        // Verificar si el usuario es admin
-        const { data: { user } } = await supabase.auth.getUser()
-
-        if (!user) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-        }
-
-        const { data: adminRole } = await supabase
-            .from("admin_roles")
-            .select("*")
-            .eq("user_id", user.id)
-            .single()
-
-        if (!adminRole) {
-            return NextResponse.json({ error: "Access denied" }, { status: 403 })
-        }
-
-        const now = new Date()
-        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-        const weekAgo = new Date(today)
-        weekAgo.setDate(weekAgo.getDate() - 7)
-        const monthAgo = new Date(today)
-        monthAgo.setMonth(monthAgo.getMonth() - 1)
-
-        // Total revenue
-        const { data: orders } = await supabase
-            .from("orders")
-            .select("total, created_at, status")
-            .eq("payment_status", "paid")
-
-        const totalRevenue = orders?.reduce((sum, order) => sum + order.total, 0) || 0
-        const revenueToday = orders?.filter(o => new Date(o.created_at) >= today).reduce((sum, order) => sum + order.total, 0) || 0
-        const revenueWeek = orders?.filter(o => new Date(o.created_at) >= weekAgo).reduce((sum, order) => sum + order.total, 0) || 0
-        const revenueMonth = orders?.filter(o => new Date(o.created_at) >= monthAgo).reduce((sum, order) => sum + order.total, 0) || 0
-
-        // Total orders
-        const totalOrders = orders?.length || 0
-        const ordersToday = orders?.filter(o => new Date(o.created_at) >= today).length || 0
-        const ordersWeek = orders?.filter(o => new Date(o.created_at) >= weekAgo).length || 0
-        const ordersMonth = orders?.filter(o => new Date(o.created_at) >= monthAgo).length || 0
-        const pendingOrders = orders?.filter(o => o.status === "pending").length || 0
-
-        // Products with low stock
-        const { data: lowStockProducts } = await supabase
-            .from("products")
-            .select("id")
-            .lt("stock_quantity", 5)
-            .eq("in_stock", true)
-
-        const lowStockCount = lowStockProducts?.length || 0
-
-        // Total customers (unique users with orders)
-        const { data: profiles } = await supabase
-            .from("profiles")
-            .select("id", { count: "exact", head: true })
-
-        const totalCustomers = profiles || 0
-
-        // Pending reviews
-        const { data: pendingReviews } = await supabase
-            .from("reviews")
-            .select("id", { count: "exact", head: true })
-            .eq("status", "pending")
-
-        const pendingReviewsCount = pendingReviews || 0
-
-        return NextResponse.json({
-            total_revenue: totalRevenue,
-            total_orders: totalOrders,
-            pending_orders: pendingOrders,
-            low_stock_products: lowStockCount,
-            total_customers: totalCustomers,
-            pending_reviews: pendingReviewsCount,
-            revenue_today: revenueToday,
-            revenue_week: revenueWeek,
-            revenue_month: revenueMonth,
-            orders_today: ordersToday,
-            orders_week: ordersWeek,
-            orders_month: ordersMonth,
-        })
-    } catch (error) {
-        console.error("Stats error:", error)
-        return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+  const cookieStore = await cookies()
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!, // Usamos service role para reporte total
+    {
+      cookies: {
+        get(name: string) {
+          return cookieStore.get(name)?.value
+        },
+      },
     }
+  )
+
+  try {
+    // 1. Ventas Totales y Ticket Promedio
+    const { data: allOrders, error: ordersError } = await supabase
+      .from("orders")
+      .select("total, status, created_at")
+      .neq("status", "cancelled")
+
+    if (ordersError) throw ordersError
+
+    const totalSales = allOrders.reduce((acc, order) => acc + (Number(order.total) || 0), 0)
+    const pendingOrders = allOrders.filter(o => o.status === "pending").length
+    const totalOrdersCount = allOrders.length
+    const averageTicket = totalOrdersCount > 0 ? totalSales / totalOrdersCount : 0
+
+    // 2. Ventas de los últimos 7 días para el gráfico
+    const last7Days = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date()
+      d.setDate(d.getDate() - i)
+      return d.toISOString().split("T")[0]
+    }).reverse()
+
+    const salesHistory = last7Days.map(date => {
+      const daySales = allOrders
+        .filter(o => o.created_at.startsWith(date))
+        .reduce((acc, order) => acc + (Number(order.total) || 0), 0)
+      
+      const dayName = new Date(date).toLocaleDateString("es-ES", { weekday: "short" })
+      return { day: dayName, sales: daySales }
+    })
+
+    // 3. Top Productos (esto requeriría join con order_items, pero hagamos un mock por ahora 
+    // o consulta simple si tienes la tabla order_items)
+    // Para no complicar, devolvemos las métricas principales primero.
+
+    return NextResponse.json({
+      stats: {
+        totalSales,
+        pendingOrders,
+        averageTicket,
+        totalOrders: totalOrdersCount,
+        salesHistory
+      }
+    })
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message }, { status: 500 })
+  }
 }

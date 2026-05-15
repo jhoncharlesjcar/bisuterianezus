@@ -1,14 +1,12 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
 import { Switch } from "@/components/ui/switch"
-import { Search, Users, Mail, Phone, Calendar } from "lucide-react"
+import { Search, Users, Mail, Phone, Calendar, Shield, UserCircle, SearchX } from "lucide-react"
 import { toast } from "sonner"
 import Image from "next/image"
+import { cn } from "@/lib/utils"
 
 interface User {
     id: string
@@ -76,110 +74,128 @@ export default function AdminUsersPage() {
     )
 
     return (
-        <div className="space-y-6">
-            <div className="flex items-center justify-between">
+        <div className="space-y-8 admin-animate-in">
+            {/* Header */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold">Usuarios</h1>
-                    <p className="text-muted-foreground">
-                        Gestiona los usuarios registrados
-                    </p>
+                    <h1 className="text-3xl font-serif font-light text-black uppercase tracking-tighter">Directorio <span className="font-bold">de Usuarios</span></h1>
+                    <p className="text-[10px] text-black/40 uppercase tracking-[0.3em] font-bold mt-1">Control de acceso y perfiles de cliente</p>
                 </div>
-                <Badge variant="outline" className="text-lg py-1 px-3">
-                    {users.length} usuarios
-                </Badge>
+                <div className="bg-white border border-black/5 px-6 py-4 rounded-none shadow-sm flex items-center gap-3">
+                    <Users className="h-4 w-4 text-black" />
+                    <span className="text-xs font-bold text-black">{users.length}</span>
+                    <span className="text-[9px] text-black/40 uppercase tracking-widest font-bold">Registrados</span>
+                </div>
             </div>
 
-            <Card>
-                <CardHeader>
-                    <div className="flex items-center gap-4">
-                        <Users className="h-5 w-5" />
-                        <CardTitle>Todos los usuarios</CardTitle>
-                    </div>
-                    <div className="relative mt-4">
-                        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                        <Input
+            {/* Content Card */}
+            <div className="bg-white border border-black/5 rounded-none shadow-sm overflow-hidden">
+                <div className="p-8 border-b border-black/5 bg-[#F9FAFB]">
+                    <div className="relative max-w-md">
+                        <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-black/40" />
+                        <input
                             placeholder="Buscar por nombre o email..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            className="pl-10"
+                            className="admin-input pl-12 h-14"
                         />
                     </div>
-                </CardHeader>
-                <CardContent>
-                    {loading ? (
-                        <p className="text-center py-8">Cargando usuarios...</p>
-                    ) : filteredUsers.length === 0 ? (
-                        <p className="text-center text-muted-foreground py-8">
-                            No se encontraron usuarios
-                        </p>
-                    ) : (
-                        <div className="divide-y">
-                            {filteredUsers.map((user) => (
-                                <div
-                                    key={user.id}
-                                    className="flex items-center justify-between py-4"
-                                >
-                                    <div className="flex items-center gap-4">
-                                        <div className="relative w-12 h-12 rounded-full overflow-hidden bg-muted">
-                                            {user.avatar_url ? (
-                                                <Image
-                                                    src={user.avatar_url}
-                                                    alt={user.full_name || "Usuario"}
-                                                    fill
-                                                    sizes="48px"
-                                                    className="object-cover"
-                                                />
-                                            ) : (
-                                                <div className="w-full h-full flex items-center justify-center bg-accent/20 text-accent font-bold text-lg">
-                                                    {user.full_name?.charAt(0)?.toUpperCase() || "U"}
-                                                </div>
-                                            )}
-                                        </div>
-                                        <div>
-                                            <div className="flex items-center gap-2">
-                                                <span className="font-medium">
-                                                    {user.full_name || "Sin nombre"}
-                                                </span>
-                                                {user.role === "admin" && (
-                                                    <Badge variant="default">Admin</Badge>
-                                                )}
-                                            </div>
-                                            <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                                                {user.email && (
-                                                    <span className="flex items-center gap-1">
-                                                        <Mail className="h-3 w-3" />
-                                                        {user.email}
-                                                    </span>
-                                                )}
-                                                {user.phone && (
-                                                    <span className="flex items-center gap-1">
-                                                        <Phone className="h-3 w-3" />
-                                                        {user.phone}
-                                                    </span>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </div>
+                </div>
 
-                                    <div className="flex items-center gap-4">
-                                        <span className="text-xs text-muted-foreground flex items-center gap-1">
-                                            <Calendar className="h-3 w-3" />
-                                            {new Date(user.created_at).toLocaleDateString("es-PE")}
-                                        </span>
-                                        <div className="flex items-center gap-2">
-                                            <span className="text-sm">Admin</span>
-                                            <Switch
-                                                checked={user.role === "admin"}
-                                                onCheckedChange={() => toggleAdmin(user)}
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    )}
-                </CardContent>
-            </Card>
+                <div className="overflow-x-auto">
+                    <table className="w-full">
+                        <thead>
+                            <tr className="bg-[#F9FAFB] border-b border-black/5">
+                                <th className="px-6 py-5 text-left text-[9px] font-bold text-black/40 uppercase tracking-[0.2em]">Identidad</th>
+                                <th className="px-6 py-5 text-left text-[9px] font-bold text-black/40 uppercase tracking-[0.2em]">Contacto</th>
+                                <th className="px-6 py-5 text-left text-[9px] font-bold text-black/40 uppercase tracking-[0.2em]">Registro</th>
+                                <th className="px-6 py-5 text-right text-[9px] font-bold text-black/40 uppercase tracking-[0.2em]">Privilegios</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-black/5">
+                            {loading ? (
+                                Array(5).fill(0).map((_, i) => (
+                                    <tr key={i} className="animate-pulse">
+                                        <td colSpan={4} className="px-6 py-8">
+                                            <div className="h-10 bg-white/5 rounded-lg w-full" />
+                                        </td>
+                                    </tr>
+                                ))
+                            ) : filteredUsers.length === 0 ? (
+                                <tr>
+                                    <td colSpan={4} className="px-6 py-24 text-center">
+                                        <SearchX className="h-14 w-14 text-black/5 mx-auto mb-6" strokeWidth={1} />
+                                        <p className="text-[10px] text-black/40 uppercase tracking-[0.3em] font-bold">No se encontraron usuarios</p>
+                                    </td>
+                                </tr>
+                            ) : (
+                                filteredUsers.map((user) => (
+                                    <tr key={user.id} className="admin-table-row group">
+                                        <td className="px-6 py-6">
+                                            <div className="flex items-center gap-5">
+                                                <div className="relative h-14 w-14 rounded-full overflow-hidden bg-black/5 border border-black/5 group-hover:border-black/10 transition-all duration-500">
+                                                    {user.avatar_url ? (
+                                                        <Image src={user.avatar_url} alt="" fill className="object-cover transition-transform duration-500 group-hover:scale-110" />
+                                                    ) : (
+                                                        <div className="h-full w-full flex items-center justify-center text-black/20 font-bold text-lg">
+                                                            {user.full_name?.charAt(0)?.toUpperCase() || "?"}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                <div>
+                                                    <p className="text-sm font-bold text-black uppercase tracking-tight">
+                                                        {user.full_name || "Sin nombre configurado"}
+                                                    </p>
+                                                    <div className="flex items-center gap-3 mt-1">
+                                                        {user.role === "admin" && (
+                                                            <span className="bg-black text-white text-[7px] px-2 py-0.5 font-bold uppercase tracking-widest">ADMIN</span>
+                                                        )}
+                                                        <span className="text-[9px] text-black/40 uppercase tracking-[0.1em] font-bold">ID: {user.id.substring(0, 8)}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td className="px-6 py-6">
+                                            <div className="space-y-2">
+                                                <div className="flex items-center gap-3 text-[11px] font-bold text-black/60 uppercase tracking-tight">
+                                                    <Mail className="h-3.5 w-3.5 text-black/20" />
+                                                    {user.email || "—"}
+                                                </div>
+                                                <div className="flex items-center gap-3 text-[11px] font-bold text-black/60 uppercase tracking-tight">
+                                                    <Phone className="h-3.5 w-3.5 text-black/20" />
+                                                    {user.phone || "—"}
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td className="px-6 py-6">
+                                            <div className="flex items-center gap-2 text-[11px] font-bold text-black/40 uppercase tracking-tight">
+                                                <Calendar className="h-3.5 w-3.5 text-black/20" />
+                                                {new Date(user.created_at).toLocaleDateString("es-PE", { day: '2-digit', month: 'short', year: 'numeric' })}
+                                            </div>
+                                        </td>
+                                        <td className="px-6 py-6 text-right">
+                                            <div className="flex items-center justify-end gap-5">
+                                                <div className="flex flex-col items-end gap-1">
+                                                    <span className="text-[8px] font-bold text-black/40 uppercase tracking-[0.2em]">Acceso Admin</span>
+                                                    <Switch
+                                                        checked={user.role === "admin"}
+                                                        onCheckedChange={() => toggleAdmin(user)}
+                                                        className="data-[state=checked]:bg-black"
+                                                    />
+                                                </div>
+                                                <div className="h-10 w-10 bg-black/5 flex items-center justify-center border border-black/5 rounded-none">
+                                                    <Shield className={cn("h-4 w-4", user.role === "admin" ? "text-black" : "text-black/10")} strokeWidth={1.5} />
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     )
 }
+

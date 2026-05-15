@@ -90,15 +90,15 @@ export function Testimonials() {
         >
           <div className="flex items-center justify-center gap-4 mb-6">
             <AnimatedLine className="w-12 text-black/30" direction="right" />
-            <span className="text-xs font-medium tracking-[0.2em] uppercase text-black/60">Experiencias</span>
+            <span className="text-xs font-medium tracking-[0.2em] uppercase text-black/80">Experiencias</span>
             <AnimatedLine className="w-12 text-black/30" direction="left" />
           </div>
           <RevealWrapper>
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif font-light text-black mb-6 tracking-tight">
-              Nuestros <span className="italic text-black/70">Clientes</span>
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif font-normal text-black mb-6 tracking-tight">
+              Nuestros <span className="italic text-black/90">Clientes</span>
             </h2>
           </RevealWrapper>
-          <p className="text-black/60 max-w-xl mx-auto text-base md:text-lg font-light leading-relaxed">
+          <p className="text-black/70 max-w-xl mx-auto text-base md:text-lg font-light leading-relaxed">
             Descubre las historias de quienes ya disfrutan de nuestras piezas exclusivas.
           </p>
         </motion.div>
@@ -144,14 +144,14 @@ export function Testimonials() {
                       </div>
 
                       {/* Quote text */}
-                      <p className="text-black/80 leading-relaxed text-base mb-6 flex-1 font-light italic">
+                      <p className="text-black/70 leading-relaxed text-base mb-6 flex-1 font-light italic">
                         &ldquo;{testimonial.quote}&rdquo;
                       </p>
 
                       {/* Product purchased */}
                       <div className="mb-6 inline-flex items-center gap-2 self-start border-b border-black/10 pb-2">
-                        <Sparkles className="w-3 h-3 text-black/60" strokeWidth={1.5} />
-                        <span className="text-[10px] font-medium tracking-[0.2em] text-black/60 uppercase">
+                        <Sparkles className="w-3 h-3 text-black/80" strokeWidth={1.5} />
+                        <span className="text-[10px] font-medium tracking-[0.2em] text-black/80 uppercase">
                           {testimonial.product}
                         </span>
                       </div>
@@ -166,10 +166,10 @@ export function Testimonials() {
                           <div className="flex items-center gap-2 mb-1">
                             <p className="font-serif text-lg text-black truncate">{testimonial.name}</p>
                             {testimonial.verified && (
-                              <ShieldCheck className="w-4 h-4 text-black/40 flex-shrink-0" strokeWidth={1.5} />
+                              <ShieldCheck className="w-4 h-4 text-black/60 flex-shrink-0" strokeWidth={1.5} />
                             )}
                           </div>
-                          <p className="text-[10px] text-black/50 uppercase tracking-[0.15em]">{testimonial.location}</p>
+                          <p className="text-[11px] font-medium text-black/70 uppercase tracking-[0.15em]">{testimonial.location}</p>
                         </div>
                       </div>
                     </div>
@@ -177,8 +177,8 @@ export function Testimonials() {
                 </CarouselItem>
               ))}
             </CarouselContent>
-            <CarouselPrevious className="hidden md:flex -left-4 bg-white border-black/10 hover:bg-black hover:text-white rounded-none w-12 h-12 transition-colors" />
-            <CarouselNext className="hidden md:flex -right-4 bg-white border-black/10 hover:bg-black hover:text-white rounded-none w-12 h-12 transition-colors" />
+            <CarouselPrevious className="hidden md:flex -left-4 bg-white border-black hover:bg-black hover:text-white rounded-none w-12 h-12 transition-colors" />
+            <CarouselNext className="hidden md:flex -right-4 bg-white border-black hover:bg-black hover:text-white rounded-none w-12 h-12 transition-colors" />
           </Carousel>
         </div>
       </div>

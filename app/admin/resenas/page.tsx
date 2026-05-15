@@ -1,9 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import {
     Select,
     SelectContent,
@@ -11,9 +9,10 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { Star, Check, X, Trash2, MessageSquare } from "lucide-react"
+import { Star, Check, X, Trash2, MessageSquare, User, Package, Calendar, ShieldCheck, Sparkles } from "lucide-react"
 import { toast } from "sonner"
 import Image from "next/image"
+import { cn } from "@/lib/utils"
 
 interface Review {
     id: string
@@ -36,10 +35,10 @@ interface Review {
 }
 
 const statusOptions = [
-    { value: "all", label: "Todas", color: "bg-gray-500" },
-    { value: "pending", label: "Pendientes", color: "bg-yellow-500" },
-    { value: "approved", label: "Aprobadas", color: "bg-green-500" },
-    { value: "rejected", label: "Rechazadas", color: "bg-red-500" },
+    { value: "all", label: "Todas", class: "admin-badge-info" },
+    { value: "pending", label: "Pendientes", class: "admin-badge-warning" },
+    { value: "approved", label: "Aprobadas", class: "admin-badge-success" },
+    { value: "rejected", label: "Rechazadas", class: "admin-badge-error" },
 ]
 
 export default function AdminReviewsPage() {
@@ -115,154 +114,129 @@ export default function AdminReviewsPage() {
                 {[1, 2, 3, 4, 5].map((star) => (
                     <Star
                         key={star}
-                        className={`h-4 w-4 ${star <= rating ? "fill-yellow-400 text-yellow-400" : "text-gray-300"}`}
+                        className={cn(
+                            "h-3 w-3 transition-all duration-300",
+                            star <= rating ? "fill-amber-500 text-amber-500 scale-110" : "text-white/10"
+                        )}
                     />
                 ))}
             </div>
         )
     }
 
-    const getStatusBadge = (status: string) => {
-        const colors: Record<string, string> = {
-            pending: "bg-yellow-100 text-yellow-800",
-            approved: "bg-green-100 text-green-800",
-            rejected: "bg-red-100 text-red-800",
-        }
-        const labels: Record<string, string> = {
-            pending: "Pendiente",
-            approved: "Aprobada",
-            rejected: "Rechazada",
-        }
-        return (
-            <Badge className={colors[status] || "bg-gray-100"}>
-                {labels[status] || status}
-            </Badge>
-        )
-    }
-
     return (
-        <div className="space-y-6">
-            <div className="flex items-center justify-between">
+        <div className="space-y-8 admin-animate-in">
+            {/* Header */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold">Reseñas</h1>
-                    <p className="text-muted-foreground">
-                        Modera las reseñas de los clientes
-                    </p>
+                    <h1 className="text-3xl font-light text-white uppercase tracking-tighter">Moderación <span className="text-amber-500 italic">de Reseñas</span></h1>
+                    <p className="text-[10px] text-white/70 uppercase tracking-[0.3em] font-light mt-1">Garantiza la calidad del feedback</p>
                 </div>
-                <Select value={statusFilter} onValueChange={setStatusFilter}>
-                    <SelectTrigger className="w-[180px]">
-                        <SelectValue placeholder="Filtrar por estado" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {statusOptions.map((s) => (
-                            <SelectItem key={s.value} value={s.value}>
-                                <div className="flex items-center gap-2">
-                                    <div className={`w-2 h-2 rounded-full ${s.color}`} />
+                <div className="flex items-center gap-3">
+                    <p className="text-[10px] uppercase tracking-widest text-white/60 font-medium">Filtrar:</p>
+                    <Select value={statusFilter} onValueChange={setStatusFilter}>
+                        <SelectTrigger className="admin-input w-[160px] h-10 border-white/5 bg-[#0a0a0a]">
+                            <SelectValue placeholder="Estado" />
+                        </SelectTrigger>
+                        <SelectContent className="bg-[#111111] border-white/10 text-white">
+                            {statusOptions.map((s) => (
+                                <SelectItem key={s.value} value={s.value} className="focus:bg-amber-500/10 focus:text-amber-500">
                                     {s.label}
-                                </div>
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
             </div>
 
-            <Card>
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <MessageSquare className="h-5 w-5" />
-                        Reseñas de clientes
-                    </CardTitle>
-                </CardHeader>
-                <CardContent>
-                    {loading ? (
-                        <p className="text-center py-8">Cargando reseñas...</p>
-                    ) : reviews.length === 0 ? (
-                        <p className="text-center text-muted-foreground py-8">
-                            No hay reseñas
-                        </p>
-                    ) : (
-                        <div className="space-y-4">
-                            {reviews.map((review) => (
-                                <div
-                                    key={review.id}
-                                    className="border rounded-lg p-4 space-y-3"
-                                >
-                                    <div className="flex items-start justify-between">
-                                        <div className="flex items-center gap-3">
-                                            {review.product?.image_url && (
-                                                <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-muted">
-                                                    <Image
-                                                        src={review.product.image_url}
-                                                        alt={review.product.name || ""}
-                                                        fill
-                                                        sizes="48px"
-                                                        className="object-cover"
-                                                    />
+            {/* List */}
+            <div className="space-y-4">
+                {loading ? (
+                    Array(3).fill(0).map((_, i) => (
+                        <div key={i} className="admin-glass p-6 rounded-2xl animate-pulse h-40" />
+                    ))
+                ) : reviews.length === 0 ? (
+                    <div className="admin-glass p-20 rounded-2xl text-center">
+                        <Sparkles className="h-12 w-12 text-white/5 mx-auto mb-4" />
+                        <p className="text-sm text-white/40 uppercase tracking-widest font-medium">No hay reseñas que mostrar</p>
+                    </div>
+                ) : (
+                    reviews.map((review) => {
+                        const currentStatus = statusOptions.find(s => s.value === review.status) || statusOptions[0]
+                        return (
+                            <div key={review.id} className="admin-glass rounded-2xl overflow-hidden group border border-white/5 hover:border-white/10 transition-all duration-500">
+                                <div className="p-6">
+                                    <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
+                                        <div className="flex items-start gap-4">
+                                            {/* Product Image */}
+                                            <div className="relative h-16 w-16 rounded-xl bg-white/5 border border-white/10 overflow-hidden shrink-0 group-hover:border-amber-500/30 transition-colors">
+                                                {review.product?.image_url ? (
+                                                    <Image src={review.product.image_url} alt="" fill className="object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
+                                                ) : (
+                                                    <Package className="h-6 w-6 text-white/30 m-auto absolute inset-0" />
+                                                )}
+                                            </div>
+                                            
+                                            <div className="space-y-1">
+                                                <div className="flex items-center gap-2">
+                                                    <h3 className="text-sm font-medium text-white group-hover:text-amber-500 transition-colors">{review.product?.name || "Producto desconocido"}</h3>
+                                                    <span className={cn("admin-badge text-[8px]", currentStatus.class)}>{currentStatus.label}</span>
                                                 </div>
-                                            )}
-                                            <div>
-                                                <p className="font-medium">{review.product?.name || "Producto"}</p>
-                                                <p className="text-sm text-muted-foreground">
-                                                    Por {review.user?.full_name || "Usuario anónimo"}
-                                                </p>
+                                                <div className="flex items-center gap-3">
+                                                    <div className="flex items-center gap-1.5 text-[10px] text-white/50 uppercase tracking-widest font-light">
+                                                        <User className="h-3 w-3" />
+                                                        {review.user?.full_name || "Cliente"}
+                                                    </div>
+                                                    <div className="flex items-center gap-1.5 text-[10px] text-white/50 uppercase tracking-widest font-light">
+                                                        <Calendar className="h-3 w-3" />
+                                                        {new Date(review.created_at).toLocaleDateString()}
+                                                    </div>
+                                                </div>
+                                                <div className="pt-2">{renderStars(review.rating)}</div>
                                             </div>
                                         </div>
+
                                         <div className="flex items-center gap-2">
-                                            {getStatusBadge(review.status)}
-                                            {renderStars(review.rating)}
-                                        </div>
-                                    </div>
-
-                                    {review.title && (
-                                        <p className="font-medium">{review.title}</p>
-                                    )}
-                                    {review.comment && (
-                                        <p className="text-muted-foreground">{review.comment}</p>
-                                    )}
-
-                                    <div className="flex items-center justify-between pt-2 border-t">
-                                        <span className="text-xs text-muted-foreground">
-                                            {new Date(review.created_at).toLocaleDateString("es-PE")}
-                                        </span>
-                                        <div className="flex gap-2">
                                             {review.status === "pending" && (
                                                 <>
                                                     <Button
-                                                        variant="outline"
-                                                        size="sm"
-                                                        className="text-green-600"
                                                         onClick={() => updateStatus(review.id, "approved")}
+                                                        className="h-10 px-4 bg-emerald-500/10 hover:bg-emerald-500 text-emerald-500 hover:text-white border border-emerald-500/20 rounded-xl text-[10px] uppercase font-medium tracking-widest transition-all duration-300"
                                                     >
-                                                        <Check className="mr-1 h-4 w-4" />
-                                                        Aprobar
+                                                        <ShieldCheck className="mr-2 h-4 w-4" /> Aprobar
                                                     </Button>
                                                     <Button
-                                                        variant="outline"
-                                                        size="sm"
-                                                        className="text-red-600"
                                                         onClick={() => updateStatus(review.id, "rejected")}
+                                                        className="h-10 px-4 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white border border-red-500/20 rounded-xl text-[10px] uppercase font-medium tracking-widest transition-all duration-300"
                                                     >
-                                                        <X className="mr-1 h-4 w-4" />
-                                                        Rechazar
+                                                        <X className="mr-2 h-4 w-4" /> Rechazar
                                                     </Button>
                                                 </>
                                             )}
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
-                                                className="text-destructive"
                                                 onClick={() => handleDelete(review.id)}
+                                                className="h-10 w-10 rounded-full hover:bg-white/5 text-white/40 hover:text-red-500"
                                             >
                                                 <Trash2 className="h-4 w-4" />
                                             </Button>
                                         </div>
                                     </div>
+
+                                    <div className="mt-6 p-4 admin-glass rounded-xl bg-white/[0.01]">
+                                        {review.title && <p className="text-sm font-medium text-white mb-2">{review.title}</p>}
+                                        <p className="text-sm text-white/70 italic leading-relaxed">
+                                            "{review.comment || "Sin comentarios adicionales."}"
+                                        </p>
+                                    </div>
                                 </div>
-                            ))}
-                        </div>
-                    )}
-                </CardContent>
-            </Card>
+                            </div>
+                        )
+                    })
+                )}
+            </div>
         </div>
     )
 }
+

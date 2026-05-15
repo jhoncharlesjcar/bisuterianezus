@@ -1,63 +1,41 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Search, ShoppingCart, Calendar, Eye, Trash2, Package, AlertCircle, Filter } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select"
-import { Search, Download, Eye, MessageCircle, Trash2 } from "lucide-react"
 import { OrderDetailModal } from "@/components/admin/order-detail-modal"
-import { exportOrdersToCSV } from "@/lib/export-utils"
-import { getAdminContactLink } from "@/lib/whatsapp"
-import type { Order } from "@/lib/types"
 import { toast } from "sonner"
+import { cn } from "@/lib/utils"
+import type { Order } from "@/lib/types"
+import { Badge } from "@/components/ui/badge"
 
 const statusOptions = [
-    { value: "all", label: "Todos", color: "bg-gray-500" },
-    { value: "pending", label: "Pendiente", color: "bg-yellow-500" },
-    { value: "processing", label: "Procesando", color: "bg-blue-500" },
-    { value: "shipped", label: "Enviado", color: "bg-cyan-500" },
-    { value: "delivered", label: "Entregado", color: "bg-green-500" },
-    { value: "cancelled", label: "Cancelado", color: "bg-red-500" },
+    { value: "all", label: "Todos", class: "admin-badge-info" },
+    { value: "pending", label: "Pendiente", class: "admin-badge-warning" },
+    { value: "processing", label: "En Proceso", class: "admin-badge-gold" },
+    { value: "shipped", label: "Enviado", class: "admin-badge-info" },
+    { value: "delivered", label: "Entregado", class: "admin-badge-success" },
+    { value: "cancelled", label: "Cancelado", class: "admin-badge-error" },
 ]
 
-type OrderStatus = Order["status"]
-
-export default function AdminOrdersPage() {
+export default function AdminOrders() {
     const [orders, setOrders] = useState<Order[]>([])
-    const [search, setSearch] = useState("")
-    const [status, setStatus] = useState("all")
     const [loading, setLoading] = useState(true)
     const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
-    const [modalOpen, setModalOpen] = useState(false)
-    const [page, setPage] = useState(1)
-    const [totalPages, setTotalPages] = useState(1)
+    const [isModalOpen, setIsModalOpen] = useState(false)
+    const [searchQuery, setSearchQuery] = useState("")
+    const [statusFilter, setStatusFilter] = useState("all")
 
     useEffect(() => {
         fetchOrders()
-    }, [status, page])
+    }, [])
 
     const fetchOrders = async () => {
-        setLoading(true)
         try {
-            const params = new URLSearchParams({
-                page: page.toString(),
-                limit: "20",
-            })
-            if (status !== "all") params.set("status", status)
-
-            const response = await fetch(`/api/admin/orders?${params}`)
-            if (response.ok) {
-                const data = await response.json()
+            const res = await fetch("/api/admin/orders")
+            if (res.ok) {
+                const data = await res.json()
                 setOrders(data.orders || [])
-                setTotalPages(data.totalPages || 1)
             }
         } catch (error) {
             console.error("Error fetching orders:", error)
@@ -66,23 +44,24 @@ export default function AdminOrdersPage() {
         }
     }
 
-    const handleStatusChange = async (orderId: string, newStatus: string) => {
+    const handleStatusChange = async (orderId: string, status: Order["status"]) => {
         try {
-            const response = await fetch("/api/admin/orders", {
+            const res = await fetch("/api/admin/orders", {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ id: orderId, status: newStatus }),
+                body: JSON.stringify({ id: orderId, status }),
             })
 
-            if (response.ok) {
-                setOrders(
-                    orders.map((o) =>
-                        o.id === orderId ? { ...o, status: newStatus as OrderStatus } : o
-                    )
-                )
+            if (res.ok) {
+                setOrders(orders.map(o => o.id === orderId ? { ...o, status } : o))
+                if (selectedOrder?.id === orderId) {
+                    setSelectedOrder({ ...selectedOrder, status })
+                }
                 toast.success("Estado actualizado")
             } else {
-                toast.error("Error al actualizar estado")
+                const errData = await res.json()
+                console.error("API Error Detail:", errData)
+                toast.error(errData.details || errData.error || "Error al actualizar estado")
             }
         } catch {
             toast.error("Error de conexión")
@@ -90,13 +69,7 @@ export default function AdminOrdersPage() {
     }
 
     const handleDeleteOrder = async (orderId: string) => {
-        const order = orders.find((o) => o.id === orderId)
-        if (order?.status !== "cancelled") {
-            toast.error("Solo se pueden eliminar pedidos cancelados")
-            return
-        }
-
-        if (!confirm("¿Estás seguro de eliminar este pedido?")) return
+        if (!confirm("¿Estás seguro de eliminar este pedido? Esta acción es irreversible.")) return
 
         try {
             const response = await fetch(`/api/admin/orders?id=${orderId}`, {
@@ -115,225 +88,164 @@ export default function AdminOrdersPage() {
         }
     }
 
-    const handleWhatsApp = (order: Order) => {
-        if (order.shipping_phone) {
-            const link = getAdminContactLink(order.shipping_phone, {
-                id: order.id,
-                customer_name: order.shipping_full_name,
-                status: order.status,
-            })
-            window.open(link, "_blank")
-        } else {
-            toast.error("Cliente sin teléfono registrado")
-        }
-    }
-
-    const handleExport = () => {
-        // Mapear a formato esperado por exportOrdersToCSV
-        const exportData = orders.map(o => ({
-            id: o.id,
-            customer_name: o.shipping_full_name,
-            customer_email: undefined,
-            customer_phone: o.shipping_phone,
-            total: o.total,
-            status: o.status,
-            created_at: o.created_at,
-            shipping_address: `${o.shipping_address_line1}, ${o.shipping_city}`,
-            items: o.items?.map(i => ({
-                product_name: i.product_name,
-                quantity: i.quantity,
-                unit_price: i.unit_price
-            }))
-        }))
-        exportOrdersToCSV(exportData)
-        toast.success("Exportando pedidos...")
-    }
-
-    const filteredOrders = orders.filter(
-        (o) =>
-            o.shipping_full_name?.toLowerCase().includes(search.toLowerCase()) ||
-            o.order_number?.toLowerCase().includes(search.toLowerCase()) ||
-            o.id.toLowerCase().includes(search.toLowerCase())
-    )
-
-    const getStatusBadge = (orderStatus: string) => {
-        const statusInfo = statusOptions.find((s) => s.value === orderStatus)
-        return (
-            <Badge variant="outline" className="gap-1">
-                <div className={`w-2 h-2 rounded-full ${statusInfo?.color || "bg-gray-500"}`} />
-                {statusInfo?.label || orderStatus}
-            </Badge>
-        )
-    }
+    const filteredOrders = orders.filter(order => {
+        const matchesSearch = 
+            order.shipping_full_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            order.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            order.order_number?.toString().includes(searchQuery)
+        
+        const matchesStatus = statusFilter === "all" || order.status === statusFilter
+        
+        return matchesSearch && matchesStatus
+    })
 
     return (
-        <div className="space-y-6">
-            <div className="flex items-center justify-between">
+        <div className="space-y-8 admin-animate-in">
+            {/* Header Section */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold">Pedidos</h1>
-                    <p className="text-muted-foreground">
-                        Gestiona los pedidos de la tienda
-                    </p>
+                    <h1 className="text-3xl font-serif font-light text-black uppercase tracking-tighter">Gestión <span className="font-bold">de Pedidos</span></h1>
+                    <p className="text-[10px] text-black/40 uppercase tracking-[0.3em] font-bold mt-1">Control logístico y seguimiento de ventas</p>
                 </div>
-                <Button variant="outline" onClick={handleExport}>
-                    <Download className="mr-2 h-4 w-4" />
-                    Exportar Excel
-                </Button>
+                <div className="flex items-center gap-3">
+                    <div className="bg-white border border-black/5 px-6 py-4 rounded-none shadow-sm flex items-center gap-3">
+                        <ShoppingCart className="h-4 w-4 text-black" />
+                        <span className="text-xs font-bold text-black">{orders.length}</span>
+                        <span className="text-[9px] text-black/40 uppercase tracking-widest font-bold">Total Pedidos</span>
+                    </div>
+                </div>
             </div>
 
-            <Card>
-                <CardHeader>
-                    <div className="flex flex-col md:flex-row gap-4">
-                        <div className="relative flex-1">
-                            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                            <Input
-                                placeholder="Buscar por cliente o número de pedido..."
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                className="pl-10"
-                            />
-                        </div>
-                        <Select value={status} onValueChange={setStatus}>
-                            <SelectTrigger className="w-[180px]">
-                                <SelectValue placeholder="Filtrar estado" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {statusOptions.map((s) => (
-                                    <SelectItem key={s.value} value={s.value}>
-                                        <div className="flex items-center gap-2">
-                                            <div className={`w-2 h-2 rounded-full ${s.color}`} />
-                                            {s.label}
-                                        </div>
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
-                </CardHeader>
-                <CardContent>
-                    {loading ? (
-                        <p className="text-center py-8">Cargando pedidos...</p>
-                    ) : filteredOrders.length === 0 ? (
-                        <p className="text-center text-muted-foreground py-8">
-                            No se encontraron pedidos
-                        </p>
-                    ) : (
-                        <>
-                            <div className="divide-y">
-                                {/* Header */}
-                                <div className="hidden md:grid md:grid-cols-12 gap-4 py-2 text-sm font-medium text-muted-foreground">
-                                    <div className="col-span-2">Pedido</div>
-                                    <div className="col-span-3">Cliente</div>
-                                    <div className="col-span-2 text-center">Total</div>
-                                    <div className="col-span-2 text-center">Estado</div>
-                                    <div className="col-span-1 text-center">Fecha</div>
-                                    <div className="col-span-2 text-center">Acciones</div>
-                                </div>
+            {/* Filters & Search */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="md:col-span-2 relative">
+                    <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-black/40" />
+                    <input
+                        placeholder="Buscar por cliente, ID o número de pedido..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="admin-input pl-12 h-14"
+                    />
+                </div>
+                <div className="relative">
+                    <Filter className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-black/40" />
+                    <select 
+                        value={statusFilter}
+                        onChange={(e) => setStatusFilter(e.target.value)}
+                        className="admin-input pl-12 h-14 appearance-none cursor-pointer"
+                    >
+                        {statusOptions.map(opt => (
+                            <option key={opt.value} value={opt.value} className="bg-white text-black">{opt.label}</option>
+                        ))}
+                    </select>
+                </div>
+            </div>
 
-                                {filteredOrders.map((order) => (
-                                    <div
-                                        key={order.id}
-                                        className="grid grid-cols-1 md:grid-cols-12 gap-4 py-4 items-center"
-                                    >
-                                        {/* Pedido */}
-                                        <div className="col-span-2">
-                                            <span className="font-mono text-sm font-medium">
-                                                {order.order_number}
-                                            </span>
-                                        </div>
-
-                                        {/* Cliente */}
-                                        <div className="col-span-3">
-                                            <p className="font-medium">{order.shipping_full_name || "Sin nombre"}</p>
-                                            <p className="text-sm text-muted-foreground">
-                                                {order.shipping_phone || order.shipping_city || "-"}
-                                            </p>
-                                        </div>
-
-                                        {/* Total */}
-                                        <div className="col-span-2 text-center">
-                                            <span className="font-semibold">S/ {order.total.toFixed(2)}</span>
-                                        </div>
-
-                                        {/* Estado */}
-                                        <div className="col-span-2 flex justify-center">
-                                            {getStatusBadge(order.status)}
-                                        </div>
-
-                                        {/* Fecha */}
-                                        <div className="col-span-1 text-center text-sm text-muted-foreground">
-                                            {new Date(order.created_at).toLocaleDateString("es-PE")}
-                                        </div>
-
-                                        {/* Acciones */}
-                                        <div className="col-span-2 flex justify-center gap-1">
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                onClick={() => { setSelectedOrder(order); setModalOpen(true) }}
-                                                title="Ver detalle"
-                                            >
-                                                <Eye className="h-4 w-4" />
-                                            </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                onClick={() => handleWhatsApp(order)}
-                                                title="WhatsApp"
-                                                disabled={!order.shipping_phone}
-                                            >
-                                                <MessageCircle className="h-4 w-4" />
-                                            </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                className="text-destructive"
-                                                onClick={() => handleDeleteOrder(order.id)}
-                                                title="Eliminar"
-                                                disabled={order.status !== "cancelled"}
-                                            >
-                                                <Trash2 className="h-4 w-4" />
-                                            </Button>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-
-                            {/* Paginación */}
-                            {totalPages > 1 && (
-                                <div className="flex justify-center gap-2 mt-6">
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        disabled={page <= 1}
-                                        onClick={() => setPage(page - 1)}
-                                    >
-                                        Anterior
-                                    </Button>
-                                    <span className="py-2 px-4 text-sm">
-                                        Página {page} de {totalPages}
-                                    </span>
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        disabled={page >= totalPages}
-                                        onClick={() => setPage(page + 1)}
-                                    >
-                                        Siguiente
-                                    </Button>
-                                </div>
+            {/* Orders List */}
+            <div className="bg-white border border-black/5 rounded-none shadow-sm overflow-hidden">
+                <div className="overflow-x-auto">
+                    <table className="w-full">
+                        <thead>
+                            <tr className="bg-[#F9FAFB] border-b border-black/5">
+                                <th className="px-6 py-5 text-left text-[9px] font-bold text-black/40 uppercase tracking-[0.2em]">Pedido</th>
+                                <th className="px-6 py-5 text-left text-[9px] font-bold text-black/40 uppercase tracking-[0.2em]">Cliente</th>
+                                <th className="px-6 py-5 text-left text-[9px] font-bold text-black/40 uppercase tracking-[0.2em]">Fecha</th>
+                                <th className="px-6 py-5 text-left text-[9px] font-bold text-black/40 uppercase tracking-[0.2em]">Total</th>
+                                <th className="px-6 py-5 text-left text-[9px] font-bold text-black/40 uppercase tracking-[0.2em]">Estado</th>
+                                <th className="px-6 py-5 text-right text-[9px] font-bold text-black/40 uppercase tracking-[0.2em]">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-black/5">
+                            {loading ? (
+                                Array(5).fill(0).map((_, i) => (
+                                    <tr key={i} className="animate-pulse">
+                                        <td colSpan={6} className="px-6 py-10">
+                                            <div className="h-10 bg-black/5 rounded-none w-full" />
+                                        </td>
+                                    </tr>
+                                ))
+                            ) : filteredOrders.length === 0 ? (
+                                <tr>
+                                    <td colSpan={6} className="px-6 py-24 text-center">
+                                        <AlertCircle className="h-14 w-14 text-black/5 mx-auto mb-6" strokeWidth={1} />
+                                        <p className="text-[10px] text-black/40 uppercase tracking-[0.3em] font-bold">No se encontraron pedidos</p>
+                                    </td>
+                                </tr>
+                            ) : (
+                                filteredOrders.map((order) => {
+                                    const currentStatus = statusOptions.find(s => s.value === order.status) || statusOptions[1]
+                                    return (
+                                        <tr key={order.id} className="admin-table-row group">
+                                            <td className="px-6 py-6">
+                                                <div className="flex items-center gap-4">
+                                                    <div className="h-12 w-12 bg-black/5 flex items-center justify-center border border-black/5 rounded-none group-hover:border-black/10 transition-all">
+                                                        <Package className="h-5 w-5 text-black/30" />
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-sm font-bold text-black uppercase tracking-tight">
+                                                            #{order.order_number || order.id.substring(0, 8)}
+                                                        </p>
+                                                        <p className="text-[9px] text-black/40 uppercase tracking-[0.2em] font-bold mt-1">Ref: {order.id.substring(0, 8)}</p>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-6">
+                                                <div className="space-y-1">
+                                                    <p className="text-sm font-bold text-black uppercase tracking-tight">{order.shipping_full_name || "Cliente General"}</p>
+                                                    <p className="text-[9px] text-black/40 font-bold uppercase tracking-widest">{order.shipping_phone || "Sin teléfono"}</p>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-6">
+                                                <div className="flex items-center gap-2 text-[11px] font-bold text-black/60 uppercase tracking-tight">
+                                                    <Calendar className="h-3.5 w-3.5 text-black/40" />
+                                                    {new Date(order.created_at).toLocaleDateString()}
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-6">
+                                                <p className="text-sm font-bold text-black">S/ {order.total?.toFixed(2)}</p>
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <Badge className={cn("text-[9px] uppercase tracking-tighter", currentStatus.class)}>
+                                                    {currentStatus.label}
+                                                </Badge>
+                                            </td>
+                                            <td className="px-6 py-6 text-right">
+                                                <div className="flex items-center justify-end gap-3">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        onClick={() => { setSelectedOrder(order); setIsModalOpen(true); }}
+                                                        className="h-10 w-10 rounded-none bg-black/5 border border-black/5 hover:bg-black hover:text-white text-black/60 transition-all"
+                                                    >
+                                                        <Eye className="h-4 w-4" strokeWidth={1.5} />
+                                                    </Button>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        onClick={() => handleDeleteOrder(order.id)}
+                                                        className="h-10 w-10 rounded-none bg-red-50 border border-red-100 hover:bg-red-600 hover:text-white text-red-600 transition-all"
+                                                    >
+                                                        <Trash2 className="h-4 w-4" strokeWidth={1.5} />
+                                                    </Button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    )
+                                })
                             )}
-                        </>
-                    )}
-                </CardContent>
-            </Card>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
 
-            <OrderDetailModal
-                order={selectedOrder}
-                isOpen={modalOpen}
-                onClose={() => { setModalOpen(false); setSelectedOrder(null) }}
-                onStatusChange={handleStatusChange}
-            />
+            {selectedOrder && (
+                <OrderDetailModal
+                    order={selectedOrder}
+                    isOpen={isModalOpen}
+                    onClose={() => { setIsModalOpen(false); setSelectedOrder(null); }}
+                    onStatusChange={(id, status) => handleStatusChange(id, status as Order["status"])}
+                />
+            )}
         </div>
     )
 }

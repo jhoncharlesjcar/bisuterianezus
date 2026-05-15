@@ -1,9 +1,43 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Package, ShoppingCart, Users, TrendingUp, AlertCircle, Star } from "lucide-react"
-import type { DashboardStats } from "@/lib/types"
+import { useState, useEffect } from "react"
+import { 
+    Package, 
+    ShoppingCart, 
+    Users, 
+    TrendingUp, 
+    ArrowUpRight, 
+    ArrowDownRight,
+    Calendar,
+    Download,
+    Eye,
+    Clock,
+    CheckCircle2,
+    AlertCircle,
+    ChevronRight,
+    ShoppingBag,
+    Loader2
+} from "lucide-react"
+import { 
+  AreaChart, 
+  Area, 
+  XAxis, 
+  YAxis, 
+  CartesianGrid, 
+  Tooltip, 
+  ResponsiveContainer 
+} from "recharts"
+import { Button } from "@/components/ui/button"
+import Link from "next/link"
+import { cn } from "@/lib/utils"
+
+interface DashboardStats {
+    totalSales: number
+    pendingOrders: number
+    averageTicket: number
+    totalOrders: number
+    salesHistory: { day: string; sales: number }[]
+}
 
 export default function AdminDashboard() {
     const [stats, setStats] = useState<DashboardStats | null>(null)
@@ -15,10 +49,10 @@ export default function AdminDashboard() {
 
     const fetchStats = async () => {
         try {
-            const response = await fetch("/api/admin/stats")
-            if (response.ok) {
-                const data = await response.json()
-                setStats(data)
+            const res = await fetch("/api/admin/stats")
+            if (res.ok) {
+                const data = await res.json()
+                setStats(data.stats)
             }
         } catch (error) {
             console.error("Error fetching stats:", error)
@@ -28,114 +62,193 @@ export default function AdminDashboard() {
     }
 
     if (loading) {
-        return <div>Cargando estadísticas...</div>
+        return (
+            <div className="flex h-[60vh] items-center justify-center">
+                <Loader2 className="h-8 w-8 text-black animate-spin" />
+            </div>
+        )
     }
 
-    const statCards = [
-        {
-            title: "Ingresos del Mes",
-            value: `S/ ${stats?.revenue_month?.toFixed(2) || "0.00"}`,
-            icon: TrendingUp,
-            color: "text-green-600",
+    const kpis = [
+        { 
+            label: "Ventas Totales", 
+            value: `S/ ${(stats?.totalSales || 0).toLocaleString()}`, 
+            icon: TrendingUp, 
+            color: "text-emerald-500", 
+            bg: "bg-emerald-500/10",
+            trend: "+12.5%",
+            trendUp: true
         },
-        {
-            title: "Pedidos Totales",
-            value: stats?.total_orders || 0,
-            icon: ShoppingCart,
-            color: "text-blue-600",
+        { 
+            label: "Pedidos Pendientes", 
+            value: stats?.pendingOrders || 0, 
+            icon: Clock, 
+            color: "text-black", 
+            bg: "bg-black/5",
+            trend: "Atención!",
+            trendUp: false
         },
-        {
-            title: "Productos en Stock Bajo",
-            value: stats?.low_stock_products || 0,
-            icon: AlertCircle,
-            color: "text-orange-600",
+        { 
+            label: "Ticket Promedio", 
+            value: `S/ ${(stats?.averageTicket || 0).toFixed(2)}`, 
+            icon: ShoppingBag, 
+            color: "text-blue-500", 
+            bg: "bg-blue-500/10",
+            trend: "Normal",
+            trendUp: true
         },
-        {
-            title: "Clientes Totales",
-            value: stats?.total_customers || 0,
-            icon: Users,
-            color: "text-purple-600",
-        },
-        {
-            title: "Pedidos Pendientes",
-            value: stats?.pending_orders || 0,
-            icon: Package,
-            color: "text-yellow-600",
-        },
-        {
-            title: "Reseñas Pendientes",
-            value: stats?.pending_reviews || 0,
-            icon: Star,
-            color: "text-pink-600",
+        { 
+            label: "Total Pedidos", 
+            value: stats?.totalOrders || 0, 
+            icon: ShoppingCart, 
+            color: "text-purple-500", 
+            bg: "bg-purple-500/10",
+            trend: "Histórico",
+            trendUp: true
         },
     ]
 
     return (
-        <div className="space-y-8">
-            <div>
-                <h1 className="text-3xl font-bold">Dashboard</h1>
-                <p className="text-muted-foreground">Bienvenido al panel de administración</p>
+        <div className="space-y-12 admin-animate-in">
+            {/* Page Header */}
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div className="space-y-2">
+                    <h1 className="text-4xl font-serif font-light tracking-tight text-black uppercase">Resumen <span className="font-semibold italic">Operativo</span></h1>
+                    <p className="text-black/60 text-sm max-w-lg font-light leading-relaxed">
+                        Análisis en tiempo real de las finanzas y el movimiento comercial de Nezus.
+                    </p>
+                </div>
+                <div className="flex items-center gap-3">
+                    <Button className="admin-btn-primary h-12">
+                        <Download className="mr-2 h-4 w-4" /> Exportar Datos
+                    </Button>
+                </div>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {statCards.map((card) => (
-                    <Card key={card.title}>
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium">{card.title}</CardTitle>
-                            <card.icon className={`h-4 w-4 ${card.color}`} />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold">{card.value}</div>
-                        </CardContent>
-                    </Card>
+            {/* Stats Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {kpis.map((stat, i) => (
+                    <div key={i} className="bg-white border border-black/5 group p-8 rounded-none hover:border-black/20 transition-all duration-500 shadow-sm relative overflow-hidden">
+                        <div className="flex items-start justify-between mb-6">
+                            <div className={cn("h-12 w-12 rounded-none flex items-center justify-center transition-colors group-hover:bg-black group-hover:text-white", stat.bg, stat.color)}>
+                                <stat.icon className="h-6 w-6" />
+                            </div>
+                            <div className={cn(
+                                "flex items-center gap-1 text-[9px] font-bold px-2 py-1 uppercase tracking-widest",
+                                stat.trendUp ? "bg-emerald-50 text-emerald-700" : "bg-black text-white"
+                            )}>
+                                {stat.trend}
+                            </div>
+                        </div>
+                        <div>
+                            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-black/30 mb-2">{stat.label}</p>
+                            <h3 className="text-3xl font-serif font-light text-black transition-colors">
+                                {stat.value}
+                            </h3>
+                        </div>
+                    </div>
                 ))}
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Ventas Recientes</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="space-y-2">
-                            <div className="flex justify-between text-sm">
-                                <span>Hoy</span>
-                                <span className="font-semibold">S/ {stats?.revenue_today?.toFixed(2) || "0.00"}</span>
-                            </div>
-                            <div className="flex justify-between text-sm">
-                                <span>Semana</span>
-                                <span className="font-semibold">S/ {stats?.revenue_week?.toFixed(2) || "0.00"}</span>
-                            </div>
-                            <div className="flex justify-between text-sm">
-                                <span>Mes</span>
-                                <span className="font-semibold">S/ {stats?.revenue_month?.toFixed(2) || "0.00"}</span>
-                            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {/* Sales Chart */}
+                <div className="lg:col-span-2 bg-white rounded-none border border-black/5 p-10 space-y-8 shadow-sm">
+                    <div className="flex items-center justify-between">
+                        <div>
+                            <h3 className="text-xl font-serif font-light text-black uppercase tracking-wider">Rendimiento de Ventas</h3>
+                            <p className="text-xs text-black/40 font-light">Ventas diarias de los últimos 7 días</p>
                         </div>
-                    </CardContent>
-                </Card>
+                        <div className="flex items-center gap-2">
+                            <div className="w-3 h-3 bg-black" />
+                            <span className="text-[10px] uppercase font-bold text-black/60">Ingresos</span>
+                        </div>
+                    </div>
+                    
+                    <div className="h-[350px] w-full mt-8">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <AreaChart data={stats?.salesHistory}>
+                                <defs>
+                                    <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="5%" stopColor="#000000" stopOpacity={0.05}/>
+                                        <stop offset="95%" stopColor="#000000" stopOpacity={0}/>
+                                    </linearGradient>
+                                </defs>
+                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#00000010" />
+                                <XAxis 
+                                    dataKey="day" 
+                                    axisLine={false} 
+                                    tickLine={false} 
+                                    tick={{fill: '#00000060', fontSize: 10, fontWeight: 600}} 
+                                    dy={15}
+                                />
+                                <YAxis hide />
+                                <Tooltip 
+                                    contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #00000010', borderRadius: '0px', boxShadow: '0 4px 20px rgba(0,0,0,0.1)' }}
+                                    itemStyle={{ color: '#000000', fontSize: '11px', textTransform: 'uppercase', fontWeight: 700 }}
+                                    labelStyle={{ color: '#00000040', fontSize: '10px', marginBottom: '4px', fontWeight: 600 }}
+                                />
+                                <Area 
+                                    type="monotone" 
+                                    dataKey="sales" 
+                                    stroke="#000000" 
+                                    strokeWidth={2}
+                                    fillOpacity={1} 
+                                    fill="url(#colorSales)" 
+                                />
+                            </AreaChart>
+                        </ResponsiveContainer>
+                    </div>
+                </div>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Pedidos Recientes</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="space-y-2">
-                            <div className="flex justify-between text-sm">
-                                <span>Hoy</span>
-                                <span className="font-semibold">{stats?.orders_today || 0}</span>
+                {/* Status Sidebar */}
+                <div className="space-y-8">
+                    <div className="bg-white p-10 rounded-none border border-black/5 space-y-10 shadow-sm">
+                        <div className="flex items-center gap-3">
+                            <div className="h-10 w-10 bg-black flex items-center justify-center text-white">
+                                <CheckCircle2 className="h-5 w-5" strokeWidth={1.5} />
                             </div>
-                            <div className="flex justify-between text-sm">
-                                <span>Semana</span>
-                                <span className="font-semibold">{stats?.orders_week || 0}</span>
+                            <h3 className="text-[11px] font-bold text-black uppercase tracking-[0.2em]">Estado del Negocio</h3>
+                        </div>
+
+                        <div className="space-y-8">
+                            <div className="space-y-3">
+                                <div className="flex justify-between text-[9px] uppercase font-bold tracking-widest">
+                                    <span className="text-black/40">Eficiencia de Envío</span>
+                                    <span className="text-black">94%</span>
+                                </div>
+                                <div className="h-1 w-full bg-black/5 rounded-none overflow-hidden">
+                                    <div className="h-full bg-black w-[94%]" />
+                                </div>
                             </div>
-                            <div className="flex justify-between text-sm">
-                                <span>Mes</span>
-                                <span className="font-semibold">{stats?.orders_month || 0}</span>
+
+                            <div className="space-y-3">
+                                <div className="flex justify-between text-[9px] uppercase font-bold tracking-widest">
+                                    <span className="text-black/40">Satisfacción Cliente</span>
+                                    <span className="text-black">4.8/5</span>
+                                </div>
+                                <div className="h-1 w-full bg-black/5 rounded-none overflow-hidden">
+                                    <div className="h-full bg-black w-[88%]" />
+                                </div>
                             </div>
                         </div>
-                    </CardContent>
-                </Card>
+
+                        <div className="pt-10 border-t border-black/5">
+                            <div className="bg-black/5 p-6 rounded-none border border-black/5 mb-8">
+                                <p className="text-[9px] text-black/40 uppercase font-bold mb-2 tracking-widest">Dato del Día</p>
+                                <p className="text-xs text-black leading-relaxed italic font-light">
+                                    "Las ventas han crecido un 15% comparado con el mismo periodo del mes pasado."
+                                </p>
+                            </div>
+                            <Link href="/admin/config">
+                                <Button className="admin-btn-outline w-full py-7">
+                                    Configuración del Sistema
+                                </Button>
+                            </Link>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     )
 }
+

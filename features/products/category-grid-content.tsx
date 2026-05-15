@@ -25,7 +25,7 @@ export function CategoryGridContent({ categories }: { categories: Category[] }) 
                         <AnimatedLine className="w-12 text-black/30" direction="left" />
                     </div>
                     <RevealWrapper>
-                        <h2 className="text-3xl md:text-5xl lg:text-6xl font-serif text-black mb-6 leading-[1.1] font-light">
+                        <h2 className="text-3xl md:text-5xl lg:text-6xl font-serif text-black mb-6 leading-[1.1] font-normal">
                             Selección <span className="italic">Exclusiva</span>
                         </h2>
                     </RevealWrapper>
@@ -34,7 +34,7 @@ export function CategoryGridContent({ categories }: { categories: Category[] }) 
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.8, delay: 0.3 }}
-                        className="max-w-xl mx-auto text-black/60 font-light leading-relaxed tracking-wide"
+                        className="max-w-xl mx-auto text-black/80 font-normal leading-relaxed tracking-wide"
                     >
                         Piezas curadas para resaltar tu elegancia en cada rincón del Perú.
                     </motion.p>
@@ -68,10 +68,10 @@ export function CategoryGridContent({ categories }: { categories: Category[] }) 
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent transition-opacity duration-700 opacity-60 group-hover:opacity-80" />
 
                                 <div className="absolute inset-0 flex flex-col justify-end p-6 md:p-8 text-center items-center">
-                                    <p className="text-[10px] text-white/70 font-medium uppercase tracking-[0.3em] opacity-0 group-hover:opacity-100 translate-y-4 group-hover:translate-y-0 transition-all duration-700 ease-out mb-3">
+                                    <p className="text-[10px] text-white/90 font-medium uppercase tracking-[0.3em] opacity-0 group-hover:opacity-100 translate-y-4 group-hover:translate-y-0 transition-all duration-700 ease-out mb-3">
                                         Explorar
                                     </p>
-                                    <h3 className="text-white font-serif text-3xl md:text-4xl font-light tracking-wide transform translate-y-4 group-hover:translate-y-0 transition-transform duration-700 ease-out">
+                                    <h3 className="text-white font-serif text-3xl md:text-4xl font-normal tracking-wide transform translate-y-4 group-hover:translate-y-0 transition-transform duration-700 ease-out">
                                         {category.name}
                                     </h3>
                                 </div>

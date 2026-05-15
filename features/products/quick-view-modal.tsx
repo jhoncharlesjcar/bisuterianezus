@@ -162,7 +162,7 @@ export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) 
 
             <div className="flex gap-3 mt-auto pt-6">
               <Button
-                className="flex-1"
+                className="flex-1 rounded-none bg-black text-white border border-black hover:bg-white hover:text-black transition-all duration-300"
                 size="lg"
                 disabled={!product.in_stock || isAdding}
                 onClick={handleAddToCart}
@@ -180,12 +180,11 @@ export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) 
                 )}
               </Button>
               <Button
-                variant="outline"
                 size="lg"
-                className="px-4"
+                className="px-4 rounded-none bg-black text-white border border-black hover:bg-white hover:text-black transition-all duration-300"
                 onClick={handleWishlist}
               >
-                <Heart className={`h-5 w-5 ${inWishlist ? "fill-red-500 text-red-500" : ""}`} />
+                <Heart className={`h-5 w-5 ${inWishlist ? "fill-red-500 text-red-500 border-red-500" : ""}`} />
               </Button>
             </div>
 

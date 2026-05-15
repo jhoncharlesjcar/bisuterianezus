@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { isUserAdmin, getCurrentUser } from "@/lib/admin-utils"
+import { logAuditAction } from "@/lib/audit-utils"
 
 export const dynamic = 'force-dynamic'
 
@@ -54,7 +55,7 @@ export async function POST(request: Request) {
         }
 
         const body = await request.json()
-        const { name, description, price, category_id, image_url, lifestyle_image_url, stock_quantity, in_stock, featured } = body
+        const { name, description, price, category_id, image_url, lifestyle_image_url, stock_quantity, in_stock, featured, meta_title, meta_description } = body
 
         const slug = name.toLowerCase()
             .replace(/\s+/g, "-")
@@ -75,6 +76,8 @@ export async function POST(request: Request) {
                 low_stock_threshold: 5,
                 in_stock: in_stock ?? true,
                 featured: featured ?? false,
+                meta_title,
+                meta_description,
             })
             .select()
             .single()
@@ -82,6 +85,15 @@ export async function POST(request: Request) {
         if (error) {
             return NextResponse.json({ error: error.message }, { status: 500 })
         }
+
+        // Log Audit Action
+        await logAuditAction({
+            action: 'CREATE',
+            entity_type: 'PRODUCT',
+            entity_id: product.id,
+            details: `Producto creado: ${name}`,
+            user_id: user.id
+        })
 
         return NextResponse.json({ product }, { status: 201 })
     } catch (error) {
@@ -123,6 +135,8 @@ export async function PUT(request: Request) {
         if (updates.stock_quantity !== undefined) updateData.stock_quantity = parseInt(updates.stock_quantity)
         if (updates.in_stock !== undefined) updateData.in_stock = updates.in_stock
         if (updates.featured !== undefined) updateData.featured = updates.featured
+        if (updates.meta_title !== undefined) updateData.meta_title = updates.meta_title
+        if (updates.meta_description !== undefined) updateData.meta_description = updates.meta_description
 
         updateData.updated_at = new Date().toISOString()
 
@@ -136,6 +150,15 @@ export async function PUT(request: Request) {
         if (error) {
             return NextResponse.json({ error: error.message }, { status: 500 })
         }
+
+        // Log Audit Action
+        await logAuditAction({
+            action: 'UPDATE',
+            entity_type: 'PRODUCT',
+            entity_id: id,
+            details: `Producto actualizado: ${updates.name || 'Cambio de parámetros'}`,
+            user_id: user.id
+        })
 
         return NextResponse.json({ product })
     } catch (error) {
@@ -174,6 +197,15 @@ export async function DELETE(request: Request) {
         if (error) {
             return NextResponse.json({ error: error.message }, { status: 500 })
         }
+
+        // Log Audit Action
+        await logAuditAction({
+            action: 'DELETE',
+            entity_type: 'PRODUCT',
+            entity_id: id,
+            details: `Producto eliminado permanentemente`,
+            user_id: user.id
+        })
 
         return NextResponse.json({ success: true })
     } catch (error) {

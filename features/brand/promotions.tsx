@@ -46,9 +46,9 @@ function CountdownTimer({ targetDate }: { targetDate: Date }) {
       {units.map((unit) => (
         <div key={unit.label} className="flex flex-col items-center">
           <div className="flex items-center justify-center">
-            <span className="text-2xl md:text-3xl font-serif text-white/90">{String(unit.value).padStart(2, "0")}</span>
+            <span className="text-2xl md:text-3xl font-serif text-white">{String(unit.value).padStart(2, "0")}</span>
           </div>
-          <span className="text-[9px] font-medium uppercase tracking-[0.2em] text-white/60 mt-1">{unit.label}</span>
+          <span className="text-[9px] font-medium uppercase tracking-[0.2em] text-white/80 mt-1">{unit.label}</span>
         </div>
       ))}
     </div>
@@ -71,11 +71,11 @@ export function Promotions() {
             <AnimatedLine className="w-12 text-black/20" direction="right" />
           </div>
           <RevealWrapper>
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif font-light text-black mb-6 tracking-tight">
-              Fascinación <span className="italic text-black/70">Atemporal</span>
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif font-normal text-black mb-6 tracking-tight">
+              Fascinación <span className="italic text-black/90">Atemporal</span>
             </h2>
           </RevealWrapper>
-          <p className="text-black/60 max-w-xl mx-auto text-base md:text-lg font-light leading-relaxed">
+          <p className="text-black/80 max-w-xl mx-auto text-base md:text-lg font-normal leading-relaxed">
             Descubre piezas excepcionales con atenciones exclusivas, disponibles por tiempo limitado.
           </p>
         </motion.div>
@@ -107,12 +107,12 @@ export function Promotions() {
                 </div>
 
                 <div className="space-y-4">
-                  <span className="text-[10px] font-medium uppercase tracking-[0.3em] text-white/70 block">Cortesía de Temporada</span>
-                  <h3 className="font-serif text-4xl md:text-5xl font-light text-white leading-tight">20% en Colección Estelar</h3>
-                  <p className="text-white/80 text-base md:text-lg font-light max-w-md">
+                  <span className="text-[10px] font-medium uppercase tracking-[0.3em] text-white/90 block">Cortesía de Temporada</span>
+                  <h3 className="font-serif text-4xl md:text-5xl font-normal text-white leading-tight">20% en Colección Estelar</h3>
+                  <p className="text-white text-base md:text-lg font-normal max-w-md">
                     Eleva tu magnetismo. Descuento aplicable directamente en las piezas exclusivas de la colección.
                   </p>
-                  <div className="mt-8 flex justify-center bg-white text-black hover:bg-white/90 uppercase tracking-[0.15em] text-[10px] font-medium transition-colors h-14 px-8 items-center w-fit group/btn cursor-pointer">
+                  <div className="mt-8 flex justify-center bg-black text-white hover:bg-white hover:text-black border border-black uppercase tracking-[0.15em] text-[10px] font-medium transition-all duration-300 h-14 px-8 items-center w-fit group/btn cursor-pointer">
                     Explorar el Privilegio
                     <ArrowRight className="ml-3 h-4 w-4 transition-transform group-hover/btn:translate-x-1" strokeWidth={1.5} />
                   </div>
@@ -142,9 +142,9 @@ export function Promotions() {
                 <div className="absolute inset-0 border border-black/5" />
 
                 <div className="absolute inset-0 p-5 md:p-6 flex flex-col justify-end z-10 text-white">
-                  <span className="text-[9px] font-medium uppercase tracking-[0.3em] text-white/80 mb-2">Cortesía de Nezus</span>
-                  <h4 className="font-serif text-3xl font-light mb-2">Envío Gratuito</h4>
-                  <p className="text-white/90 text-sm font-light">En seleccion de piezas sobre S/100</p>
+                  <span className="text-[9px] font-medium uppercase tracking-[0.3em] text-white mb-2">Cortesía de Nezus</span>
+                  <h4 className="font-serif text-3xl font-normal mb-2">Envío Gratuito</h4>
+                  <p className="text-white text-sm font-normal">En seleccion de piezas sobre S/100</p>
                 </div>
               </Link>
             </motion.div>
@@ -168,9 +168,9 @@ export function Promotions() {
                 <div className="absolute inset-0 border border-black/5" />
 
                 <div className="absolute inset-0 p-5 md:p-6 flex flex-col justify-end z-10 text-white">
-                  <span className="text-[9px] font-medium uppercase tracking-[0.3em] text-white/80 mb-2">Colecciones Efímeras</span>
-                  <h4 className="font-serif text-3xl font-light mb-2">Edición Limitada</h4>
-                  <p className="text-white/90 text-sm font-light">Curaduría de accesorios exclusivos</p>
+                  <span className="text-[9px] font-medium uppercase tracking-[0.3em] text-white mb-2">Colecciones Efímeras</span>
+                  <h4 className="font-serif text-3xl font-normal mb-2">Edición Limitada</h4>
+                  <p className="text-white text-sm font-normal">Curaduría de accesorios exclusivos</p>
                 </div>
               </Link>
             </motion.div>

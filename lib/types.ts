@@ -24,6 +24,8 @@ export interface Product {
   low_stock_threshold: number
   sku?: string
   featured: boolean
+  meta_title?: string
+  meta_description?: string
   created_at: string
   updated_at: string
   // Virtual field for average rating

@@ -111,14 +111,14 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
           <div className="absolute top-4 right-4 flex flex-col gap-3 z-30 translate-x-0 opacity-100 md:translate-x-12 md:opacity-0 md:group-hover:translate-x-0 md:group-hover:opacity-100 transition-all duration-500">
             <button
               onClick={handleWishlist}
-              className="w-11 h-11 md:w-10 md:h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center transition-colors shadow-sm md:hover:bg-black md:hover:text-white"
+              className="w-11 h-11 md:w-10 md:h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center transition-colors shadow-sm text-black md:hover:bg-black md:hover:text-white"
               aria-label="Añadir a favoritos"
             >
               <Heart className={cn("h-3.5 w-3.5 md:h-4 md:w-4", inWishlist && "fill-current text-red-500")} />
             </button>
             <button
               onClick={handleQuickView}
-              className="hidden md:flex w-11 h-11 md:w-10 md:h-10 bg-white/90 backdrop-blur-sm rounded-full items-center justify-center transition-colors shadow-sm md:hover:bg-black md:hover:text-white"
+              className="hidden md:flex w-11 h-11 md:w-10 md:h-10 bg-white/90 backdrop-blur-sm rounded-full items-center justify-center transition-colors shadow-sm text-black md:hover:bg-black md:hover:text-white"
               aria-label="Vista rápida"
             >
               <Eye className="h-3.5 w-3.5 md:h-4 md:w-4" />
@@ -136,13 +136,13 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
           {/* Add to Cart button on Image Hover */}
           {product.in_stock && (
             <div className="absolute bottom-0 w-full translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out z-30 hidden md:block">
-              <button
-                className="w-full bg-black/90 backdrop-blur-md text-white py-4 text-xs font-medium tracking-widest uppercase hover:bg-black transition-colors flex items-center justify-center gap-2"
-                onClick={handleAddToCart}
-                disabled={isAdding}
-              >
-                {isAdding ? "AÑADIDO" : "AÑADIR A LA BOLSA"}
-              </button>
+                <button
+                  className="w-full bg-black text-white border-t border-white/10 py-4 text-xs font-medium tracking-widest uppercase hover:bg-white hover:text-black transition-all duration-300 flex items-center justify-center gap-2"
+                  onClick={handleAddToCart}
+                  disabled={isAdding}
+                >
+                  {isAdding ? "AÑADIDO" : "AÑADIR A LA BOLSA"}
+                </button>
             </div>
           )}
         </div>
@@ -150,7 +150,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
         {/* Content */}
         <div className="text-center px-4 flex-1 flex flex-col">
           <Link href={`/producto/${product.slug}`} className="block flex-1">
-            <h3 className="font-serif text-base md:text-lg tracking-[0.05em] text-foreground mb-1.5 md:mb-2 group-hover:text-black/60 transition-colors">
+            <h3 className="font-serif text-base md:text-lg tracking-[0.05em] text-black mb-1.5 md:mb-2 transition-colors">
               {product.name}
             </h3>
             <div className="flex items-center justify-center gap-3">
@@ -158,7 +158,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
                 {formatPrice(product.price)}
               </span>
               {product.compare_at_price && product.compare_at_price > product.price && (
-                <span className="text-xs text-black/40 line-through">
+                <span className="text-xs text-black/60 line-through">
                   {formatPrice(product.compare_at_price)}
                 </span>
               )}
@@ -168,8 +168,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
           {/* Mobile Only: Always visible Add to Cart */}
           {product.in_stock && (
             <Button
-              variant="outline"
-              className="md:hidden w-full mt-4 rounded-none text-xs tracking-widest uppercase border-black/20 hover:bg-black hover:text-white transition-colors h-11"
+              className="md:hidden w-full mt-4 rounded-none text-xs tracking-widest uppercase bg-black text-white border border-black hover:bg-white hover:text-black transition-all duration-300 h-11"
               onClick={handleAddToCart}
               disabled={isAdding}
             >

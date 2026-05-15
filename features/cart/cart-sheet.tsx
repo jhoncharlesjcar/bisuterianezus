@@ -50,7 +50,7 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
                         {items.length > 0 && (
                             <button
                                 onClick={clearCart}
-                                className="text-xs font-medium tracking-widest uppercase text-black/40 hover:text-black transition-colors"
+                                className="text-xs font-medium tracking-widest uppercase text-black/60 hover:text-black transition-colors"
                             >
                                 Limpiar Bolsa
                             </button>
@@ -60,13 +60,13 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
 
                 {items.length === 0 ? (
                     <div className="flex-1 flex flex-col items-center justify-center text-center p-12">
-                        <ShoppingCart className="h-12 w-12 text-black/20 mb-6" strokeWidth={1} />
+                        <ShoppingCart className="h-12 w-12 text-black/40 mb-6" strokeWidth={1} />
                         <h3 className="text-xl font-serif font-light text-black mb-2">Tu bolsa está vacía</h3>
-                        <p className="text-sm text-black/50 mb-8 font-light tracking-wide">Descubre nuestras colecciones y encuentra tu próxima pieza favorita.</p>
+                        <p className="text-sm text-black/70 mb-8 font-light tracking-wide">Descubre nuestras colecciones y encuentra tu próxima pieza favorita.</p>
                         <Button
                             asChild
                             onClick={() => setIsOpen(false)}
-                            className="bg-black text-white hover:bg-black/90 rounded-none h-12 px-8 uppercase tracking-widest text-xs"
+                            className="bg-black text-white border border-black hover:bg-white hover:text-black transition-all duration-300 rounded-none h-12 px-8 uppercase tracking-widest text-xs font-medium"
                         >
                             <Link href="/tienda">Explorar Tienda</Link>
                         </Button>
@@ -97,11 +97,11 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
                                                 <div className="flex justify-between items-start">
                                                     <div>
                                                         <h4 className="font-serif text-lg leading-tight text-black mb-1 pr-4">{item.product.name}</h4>
-                                                        <p className="text-sm font-medium text-black/60">{formatPrice(item.product.price)}</p>
+                                                        <p className="text-sm font-medium text-black/80">{formatPrice(item.product.price)}</p>
                                                     </div>
                                                     <button
                                                         onClick={() => removeFromCart(item.product.id)}
-                                                        className="text-black/30 hover:text-black transition-colors p-1"
+                                                        className="text-black/50 hover:text-black transition-colors p-1"
                                                     >
                                                         <X className="h-4 w-4" strokeWidth={1} />
                                                     </button>
@@ -109,14 +109,14 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
                                                 <div className="flex items-center gap-4 mt-4">
                                                     <div className="flex items-center border border-black/10">
                                                         <button
-                                                            className="w-8 h-8 flex items-center justify-center text-black/60 hover:text-black hover:bg-black/5 transition-colors"
+                                                            className="w-8 h-8 flex items-center justify-center text-black hover:bg-black/5 transition-colors"
                                                             onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
                                                         >
                                                             <Minus className="h-3 w-3" strokeWidth={1} />
                                                         </button>
                                                         <span className="text-xs font-medium w-8 text-center text-black">{item.quantity}</span>
                                                         <button
-                                                            className="w-8 h-8 flex items-center justify-center text-black/60 hover:text-black hover:bg-black/5 transition-colors"
+                                                            className="w-8 h-8 flex items-center justify-center text-black hover:bg-black/5 transition-colors"
                                                             onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
                                                         >
                                                             <Plus className="h-3 w-3" strokeWidth={1} />
@@ -132,14 +132,14 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
 
                         <div className="p-6 bg-[#FAFAFA] border-t border-black/5 space-y-6">
                             <div className="flex justify-between items-end">
-                                <span className="text-sm font-medium tracking-widest text-black/60 uppercase">Subtotal</span>
+                                <span className="text-sm font-medium tracking-widest text-black/80 uppercase">Subtotal</span>
                                 <span className="text-2xl font-serif text-black">{formatPrice(total)}</span>
                             </div>
 
                             {total < 100 ? (
                                 <div className="space-y-2">
                                     <div className="flex justify-between items-center text-[10px] uppercase tracking-widest">
-                                        <span className="text-black/40 font-medium">Envío gratis desde S/100</span>
+                                        <span className="text-black/60 font-medium">Envío gratis desde S/100</span>
                                         <span className="font-medium text-black">{Math.round((total / 100) * 100)}%</span>
                                     </div>
                                     <div className="w-full h-1.5 bg-black/5 overflow-hidden">
@@ -150,7 +150,7 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
                                             transition={{ duration: 0.8, ease: "easeOut" }}
                                         />
                                     </div>
-                                    <p className="text-xs text-black/50 text-center font-light">
+                                    <p className="text-xs text-black/70 text-center font-light">
                                         ¡Agrega {formatPrice(100 - total)} más para <span className="font-medium text-black">envío gratis</span>!
                                     </p>
                                 </div>
@@ -163,15 +163,15 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
 
                             <div className="space-y-3">
                                 <Button
-                                    className="w-full bg-black hover:bg-black/90 text-white rounded-none h-14 group"
+                                    className="w-full bg-black text-white border border-black hover:bg-white hover:text-black transition-all duration-300 rounded-none h-14 group"
                                     onClick={handleWhatsAppCheckout}
                                 >
                                     <SiWhatsapp className="mr-3 h-4 w-4" />
                                     <span className="uppercase tracking-widest text-xs font-medium">Comprar por WhatsApp</span>
-                                    <ChevronRight className="ml-3 h-4 w-4 transition-transform group-hover:translate-x-1" strokeWidth={1} />
+                                    <ChevronRight className="ml-3 h-4 w-4 transition-transform group-hover:translate-x-1" strokeWidth={1.5} />
                                 </Button>
                             </div>
-                            <p className="text-[10px] text-center text-black/40 uppercase tracking-widest">
+                            <p className="text-[10px] text-center text-black/60 uppercase tracking-widest">
                                 Compra directa y personalizada
                             </p>
                         </div>

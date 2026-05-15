@@ -29,15 +29,15 @@ export function About() {
           >
             <div className="space-y-6">
               <div className="flex items-center gap-4">
-                <span className="text-xs font-medium tracking-[0.2em] uppercase text-black/60">Nuestra Historia</span>
+                <span className="text-xs font-medium tracking-[0.2em] uppercase text-black/80">Nuestra Historia</span>
                 <AnimatedLine className="w-16 text-black/20" direction="right" />
               </div>
               <RevealWrapper>
-                <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl font-light text-black leading-[1.1] tracking-tight">
-                  Elegancia redefinida para la <span className="italic text-black/70">mujer moderna</span>
+                <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl font-normal text-black leading-[1.1] tracking-tight">
+                  Elegancia redefinida para la <span className="italic text-black/90">mujer moderna</span>
                 </h2>
               </RevealWrapper>
-              <p className="text-base md:text-lg text-black/60 font-light leading-relaxed max-w-xl">
+              <p className="text-base md:text-lg text-black/80 font-normal leading-relaxed max-w-xl">
                 En Nezus Bisutería, no solo curamos accesorios; celebramos la individualidad y la sofisticación. Desde nuestro showroom, seleccionamos meticulosamente piezas que combinan el diseño contemporáneo con un aura de lujo atemporal, creando colecciones diseñadas para elevar el estilo diario.
               </p>
             </div>
@@ -50,7 +50,7 @@ export function About() {
                       <value.icon className="w-4 h-4 text-black/80" strokeWidth={1.5} />
                       <h4 className="font-serif text-lg text-black">{value.title}</h4>
                     </div>
-                    <p className="text-sm font-light text-black/60 leading-relaxed pr-4">
+                    <p className="text-sm font-normal text-black/80 leading-relaxed pr-4">
                       {value.desc}
                     </p>
                   </div>
@@ -71,7 +71,7 @@ export function About() {
                       />
                     </div>
                     <div>
-                      <h3 className="text-xs uppercase tracking-[0.2em] font-medium text-black/60 mb-3">Nuestra Misión</h3>
+                      <h3 className="text-xs uppercase tracking-[0.2em] font-medium text-black/80 mb-3">Nuestra Misión</h3>
                       <p className="font-serif text-lg leading-relaxed text-black/90 italic">
                         "Destacar la belleza intrínseca de cada mujer a través de accesorios cuidadosamente seleccionados que irradian distinción y estilo."
                       </p>
@@ -115,7 +115,7 @@ export function About() {
                 </div>
                 <p className="font-serif text-base md:text-lg text-black leading-snug">"Curaduría de accesorios que elevan cualquier look."</p>
                 <div className="pt-2 border-t border-black/10">
-                  <p className="text-[9px] uppercase tracking-widest font-medium text-black/50">El encanto del detalle</p>
+                  <p className="text-[9px] uppercase tracking-widest font-medium text-black/70">El encanto del detalle</p>
                 </div>
               </div>
             </motion.div>

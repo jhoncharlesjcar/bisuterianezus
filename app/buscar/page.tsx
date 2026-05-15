@@ -3,7 +3,6 @@
 import { useEffect, useState, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { Header } from "@/components/layout/header"
-import { Footer } from "@/components/layout/footer"
 import { SearchBar } from "@/features/products/search-bar"
 import { SearchFilters } from "@/features/products/search-filters"
 import ProductCard from "@/features/products/product-card"
@@ -37,7 +36,7 @@ function SearchResultsContent() {
             <main className="container mx-auto px-4 py-8">
                 {/* Search Header */}
                 <div className="mb-8">
-                    <h1 className="mb-4 text-3xl font-bold">Resultados de Búsqueda</h1>
+                    <h1 className="mb-4 text-3xl font-serif font-light">Resultados de Búsqueda</h1>
                     <SearchBar />
                     {query && (
                         <p className="mt-4 text-muted-foreground">
@@ -78,14 +77,14 @@ function SearchResultsContent() {
                             </div>
                         ) : query ? (
                             <div className="flex min-h-[400px] flex-col items-center justify-center text-center">
-                                <h3 className="text-2xl font-semibold">No se encontraron resultados</h3>
+                                <h3 className="text-2xl font-serif font-light">No se encontraron resultados</h3>
                                 <p className="mt-2 text-muted-foreground">
                                     Intenta ajustar tus filtros o buscar con otros términos
                                 </p>
                             </div>
                         ) : (
                             <div className="flex min-h-[400px] flex-col items-center justify-center text-center">
-                                <h3 className="text-2xl font-semibold">Comienza tu búsqueda</h3>
+                                <h3 className="text-2xl font-serif font-light">Comienza tu búsqueda</h3>
                                 <p className="mt-2 text-muted-foreground">
                                     Usa la barra de búsqueda para encontrar productos
                                 </p>
@@ -95,7 +94,6 @@ function SearchResultsContent() {
                 </div>
             </main>
 
-            <Footer />
         </div>
     )
 }

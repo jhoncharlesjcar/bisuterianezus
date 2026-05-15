@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { isUserAdmin, getCurrentUser } from "@/lib/admin-utils"
+import { createClient as createSupabaseClient } from "@supabase/supabase-js"
 
 // GET - Listar todos los pedidos
 export async function GET(request: Request) {
@@ -64,13 +65,15 @@ export async function GET(request: Request) {
 // PUT - Actualizar estado del pedido
 export async function PUT(request: Request) {
     try {
+        // 1. Cliente estándar para verificar sesión
         const supabase = await createClient()
-
         const user = await getCurrentUser(supabase)
+        
         if (!user) {
             return NextResponse.json({ error: "No autorizado" }, { status: 401 })
         }
 
+        // 2. Verificar si es admin
         const isAdmin = await isUserAdmin(supabase)
         if (!isAdmin) {
             return NextResponse.json({ error: "Acceso denegado" }, { status: 403 })
@@ -83,15 +86,32 @@ export async function PUT(request: Request) {
             return NextResponse.json({ error: "ID requerido" }, { status: 400 })
         }
 
-        const updateData: Record<string, unknown> = {
-            updated_at: new Date().toISOString()
+        // 3. Validar variables de entorno críticas
+        const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+        const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+
+        if (!supabaseUrl || !serviceRoleKey) {
+            console.error("Missing critical Supabase environment variables")
+            return NextResponse.json({ 
+                error: "Error de configuración del servidor", 
+                details: "Faltan las credenciales administrativas de Supabase." 
+            }, { status: 500 })
         }
 
+        // 4. Cliente administrativo (Bypass RLS)
+        const adminClient = createSupabaseClient(supabaseUrl, serviceRoleKey, {
+            auth: {
+                autoRefreshToken: false,
+                persistSession: false
+            }
+        })
+
+        const updateData: any = {}
         if (status) updateData.status = status
         if (tracking_number !== undefined) updateData.tracking_number = tracking_number
         if (notes !== undefined) updateData.notes = notes
 
-        const { data: order, error } = await supabase
+        const { data: order, error } = await adminClient
             .from("orders")
             .update(updateData)
             .eq("id", id)
@@ -99,41 +119,30 @@ export async function PUT(request: Request) {
             .single()
 
         if (error) {
-            return NextResponse.json({ error: error.message }, { status: 500 })
-        }
-
-        if (status) {
-            const statusMessages: Record<string, { title: string; description: string }> = {
-                pending: { title: "Pedido Pendiente", description: "El pedido está pendiente de confirmación" },
-                processing: { title: "En Proceso", description: "El pedido está siendo procesado" },
-                shipped: { title: "Enviado", description: "El pedido ha sido enviado" },
-                delivered: { title: "Entregado", description: "El pedido ha sido entregado" },
-                cancelled: { title: "Cancelado", description: "El pedido ha sido cancelado" },
-            }
-
-            const statusInfo = statusMessages[status] || { title: status, description: "" }
-
-            await supabase.from("order_tracking").insert({
-                order_id: id,
-                status,
-                title: statusInfo.title,
-                description: statusInfo.description,
-            })
+            console.error("Admin Update Error:", error)
+            return NextResponse.json({ 
+                error: error.message || "Error en la base de datos",
+                details: error.details,
+                hint: error.hint
+            }, { status: 500 })
         }
 
         return NextResponse.json({ order })
-    } catch (error) {
-        console.error("Error updating order:", error)
-        return NextResponse.json({ error: "Error interno" }, { status: 500 })
+    } catch (error: any) {
+        console.error("Critical API Error:", error)
+        return NextResponse.json({ 
+            error: "Excepción crítica en el servidor", 
+            details: error.message || "No se pudo procesar la solicitud"
+        }, { status: 500 })
     }
 }
 
-// DELETE - Eliminar pedido (solo si está cancelado)
+// DELETE - Eliminar pedido
 export async function DELETE(request: Request) {
     try {
         const supabase = await createClient()
-
         const user = await getCurrentUser(supabase)
+        
         if (!user) {
             return NextResponse.json({ error: "No autorizado" }, { status: 401 })
         }
@@ -150,22 +159,16 @@ export async function DELETE(request: Request) {
             return NextResponse.json({ error: "ID requerido" }, { status: 400 })
         }
 
-        const { data: order } = await supabase
-            .from("orders")
-            .select("status")
-            .eq("id", id)
-            .single()
+        const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+        const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
-        if (order?.status !== "cancelled") {
-            return NextResponse.json({
-                error: "Solo se pueden eliminar pedidos cancelados"
-            }, { status: 400 })
+        if (!supabaseUrl || !serviceRoleKey) {
+            return NextResponse.json({ error: "Configuración incompleta" }, { status: 500 })
         }
 
-        await supabase.from("order_items").delete().eq("order_id", id)
-        await supabase.from("order_tracking").delete().eq("order_id", id)
+        const adminClient = createSupabaseClient(supabaseUrl, serviceRoleKey)
 
-        const { error } = await supabase
+        const { error } = await adminClient
             .from("orders")
             .delete()
             .eq("id", id)

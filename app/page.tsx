@@ -7,7 +7,6 @@ import { Lookbook } from "@/features/brand/lookbook"
 import { Promotions } from "@/features/brand/promotions"
 import { Testimonials } from "@/features/brand/testimonials"
 import { Contact } from "@/features/brand/contact"
-import { Footer } from "@/components/layout/footer"
 import { CookieBanner } from "@/components/layout/cookie-banner"
 
 export const revalidate = 3600 // 1 hour
@@ -24,7 +23,6 @@ export default function Home() {
       <Promotions />
       <Testimonials />
       <Contact />
-      <Footer />
       <CookieBanner />
     </main>
   )

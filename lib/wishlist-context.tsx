@@ -36,24 +36,35 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
 
     setLoading(true)
     try {
-      const { data, error } = await supabase
+      const { data: entries, error: entriesError } = await supabase
         .from("wishlists")
-        .select(`
-          *,
-          product:products(*)
-        `)
+        .select("*")
         .eq("user_id", user.id)
 
-      if (error && error.code !== 'PGRST116' && error.code !== '42P01') {
-        // Silently ignore 'not found' / 'table does not exist' to avoid console flood
-        // PGRST116 = JSON object requested, multiple (or no) rows returned
-        // 42P01 = undefined_table
-        console.warn("Notice loading wishlist:", error.message)
+      if (entriesError) throw entriesError
+
+      if (!entries || entries.length === 0) {
+        setItems([])
+        return
       }
 
-      setItems(data || [])
+      const productIds = entries.map(e => e.product_id)
+      const { data: productsData, error: productsError } = await supabase
+        .from("products")
+        .select("*")
+        .in("id", productIds)
+
+      if (productsError) throw productsError
+
+      const combinedItems: WishlistItem[] = entries.map(entry => ({
+        ...entry,
+        product: productsData.find(p => p.id === entry.product_id) || null
+      })).filter(item => item.product !== null) as WishlistItem[]
+
+      setItems(combinedItems)
     } catch (err) {
-      // Safe catch
+      console.warn("Notice loading wishlist:", err)
+      setItems([])
     } finally {
       setLoading(false)
     }
@@ -68,14 +79,15 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
         user_id: user.id,
         product_id: product.id,
       })
-      .select(`
-        *,
-        product:products(*)
-      `)
+      .select("*")
       .single()
 
     if (!error && data) {
-      setItems(prev => [...prev, data])
+      const newItem: WishlistItem = {
+        ...data,
+        product: product
+      }
+      setItems(prev => [...prev, newItem])
     }
   }
 

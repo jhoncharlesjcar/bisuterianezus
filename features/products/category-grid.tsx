@@ -28,7 +28,7 @@ export async function CategoryGrid() {
     const { data, error } = await supabase
       .from("categories")
       .select("*")
-      .in("slug", ["aretes", "collares", "pulseras"])
+      .eq("is_featured", true)
       .order("name")
       .limit(3)
 

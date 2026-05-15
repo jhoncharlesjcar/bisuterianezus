@@ -113,7 +113,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
         <div className="container mx-auto px-4 py-8 lg:py-16 max-w-7xl">
 
           {/* Breadcrumb pseudo-element */}
-          <nav className="mb-8 text-[10px] tracking-widest uppercase text-black/40 flex items-center gap-2">
+          <nav className="mb-8 text-[10px] tracking-widest uppercase text-black/60 flex items-center gap-2">
             <a href="/" className="hover:text-black transition-colors">Inicio</a>
             <span>/</span>
             <a href="/tienda" className="hover:text-black transition-colors">Tienda</a>
@@ -195,7 +195,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
                   {formatPrice(product.price)}
                 </span>
                 {product.compare_at_price && product.compare_at_price > product.price && (
-                  <span className="text-sm text-black/40 line-through mb-1">
+                  <span className="text-sm text-black/60 line-through mb-1">
                     {formatPrice(product.compare_at_price)}
                   </span>
                 )}
@@ -204,7 +204,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
               <div className="w-full h-px bg-black/5 mb-8" />
 
               {product.description && (
-                <p className="text-black/60 mb-8 leading-relaxed text-sm font-light">
+                <p className="text-black/70 mb-8 leading-relaxed text-sm font-light">
                   {product.description}
                 </p>
               )}
@@ -215,7 +215,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
                   <AlertTriangle className="w-4 h-4 text-[#8E8B82] mt-0.5" strokeWidth={1.5} />
                   <div>
                     <p className="text-xs uppercase tracking-widest text-black font-medium mb-1">Disponibilidad Limitada</p>
-                    <p className="text-xs text-black/60 font-light">Privilegio exclusivo: {product.stock_quantity} unidad(es) restante(s) en nuestro atelier.</p>
+                    <p className="text-xs text-black/70 font-light">Privilegio exclusivo: {product.stock_quantity} unidad(es) restante(s) en nuestro atelier.</p>
                   </div>
                 </div>
               ) : !product.in_stock && (
@@ -252,7 +252,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
 
                   <div ref={ctaRef} className="flex-1 flex flex-col gap-2">
                     <Button
-                      className="w-full h-14 bg-white text-black border border-black hover:bg-black/5 rounded-none uppercase tracking-widest text-xs font-medium transition-all group"
+                      className="w-full h-14 bg-black text-white border border-black hover:bg-white hover:text-black rounded-none uppercase tracking-widest text-xs font-medium transition-all duration-300 group"
                       disabled={!product.in_stock || isAdding}
                       onClick={handleAddToCart}
                     >
@@ -289,11 +289,11 @@ export function ProductDetails({ product }: ProductDetailsProps) {
                   {/* Wishlist */}
                   <Button
                     variant="outline"
-                    className="h-14 w-14 rounded-none border-black/20 hover:border-black bg-white transition-colors flex-shrink-0"
+                    className="h-14 w-14 rounded-none border border-black bg-black text-white hover:bg-white hover:text-black transition-all duration-300 flex-shrink-0"
                     onClick={handleWishlist}
                     aria-label={inWishlist ? "Quitar de favoritos" : "Añadir a favoritos"}
                   >
-                    <Heart className={cn("h-4 w-4 transition-all duration-300", inWishlist ? "fill-black text-black scale-110" : "text-black")} strokeWidth={1} />
+                    <Heart className={cn("h-4 w-4 transition-all duration-300", inWishlist ? "fill-current text-red-500 border-red-500 scale-110" : "text-white group-hover:text-black")} strokeWidth={1} />
                   </Button>
                 </div>
 
@@ -307,21 +307,21 @@ export function ProductDetails({ product }: ProductDetailsProps) {
                     <Truck className="w-4 h-4 text-black/40 flex-shrink-0 mt-0.5" strokeWidth={1} />
                     <div>
                       <h4 className="text-[10px] uppercase tracking-widest font-medium mb-0.5">Envíos</h4>
-                      <p className="text-[11px] font-light text-black/60 leading-relaxed">Envíos seguros a nivel nacional en Perú. Envío gratuito en compras superiores a S/ 100.</p>
+                      <p className="text-[11px] font-light text-black/70 leading-relaxed">Envíos seguros a nivel nacional en Perú. Envío gratuito en compras superiores a S/ 100.</p>
                     </div>
                   </li>
                   <li className="flex gap-3">
                     <RotateCcw className="w-4 h-4 text-black/40 flex-shrink-0 mt-0.5" strokeWidth={1} />
                     <div>
                       <h4 className="text-[10px] uppercase tracking-widest font-medium mb-0.5">Devoluciones</h4>
-                      <p className="text-[11px] font-light text-black/60 leading-relaxed">Cambios gratuitos dentro de los 7 días si el producto presenta fallos artesanales.</p>
+                      <p className="text-[11px] font-light text-black/70 leading-relaxed">Cambios gratuitos dentro de los 7 días si el producto presenta fallos artesanales.</p>
                     </div>
                   </li>
                   <li className="flex gap-3">
                     <Lock className="w-4 h-4 text-black/40 flex-shrink-0 mt-0.5" strokeWidth={1} />
                     <div>
                       <h4 className="text-[10px] uppercase tracking-widest font-medium mb-0.5">Pago Seguro</h4>
-                      <p className="text-[11px] font-light text-black/60 leading-relaxed">Transacciones e información encriptadas para tu seguridad.</p>
+                      <p className="text-[11px] font-light text-black/70 leading-relaxed">Transacciones e información encriptadas para tu seguridad.</p>
                     </div>
                   </li>
                 </ul>
@@ -342,7 +342,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
               <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
                 <div>
                   <h3 className="text-3xl md:text-4xl font-serif font-light mb-2">Para Combinar</h3>
-                  <p className="text-sm text-black/50 font-light">Piezas seleccionadas para complementar tu estilo.</p>
+                  <p className="text-sm text-black/70 font-light">Piezas seleccionadas para complementar tu estilo.</p>
                 </div>
               </div>
 
@@ -372,7 +372,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
                 <p className="text-xs text-black/60 tracking-widest">{formatPrice(product.price)}</p>
               </div>
               <Button
-                className="h-12 px-8 bg-black hover:bg-black/90 text-white rounded-none uppercase tracking-widest text-[10px] font-medium transition-all"
+                className="h-12 px-8 bg-black text-white border border-black hover:bg-white hover:text-black rounded-none uppercase tracking-widest text-[10px] font-medium transition-all duration-300"
                 onClick={handleAddToCart}
                 disabled={isAdding}
               >

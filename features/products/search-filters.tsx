@@ -160,7 +160,7 @@ export function SearchFilters() {
                 </div>
 
                 {/* Apply Button */}
-                <Button onClick={search} className="w-full">
+                <Button onClick={search} className="w-full bg-black text-white border border-black hover:bg-white hover:text-black rounded-none transition-all duration-300">
                     Aplicar Filtros
                 </Button>
             </CardContent>

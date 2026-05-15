@@ -13,13 +13,15 @@ export async function GET() {
         // Check admin_roles table
         const { data: adminRole } = await supabase
             .from("admin_roles")
-            .select("role")
+            .select("role, permissions")
             .eq("user_id", user.id)
             .single()
 
         if (adminRole) {
-            // S7: Only return boolean, resolve permissions server-side
-            return NextResponse.json({ isAdmin: true })
+            return NextResponse.json({ 
+                isAdmin: true, 
+                role: adminRole 
+            })
         }
 
         // Fallback: check profiles.role
@@ -30,12 +32,15 @@ export async function GET() {
             .single()
 
         if (profile?.role === "admin") {
-            return NextResponse.json({ isAdmin: true })
+            return NextResponse.json({ 
+                isAdmin: true, 
+                role: { role: "admin", permissions: [] } 
+            })
         }
 
-        return NextResponse.json({ isAdmin: false })
+        return NextResponse.json({ isAdmin: false, role: null })
     } catch (error) {
         console.error("Admin check error:", error)
-        return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+        return NextResponse.json({ error: "Internal server error", isAdmin: false, role: null }, { status: 500 })
     }
 }

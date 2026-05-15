@@ -1,5 +1,4 @@
 import { Header } from "@/components/layout/header"
-import { Footer } from "@/components/layout/footer"
 
 export default function PoliticaPrivacidad() {
     return (
@@ -59,7 +58,6 @@ export default function PoliticaPrivacidad() {
                     </div>
                 </div>
             </div>
-            <Footer />
         </main>
     )
 }

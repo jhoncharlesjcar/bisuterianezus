@@ -152,8 +152,7 @@ function CollectionItem({ collection, index }: { collection: any, index: number 
                     <MagneticButton>
                         <Link href={collection.link}>
                             <Button
-                                variant="outline"
-                                className="h-14 px-10 rounded-none border-[#D4AF37]/30 text-black hover:bg-black hover:text-white hover:border-black transition-all duration-700 uppercase tracking-widest text-xs font-medium"
+                                className="h-14 px-10 rounded-none bg-white text-black border border-black hover:bg-black hover:text-white transition-all duration-300 uppercase tracking-[0.2em] text-xs font-medium"
                             >
                                 Explorar Colección
                             </Button>

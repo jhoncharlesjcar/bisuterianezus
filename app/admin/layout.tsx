@@ -1,16 +1,32 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useRouter } from "next/navigation"
+import { useRouter, usePathname } from "next/navigation"
 import Link from "next/link"
-import { LayoutDashboard, Package, ShoppingCart, Tag, Star, Users, Menu } from "lucide-react"
+import { 
+    LayoutDashboard, 
+    Package, 
+    ShoppingCart, 
+    Tag, 
+    Star, 
+    Users, 
+    Menu,
+    LogOut,
+    ExternalLink,
+    Settings,
+    Bell
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useAdmin } from "@/lib/admin-context"
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
+import { useAuth } from "@/lib/auth-context"
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
+import { cn } from "@/lib/utils"
+import "@/styles/admin.css"
 
 const navigation = [
     { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
+    { name: "Home Builder", href: "/admin/home", icon: Settings },
     { name: "Productos", href: "/admin/productos", icon: Package },
     { name: "Pedidos", href: "/admin/pedidos", icon: ShoppingCart },
     { name: "Cupones", href: "/admin/cupones", icon: Tag },
@@ -20,7 +36,9 @@ const navigation = [
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
     const router = useRouter()
+    const pathname = usePathname()
     const { isAdmin, loading } = useAdmin()
+    const { signOut, profile } = useAuth()
     const [mounted, setMounted] = useState(false)
 
     useEffect(() => {
@@ -29,24 +47,34 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
     if (!mounted || loading) {
         return (
-            <div className="flex h-screen items-center justify-center">
-                <Skeleton className="h-8 w-8" />
+            <div className="flex h-screen items-center justify-center bg-white">
+                <div className="flex flex-col items-center gap-4">
+                    <div className="h-12 w-12 rounded-full border-2 border-black/10 border-t-black animate-spin" />
+                    <p className="text-black text-[10px] uppercase tracking-[0.2em] font-medium">Cargando Panel...</p>
+                </div>
             </div>
         )
     }
 
     if (!isAdmin) {
         return (
-            <div className="flex h-screen items-center justify-center bg-muted/20">
-                <div className="text-center space-y-4 p-8">
-                    <h1 className="text-2xl font-bold text-destructive">Acceso Denegado</h1>
-                    <p className="text-muted-foreground">No tienes permisos de administrador.</p>
-                    <div className="flex gap-4 justify-center">
-                        <Link href="/login">
-                            <Button>Iniciar Sesión</Button>
+            <div className="flex h-screen items-center justify-center bg-[#FAFAFA] admin-panel">
+                <div className="text-center space-y-6 p-12 bg-white border border-black/5 rounded-none max-w-md w-full shadow-sm">
+                    <div className="h-20 w-20 bg-red-50 rounded-none flex items-center justify-center mx-auto border border-red-100">
+                        <LayoutDashboard className="h-10 w-10 text-red-600" strokeWidth={1.5} />
+                    </div>
+                    <div className="space-y-2">
+                        <h1 className="text-2xl font-serif font-light text-black uppercase tracking-wider">Acceso Denegado</h1>
+                        <p className="text-black/60 font-normal text-sm leading-relaxed">No tienes los permisos necesarios para acceder a esta área de administración.</p>
+                    </div>
+                    <div className="flex flex-col gap-3 pt-4">
+                        <Link href="/login" className="w-full">
+                            <Button className="admin-btn-primary w-full">Iniciar Sesión</Button>
                         </Link>
-                        <Link href="/">
-                            <Button variant="outline">Ir al Inicio</Button>
+                        <Link href="/" className="w-full">
+                            <Button variant="ghost" className="text-black/40 hover:text-black w-full uppercase text-[10px] tracking-widest font-semibold transition-colors">
+                                Volver a la Tienda
+                            </Button>
                         </Link>
                     </div>
                 </div>
@@ -54,81 +82,155 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         )
     }
 
+    const handleLogout = async () => {
+        await signOut()
+        router.push("/")
+    }
+
     return (
-        <div className="flex h-screen bg-muted/20">
+        <div className="flex h-screen bg-[#FAFAFA] text-black admin-panel overflow-hidden font-sans">
             {/* Desktop Sidebar */}
-            <aside className="hidden w-64 border-r bg-card md:block">
-                <div className="flex h-full flex-col">
-                    <div className="border-b p-6">
-                        <Link href="/admin">
-                            <h1 className="text-2xl font-bold text-accent">Nezus Admin</h1>
+            <aside className="hidden w-72 border-r border-black/5 bg-white md:flex flex-col z-40 shadow-sm">
+                <div className="p-10">
+                    <Link href="/admin" className="flex flex-col gap-1 group">
+                        <span className="font-serif text-3xl tracking-tight text-black transition-opacity group-hover:opacity-60">NEZUS</span>
+                        <span className="text-[8px] tracking-[0.4em] text-black/40 uppercase font-bold">Admin Dashboard</span>
+                    </Link>
+                </div>
+
+                <div className="flex-1 px-4 space-y-10 overflow-y-auto">
+                    <div className="space-y-1">
+                        <p className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-black/30 mb-6">Menú Principal</p>
+                        {navigation.map((item) => {
+                            const isActive = pathname === item.href
+                            return (
+                                <Link
+                                    key={item.name}
+                                    href={item.href}
+                                    className={cn(
+                                        "admin-nav-link",
+                                        isActive && "active"
+                                    )}
+                                >
+                                    <item.icon className="h-4 w-4" />
+                                    {item.name}
+                                </Link>
+                            )
+                        })}
+                    </div>                    <div className="space-y-1 pt-8 border-t border-black/5">
+                        <p className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-black/30 mb-6">Soporte y Ajustes</p>
+                        <Link href="/admin/config" className="admin-nav-link">
+                            <Settings className="h-4 w-4" />
+                            Configuración
+                        </Link>
+                        <Link href="/" target="_blank" className="admin-nav-link text-black hover:underline">
+                            <ExternalLink className="h-4 w-4" />
+                            Ver Tienda
                         </Link>
                     </div>
-                    <nav className="flex-1 space-y-1 p-4">
-                        {navigation.map((item) => (
-                            <Link
-                                key={item.name}
-                                href={item.href}
-                                className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent/10 transition-colors"
-                            >
-                                <item.icon className="h-5 w-5" />
-                                {item.name}
-                            </Link>
-                        ))}
-                    </nav>
-                    <div className="border-t p-4">
-                        <Link href="/">
-                            <Button variant="outline" className="w-full">
-                                Ver Tienda
-                            </Button>
-                        </Link>
+                </div>
+
+                <div className="p-8 border-t border-black/5 bg-[#FAFAFA]">
+                    <div className="flex items-center gap-3 px-2 mb-8">
+                        <div className="h-10 w-10 bg-black text-white flex items-center justify-center font-bold text-xs">
+                            {profile?.full_name?.charAt(0) || "A"}
+                        </div>
+                        <div className="flex flex-col min-w-0">
+                            <p className="text-xs font-bold truncate tracking-tight">{profile?.full_name || "Admin"}</p>
+                            <p className="text-[9px] text-black/40 uppercase tracking-[0.2em] font-bold">Super Admin</p>
+                        </div>
                     </div>
+                    <button 
+                        onClick={handleLogout}
+                        className="flex items-center gap-3 w-full px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-black/60 hover:text-red-600 transition-all hover:bg-red-50/50 group"
+                    >
+                        <LogOut className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
+                        Cerrar Sesión
+                    </button>
                 </div>
             </aside>
 
-            {/* Mobile Header */}
-            <div className="md:hidden fixed top-0 left-0 right-0 z-50 border-b bg-card p-4">
-                <div className="flex items-center justify-between">
-                    <Link href="/admin">
-                        <h1 className="text-xl font-bold text-accent">Nezus Admin</h1>
-                    </Link>
-                    <Sheet>
-                        <SheetTrigger asChild>
-                            <Button variant="ghost" size="icon">
-                                <Menu className="h-6 w-6" />
-                            </Button>
-                        </SheetTrigger>
-                        <SheetContent side="left" className="w-64">
-                            <nav className="space-y-1">
-                                {navigation.map((item) => (
-                                    <Link
-                                        key={item.name}
-                                        href={item.href}
-                                        className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent/10"
-                                    >
-                                        <item.icon className="h-5 w-5" />
-                                        {item.name}
-                                    </Link>
-                                ))}
-                            </nav>
-                            <div className="mt-4">
-                                <Link href="/">
-                                    <Button variant="outline" className="w-full">
-                                        Ver Tienda
-                                    </Button>
-                                </Link>
+            {/* Mobile Nav Header */}
+            <div className="md:hidden fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-xl border-b border-black/5 p-4 flex items-center justify-between">
+                <Link href="/admin" className="flex flex-col">
+                    <span className="font-serif text-xl tracking-tight">NEZUS</span>
+                    <span className="text-[6px] tracking-[0.4em] text-black/40 uppercase font-bold">Admin</span>
+                </Link>
+                <Sheet>
+                    <SheetTrigger asChild>
+                        <Button variant="ghost" size="icon" className="text-black hover:bg-black/5">
+                            <Menu className="h-6 w-6" strokeWidth={1.5} />
+                        </Button>
+                    </SheetTrigger>
+                    <SheetContent side="left" className="w-72 bg-white border-r border-black/5 p-0">
+                        <SheetTitle className="sr-only">Navegación Admin</SheetTitle>
+                        <div className="flex flex-col h-full">
+                            <div className="p-8 border-b border-black/5">
+                                <span className="font-serif text-2xl">NEZUS</span>
                             </div>
-                        </SheetContent>
-                    </Sheet>
-                </div>
+                            <nav className="flex-1 p-4 space-y-2 mt-4">
+                                {navigation.map((item) => {
+                                    const isActive = pathname === item.href
+                                    return (
+                                        <Link
+                                            key={item.name}
+                                            href={item.href}
+                                            className={cn(
+                                                "admin-nav-link text-lg py-4",
+                                                isActive && "active"
+                                            )}
+                                        >
+                                            <item.icon className="h-5 w-5" />
+                                            {item.name}
+                                        </Link>
+                                    )
+                                })}
+                            </nav>
+                            <div className="p-8 border-t border-black/5">
+                                <Button className="admin-btn-primary w-full mb-4" onClick={() => router.push("/")}>
+                                    <ExternalLink className="mr-2 h-4 w-4" /> Ver Tienda
+                                </Button>
+                                <Button variant="ghost" className="w-full text-red-600 hover:bg-red-50 uppercase tracking-widest text-[10px] font-bold transition-all" onClick={handleLogout}>
+                                    Cerrar Sesión
+                                </Button>
+                            </div>
+                        </div>
+                    </SheetContent>
+                </Sheet>
             </div>
 
-            {/* Main Content */}
-            <main className="flex-1 overflow-y-auto md:mt-0 mt-16">
-                <div className="container mx-auto p-8">
+            {/* Main Content Area */}
+            <main className="flex-1 overflow-y-auto md:mt-0 mt-16 relative bg-[#FAFAFA]">
+                <div className="container mx-auto p-6 lg:p-12 max-w-7xl relative">
+                    {/* Header Bar */}
+                    <div className="flex items-center justify-between mb-12 hidden md:flex">
+                        <div className="flex items-center gap-4">
+                            <div className="h-10 w-10 bg-black flex items-center justify-center">
+                                <LayoutDashboard className="h-5 w-5 text-white" />
+                            </div>
+                            <h2 className="text-[10px] font-bold uppercase tracking-[0.3em] text-black/30">
+                                Panel / <span className="text-black">{navigation.find(n => n.href === pathname)?.name || "Dashboard"}</span>
+                            </h2>
+                        </div>
+                        <div className="flex items-center gap-6">
+                            <button className="relative text-black/40 hover:text-black transition-colors">
+                                <Bell className="h-5 w-5" strokeWidth={1.5} />
+                                <span className="absolute -top-1 -right-1 h-2 w-2 bg-black rounded-full border-2 border-white" />
+                            </button>
+                            <div className="h-6 w-[1px] bg-black/10" />
+                            <div className="flex items-center gap-3">
+                                <div className="text-right hidden lg:block">
+                                    <p className="text-[11px] font-bold uppercase tracking-widest">{profile?.full_name || "Administrador"}</p>
+                                    <p className="text-[9px] text-black/40 uppercase tracking-[0.2em] font-bold">Online</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     {children}
                 </div>
             </main>
         </div>
     )
 }
+
