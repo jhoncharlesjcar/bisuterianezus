@@ -88,7 +88,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     }
 
     return (
-        <div className="flex h-screen bg-[#FAFAFA] text-black admin-panel overflow-hidden font-sans">
+        <div className="flex h-screen bg-white text-black admin-panel overflow-hidden font-sans">
             {/* Desktop Sidebar */}
             <aside className="hidden w-72 border-r border-black/5 bg-white md:flex flex-col z-40 shadow-sm">
                 <div className="p-10">
@@ -130,7 +130,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     </div>
                 </div>
 
-                <div className="p-8 border-t border-black/5 bg-[#FAFAFA]">
+                <div className="p-8 border-t border-black/5 bg-white">
                     <div className="flex items-center gap-3 px-2 mb-8">
                         <div className="h-10 w-10 bg-black text-white flex items-center justify-center font-bold text-xs">
                             {profile?.full_name?.charAt(0) || "A"}
@@ -200,7 +200,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </div>
 
             {/* Main Content Area */}
-            <main className="flex-1 overflow-y-auto md:mt-0 mt-16 relative bg-[#FAFAFA]">
+            <main className="flex-1 overflow-y-auto md:mt-0 mt-16 relative bg-white">
                 <div className="container mx-auto p-6 lg:p-12 max-w-7xl relative">
                     {/* Header Bar */}
                     <div className="flex items-center justify-between mb-12 hidden md:flex">

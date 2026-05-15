@@ -109,7 +109,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
 
   return (
     <>
-      <div className="bg-[#FAFAFA] min-h-screen">
+      <div className="bg-white min-h-screen">
         <div className="container mx-auto px-4 py-8 lg:py-16 max-w-7xl">
 
           {/* Breadcrumb pseudo-element */}
