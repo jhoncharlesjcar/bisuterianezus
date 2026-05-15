@@ -89,14 +89,14 @@ export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) 
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl p-0 overflow-hidden bg-black border-white/10">
+      <DialogContent className="max-w-2xl p-0 overflow-hidden bg-black border-white/10">
         <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
+          initial={{ opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.95 }}
-          className="grid md:grid-cols-2 gap-0"
+          exit={{ opacity: 0, scale: 0.98 }}
+          className="grid md:grid-cols-[1fr_1fr] gap-0"
         >
-          <div className="relative flex flex-col bg-[#0A0A0A]">
+          <div className="relative bg-[#050505] flex flex-col">
             <div className="relative aspect-square w-full overflow-hidden">
               <AnimatePresence mode="wait">
                 <motion.div
@@ -118,127 +118,104 @@ export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) 
               </AnimatePresence>
               
               {product.compare_at_price && product.compare_at_price > product.price && (
-                <div className="absolute top-4 left-4 bg-red-600 text-white px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded-none z-10">
-                  -{Math.round((1 - product.price / product.compare_at_price) * 100)}% OFF
+                <div className="absolute top-3 left-3 bg-red-600 text-white px-2 py-0.5 text-[8px] font-bold uppercase tracking-widest rounded-none z-10">
+                  -{Math.round((1 - product.price / product.compare_at_price) * 100)}%
                 </div>
               )}
             </div>
 
-            {/* Thumbnails */}
             {hasLifestyle && (
-              <div className="flex gap-2 p-4 bg-black/40 backdrop-blur-sm border-t border-white/5">
+              <div className="flex gap-1.5 p-2 bg-black/40 backdrop-blur-md border-t border-white/5">
                 {images.map((img, i) => (
                   <button
                     key={i}
                     onClick={() => setActiveImage(img.url)}
-                    className={`relative w-16 h-16 border transition-all duration-300 overflow-hidden ${
+                    className={`relative w-10 h-10 border transition-all duration-300 ${
                       activeImage === img.url ? "border-white" : "border-white/10 hover:border-white/30"
                     }`}
                   >
-                    <Image
-                      src={img.url}
-                      alt={`${product.name} - ${img.type}`}
-                      fill
-                      className="object-cover"
-                    />
-                    <div className={`absolute inset-0 bg-black/20 transition-opacity ${activeImage === img.url ? "opacity-0" : "opacity-40"}`} />
+                    <Image src={img.url} alt={product.name} fill className="object-cover" />
                   </button>
                 ))}
               </div>
             )}
           </div>
 
-          <div className="p-6 md:p-10 flex flex-col bg-black text-white">
-            <DialogHeader className="text-left">
-              <p className="text-[10px] uppercase tracking-[0.3em] text-white/40 mb-2">{product.category?.name || "Premium Selection"}</p>
-              <DialogTitle className="text-3xl md:text-4xl font-serif font-light text-white leading-tight">{product.name}</DialogTitle>
+          <div className="p-5 md:p-6 flex flex-col bg-black text-white justify-center">
+            <DialogHeader className="text-left space-y-0.5">
+              <p className="text-[8px] uppercase tracking-[0.3em] text-white/30">{product.category?.name || "Premium"}</p>
+              <DialogTitle className="text-xl md:text-2xl font-serif font-light text-white leading-tight">{product.name}</DialogTitle>
               <DialogDescription className="sr-only">
-                Vista rápida del producto {product.name}
+                Vista rápida de {product.name}
               </DialogDescription>
             </DialogHeader>
 
-            <div className="flex items-center gap-4 mt-6">
-              <span className="text-4xl font-light text-white">{formatPrice(product.price)}</span>
+            <div className="flex items-center gap-3 mt-3">
+              <span className="text-2xl font-light text-white">{formatPrice(product.price)}</span>
               {product.compare_at_price && product.compare_at_price > product.price && (
-                <span className="text-xl text-white/30 line-through font-light">
+                <span className="text-xs text-white/20 line-through font-light">
                   {formatPrice(product.compare_at_price)}
                 </span>
               )}
             </div>
 
             {product.description && (
-              <p className="mt-8 text-white/60 font-light leading-relaxed text-sm line-clamp-4 italic border-l border-white/10 pl-6">
+              <p className="mt-4 text-white/40 font-light leading-relaxed text-[10px] line-clamp-2 italic border-l border-white/5 pl-3">
                 {product.description}
               </p>
             )}
 
-            <div className="mt-8">
-              <p className="text-[10px] uppercase tracking-widest flex items-center gap-2">
-                <span className="text-white/40">Disponibilidad:</span>
-                <span className={product.in_stock ? "text-green-500" : "text-red-500"}>
-                  {product.in_stock ? `En stock (${product.stock_quantity} unidades)` : "Agotado"}
+            <div className="mt-4">
+              <p className="text-[8px] uppercase tracking-widest flex items-center gap-2">
+                <span className={product.in_stock ? "text-green-500/80" : "text-red-500/80"}>
+                  {product.in_stock ? `Disponible (${product.stock_quantity})` : "Agotado"}
                 </span>
               </p>
             </div>
 
-            <div className="flex items-center gap-6 mt-10">
-              <span className="text-[10px] uppercase tracking-widest text-white/40">Cantidad:</span>
+            <div className="flex items-center gap-3 mt-6">
               <div className="flex items-center border border-white/10 bg-white/5">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-10 w-10 rounded-none text-white hover:bg-white/10"
+                <button
+                  className="h-7 w-7 flex items-center justify-center text-white hover:bg-white/10 transition-colors disabled:opacity-10"
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
                   disabled={quantity <= 1}
                 >
-                  <Minus className="h-3 w-3" />
-                </Button>
-                <span className="w-12 text-center text-xs font-medium text-white">{quantity}</span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-10 w-10 rounded-none text-white hover:bg-white/10"
+                  <Minus className="h-2.5 w-2.5" />
+                </button>
+                <span className="w-6 text-center text-[10px] font-medium text-white">{quantity}</span>
+                <button
+                  className="h-7 w-7 flex items-center justify-center text-white hover:bg-white/10 transition-colors disabled:opacity-10"
                   onClick={() => setQuantity(Math.min(product.stock_quantity, quantity + 1))}
                   disabled={quantity >= product.stock_quantity}
                 >
-                  <Plus className="h-3 w-3" />
-                </Button>
+                  <Plus className="h-2.5 w-2.5" />
+                </button>
               </div>
             </div>
 
-            <div className="flex gap-4 mt-auto pt-10">
+            <div className="flex gap-2 mt-6">
               <Button
-                className="flex-1 h-14 rounded-none bg-white text-black border border-white hover:bg-black hover:text-white transition-all duration-500 uppercase tracking-[0.2em] text-xs font-bold"
+                className="flex-1 h-10 rounded-none bg-white text-black border border-white hover:bg-transparent hover:text-white transition-all duration-500 uppercase tracking-[0.2em] text-[9px] font-bold"
                 disabled={!product.in_stock || isAdding}
                 onClick={handleAddToCart}
               >
-                {isAdding ? (
-                  <>
-                    <Check className="mr-3 h-4 w-4" />
-                    Añadido
-                  </>
-                ) : (
-                  <>
-                    <ShoppingCart className="mr-3 h-4 w-4" />
-                    Añadir al Carrito
-                  </>
-                )}
+                {isAdding ? "Añadido" : "Añadir"}
               </Button>
               <Button
                 size="icon"
-                className="h-14 w-14 rounded-none bg-transparent text-white border border-white/10 hover:bg-white hover:text-black transition-all duration-500"
+                className="h-10 w-10 rounded-none bg-transparent text-white border border-white/10 hover:bg-white hover:text-black transition-all duration-500"
                 onClick={handleWishlist}
               >
-                <Heart className={`h-5 w-5 ${inWishlist ? "fill-red-500 text-red-500" : ""}`} />
+                <Heart className={`h-3.5 w-3.5 ${inWishlist ? "fill-red-500 text-red-500" : ""}`} />
               </Button>
             </div>
 
             <Link
               href={`/producto/${product.slug}`}
-              className="mt-8 text-center text-[10px] uppercase tracking-[0.3em] text-white/40 hover:text-white transition-colors py-2 border-t border-white/5"
+              className="mt-6 text-center text-[8px] uppercase tracking-[0.3em] text-white/20 hover:text-white transition-colors pt-3 border-t border-white/5"
               onClick={onClose}
             >
-              Ver detalles completos
+              Detalles completos
             </Link>
           </div>
         </motion.div>
