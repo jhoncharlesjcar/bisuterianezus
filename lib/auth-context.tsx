@@ -109,10 +109,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const signOut = async () => {
-    await supabase.auth.signOut()
-    setUser(null)
-    setProfile(null)
-    setSession(null)
+    try {
+      // 1. Client-side sign out
+      await supabase.auth.signOut()
+      
+      // 2. Server-side cookie clear via logout API
+      await fetch("/api/auth/logout", { method: "POST" })
+    } catch (error) {
+      console.error("Error during sign out:", error)
+    } finally {
+      // 3. Reset local React state
+      setUser(null)
+      setProfile(null)
+      setSession(null)
+      
+      // 4. Hard redirect to home to refresh Next.js server components and flush all client-side page cache
+      window.location.href = "/"
+    }
   }
 
   const updateProfile = async (data: Partial<Profile>) => {
