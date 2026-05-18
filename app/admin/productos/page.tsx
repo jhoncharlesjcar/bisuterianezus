@@ -179,7 +179,7 @@ export default function AdminProducts() {
                                             <div className="flex items-center gap-5">
                                                 <div className="relative h-16 w-16 bg-black/5 border border-black/5 rounded-none overflow-hidden shrink-0 group-hover:border-black/10 transition-all">
                                                     {product.image_url ? (
-                                                        <Image src={product.image_url} alt="" fill className="object-cover transition-transform duration-500 group-hover:scale-110" />
+                                                        <Image src={product.image_url} alt="" fill className="object-cover transition-transform duration-500 group-hover:scale-110" sizes="64px" />
                                                     ) : (
                                                         <Package className="h-6 w-6 text-black/20 m-auto absolute inset-0" />
                                                     )}

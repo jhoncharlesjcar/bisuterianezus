@@ -152,9 +152,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
             {/* Mobile Nav Header */}
             <div className="md:hidden fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-xl border-b border-black/5 p-4 flex items-center justify-between">
-                <Link href="/admin" className="flex flex-col">
-                    <span className="font-serif text-xl tracking-tight">NEZUS</span>
-                    <span className="text-[6px] tracking-[0.4em] text-black/40 uppercase font-bold">Admin</span>
+                <Link href="/admin">
+                    <span className="font-serif text-xl tracking-tight text-black">Nezus Admin</span>
                 </Link>
                 <Sheet>
                     <SheetTrigger asChild>
@@ -164,9 +163,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     </SheetTrigger>
                     <SheetContent side="left" className="w-72 bg-white border-r border-black/5 p-0">
                         <SheetTitle className="sr-only">Navegación Admin</SheetTitle>
-                        <div className="flex flex-col h-full">
+                        <div className="flex flex-col h-full admin-panel text-black bg-white">
                             <div className="p-8 border-b border-black/5">
-                                <span className="font-serif text-2xl">NEZUS</span>
+                                <span className="font-serif text-2xl text-black">Nezus Admin</span>
                             </div>
                             <nav className="flex-1 p-4 space-y-2 mt-4">
                                 {navigation.map((item) => {

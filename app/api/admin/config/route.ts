@@ -55,18 +55,34 @@ export async function PUT(request: Request) {
             process.env.SUPABASE_SERVICE_ROLE_KEY!
         )
 
-        // Intentar obtener el ID de la fila existente
+        // Intentar obtener la fila existente con todas sus columnas para filtrado dinámico
         const { data: existing } = await adminClient
             .from("site_config")
-            .select("id")
+            .select("*")
             .maybeSingle()
+
+        // Filtrar el body para asegurar que solo enviamos columnas reales de la base de datos
+        const dbColumns = existing ? Object.keys(existing) : [
+            "whatsapp_number", "contact_email", "instagram_url", "facebook_url", 
+            "tiktok_url", "address", "shipping_policy", "return_policy", 
+            "terms_conditions", "meta_title", "meta_description", 
+            "popup_active", "popup_title", "popup_content", 
+            "popup_image_url", "popup_link"
+        ]
+
+        const filteredBody = {} as any
+        Object.keys(body).forEach(key => {
+            if (dbColumns.includes(key)) {
+                filteredBody[key] = body[key]
+            }
+        })
 
         let result;
         if (existing) {
             // Actualizar
             result = await adminClient
                 .from("site_config")
-                .update(body)
+                .update(filteredBody)
                 .eq("id", existing.id)
                 .select()
                 .single()
@@ -74,7 +90,7 @@ export async function PUT(request: Request) {
             // Crear por primera vez
             result = await adminClient
                 .from("site_config")
-                .insert([body])
+                .insert([filteredBody])
                 .select()
                 .single()
         }

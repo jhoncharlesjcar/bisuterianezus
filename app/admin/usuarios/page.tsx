@@ -135,7 +135,7 @@ export default function AdminUsersPage() {
                                             <div className="flex items-center gap-5">
                                                 <div className="relative h-14 w-14 rounded-full overflow-hidden bg-black/5 border border-black/5 group-hover:border-black/10 transition-all duration-500">
                                                     {user.avatar_url ? (
-                                                        <Image src={user.avatar_url} alt="" fill className="object-cover transition-transform duration-500 group-hover:scale-110" />
+                                                        <Image src={user.avatar_url} alt="" fill className="object-cover transition-transform duration-500 group-hover:scale-110" sizes="56px" />
                                                     ) : (
                                                         <div className="h-full w-full flex items-center justify-center text-black/20 font-bold text-lg">
                                                             {user.full_name?.charAt(0)?.toUpperCase() || "?"}

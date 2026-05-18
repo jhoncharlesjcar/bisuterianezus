@@ -63,7 +63,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="es" className="scroll-smooth" suppressHydrationWarning>
-      <body className={`${inter.variable} ${playfair.variable} font-sans bg-[#050505] text-white selection:bg-amber-500/30 selection:text-amber-200`}>
+      <body suppressHydrationWarning className={`${inter.variable} ${playfair.variable} font-sans bg-[#050505] text-white selection:bg-amber-500/30 selection:text-amber-200`}>
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"

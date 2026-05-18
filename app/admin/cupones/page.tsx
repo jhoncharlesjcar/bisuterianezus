@@ -170,8 +170,8 @@ export default function AdminCouponsPage() {
             {/* Header section */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-light text-white uppercase tracking-tighter">Marketing <span className="text-amber-500 italic">& Cupones</span></h1>
-                    <p className="text-[10px] text-white/70 uppercase tracking-[0.3em] font-light mt-1">Gestión de incentivos y promociones</p>
+                    <h1 className="text-3xl font-light text-black uppercase tracking-tighter">Marketing <span className="text-amber-500 italic">& Cupones</span></h1>
+                    <p className="text-[10px] text-black/60 uppercase tracking-[0.3em] font-light mt-1">Gestión de incentivos y promociones</p>
                 </div>
                 <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) resetForm() }}>
                     <DialogTrigger asChild>
@@ -180,15 +180,15 @@ export default function AdminCouponsPage() {
                             Nuevo Cupón
                         </Button>
                     </DialogTrigger>
-                    <DialogContent className="bg-[#0a0a0a] border-white/10 text-white max-w-md">
+                    <DialogContent className="bg-white border-black/10 text-black max-w-md">
                         <DialogHeader>
-                            <DialogTitle className="text-xl font-bold uppercase tracking-tight">
+                            <DialogTitle className="text-xl font-bold uppercase tracking-tight text-black">
                                 {editingCoupon ? "Editar" : "Nuevo"} <span className="text-amber-500">Cupón</span>
                             </DialogTitle>
                         </DialogHeader>
                         <form onSubmit={handleSubmit} className="space-y-6 pt-4">
                             <div className="space-y-2">
-                                <Label className="text-[10px] uppercase tracking-widest text-white/50 font-medium">Código del Cupón</Label>
+                                <Label className="text-[10px] uppercase tracking-widest text-black/50 font-medium">Código del Cupón</Label>
                                 <input
                                     value={formData.code}
                                     onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
@@ -200,23 +200,23 @@ export default function AdminCouponsPage() {
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <Label className="text-[10px] uppercase tracking-widest text-white/50 font-medium">Tipo</Label>
+                                    <Label className="text-[10px] uppercase tracking-widest text-black/50 font-medium">Tipo</Label>
                                     <Select
                                         value={formData.discount_type}
                                         onValueChange={(v) => setFormData({ ...formData, discount_type: v as "percentage" | "fixed" })}
                                     >
-                                        <SelectTrigger className="admin-input h-12 border-white/5 bg-[#111111]">
+                                        <SelectTrigger className="admin-input h-12 border-black/10 bg-white">
                                             <SelectValue />
                                         </SelectTrigger>
-                                        <SelectContent className="bg-[#111111] border-white/10 text-white">
-                                            <SelectItem value="percentage">Porcentaje (%)</SelectItem>
-                                            <SelectItem value="fixed">Monto fijo (S/)</SelectItem>
+                                        <SelectContent className="bg-white border-black/10 text-black">
+                                            <SelectItem value="percentage" className="focus:bg-black/5">Porcentaje (%)</SelectItem>
+                                            <SelectItem value="fixed" className="focus:bg-black/5">Monto fijo (S/)</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label className="text-[10px] uppercase tracking-widest text-white/50 font-medium">Valor</Label>
+                                    <Label className="text-[10px] uppercase tracking-widest text-black/50 font-medium">Valor</Label>
                                     <input
                                         type="number"
                                         value={formData.discount_value}
@@ -230,7 +230,7 @@ export default function AdminCouponsPage() {
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <Label className="text-[10px] uppercase tracking-widest text-white/50 font-medium">Compra Mínima</Label>
+                                    <Label className="text-[10px] uppercase tracking-widest text-black/50 font-medium">Compra Mínima</Label>
                                     <input
                                         type="number"
                                         value={formData.min_purchase}
@@ -241,7 +241,7 @@ export default function AdminCouponsPage() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label className="text-[10px] uppercase tracking-widest text-white/50 font-medium">Usos Máximos</Label>
+                                    <Label className="text-[10px] uppercase tracking-widest text-black/50 font-medium">Usos Máximos</Label>
                                     <input
                                         type="number"
                                         value={formData.max_uses}
@@ -253,7 +253,7 @@ export default function AdminCouponsPage() {
                             </div>
 
                             <div className="space-y-2">
-                                <Label className="text-[10px] uppercase tracking-widest text-white/50 font-medium">Fecha de Expiración</Label>
+                                <Label className="text-[10px] uppercase tracking-widest text-black/50 font-medium">Fecha de Expiración</Label>
                                 <input
                                     type="date"
                                     value={formData.expires_at}
@@ -262,12 +262,13 @@ export default function AdminCouponsPage() {
                                 />
                             </div>
 
-                            <div className="flex items-center gap-3 p-3 admin-glass rounded-xl">
+                            <div className="flex items-center gap-3 p-4 border border-black/10 rounded-xl bg-black/[0.01]">
                                 <Switch
                                     checked={formData.is_active}
                                     onCheckedChange={(checked) => setFormData({ ...formData, is_active: checked })}
+                                    className="data-[state=checked]:bg-black"
                                 />
-                                <Label className="text-xs font-bold uppercase tracking-wider text-[#8a8a8a]">Cupón Activo</Label>
+                                <Label className="text-xs font-bold uppercase tracking-wider text-black/60 cursor-pointer">Cupón Activo</Label>
                             </div>
 
                             <Button type="submit" className="admin-btn-primary w-full h-12 text-xs uppercase tracking-widest font-bold">
@@ -280,44 +281,44 @@ export default function AdminCouponsPage() {
 
             {/* List Section */}
             <div className="admin-glass rounded-2xl overflow-hidden">
-                <div className="p-6 border-b border-white/5 bg-white/[0.02] flex items-center justify-between">
+                <div className="p-6 border-b border-black/5 bg-black/[0.01] flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         <div className="h-8 w-8 rounded-lg bg-amber-500/10 flex items-center justify-center border border-amber-500/20">
                             <Tag className="h-4 w-4 text-amber-500" />
                         </div>
-                        <h2 className="text-sm font-medium text-white uppercase tracking-wider">Cupones Disponibles</h2>
+                        <h2 className="text-sm font-medium text-black uppercase tracking-wider">Cupones Disponibles</h2>
                     </div>
                     <div className="flex items-center gap-2">
                         <div className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
-                        <span className="text-[10px] font-bold text-white/50 uppercase tracking-widest">{coupons.length} Registrados</span>
+                        <span className="text-[10px] font-bold text-black/50 uppercase tracking-widest">{coupons.length} Registrados</span>
                     </div>
                 </div>
 
                 <div className="overflow-x-auto">
                     <table className="w-full">
                         <thead>
-                            <tr className="bg-white/[0.01] border-b border-white/5">
-                                <th className="px-6 py-4 text-left text-[10px] font-medium text-white/70 uppercase tracking-widest">Código</th>
-                                <th className="px-6 py-4 text-left text-[10px] font-medium text-white/70 uppercase tracking-widest">Descuento</th>
-                                <th className="px-6 py-4 text-left text-[10px] font-medium text-white/70 uppercase tracking-widest">Condiciones</th>
-                                <th className="px-6 py-4 text-left text-[10px] font-medium text-white/70 uppercase tracking-widest">Estado</th>
-                                <th className="px-6 py-4 text-right text-[10px] font-medium text-white/70 uppercase tracking-widest">Acciones</th>
+                            <tr className="bg-black/[0.01] border-b border-black/5">
+                                <th className="px-6 py-4 text-left text-[10px] font-medium text-black/60 uppercase tracking-widest">Código</th>
+                                <th className="px-6 py-4 text-left text-[10px] font-medium text-black/60 uppercase tracking-widest">Descuento</th>
+                                <th className="px-6 py-4 text-left text-[10px] font-medium text-black/60 uppercase tracking-widest">Condiciones</th>
+                                <th className="px-6 py-4 text-left text-[10px] font-medium text-black/60 uppercase tracking-widest">Estado</th>
+                                <th className="px-6 py-4 text-right text-[10px] font-medium text-black/60 uppercase tracking-widest">Acciones</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-white/5">
+                        <tbody className="divide-y divide-black/5">
                             {loading ? (
                                 Array(3).fill(0).map((_, i) => (
                                     <tr key={i} className="animate-pulse">
                                         <td colSpan={5} className="px-6 py-8">
-                                            <div className="h-8 bg-white/5 rounded-lg w-full" />
+                                            <div className="h-8 bg-black/5 rounded-lg w-full" />
                                         </td>
                                     </tr>
                                 ))
                             ) : coupons.length === 0 ? (
                                 <tr>
                                     <td colSpan={5} className="px-6 py-12 text-center">
-                                        <Sparkles className="h-12 w-12 text-white/5 mx-auto mb-4" />
-                                        <p className="text-sm text-[#555555] uppercase tracking-widest font-bold">No se encontraron cupones</p>
+                                        <Sparkles className="h-12 w-12 text-black/10 mx-auto mb-4" />
+                                        <p className="text-sm text-black/40 uppercase tracking-widest font-bold">No se encontraron cupones</p>
                                     </td>
                                 </tr>
                             ) : (
@@ -325,33 +326,33 @@ export default function AdminCouponsPage() {
                                     <tr key={coupon.id} className="admin-table-row group">
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-3">
-                                                <div className="h-10 w-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/10 group-hover:border-amber-500/30 transition-colors">
-                                                    <Percent className="h-5 w-5 text-[#8a8a8a] group-hover:text-amber-500 transition-colors" />
+                                                <div className="h-10 w-10 rounded-xl bg-black/5 flex items-center justify-center border border-black/5 group-hover:border-amber-500/30 transition-colors">
+                                                    <Percent className="h-5 w-5 text-black/40 group-hover:text-amber-500 transition-colors" />
                                                 </div>
-                                                <span className="font-mono font-medium text-white text-base tracking-tighter">
+                                                <span className="font-mono font-medium text-black text-base tracking-tighter">
                                                     {coupon.code}
                                                 </span>
                                             </div>
                                         </td>
                                         <td className="px-6 py-4">
                                             <div className="space-y-1">
-                                                <p className="text-sm font-bold text-white">
+                                                <p className="text-sm font-bold text-black">
                                                     {coupon.discount_type === "percentage"
                                                         ? `${coupon.discount_value}%`
                                                         : `S/ ${coupon.discount_value}`}
                                                 </p>
-                                                <p className="text-[10px] text-white/50 uppercase tracking-wider font-light">
+                                                <p className="text-[10px] text-black/40 uppercase tracking-wider font-light">
                                                     Dcto. {coupon.discount_type === "percentage" ? "Relativo" : "Fijo"}
                                                 </p>
                                             </div>
                                         </td>
                                         <td className="px-6 py-4">
                                             <div className="space-y-1">
-                                                <div className="flex items-center gap-2 text-[10px] text-white/70 uppercase tracking-wider">
+                                                <div className="flex items-center gap-2 text-[10px] text-black/60 uppercase tracking-wider">
                                                     <Calendar className="h-3 w-3" />
                                                     Exp: {coupon.expires_at ? new Date(coupon.expires_at).toLocaleDateString() : "Indefinido"}
                                                 </div>
-                                                <div className="flex items-center gap-2 text-[10px] text-white/70 uppercase tracking-wider">
+                                                <div className="flex items-center gap-2 text-[10px] text-black/60 uppercase tracking-wider">
                                                     <Settings2 className="h-3 w-3" />
                                                     {coupon.min_purchase ? `Min: S/ ${coupon.min_purchase}` : "Sin mínimo"}
                                                 </div>
@@ -362,6 +363,7 @@ export default function AdminCouponsPage() {
                                                 <Switch
                                                     checked={coupon.is_active}
                                                     onCheckedChange={() => toggleActive(coupon)}
+                                                    className="data-[state=checked]:bg-black"
                                                 />
                                                 <span className={cn(
                                                     "admin-badge text-[9px]",
@@ -377,7 +379,7 @@ export default function AdminCouponsPage() {
                                                     variant="ghost"
                                                     size="icon"
                                                     onClick={() => openEditDialog(coupon)}
-                                                    className="h-8 w-8 rounded-full hover:bg-white/5 text-[#8a8a8a] hover:text-amber-500"
+                                                    className="h-8 w-8 rounded-full hover:bg-black/5 text-black/40 hover:text-amber-500"
                                                 >
                                                     <Pencil className="h-3.5 w-3.5" />
                                                 </Button>
@@ -385,7 +387,7 @@ export default function AdminCouponsPage() {
                                                     variant="ghost"
                                                     size="icon"
                                                     onClick={() => handleDelete(coupon.id)}
-                                                    className="h-8 w-8 rounded-full hover:bg-white/5 text-[#8a8a8a] hover:text-red-500"
+                                                    className="h-8 w-8 rounded-full hover:bg-black/5 text-black/40 hover:text-red-500"
                                                 >
                                                     <Trash2 className="h-3.5 w-3.5" />
                                                 </Button>
@@ -401,4 +403,3 @@ export default function AdminCouponsPage() {
         </div>
     )
 }
-

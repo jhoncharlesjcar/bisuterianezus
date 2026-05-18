@@ -27,6 +27,7 @@ export default function Nosotros() {
                                 alt="Diseño Nezus"
                                 fill
                                 className="object-cover transition-transform duration-[2s] ease-out group-hover:scale-105"
+                                sizes="(max-width: 768px) 100vw, 50vw"
                             />
                         </div>
                         <div className="relative h-[400px] md:h-[600px] w-full group overflow-hidden bg-[#EAEAEA] mt-8 md:mt-24">
@@ -35,6 +36,7 @@ export default function Nosotros() {
                                 alt="Detalles Nezus"
                                 fill
                                 className="object-cover transition-transform duration-[2s] ease-out group-hover:scale-105"
+                                sizes="(max-width: 768px) 100vw, 50vw"
                             />
                         </div>
                     </div>

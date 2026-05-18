@@ -113,6 +113,7 @@ export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) 
                     fill
                     className="object-cover"
                     style={product.image_position ? { objectPosition: product.image_position } : undefined}
+                    sizes="(max-width: 768px) 100vw, 50vw"
                   />
                 </motion.div>
               </AnimatePresence>
@@ -123,7 +124,7 @@ export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) 
                 </div>
               )}
             </div>
-
+ 
             {hasLifestyle && (
               <div className="flex gap-1.5 p-2 bg-black/40 backdrop-blur-md border-t border-white/5">
                 {images.map((img, i) => (
@@ -134,7 +135,7 @@ export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) 
                       activeImage === img.url ? "border-white" : "border-white/10 hover:border-white/30"
                     }`}
                   >
-                    <Image src={img.url} alt={product.name} fill className="object-cover" />
+                    <Image src={img.url} alt={product.name} fill className="object-cover" sizes="40px" />
                   </button>
                 ))}
               </div>

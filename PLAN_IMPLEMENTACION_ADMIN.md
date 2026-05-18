@@ -7,24 +7,24 @@ Este documento detalla la hoja de ruta para la transformación total del panel a
 ## 🛠️ Fase 1: Infraestructura y Brand Identity
 **Objetivo**: Establecer el núcleo de configuración global y eliminar errores de navegación.
 
-- [ ] **Módulo de Configuración (`/admin/config`)**:
+- [x] **Módulo de Configuración (`/admin/config`)**:
     - Creación de la página física y rutas API correspondientes.
     - Implementación de controles para:
         - **Identidad**: Subida de Logo (Header/Footer) y Favicon.
         - **Contacto**: Edición de número de WhatsApp, Email de soporte y dirección física.
         - **Redes Sociales**: Enlaces a Instagram, Facebook y TikTok.
-- [ ] **Editor de Textos Legales**:
+- [x] **Editor de Textos Legales**:
     - Integración de un editor (Rich Text) para Políticas de Envío, Reembolsos y Términos.
 
 ## 🎨 Fase 2: Home CMS & Experience Builder
 **Objetivo**: Controlar la estética de la tienda desde el panel.
 
-- [ ] **Hero Section Manager**:
+- [x] **Hero Section Manager**:
     - Control de imagen de fondo, título principal, subtítulo y texto del botón.
-- [ ] **Categorías Destacadas**:
-    - Selector dinámico para definir qué 4 categorías aparecen en la Home.
-- [ ] **Banners de Temporada**:
-    - Sistema para activar/desactivar promociones visuales en la página principal.
+- [x] **Categorías Destacadas**:
+    - Selector dinámico para definir qué 3 categorías aparecen en la Home.
+- [x] **Banners de Temporada**:
+    - Sistema para activar/desactivar promociones visuales en la página principal y controlar cronómetros de cuenta regresiva.
 
 ## 📈 Fase 3: Analítica y Business Intelligence
 **Objetivo**: Convertir datos en decisiones de negocio.

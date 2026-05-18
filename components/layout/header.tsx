@@ -155,16 +155,16 @@ export function Header({ variant = "transparent", hideTicker = false }: { varian
                 <div className="flex flex-col h-full bg-white">
                   <div className="p-6 border-b border-black/5 flex items-center gap-3">
                     <div className="flex flex-col">
-                      <span className="font-serif font-light text-2xl">NEZUS</span>
+                      <span className="font-serif font-light text-2xl text-black">NEZUS</span>
                       <span className="text-[8px] tracking-[0.3em] font-light text-black/60 uppercase">Bisutería Artesanal Fina</span>
                     </div>
                   </div>
 
                   <nav className="flex-1 overflow-y-auto py-8 text-center space-y-6">
-                    <Link href="/" className="block text-2xl font-serif font-light tracking-tight hover:opacity-60 transition-opacity">Inicio</Link>
-                    <Link href="/tienda" className="block text-2xl font-serif font-light tracking-tight hover:opacity-60 transition-opacity">Tienda</Link>
-                    <Link href="/#nosotros" className="block text-2xl font-serif font-light tracking-tight hover:opacity-60 transition-opacity">Nosotros</Link>
-                    <Link href="/#contacto" className="block text-2xl font-serif font-light tracking-tight hover:opacity-60 transition-opacity">Contacto</Link>
+                    <Link href="/" className="block text-2xl font-serif font-light tracking-tight text-black hover:opacity-60 transition-opacity">Inicio</Link>
+                    <Link href="/tienda" className="block text-2xl font-serif font-light tracking-tight text-black hover:opacity-60 transition-opacity">Tienda</Link>
+                    <Link href="/#nosotros" className="block text-2xl font-serif font-light tracking-tight text-black hover:opacity-60 transition-opacity">Nosotros</Link>
+                    <Link href="/#contacto" className="block text-2xl font-serif font-light tracking-tight text-black hover:opacity-60 transition-opacity">Contacto</Link>
 
                     <div className="pt-8 border-t border-black/5">
                       <h4 className="text-[10px] font-medium uppercase tracking-[0.3em] text-black/40 mb-6">Categorías</h4>
@@ -185,7 +185,7 @@ export function Header({ variant = "transparent", hideTicker = false }: { varian
                   <div className="p-8 border-t border-black/5 bg-[#FAFAFA]">
                     {user ? (
                       <div className="space-y-4 text-center">
-                        <Link href="/perfil" className="block text-sm font-medium tracking-[0.2em] uppercase hover:opacity-60">Mi Cuenta</Link>
+                        <Link href="/perfil" className="block text-sm font-medium tracking-[0.2em] uppercase text-black hover:opacity-60">Mi Cuenta</Link>
                         
                         {isAdmin && (
                           <Link 
