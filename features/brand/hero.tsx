@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
+import Image from "next/image"
 import { motion, AnimatePresence } from "framer-motion"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -74,7 +75,7 @@ function HeroSubtitle({ text, slideKey }: { text: string; slideKey: number }) {
     <div className="flex items-center justify-center md:justify-start gap-4 mb-8">
       <motion.div
         key={`line-${slideKey}`}
-        className="h-[1px] bg-white/70"
+        className="h-px bg-white/70"
         initial={{ width: 0 }}
         animate={{ width: 64 }}
         exit={{ width: 0 }}
@@ -169,14 +170,17 @@ export function Hero() {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <img
+                <Image
                   src={slides[currentSlide].image}
                   className="w-full h-full object-cover"
-                  alt={slides[currentSlide].title}
+                  alt={slides[currentSlide].title || "Imagen Nezus"}
+                  fill
+                  priority={currentSlide === 0}
+                  sizes="100vw"
                 />
               )}
               {/* Gradient Overlay */}
-              <div className="absolute inset-0 bg-black/30 md:bg-gradient-to-r md:from-black/80 md:via-black/50 md:to-transparent" />
+              <div className="absolute inset-0 bg-black/30 md:bg-linear-to-r md:from-black/80 md:via-black/50 md:to-transparent" />
             </motion.div>
           </AnimatePresence>
         </div>

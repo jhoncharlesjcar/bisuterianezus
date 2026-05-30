@@ -71,16 +71,16 @@ function TiendaContent() {
         .order("name"),
     ])
 
-    const loadedProducts = productsRes.data || []
+    const loadedProducts: Product[] = (productsRes.data as unknown as Product[]) || []
 
     setProducts(loadedProducts)
 
     // Use DB categories if available, otherwise use fallback
-    const dbCategories = categoriesRes.data || []
+    const dbCategories: Category[] = (categoriesRes.data as unknown as Category[]) || []
     setCategories(dbCategories.length > 0 ? dbCategories : fallbackCategories)
 
     if (loadedProducts.length > 0) {
-      const max = Math.ceil(Math.max(...loadedProducts.map((p) => p.price)))
+      const max = Math.ceil(Math.max(...loadedProducts.map((p: Product) => p.price)))
       setMaxPrice(max)
       setPriceRange([0, max])
     }
@@ -314,7 +314,7 @@ function FiltersContent({
             placeholder="Buscar piezas..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full text-base font-normal border-0 border-b border-black/30 rounded-none px-0 py-2 bg-white text-black !text-black placeholder:text-black/30 focus:outline-none focus:border-black transition-colors"
+            className="w-full text-base font-normal border-0 border-b border-black/30 rounded-none px-0 py-2 bg-white text-black placeholder:text-black/30 focus:outline-none focus:border-black transition-colors"
           />
           <Search className="absolute right-0 top-1/2 -translate-y-1/2 h-4 w-4 text-black" />
         </div>

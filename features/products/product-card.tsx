@@ -81,7 +81,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
         whileHover={{ y: -6, transition: { duration: 0.35, ease: [0.23, 1, 0.32, 1] } }}
         className="group flex flex-col h-full bg-transparent"
       >
-        <div className="relative overflow-hidden bg-[#FAFAFA] aspect-[4/5] mb-3 md:mb-4">
+        <div className="relative overflow-hidden bg-[#FAFAFA] aspect-4/5 mb-3 md:mb-4">
           <Link href={`/producto/${product.slug}`} className="block h-full relative">
             <Image
               src={product.image_url || "/placeholder.svg"}
@@ -154,7 +154,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
               {product.name}
             </h3>
             <div className="flex items-center justify-center gap-3">
-              <span className="text-sm font-medium tracking-[0.1em] text-black">
+              <span className="text-sm font-medium tracking-widest text-black">
                 {formatPrice(product.price)}
               </span>
               {product.compare_at_price && product.compare_at_price > product.price && (

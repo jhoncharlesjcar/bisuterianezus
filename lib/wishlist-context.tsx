@@ -48,7 +48,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
         return
       }
 
-      const productIds = entries.map(e => e.product_id)
+      const productIds = (entries as any[]).map((e: any) => e.product_id)
       const { data: productsData, error: productsError } = await supabase
         .from("products")
         .select("*")
@@ -56,10 +56,12 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
 
       if (productsError) throw productsError
 
-      const combinedItems: WishlistItem[] = entries.map(entry => ({
+      const productsList = (productsData as unknown as Product[]) || []
+
+      const combinedItems: WishlistItem[] = (entries as any[]).map((entry: any) => ({
         ...entry,
-        product: productsData.find(p => p.id === entry.product_id) || null
-      })).filter(item => item.product !== null) as WishlistItem[]
+        product: productsList.find((p: Product) => p.id === entry.product_id) || null
+      })).filter((item: any) => item.product !== null) as WishlistItem[]
 
       setItems(combinedItems)
     } catch (err) {

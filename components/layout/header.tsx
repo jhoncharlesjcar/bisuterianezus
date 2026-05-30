@@ -106,15 +106,15 @@ export function Header({ variant = "transparent", hideTicker = false }: { varian
 
   const loadCategories = async () => {
     try {
-        const { data, error } = await supabase
-          .from("categories")
-          .select("*")
-          .order("name")
-        
-        if (!error && data && data.length > 0) {
-            setCategories(data)
+        const res = await fetch("/api/categories")
+        if (res.ok) {
+            const data = await res.json()
+            if (data.categories && data.categories.length > 0) {
+                setCategories(data.categories)
+            } else {
+                setCategories(fallbackCategories)
+            }
         } else {
-            console.warn("Using fallback categories due to missing data or error:", error)
             setCategories(fallbackCategories)
         }
     } catch (error) {
@@ -251,7 +251,7 @@ export function Header({ variant = "transparent", hideTicker = false }: { varian
                 className={cn("relative text-[10px] font-medium tracking-[0.25em] uppercase transition-colors group py-2", isSolid ? "text-black hover:text-black/70" : "text-white hover:text-white/80")}
               >
                 {item}
-                <span className={cn("absolute bottom-0 left-0 w-0 h-[1px] transition-all duration-500 group-hover:w-full", isSolid ? "bg-black" : "bg-white")} />
+                <span className={cn("absolute bottom-0 left-0 w-0 h-px transition-all duration-500 group-hover:w-full", isSolid ? "bg-black" : "bg-white")} />
               </Link>
             ))}
 
@@ -314,7 +314,7 @@ export function Header({ variant = "transparent", hideTicker = false }: { varian
                             <Link
                               key={category.id}
                               href={`/tienda?category=${category.slug}`}
-                              className="group relative overflow-hidden bg-[#FAFAFA] aspect-[3/4]"
+                              className="group relative overflow-hidden bg-[#FAFAFA] aspect-3/4"
                               onClick={() => setShowMegaMenu(false)}
                             >
                               <Image
@@ -324,7 +324,7 @@ export function Header({ variant = "transparent", hideTicker = false }: { varian
                                 sizes="(max-width: 768px) 100vw, 280px"
                                 className="object-cover transition-transform duration-[2s] ease-out group-hover:scale-105"
                               />
-                              <div className="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-black/60 to-transparent">
+                              <div className="absolute inset-x-0 bottom-0 p-6 bg-linear-to-t from-black/60 to-transparent">
                                 <h4 className="text-lg font-serif font-light text-white tracking-wide">{category.name}</h4>
                               </div>
                             </Link>
@@ -363,7 +363,7 @@ export function Header({ variant = "transparent", hideTicker = false }: { varian
 
             <CartSheet scrolled={scrolled} />
 
-            <div className={cn("hidden lg:block h-6 w-[1px] mx-2 transition-colors", isSolid ? "bg-black/10" : "bg-white/20")} />
+            <div className={cn("hidden lg:block h-6 w-px mx-2 transition-colors", isSolid ? "bg-black/10" : "bg-white/20")} />
 
             {loading ? (
               <div className={cn("hidden lg:block w-10 h-10 rounded-full animate-pulse", isSolid ? "bg-black/5" : "bg-white/10")} />

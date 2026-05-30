@@ -32,7 +32,7 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: "-100%" }}
           transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
-          className="fixed inset-0 z-[100] bg-white h-screen w-screen"
+          className="fixed inset-0 z-100 bg-white h-screen w-screen"
         >
           <div className="container mx-auto px-4 h-full flex flex-col justify-center relative">
             <Button

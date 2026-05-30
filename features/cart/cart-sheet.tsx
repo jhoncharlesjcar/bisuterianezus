@@ -85,7 +85,7 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
                                             transition={{ duration: 0.3 }}
                                             className="flex gap-6 pb-6 border-b border-black/5"
                                         >
-                                            <div className="relative w-24 h-32 bg-[#FAFAFA] overflow-hidden flex-shrink-0 group">
+                                            <div className="relative w-24 h-32 bg-[#FAFAFA] overflow-hidden shrink-0 group">
                                                 <Image
                                                     src={item.product.image_url || "/placeholder.svg"}
                                                     alt={item.product.name}

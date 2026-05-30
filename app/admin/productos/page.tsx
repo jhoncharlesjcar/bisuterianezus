@@ -246,12 +246,14 @@ export default function AdminProducts() {
                 </div>
             </div>
 
-            <ProductModal
-                product={editingProduct}
-                isOpen={isModalOpen}
-                onClose={() => { setIsModalOpen(false); setEditingProduct(null); }}
-                onSave={handleSave}
-            />
+            {isModalOpen && (
+                <ProductModal
+                    product={editingProduct}
+                    isOpen={isModalOpen}
+                    onClose={() => { setIsModalOpen(false); setEditingProduct(null); }}
+                    onSave={handleSave}
+                />
+            )}
         </div>
     )
 }

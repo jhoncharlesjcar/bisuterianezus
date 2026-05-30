@@ -27,12 +27,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const getSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession()
-      setSession(session)
-      setUser(session?.user ?? null)
+      try {
+        const { data: { session } } = await supabase.auth.getSession()
+        setSession(session)
+        setUser(session?.user ?? null)
 
-      if (session?.user) {
-        try {
+        if (session?.user) {
           const { data, error } = await supabase
             .from("profiles")
             .select("*")
@@ -43,17 +43,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             console.warn("Notice loading profile:", error.message)
           }
           setProfile(data || null)
-        } catch (err) {
-          // ignore
         }
+      } catch (err) {
+        console.error("Error loading session:", err)
+      } finally {
+        setLoading(false)
       }
-
-      setLoading(false)
     }
 
     getSession()
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event: any, session: Session | null) => {
       setSession(session)
       setUser(session?.user ?? null)
 

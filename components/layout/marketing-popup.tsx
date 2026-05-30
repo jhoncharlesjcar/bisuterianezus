@@ -39,7 +39,7 @@ export function MarketingPopup() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+          className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -70,7 +70,7 @@ export function MarketingPopup() {
                     <span className="font-serif text-3xl text-white/10 italic">NEZUS</span>
                   </div>
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent md:hidden" />
+                <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent md:hidden" />
               </div>
 
               {/* Content Side */}

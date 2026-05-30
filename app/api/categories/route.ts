@@ -7,7 +7,7 @@ export async function GET() {
         const supabase = await createClient()
         const { data: categories, error } = await supabase
             .from("categories")
-            .select("id, name, slug")
+            .select("id, name, slug, image_url")
             .in("slug", ["aretes", "collares", "pulseras", "resplandor-estival", "elegancia-nocturna", "geometria-del-lujo", "coleccion-estelar", "edicion-limitada"])
             .order("name")
 

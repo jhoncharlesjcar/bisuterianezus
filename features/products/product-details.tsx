@@ -48,7 +48,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
         .neq("id", product.id)
         .eq("in_stock", true)
         .limit(4)
-        .then(({ data }) => setRelatedProducts(data || []))
+        .then((res: any) => setRelatedProducts((res.data as unknown as Product[]) || []))
     }
   }, [product.category_id, product.id, supabase])
 
@@ -228,7 +228,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
               <div className="space-y-4 mb-12">
                 <div className="flex gap-4">
                   {/* Quantity selector */}
-                  <div className="flex items-center border border-black/20 h-14 bg-white hidden sm:flex">
+                  <div className="hidden sm:flex items-center border border-black/20 h-14 bg-white">
                     <button
                       className="h-full w-12 flex items-center justify-center text-black/60 hover:text-black transition-colors"
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
@@ -289,7 +289,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
                   {/* Wishlist */}
                   <Button
                     variant="outline"
-                    className="h-14 w-14 rounded-none border border-black bg-black text-white hover:bg-white hover:text-black transition-all duration-300 flex-shrink-0"
+                    className="h-14 w-14 rounded-none border border-black bg-black text-white hover:bg-white hover:text-black transition-all duration-300 shrink-0"
                     onClick={handleWishlist}
                     aria-label={inWishlist ? "Quitar de favoritos" : "Añadir a favoritos"}
                   >
@@ -304,21 +304,21 @@ export function ProductDetails({ product }: ProductDetailsProps) {
               <div className="border-t border-black/10 pt-6 mt-auto">
                 <ul className="space-y-3">
                   <li className="flex gap-3">
-                    <Truck className="w-4 h-4 text-black/40 flex-shrink-0 mt-0.5" strokeWidth={1} />
+                    <Truck className="w-4 h-4 text-black/40 shrink-0 mt-0.5" strokeWidth={1} />
                     <div>
                       <h4 className="text-[10px] uppercase tracking-widest font-medium mb-0.5">Envíos</h4>
                       <p className="text-[11px] font-light text-black/70 leading-relaxed">Envíos seguros a nivel nacional en Perú. Envío gratuito en compras superiores a S/ 100.</p>
                     </div>
                   </li>
                   <li className="flex gap-3">
-                    <RotateCcw className="w-4 h-4 text-black/40 flex-shrink-0 mt-0.5" strokeWidth={1} />
+                    <RotateCcw className="w-4 h-4 text-black/40 shrink-0 mt-0.5" strokeWidth={1} />
                     <div>
                       <h4 className="text-[10px] uppercase tracking-widest font-medium mb-0.5">Devoluciones</h4>
                       <p className="text-[11px] font-light text-black/70 leading-relaxed">Cambios gratuitos dentro de los 7 días si el producto presenta fallos artesanales.</p>
                     </div>
                   </li>
                   <li className="flex gap-3">
-                    <Lock className="w-4 h-4 text-black/40 flex-shrink-0 mt-0.5" strokeWidth={1} />
+                    <Lock className="w-4 h-4 text-black/40 shrink-0 mt-0.5" strokeWidth={1} />
                     <div>
                       <h4 className="text-[10px] uppercase tracking-widest font-medium mb-0.5">Pago Seguro</h4>
                       <p className="text-[11px] font-light text-black/70 leading-relaxed">Transacciones e información encriptadas para tu seguridad.</p>

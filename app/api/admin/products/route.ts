@@ -68,16 +68,14 @@ export async function POST(request: Request) {
                 name,
                 slug,
                 description,
-                price: parseFloat(price),
-                category_id,
+                price: typeof price === 'number' ? price : parseFloat(price),
+                category_id: category_id || null,
                 image_url,
                 lifestyle_image_url,
-                stock_quantity: parseInt(stock_quantity) || 10,
+                stock_quantity: (typeof stock_quantity === 'number' ? stock_quantity : parseInt(stock_quantity)) || 10,
                 low_stock_threshold: 5,
                 in_stock: in_stock ?? true,
                 featured: featured ?? false,
-                meta_title,
-                meta_description,
             })
             .select()
             .single()
@@ -128,15 +126,13 @@ export async function PUT(request: Request) {
 
         if (updates.name !== undefined) updateData.name = updates.name
         if (updates.description !== undefined) updateData.description = updates.description
-        if (updates.price !== undefined) updateData.price = parseFloat(updates.price)
-        if (updates.category_id !== undefined) updateData.category_id = updates.category_id
+        if (updates.price !== undefined) updateData.price = typeof updates.price === 'number' ? updates.price : parseFloat(updates.price)
+        if (updates.category_id !== undefined) updateData.category_id = updates.category_id || null
         if (updates.image_url !== undefined) updateData.image_url = updates.image_url
         if (updates.lifestyle_image_url !== undefined) updateData.lifestyle_image_url = updates.lifestyle_image_url
-        if (updates.stock_quantity !== undefined) updateData.stock_quantity = parseInt(updates.stock_quantity)
+        if (updates.stock_quantity !== undefined) updateData.stock_quantity = typeof updates.stock_quantity === 'number' ? updates.stock_quantity : parseInt(updates.stock_quantity)
         if (updates.in_stock !== undefined) updateData.in_stock = updates.in_stock
         if (updates.featured !== undefined) updateData.featured = updates.featured
-        if (updates.meta_title !== undefined) updateData.meta_title = updates.meta_title
-        if (updates.meta_description !== undefined) updateData.meta_description = updates.meta_description
 
         updateData.updated_at = new Date().toISOString()
 

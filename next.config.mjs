@@ -55,6 +55,7 @@ const nextConfig = {
               "font-src 'self' https://fonts.gstatic.com",
               "connect-src 'self' https://*.supabase.co https://res.cloudinary.com https://va.vercel-scripts.com https://vitals.vercel-insights.com",
               "media-src 'self' https://res.cloudinary.com",
+              "frame-src 'self' https://www.google.com https://*.google.com",
               "frame-ancestors 'none'",
               "base-uri 'self'",
               "form-action 'self'",

@@ -28,7 +28,7 @@ export function Footer() {
   const { config } = useSiteConfig()
 
   if (pathname.startsWith("/admin")) return null
-  
+
   const currentConfig = {
     whatsapp_number: config?.whatsapp_number || DEFAULT_CONFIG.whatsapp_number,
     contact_email: config?.contact_email || DEFAULT_CONFIG.contact_email,
@@ -100,39 +100,45 @@ export function Footer() {
                 transition={{ duration: 0.6 }}
               >
                 <Link href="/" className="inline-block mb-6 group relative">
-                  <span className="font-sans text-5xl font-medium tracking-normal block leading-none text-white">NEZUS</span>
+                  <span className="font-serif text-5xl font-light tracking-tight block leading-none text-white">NEZUS</span>
                   <span className="text-[10px] tracking-[0.4em] font-light text-white/70 uppercase block mt-1">Bisutería Artesanal Fina</span>
                 </Link>
 
-                <p className="text-white/90 text-[14px] font-swarovski leading-relaxed max-w-sm mb-16">
+                <p className="text-white/90 text-[14px] font-swarovski leading-relaxed max-w-sm mb-10">
                   Elevando la esencia de la mujer peruana con piezas que combinan tradición, modernidad y un brillo inigualable.
                 </p>
               </motion.div>
 
-              {/* Social Icons */}
-              <div className="flex justify-start items-center gap-6 md:gap-8 w-full">
-                {contactMethods.map((method, i) => (
-                  <motion.a
-                    key={i}
-                    href={method.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: i * 0.1, duration: 0.4 }}
-                    className="group relative flex items-center justify-center"
-                  >
-                    <div
-                      className={cn(
-                        "w-10 h-10 rounded-full border border-white flex items-center justify-center transition-all duration-300",
-                        "group-hover:bg-white group-hover:text-black"
-                      )}
+              {/* Social Label & Icons */}
+              <div className="flex flex-col items-start w-full">
+                <span className="text-[9px] uppercase tracking-[0.25em] text-white/50 font-bold mb-5 font-swarovski">
+                  Síguenos en nuestras redes sociales para no perderte de las novedades.
+                </span>
+
+                <div className="flex justify-start items-center gap-6 md:gap-8 w-full">
+                  {contactMethods.map((method, i) => (
+                    <motion.a
+                      key={i}
+                      href={method.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      whileInView={{ opacity: 1, scale: 1 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: i * 0.1, duration: 0.4 }}
+                      className="group relative flex items-center justify-center"
                     >
-                      <method.icon className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
-                    </div>
-                  </motion.a>
-                ))}
+                      <div
+                        className={cn(
+                          "w-10 h-10 rounded-full border border-white flex items-center justify-center transition-all duration-300",
+                          "group-hover:bg-white group-hover:text-black"
+                        )}
+                      >
+                        <method.icon className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
+                      </div>
+                    </motion.a>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -172,7 +178,7 @@ export function Footer() {
                         href={item.href || `/tienda?category=${item.value}`}
                         className="group relative flex items-center gap-2 transition-all duration-300 hover:translate-x-1 font-swarovski text-[13px] tracking-wide leading-none text-white hover:text-white/80"
                       >
-                        <span className="w-1 h-[1px] bg-white/0 group-hover:bg-white/40 group-hover:w-2 transition-all duration-300" />
+                        <span className="w-1 h-px bg-white/0 group-hover:bg-white/40 group-hover:w-2 transition-all duration-300" />
                         {item.label}
                       </Link>
                     </motion.li>
@@ -208,7 +214,7 @@ export function Footer() {
                         href={item.href}
                         className="group relative flex items-center gap-2 transition-all duration-300 hover:translate-x-1 font-swarovski text-[13px] tracking-wide leading-none text-white/80 hover:text-white whitespace-nowrap"
                       >
-                        <span className="w-1 h-[1px] bg-white/0 group-hover:bg-white/40 group-hover:w-2 transition-all duration-300" />
+                        <span className="w-1 h-px bg-white/0 group-hover:bg-white/40 group-hover:w-2 transition-all duration-300" />
                         {item.label}
                       </Link>
                     </motion.li>
@@ -269,25 +275,35 @@ export function Footer() {
                     </div>
                   </motion.a>
 
-                  <motion.a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(currentConfig.address)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: 0.2, duration: 0.6 }}
-                    className="group relative flex items-start gap-4 transition-all duration-300 hover:translate-x-1"
+                    className="flex flex-col gap-4"
                   >
-                    <div className="w-5 h-5 shrink-0 flex items-center justify-center text-white transition-transform duration-500 group-hover:scale-110 mt-1">
-                      <MapPin className="w-full h-full" strokeWidth={1} />
+                    <div className="flex items-start gap-4">
+                      <div className="w-5 h-5 shrink-0 flex items-center justify-center text-white mt-1">
+                        <MapPin className="w-full h-full" strokeWidth={1} />
+                      </div>
+                      <div className="flex flex-col text-left">
+                        <h4 className="font-swarovski font-medium text-[14px] mb-[2px] text-white leading-none">Ubicación</h4>
+                        <p className="text-[9px] text-white/70 uppercase tracking-[0.2em] font-swarovski leading-[1.2] mb-1">Visítanos</p>
+                        <span className="text-[14px] text-white/90 font-swarovski leading-snug tracking-tight">{currentConfig.address}</span>
+                      </div>
                     </div>
-                    <div className="flex flex-col text-left">
-                      <h4 className="font-swarovski font-medium text-[14px] mb-[2px] text-white leading-none">Ubicación</h4>
-                      <p className="text-[9px] text-white/70 uppercase tracking-[0.2em] font-swarovski leading-[1.2] mb-1 group-hover:text-white transition-colors">Visítanos</p>
-                      <span className="text-[14px] text-white font-swarovski leading-snug tracking-tight">{currentConfig.address}</span>
+
+                    {/* Embedded Map */}
+                    <div className="w-full md:w-[150%] md:max-w-none md:-ml-[50%] aspect-16/10 md:aspect-24/10 bg-[#121212] border border-white/10 overflow-hidden relative shadow-inner group">
+                      <iframe
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d243.83190837711345!2d-77.07198562984713!3d-12.09088078789748!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9105c9a6e5b6267f%3A0xb2d20716b1830baa!2s06000%20Jr%2C%20Jir%C3%B3n%20Jos%C3%A9%20G%C3%A1lvez%20444%2C%20Magdalena%20del%20Mar%2015086!5e0!3m2!1ses-419!2spe!4v1780170831941!5m2!1ses-419!2spe"
+                        className="w-full h-full grayscale invert opacity-50 contrast-[1.2] hover:opacity-100 hover:grayscale-0 transition-all duration-700 ease-in-out border-0"
+                        allowFullScreen
+                        loading="lazy"
+                        referrerPolicy="no-referrer-when-downgrade"
+                      />
                     </div>
-                  </motion.a>
+                  </motion.div>
                 </div>
               </div>
             </div>
