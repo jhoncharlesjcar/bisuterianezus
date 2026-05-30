@@ -68,7 +68,7 @@ function TopTicker({ scrolled, variant = "transparent" }: { scrolled: boolean, v
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -15 }}
-                transition={{ duration: 0.6, ease: [0.25, 0.4, 0, 1] }}
+                transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
                 className="text-[8px] sm:text-[9px] md:text-[11px] text-white uppercase tracking-[0.15em] font-medium absolute inset-0 flex items-center justify-center px-4 leading-snug"
               >
                 {messages[msgIndex]}
@@ -275,11 +275,11 @@ export function Header({ variant = "transparent", hideTicker = false }: { varian
               <AnimatePresence>
                 {showMegaMenu && (
                   <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 5 }}
-                    transition={{ duration: 0.3, ease: "easeOut" }}
-                    className="absolute top-full left-1/2 -translate-x-1/2 w-[900px] bg-white border border-black/5 shadow-2xl p-10 overflow-hidden"
+                    initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                    transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+                    className="absolute top-full left-1/2 -translate-x-1/2 w-[900px] bg-white border border-black/5 shadow-2xl p-10 overflow-hidden origin-top"
                   >
                     <div className="grid grid-cols-12 gap-12 relative z-10">
                       <div className="col-span-3 space-y-6">

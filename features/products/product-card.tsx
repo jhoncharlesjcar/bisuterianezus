@@ -78,7 +78,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
         whileInView={{ opacity: 1, y: 0, scale: 1 }}
         viewport={{ once: true, margin: "-50px" }}
         transition={{ duration: 0.7, delay: index * 0.08, ease: [0.25, 0.4, 0, 1] }}
-        whileHover={{ y: -6, transition: { duration: 0.4 } }}
+        whileHover={{ y: -6, transition: { duration: 0.35, ease: [0.23, 1, 0.32, 1] } }}
         className="group flex flex-col h-full bg-transparent"
       >
         <div className="relative overflow-hidden bg-[#FAFAFA] aspect-[4/5] mb-3 md:mb-4">
@@ -98,7 +98,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
                 src={product.lifestyle_image_url}
                 alt={`${product.name} lifestyle`}
                 fill
-                className="object-cover absolute inset-0 opacity-0 group-hover:opacity-100 transition-all duration-1000 ease-out group-hover:scale-105"
+                className="object-cover absolute inset-0 opacity-0 group-hover:opacity-100 transition-[opacity,transform] duration-[800ms,1200ms] ease-out group-hover:scale-105"
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               />
             )}

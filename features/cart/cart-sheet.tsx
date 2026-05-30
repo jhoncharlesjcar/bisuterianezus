@@ -43,7 +43,7 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
                     )}
                 </Button>
             </SheetTrigger>
-            <SheetContent className="w-full sm:max-w-md flex flex-col p-0 border-l border-black/10">
+            <SheetContent className="w-full sm:max-w-md flex flex-col p-0 border-l border-black/10 bg-white text-black">
                 <SheetHeader className="p-6 border-b border-black/5">
                     <SheetTitle className="flex items-center justify-between font-serif text-2xl font-light text-black">
                         <span>Tu Bolsa</span>
