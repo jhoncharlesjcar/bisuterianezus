@@ -12,10 +12,13 @@ export interface Product {
   name: string
   slug: string
   description?: string
+  short_description?: string
   price: number
   compare_at_price?: number
   category_id?: string
   category?: Category
+  collection_id?: string
+  collection?: Category
   image_url?: string
   image_position?: string
   lifestyle_image_url?: string

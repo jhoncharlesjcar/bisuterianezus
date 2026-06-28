@@ -1,8 +1,8 @@
 import { MetadataRoute } from 'next'
-import { createClient } from '@/lib/supabase/server'
+import { createPublicClient } from '@/lib/supabase/server'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const supabase = await createClient()
+  const supabase = createPublicClient()
   const baseUrl = 'https://nezus.com' // Cambiar por el dominio real en producción
 
   // 1. Páginas Estáticas

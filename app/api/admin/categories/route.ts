@@ -1,7 +1,8 @@
-import { NextResponse } from "next/server"
+import { NextResponse, after } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { isUserAdmin } from "@/lib/admin-utils"
 import { createClient as createSupabaseClient } from "@supabase/supabase-js"
+import { serverCache, CACHE_KEYS } from "@/lib/cache"
 
 // GET - Obtener todas las categorías para el selector
 export async function GET() {
@@ -68,6 +69,11 @@ export async function PUT(request: Request) {
 
             if (updateError) return NextResponse.json({ error: updateError.message }, { status: 500 })
         }
+
+        // Invalidate categories cache in the background
+        after(() => {
+            serverCache.invalidate(CACHE_KEYS.CATEGORIES)
+        })
 
         return NextResponse.json({ success: true })
     } catch (error: any) {

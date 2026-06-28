@@ -1,6 +1,5 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Playfair_Display, Inter } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { Toaster } from "sonner"
 import { Providers } from "@/components/layout/providers"
@@ -9,9 +8,6 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { Footer } from "@/components/layout/footer"
 import { MarketingPopup } from "@/components/layout/marketing-popup"
 import "./globals.css"
-
-const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-serif" })
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://nezusbisuteria.com"),
@@ -63,10 +59,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="es" className="scroll-smooth" suppressHydrationWarning>
-      <body suppressHydrationWarning className={`${inter.variable} ${playfair.variable} font-sans bg-[#050505] text-white selection:bg-amber-500/30 selection:text-amber-200`}>
+      <body suppressHydrationWarning className="font-sans bg-white text-black selection:bg-pink-200 selection:text-pink-900">
         <ThemeProvider
           attribute="class"
-          defaultTheme="dark"
+          defaultTheme="light"
           enableSystem
           disableTransitionOnChange
         >

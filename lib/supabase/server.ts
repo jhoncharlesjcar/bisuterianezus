@@ -25,3 +25,19 @@ export async function createClient() {
     }
   )
 }
+
+export function createPublicClient() {
+  return createServerClient(
+    env.supabaseUrl,
+    env.supabaseAnonKey,
+    {
+      cookies: {
+        getAll() {
+          return []
+        },
+        setAll() {},
+      },
+    }
+  )
+}
+

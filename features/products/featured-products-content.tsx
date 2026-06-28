@@ -18,34 +18,18 @@ import { MagneticButton } from "@/components/ui/magnetic-button"
 
 export function FeaturedProductsContent({ products }: { products: Product[] }) {
     return (
-        <section id="featured" className="py-10 md:py-16 lg:py-20 bg-[#FAFAFA] relative overflow-hidden">
+        <section id="featured" className="py-16 md:py-24 bg-[#F5F5F5] relative overflow-hidden">
             <div className="container mx-auto px-4 md:px-8 lg:px-12 max-w-7xl">
                 <motion.div
-                    initial={{ opacity: 0, y: 30 }}
+                    initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.8, ease: [0.25, 0.1, 0.25, 1] }}
-                    className="text-center mb-8 md:mb-12 lg:mb-16"
+                    className="text-center mb-12 md:mb-20"
                 >
-                    <div className="flex items-center justify-center gap-4 mb-6">
-                        <AnimatedLine className="w-12 text-black/30" direction="right" />
-                        <span className="text-black text-xs font-medium tracking-[0.4em] uppercase">Selección Curada</span>
-                        <AnimatedLine className="w-12 text-black/30" direction="left" />
-                    </div>
-                    <RevealWrapper>
-                        <h2 className="text-3xl md:text-5xl lg:text-6xl font-serif text-black mb-6 leading-[1.1] font-light">
-                            Productos <span className="italic">Destacados</span>
-                        </h2>
-                    </RevealWrapper>
-                    <motion.p
-                        initial={{ opacity: 0, y: 15 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.8, delay: 0.3 }}
-                        className="max-w-xl mx-auto text-black/60 font-light leading-relaxed tracking-wide"
-                    >
-                        Una selección de nuestras piezas más deseadas, perfectas para cualquier ocasión.
-                    </motion.p>
+                    <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif text-black font-normal tracking-wide">
+                        A punto para brillar
+                    </h2>
                 </motion.div>
 
                 {products.length > 0 ? (
@@ -93,7 +77,7 @@ export function FeaturedProductsContent({ products }: { products: Product[] }) {
                     <MagneticButton>
                         <Link href="/tienda">
                             <Button
-                                className="h-14 px-10 rounded-none bg-white text-black border border-black hover:bg-black hover:text-white transition-all duration-300 uppercase tracking-[0.2em] text-xs font-medium"
+                                className="h-14 px-10 rounded-none bg-black text-white border border-transparent hover:bg-white hover:text-black hover:border-black transition-all duration-300 uppercase tracking-[0.2em] text-xs font-medium shadow-md"
                             >
                                 Ver toda la colección
                             </Button>

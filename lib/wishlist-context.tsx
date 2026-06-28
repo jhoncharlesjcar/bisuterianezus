@@ -36,9 +36,10 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
 
     setLoading(true)
     try {
+      // Single query with JOIN instead of N+1
       const { data: entries, error: entriesError } = await supabase
         .from("wishlists")
-        .select("*")
+        .select("*, product:products(*)")
         .eq("user_id", user.id)
 
       if (entriesError) throw entriesError
@@ -48,20 +49,12 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
         return
       }
 
-      const productIds = (entries as any[]).map((e: any) => e.product_id)
-      const { data: productsData, error: productsError } = await supabase
-        .from("products")
-        .select("*")
-        .in("id", productIds)
-
-      if (productsError) throw productsError
-
-      const productsList = (productsData as unknown as Product[]) || []
-
-      const combinedItems: WishlistItem[] = (entries as any[]).map((entry: any) => ({
-        ...entry,
-        product: productsList.find((p: Product) => p.id === entry.product_id) || null
-      })).filter((item: any) => item.product !== null) as WishlistItem[]
+      const combinedItems: WishlistItem[] = (entries as any[])
+        .filter((entry: any) => entry.product !== null)
+        .map((entry: any) => ({
+          ...entry,
+          product: entry.product
+        })) as WishlistItem[]
 
       setItems(combinedItems)
     } catch (err) {

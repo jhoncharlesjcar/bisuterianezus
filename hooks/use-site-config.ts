@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { createClient } from "@/lib/supabase/client"
+import { clientCache, CACHE_KEYS, CACHE_TTL } from "@/lib/cache"
 
 export interface SiteConfig {
   whatsapp_number: string
@@ -22,11 +23,22 @@ export interface SiteConfig {
 }
 
 export function useSiteConfig() {
-  const [config, setConfig] = useState<SiteConfig | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [config, setConfig] = useState<SiteConfig | null>(() => {
+    // Initialize from cache if available (instant render)
+    return clientCache.get<SiteConfig>(CACHE_KEYS.SITE_CONFIG)
+  })
+  const [loading, setLoading] = useState(!config)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    // If we already have cached data, no need to fetch
+    const cached = clientCache.get<SiteConfig>(CACHE_KEYS.SITE_CONFIG)
+    if (cached) {
+      setConfig(cached)
+      setLoading(false)
+      return
+    }
+
     async function fetchConfig() {
       try {
         const supabase = createClient()
@@ -38,6 +50,7 @@ export function useSiteConfig() {
         if (error) throw error
         
         if (data) {
+          clientCache.set(CACHE_KEYS.SITE_CONFIG, data, CACHE_TTL.SITE_CONFIG)
           setConfig(data)
         }
       } catch (err: any) {
@@ -53,3 +66,4 @@ export function useSiteConfig() {
 
   return { config, loading, error }
 }
+

@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
+import { createPublicClient } from "@/lib/supabase/server"
 import type { SearchFilters } from "@/lib/types"
 
 export async function GET(request: NextRequest) {
     try {
         const searchParams = request.nextUrl.searchParams
-        const supabase = await createClient()
+        const supabase = createPublicClient()
 
         // Parse filters
         const query = searchParams.get("q") || ""
@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
             .from("products")
             .select(`
         *,
-        category:categories(*)
+        category:categories!products_category_id_fkey(*)
       `, { count: "exact" })
 
         // Text search

@@ -44,6 +44,11 @@ const nextConfig = {
             key: 'Permissions-Policy',
             value: 'camera=(), microphone=(), geolocation=()',
           },
+          // S3b: Strict Transport Security (HSTS) — forzar HTTPS
+          {
+            key: 'Strict-Transport-Security',
+            value: 'max-age=63072000; includeSubDomains; preload',
+          },
           // S3: Content Security Policy
           {
             key: 'Content-Security-Policy',

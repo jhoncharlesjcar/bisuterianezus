@@ -12,7 +12,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog"
-import { formatPrice } from "@/lib/utils"
+import { formatPrice, optimizeCloudinaryUrl } from "@/lib/utils"
 import { ShoppingCart, Check, Heart, Minus, Plus, X } from "lucide-react"
 import { useCart } from "@/lib/cart-context"
 import { useAuth } from "@/lib/auth-context"
@@ -108,7 +108,7 @@ export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) 
                   className="w-full h-full"
                 >
                   <Image
-                    src={activeImage}
+                    src={optimizeCloudinaryUrl(activeImage, "2:3")}
                     alt={product.name}
                     fill
                     className="object-cover"
@@ -135,7 +135,7 @@ export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) 
                       activeImage === img.url ? "border-white" : "border-white/10 hover:border-white/30"
                     }`}
                   >
-                    <Image src={img.url} alt={product.name} fill className="object-cover" sizes="40px" />
+                    <Image src={optimizeCloudinaryUrl(img.url, "2:3")} alt={product.name} fill className="object-cover" sizes="40px" />
                   </button>
                 ))}
               </div>

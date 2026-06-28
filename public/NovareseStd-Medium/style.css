@@ -1,0 +1,9 @@
+@font-face {
+    font-family: 'ITC Novarese';
+    src: local('ITC Novarese Medium'), local('ITC-Novarese-Medium'),
+        url('NovareseStd-Medium.woff2') format('woff2'),
+        url('NovareseStd-Medium.woff') format('woff'),
+        url('NovareseStd-Medium.ttf') format('truetype');
+    font-weight: 500;
+    font-style: normal;
+  }

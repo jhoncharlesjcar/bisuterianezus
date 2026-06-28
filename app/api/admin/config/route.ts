@@ -1,7 +1,8 @@
-import { NextResponse } from "next/server"
+import { NextResponse, after } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { isUserAdmin, getCurrentUser } from "@/lib/admin-utils"
 import { createClient as createSupabaseClient } from "@supabase/supabase-js"
+import { serverCache, CACHE_KEYS } from "@/lib/cache"
 
 // GET - Obtener configuración del sitio
 export async function GET() {
@@ -99,6 +100,11 @@ export async function PUT(request: Request) {
             console.error("Admin Config Update Error:", result.error)
             return NextResponse.json({ error: result.error.message }, { status: 500 })
         }
+
+        // Invalidate cache in the background
+        after(() => {
+            serverCache.invalidate(CACHE_KEYS.SITE_CONFIG)
+        })
 
         return NextResponse.json({ config: result.data })
     } catch (error: any) {

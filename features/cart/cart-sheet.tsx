@@ -6,10 +6,11 @@ import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button"
-import { ShoppingCart, Minus, Plus, Trash2, X, ChevronRight, Truck } from "lucide-react"
+import { ShoppingBag, Minus, Plus, Trash2, X, ChevronRight, Truck } from "lucide-react"
 import { useCart } from "@/lib/cart-context"
 import { formatPrice, cn } from "@/lib/utils"
 import { SiWhatsapp } from "@icons-pack/react-simple-icons"
+import { getBusinessWhatsAppLink } from "@/lib/whatsapp"
 
 interface CartSheetProps {
     scrolled?: boolean
@@ -26,16 +27,15 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
             .map((item) => `• ${item.product.name} - Cantidad: ${item.quantity} - ${formatPrice(item.product.price * item.quantity)}`)
             .join("\n")}\n\n*Total: ${formatPrice(total)}*`
 
-        const encodedMessage = encodeURIComponent(message)
-        const whatsappUrl = `https://wa.me/51935128673?text=${encodedMessage}`
-        window.open(whatsappUrl, "_blank")
+        const whatsappUrl = getBusinessWhatsAppLink(message)
+        window.open(whatsappUrl, "_blank", "noopener,noreferrer")
     }
 
     return (
         <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
                 <Button suppressHydrationWarning variant="ghost" size="icon" className={cn("relative rounded-none transition-colors", scrolled ? "text-black hover:bg-black/5" : "text-white hover:bg-white/10")}>
-                    <ShoppingCart className="h-5 w-5" strokeWidth={1} />
+                    <ShoppingBag className="h-5 w-5" strokeWidth={1} />
                     {itemCount > 0 && (
                         <span className={cn("absolute -top-1 -right-1 text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center", scrolled ? "bg-black text-white" : "bg-white text-black")}>
                             {itemCount}
@@ -50,7 +50,7 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
                         {items.length > 0 && (
                             <button
                                 onClick={clearCart}
-                                className="text-xs font-medium tracking-widest uppercase text-black/60 hover:text-black transition-colors"
+                                className="text-xs font-medium tracking-widest uppercase text-black/60 hover:text-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1 rounded-sm"
                             >
                                 Limpiar Bolsa
                             </button>
@@ -60,7 +60,7 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
 
                 {items.length === 0 ? (
                     <div className="flex-1 flex flex-col items-center justify-center text-center p-12">
-                        <ShoppingCart className="h-12 w-12 text-black/40 mb-6" strokeWidth={1} />
+                        <ShoppingBag className="h-12 w-12 text-black/40 mb-6" strokeWidth={1} />
                         <h3 className="text-xl font-serif font-light text-black mb-2">Tu bolsa está vacía</h3>
                         <p className="text-sm text-black/70 mb-8 font-light tracking-wide">Descubre nuestras colecciones y encuentra tu próxima pieza favorita.</p>
                         <Button
@@ -101,7 +101,7 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
                                                     </div>
                                                     <button
                                                         onClick={() => removeFromCart(item.product.id)}
-                                                        className="text-black/50 hover:text-black transition-colors p-1"
+                                                        className="text-black/50 hover:text-black transition-colors p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1 rounded-sm"
                                                     >
                                                         <X className="h-4 w-4" strokeWidth={1} />
                                                     </button>

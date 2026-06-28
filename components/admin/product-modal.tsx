@@ -1,7 +1,7 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { X, Upload, Save, AlertCircle } from "lucide-react"
+import { useState, useEffect, useRef } from "react"
+import { X, Upload, Save, AlertCircle, Wand2, Image as ImageIcon, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
@@ -24,6 +24,14 @@ interface ProductModalProps {
 
 export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalProps) {
     const [loading, setLoading] = useState(false)
+    const [uploadingMain, setUploadingMain] = useState(false)
+    const [uploadingHover, setUploadingHover] = useState(false)
+    const [isDraggingMain, setIsDraggingMain] = useState(false)
+    const [isDraggingHover, setIsDraggingHover] = useState(false)
+    const [imageError, setImageError] = useState("")
+    const mainInputRef = useRef<HTMLInputElement>(null)
+    const hoverInputRef = useRef<HTMLInputElement>(null)
+    const [generatingSeo, setGeneratingSeo] = useState(false)
     const [categories, setCategories] = useState<Category[]>([])
     const [formData, setFormData] = useState({
         name: product?.name || "",
@@ -37,6 +45,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
         lifestyle_image_url: product?.lifestyle_image_url || "",
         meta_title: product?.meta_title || "",
         meta_description: product?.meta_description || "",
+        collection_id: product?.collection_id || "",
     })
 
     useEffect(() => {
@@ -57,6 +66,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                 lifestyle_image_url: product.lifestyle_image_url || "",
                 meta_title: product.meta_title || "",
                 meta_description: product.meta_description || "",
+                collection_id: product.collection_id || "",
             })
         } else {
             setFormData({
@@ -71,6 +81,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                 lifestyle_image_url: "",
                 meta_title: "",
                 meta_description: "",
+                collection_id: "",
             })
         }
     }, [product])
@@ -89,6 +100,11 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
+        if (!formData.image_url || formData.image_url.includes('placeholder')) {
+            setImageError("Sube una imagen principal antes de guardar el producto")
+            return
+        }
+        setImageError("")
         setLoading(true)
         try {
             await onSave({
@@ -104,6 +120,97 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
             setLoading(false)
         }
     }
+
+    const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, field: 'image_url' | 'lifestyle_image_url') => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const isMain = field === 'image_url';
+        if (isMain) setUploadingMain(true);
+        else setUploadingHover(true);
+
+        try {
+            const uploadData = new FormData();
+            uploadData.append("file", file);
+
+            const res = await fetch("/api/admin/upload-cloudinary", {
+                method: "POST",
+                body: uploadData,
+            });
+
+            if (res.ok) {
+                const data = await res.json();
+                if (data.url) {
+                    setFormData(prev => ({ ...prev, [field]: data.url }));
+                }
+            } else {
+                const errorData = await res.json();
+                alert(errorData.error || "Error al subir la imagen");
+            }
+        } catch (error) {
+            console.error("Error uploading image:", error);
+            alert("Error al subir la imagen");
+        } finally {
+            if (isMain) setUploadingMain(false);
+            else setUploadingHover(false);
+        }
+    };
+
+    const handleDrop = (e: React.DragEvent, field: 'image_url' | 'lifestyle_image_url') => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDraggingMain(false);
+        setIsDraggingHover(false);
+        const file = e.dataTransfer.files?.[0];
+        if (file && file.type.startsWith('image/')) {
+            const fakeEvent = { target: { files: [file] } } as unknown as React.ChangeEvent<HTMLInputElement>;
+            handleImageUpload(fakeEvent, field);
+        }
+    };
+
+    const hasValidImage = (url: string) => url && !url.includes('placeholder') && url.length > 5;
+
+    const handleGenerateSEO = async () => {
+        if (!formData.name || !formData.description) {
+            alert("Por favor ingresa un nombre y una descripción comercial primero.");
+            return;
+        }
+
+        setGeneratingSeo(true);
+        try {
+            const categoryName = categories.find(c => c.id === formData.category_id)?.name || "Bisutería";
+            
+            const res = await fetch("/api/admin/generate-seo", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    name: formData.name,
+                    description: formData.description,
+                    category: categoryName
+                })
+            });
+
+            if (res.ok) {
+                const data = await res.json();
+                setFormData(prev => ({
+                    ...prev,
+                    meta_title: data.meta_title || prev.meta_title,
+                    meta_description: data.meta_description || prev.meta_description
+                }));
+            } else {
+                const err = await res.json();
+                alert(err.error || "Error al generar el SEO.");
+            }
+        } catch (error) {
+            console.error("Error generating SEO:", error);
+            alert("Error al generar el SEO con IA.");
+        } finally {
+            setGeneratingSeo(false);
+        }
+    };
+
+    const baseCategories = categories.filter(c => ["aretes", "collares", "pulseras", "carteras"].includes(c.slug || ""));
+    const collections = categories.filter(c => !["aretes", "collares", "pulseras", "carteras"].includes(c.slug || ""));
 
     if (!isOpen) return null
 
@@ -186,23 +293,46 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                             />
                         </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="category" className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">Categoría</Label>
-                            <Select
-                                value={formData.category_id}
-                                onValueChange={(value) => setFormData({ ...formData, category_id: value })}
-                            >
-                                <SelectTrigger className="admin-input h-14 border-black/10 bg-white hover:border-black transition-colors">
-                                    <SelectValue placeholder="Seleccionar..." />
-                                </SelectTrigger>
-                                <SelectContent className="bg-white border-black/10 text-black z-200">
-                                    {categories.map((cat) => (
-                                        <SelectItem key={cat.id} value={cat.id} className="focus:bg-black focus:text-white uppercase text-[10px] font-bold tracking-widest">
-                                            {cat.name}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 col-span-full">
+                            <div className="space-y-2">
+                                <Label htmlFor="category" className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">Categoría Principal *</Label>
+                                <Select
+                                    value={formData.category_id}
+                                    onValueChange={(value) => setFormData({ ...formData, category_id: value })}
+                                >
+                                    <SelectTrigger className="admin-input h-14 border-black/10 bg-white hover:border-black transition-colors">
+                                        <SelectValue placeholder="Seleccionar..." />
+                                    </SelectTrigger>
+                                    <SelectContent className="bg-white border-black/10 text-black z-200">
+                                        {baseCategories.map((cat) => (
+                                            <SelectItem key={cat.id} value={cat.id} className="focus:bg-black focus:text-white uppercase text-[10px] font-bold tracking-widest">
+                                                {cat.name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="collection" className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">Colección (Opcional)</Label>
+                                <Select
+                                    value={formData.collection_id}
+                                    onValueChange={(value) => setFormData({ ...formData, collection_id: value === "none" ? "" : value })}
+                                >
+                                    <SelectTrigger className="admin-input h-14 border-black/10 bg-white hover:border-black transition-colors">
+                                        <SelectValue placeholder="Ninguna..." />
+                                    </SelectTrigger>
+                                    <SelectContent className="bg-white border-black/10 text-black z-200">
+                                        <SelectItem value="none" className="focus:bg-black focus:text-white uppercase text-[10px] font-bold tracking-widest text-black/50">
+                                            Ninguna Colección
                                         </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
+                                        {collections.map((cat) => (
+                                            <SelectItem key={cat.id} value={cat.id} className="focus:bg-black focus:text-white uppercase text-[10px] font-bold tracking-widest">
+                                                {cat.name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
                         </div>
 
                         <div className="space-y-2">
@@ -228,36 +358,155 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                         </div>
                     </div>
 
-                    {/* Media */}
-                    <div className="space-y-6 pt-6 border-t border-black/5">
-                        <p className="text-[9px] uppercase tracking-[0.3em] text-black/40 font-bold">Multimedia</p>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div className="space-y-2">
-                                <Label htmlFor="image" className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">URL Imagen Principal</Label>
-                                <input
-                                    id="image"
-                                    value={formData.image_url}
-                                    onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
-                                    className="admin-input h-10 text-xs"
-                                    placeholder="/images/producto.jpg"
-                                />
+                    {/* Media — Cloudinary Upload Flow */}
+                    <div className="space-y-5 pt-6 border-t border-black/5">
+                        <div className="flex items-center justify-between">
+                            <p className="text-[9px] uppercase tracking-[0.3em] text-black/40 font-bold">Imágenes del Producto</p>
+                            <span className="text-[8px] text-black/25 uppercase tracking-widest font-medium flex items-center gap-1.5">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" />
+                                Cloudinary CDN
+                            </span>
+                        </div>
+
+                        {imageError && (
+                            <div className="flex items-center gap-2.5 p-3 bg-red-50 border border-red-200">
+                                <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
+                                <span className="text-[11px] font-medium text-red-700">{imageError}</span>
                             </div>
+                        )}
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {/* === Imagen Principal (Obligatoria) === */}
                             <div className="space-y-2">
-                                <Label htmlFor="lifestyle_image" className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">URL Imagen Hover</Label>
-                                <input
-                                    id="lifestyle_image"
-                                    value={formData.lifestyle_image_url}
-                                    onChange={(e) => setFormData({ ...formData, lifestyle_image_url: e.target.value })}
-                                    className="admin-input h-10 text-xs"
-                                    placeholder="/images/hover.jpg"
-                                />
+                                <Label className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">
+                                    Imagen Principal <span className="text-red-500">*</span>
+                                </Label>
+                                <div
+                                    className={cn(
+                                        "relative border-2 border-dashed transition-all duration-300 cursor-pointer min-h-[220px] flex items-center justify-center",
+                                        isDraggingMain ? "border-black bg-black/5 scale-[1.01]" : "border-black/15 hover:border-black/30",
+                                        hasValidImage(formData.image_url) ? "p-2 border-solid border-black/10 bg-black/2" : "p-6"
+                                    )}
+                                    onDragOver={(e) => { e.preventDefault(); setIsDraggingMain(true); }}
+                                    onDragLeave={() => setIsDraggingMain(false)}
+                                    onDrop={(e) => handleDrop(e, 'image_url')}
+                                    onClick={() => !uploadingMain && mainInputRef.current?.click()}
+                                >
+                                    {uploadingMain ? (
+                                        <div className="flex flex-col items-center gap-3 py-8">
+                                            <Loader2 className="w-8 h-8 animate-spin text-black/40" />
+                                            <span className="text-[10px] text-black/40 uppercase tracking-widest font-bold animate-pulse">Subiendo a Cloudinary...</span>
+                                        </div>
+                                    ) : hasValidImage(formData.image_url) ? (
+                                        <div className="relative group w-full">
+                                            <img src={formData.image_url} alt="Principal" className="w-full h-48 object-contain mx-auto" />
+                                            <button
+                                                type="button"
+                                                onClick={(e) => { e.stopPropagation(); setFormData(prev => ({ ...prev, image_url: '' })); }}
+                                                className="absolute top-1 right-1 w-7 h-7 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md hover:bg-red-600"
+                                            >
+                                                <X className="w-3.5 h-3.5" />
+                                            </button>
+                                            <p className="text-[8px] text-emerald-600/60 text-center mt-2 truncate px-2 font-medium">☁️ Almacenada en Cloudinary</p>
+                                        </div>
+                                    ) : (
+                                        <div className="flex flex-col items-center gap-3 py-4">
+                                            <div className="w-14 h-14 rounded-full bg-black/5 flex items-center justify-center">
+                                                <Upload className="w-6 h-6 text-black/25" strokeWidth={1.5} />
+                                            </div>
+                                            <div className="text-center space-y-1">
+                                                <p className="text-xs font-bold text-black/50">Arrastra o haz clic</p>
+                                                <p className="text-[9px] text-black/30">JPG, PNG, WEBP</p>
+                                                <p className="text-[9px] text-black/25">📱 Celular &nbsp;·&nbsp; 💻 Computadora</p>
+                                            </div>
+                                        </div>
+                                    )}
+                                    <input
+                                        ref={mainInputRef}
+                                        type="file"
+                                        accept="image/*"
+                                        onChange={(e) => { handleImageUpload(e, 'image_url'); setImageError(''); }}
+                                        className="hidden"
+                                        disabled={uploadingMain}
+                                    />
+                                </div>
+                            </div>
+
+                            {/* === Imagen Hover / Lifestyle (Opcional) === */}
+                            <div className="space-y-2">
+                                <Label className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">
+                                    Imagen Hover <span className="text-black/20 font-normal">(Opcional)</span>
+                                </Label>
+                                <div
+                                    className={cn(
+                                        "relative border-2 border-dashed transition-all duration-300 cursor-pointer min-h-[220px] flex items-center justify-center",
+                                        isDraggingHover ? "border-black bg-black/5 scale-[1.01]" : "border-black/15 hover:border-black/30",
+                                        hasValidImage(formData.lifestyle_image_url) ? "p-2 border-solid border-black/10 bg-black/2" : "p-6"
+                                    )}
+                                    onDragOver={(e) => { e.preventDefault(); setIsDraggingHover(true); }}
+                                    onDragLeave={() => setIsDraggingHover(false)}
+                                    onDrop={(e) => handleDrop(e, 'lifestyle_image_url')}
+                                    onClick={() => !uploadingHover && hoverInputRef.current?.click()}
+                                >
+                                    {uploadingHover ? (
+                                        <div className="flex flex-col items-center gap-3 py-8">
+                                            <Loader2 className="w-8 h-8 animate-spin text-black/40" />
+                                            <span className="text-[10px] text-black/40 uppercase tracking-widest font-bold animate-pulse">Subiendo a Cloudinary...</span>
+                                        </div>
+                                    ) : hasValidImage(formData.lifestyle_image_url) ? (
+                                        <div className="relative group w-full">
+                                            <img src={formData.lifestyle_image_url} alt="Hover" className="w-full h-48 object-contain mx-auto" />
+                                            <button
+                                                type="button"
+                                                onClick={(e) => { e.stopPropagation(); setFormData(prev => ({ ...prev, lifestyle_image_url: '' })); }}
+                                                className="absolute top-1 right-1 w-7 h-7 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md hover:bg-red-600"
+                                            >
+                                                <X className="w-3.5 h-3.5" />
+                                            </button>
+                                            <p className="text-[8px] text-emerald-600/60 text-center mt-2 truncate px-2 font-medium">☁️ Almacenada en Cloudinary</p>
+                                        </div>
+                                    ) : (
+                                        <div className="flex flex-col items-center gap-3 py-4">
+                                            <div className="w-14 h-14 rounded-full bg-black/5 flex items-center justify-center">
+                                                <ImageIcon className="w-6 h-6 text-black/25" strokeWidth={1.5} />
+                                            </div>
+                                            <div className="text-center space-y-1">
+                                                <p className="text-xs font-bold text-black/50">Imagen al hacer hover</p>
+                                                <p className="text-[9px] text-black/30">Se muestra en la tienda</p>
+                                                <p className="text-[9px] text-black/30">al pasar el cursor</p>
+                                            </div>
+                                        </div>
+                                    )}
+                                    <input
+                                        ref={hoverInputRef}
+                                        type="file"
+                                        accept="image/*"
+                                        onChange={(e) => handleImageUpload(e, 'lifestyle_image_url')}
+                                        className="hidden"
+                                        disabled={uploadingHover}
+                                    />
+                                </div>
                             </div>
                         </div>
+                        <p className="text-[8px] text-black/20 italic">Las imágenes se suben automáticamente a Cloudinary CDN. La base de datos solo almacena la URL, nunca archivos binarios.</p>
                     </div>
 
                     {/* SEO Optimization */}
                     <div className="space-y-6 pt-6 border-t border-black/5">
-                        <p className="text-[9px] uppercase tracking-[0.3em] text-black/40 font-bold">Optimización SEO</p>
+                        <div className="flex items-center justify-between">
+                            <p className="text-[9px] uppercase tracking-[0.3em] text-black/40 font-bold">Optimización SEO</p>
+                            <Button 
+                                type="button" 
+                                variant="outline" 
+                                size="sm" 
+                                onClick={handleGenerateSEO}
+                                disabled={generatingSeo}
+                                className="h-8 text-[9px] uppercase tracking-widest font-bold border-black/20 hover:bg-black hover:text-white transition-colors"
+                            >
+                                {generatingSeo ? <Loader2 className="w-3 h-3 animate-spin mr-2" /> : <Wand2 className="w-3 h-3 mr-2" />}
+                                {generatingSeo ? "Generando..." : "Generar con IA"}
+                            </Button>
+                        </div>
                         <div className="space-y-6">
                             <div className="space-y-2">
                                 <Label htmlFor="meta_title" className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">Meta Título (SEO)</Label>

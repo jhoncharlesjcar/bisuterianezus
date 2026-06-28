@@ -1,7 +1,9 @@
-import { NextResponse } from "next/server"
+import { NextResponse, after } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { isUserAdmin, getCurrentUser } from "@/lib/admin-utils"
 import { logAuditAction } from "@/lib/audit-utils"
+import { serverCache, CACHE_KEYS } from "@/lib/cache"
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
 
 export const dynamic = 'force-dynamic'
 
@@ -24,7 +26,8 @@ export async function GET() {
             .from("products")
             .select(`
         *,
-        category:categories(id, name, slug)
+        category:categories!products_category_id_fkey(id, name, slug),
+        collection:categories!products_collection_id_fkey(id, name, slug)
       `)
             .order("created_at", { ascending: false })
 
@@ -55,7 +58,13 @@ export async function POST(request: Request) {
         }
 
         const body = await request.json()
-        const { name, description, price, category_id, image_url, lifestyle_image_url, stock_quantity, in_stock, featured, meta_title, meta_description } = body
+        const { name, description, price, category_id, collection_id, image_url, lifestyle_image_url, stock_quantity, in_stock, featured, meta_title, meta_description } = body
+
+        // A04: Validar el precio en backend (no solo en frontend)
+        const parsedPrice = typeof price === 'number' ? price : parseFloat(price)
+        if (!name || isNaN(parsedPrice) || parsedPrice <= 0 || parsedPrice > 100000) {
+            return NextResponse.json({ error: "Datos inválidos: nombre o precio fuera de rango" }, { status: 400 })
+        }
 
         const slug = name.toLowerCase()
             .replace(/\s+/g, "-")
@@ -70,6 +79,7 @@ export async function POST(request: Request) {
                 description,
                 price: typeof price === 'number' ? price : parseFloat(price),
                 category_id: category_id || null,
+                collection_id: collection_id || null,
                 image_url,
                 lifestyle_image_url,
                 stock_quantity: (typeof stock_quantity === 'number' ? stock_quantity : parseInt(stock_quantity)) || 10,
@@ -84,13 +94,19 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: error.message }, { status: 500 })
         }
 
-        // Log Audit Action
-        await logAuditAction({
-            action: 'CREATE',
-            entity_type: 'PRODUCT',
-            entity_id: product.id,
-            details: `Producto creado: ${name}`,
-            user_id: user.id
+        // Run non-critical tasks in the background
+        after(async () => {
+            // Log Audit Action
+            await logAuditAction({
+                action: 'CREATE',
+                entity_type: 'PRODUCT',
+                entity_id: product.id,
+                details: `Producto creado: ${name}`,
+                user_id: user.id
+            })
+
+            // Invalidate product caches
+            serverCache.invalidate(CACHE_KEYS.FEATURED_PRODUCTS)
         })
 
         return NextResponse.json({ product }, { status: 201 })
@@ -128,6 +144,7 @@ export async function PUT(request: Request) {
         if (updates.description !== undefined) updateData.description = updates.description
         if (updates.price !== undefined) updateData.price = typeof updates.price === 'number' ? updates.price : parseFloat(updates.price)
         if (updates.category_id !== undefined) updateData.category_id = updates.category_id || null
+        if (updates.collection_id !== undefined) updateData.collection_id = updates.collection_id || null
         if (updates.image_url !== undefined) updateData.image_url = updates.image_url
         if (updates.lifestyle_image_url !== undefined) updateData.lifestyle_image_url = updates.lifestyle_image_url
         if (updates.stock_quantity !== undefined) updateData.stock_quantity = typeof updates.stock_quantity === 'number' ? updates.stock_quantity : parseInt(updates.stock_quantity)
@@ -147,13 +164,19 @@ export async function PUT(request: Request) {
             return NextResponse.json({ error: error.message }, { status: 500 })
         }
 
-        // Log Audit Action
-        await logAuditAction({
-            action: 'UPDATE',
-            entity_type: 'PRODUCT',
-            entity_id: id,
-            details: `Producto actualizado: ${updates.name || 'Cambio de parámetros'}`,
-            user_id: user.id
+        // Run non-critical tasks in the background
+        after(async () => {
+            // Log Audit Action
+            await logAuditAction({
+                action: 'UPDATE',
+                entity_type: 'PRODUCT',
+                entity_id: id,
+                details: `Producto actualizado: ${updates.name || 'Cambio de parámetros'}`,
+                user_id: user.id
+            })
+
+            // Invalidate product caches
+            serverCache.invalidate(CACHE_KEYS.FEATURED_PRODUCTS)
         })
 
         return NextResponse.json({ product })
@@ -194,13 +217,19 @@ export async function DELETE(request: Request) {
             return NextResponse.json({ error: error.message }, { status: 500 })
         }
 
-        // Log Audit Action
-        await logAuditAction({
-            action: 'DELETE',
-            entity_type: 'PRODUCT',
-            entity_id: id,
-            details: `Producto eliminado permanentemente`,
-            user_id: user.id
+        // Run non-critical tasks in the background
+        after(async () => {
+            // Log Audit Action
+            await logAuditAction({
+                action: 'DELETE',
+                entity_type: 'PRODUCT',
+                entity_id: id,
+                details: `Producto eliminado permanentemente`,
+                user_id: user.id
+            })
+
+            // Invalidate product caches
+            serverCache.invalidate(CACHE_KEYS.FEATURED_PRODUCTS)
         })
 
         return NextResponse.json({ success: true })

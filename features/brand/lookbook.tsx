@@ -13,7 +13,6 @@ const collections = [
     {
         id: 1,
         title: "Resplandor Estival",
-        subtitle: "La luz a tu favor",
         description: "Una celebración del brillo vibrante. Diseños radiantes que capturan la esencia del verano y resaltan tu magnetismo natural bajo cualquier luz.",
         image: "/images/lifestyle/lifestyle-aretes-mandala-negro-celeste.png",
         link: "/tienda?category=resplandor-estival",
@@ -21,7 +20,6 @@ const collections = [
     {
         id: 2,
         title: "Elegancia Nocturna",
-        subtitle: "Para tus mejores momentos",
         description: "Aretes y collares que capturan la refracción de las estrellas. El complemento definitivo para cenas de gala o noches memorables, donde el brillo es el protagonista absoluto.",
         image: "/images/lifestyle/product_17_lifestyle.png",
         link: "/tienda?category=elegancia-nocturna",
@@ -29,7 +27,6 @@ const collections = [
     {
         id: 3,
         title: "Geometría del Lujo",
-        subtitle: "Inspiración vanguardista",
         description: "El encanto de la geometría cristalina. Formas arquitectónicas y siluetas expresivas donde cada faceta crea un espectáculo de sofisticación incomparable.",
         image: "/images/lifestyle/lifestyle-corazon-piedras-verdes.png",
         link: "/tienda?category=geometria-del-lujo",
@@ -108,7 +105,7 @@ function CollectionItem({ collection, index }: { collection: any, index: number 
                     !isEven && "lg:order-2"
                 )}
             >
-                <div className="relative aspect-[4/5] md:aspect-[3/4] overflow-hidden bg-neutral-100/50">
+                <div className="relative aspect-4/5 md:aspect-square overflow-hidden bg-neutral-100/50">
                     <motion.div
                         style={{ y: imageY }}
                         className="absolute inset-[-10%] w-[120%] h-[120%]"

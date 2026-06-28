@@ -1,10 +1,18 @@
 import { NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
+import { createPublicClient } from "@/lib/supabase/server"
+import { serverCache, CACHE_KEYS, CACHE_TTL } from "@/lib/cache"
+
 export const fetchCache = 'force-cache';
 
 export async function GET() {
     try {
-        const supabase = await createClient()
+        // Check server-side cache first
+        const cached = serverCache.get(CACHE_KEYS.CATEGORIES)
+        if (cached) {
+            return NextResponse.json({ categories: cached })
+        }
+
+        const supabase = createPublicClient()
         const { data: categories, error } = await supabase
             .from("categories")
             .select("id, name, slug, image_url")
@@ -16,9 +24,14 @@ export async function GET() {
             return NextResponse.json({ categories: [] })
         }
 
-        return NextResponse.json({ categories: categories || [] })
+        // Cache the result
+        const result = categories || []
+        serverCache.set(CACHE_KEYS.CATEGORIES, result, CACHE_TTL.CATEGORIES)
+
+        return NextResponse.json({ categories: result })
     } catch (error) {
         console.error("Categories error:", error)
         return NextResponse.json({ error: "Internal server error" }, { status: 500 })
     }
 }
+

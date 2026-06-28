@@ -37,7 +37,27 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+
+  /* ── Nezus Brand Tokens ─────────────────────────────────────────────── */
+  /* Surface colors */
+  --nezus-cream: #FFDEE3;
+  /* Botones crema/rosado (añadir a la bolsa) */
+  --nezus-cream-dark: #FFC4CC;
+  /* Hover de botones */
+  --nezus-sand: #f2efe9;
+  /* Fondo de la página tienda */
+  --nezus-off-white: #FAFAFA;
+  /* Fondos de cards y paneles */
+
+  /* Brand accent */
+  --nezus-gold: #B59D7C;
+  /* Color dorado para hovers de nav */
+
+  /* Third-party */
+  --whatsapp-green: #25D366;
+  --whatsapp-green-dark: #20BD5A;
 }
+
 
 .dark {
   --background: oklch(0.145 0 0);
@@ -119,6 +139,7 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }

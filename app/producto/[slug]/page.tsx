@@ -1,6 +1,6 @@
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { createClient } from "@/lib/supabase/server"
+import { createPublicClient } from "@/lib/supabase/server"
 import { ProductDetails } from "@/features/products/product-details"
 import { Header } from "@/components/layout/header"
 
@@ -17,11 +17,11 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params
-  const supabase = await createClient()
+  const supabase = createPublicClient()
 
   const { data: product } = await supabase
     .from("products")
-    .select("*, category:categories(*)")
+    .select("*, category:categories!products_category_id_fkey(*)")
     .eq("slug", slug)
     .single()
 
@@ -44,11 +44,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ProductPage({ params }: PageProps) {
   const { slug } = await params
-  const supabase = await createClient()
+  const supabase = createPublicClient()
 
   const { data: dbProduct } = await supabase
     .from("products")
-    .select("*, category:categories(*)")
+    .select("*, category:categories!products_category_id_fkey(*)")
     .eq("slug", slug)
     .single()
 
@@ -60,7 +60,7 @@ export default async function ProductPage({ params }: PageProps) {
 
   const { data: dbRelated } = await supabase
     .from("products")
-    .select("*, category:categories(*)")
+    .select("*, category:categories!products_category_id_fkey(*)")
     .eq("category_id", product.category_id)
     .neq("id", product.id)
     .limit(4)
@@ -69,10 +69,10 @@ export default async function ProductPage({ params }: PageProps) {
 
 
   return (
-    <div className="min-h-screen flex flex-col pt-16">
+    <div className="min-h-screen flex flex-col pt-[140px] md:pt-[200px] lg:pt-[260px] bg-[#f2efe9]">
       <Header variant="solid" />
       <main className="flex-1">
-        <ProductDetails product={product} />
+        <ProductDetails product={product} relatedProducts={relatedProducts} />
 
         {/* Reviews Section */}
         <section className="container mx-auto px-4 py-12">

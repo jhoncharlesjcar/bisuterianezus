@@ -1,26 +1,13 @@
 import Link from "next/link"
 import Image from "next/image"
-import { createServerClient } from '@supabase/ssr'
-import { cookies } from 'next/headers'
+import { createPublicClient } from "@/lib/supabase/server"
 import type { Category } from "@/lib/types"
 
 import { fallbackCategories, categoryImages } from "@/lib/constants"
 import { CategoryGridContent } from "./category-grid-content"
 
 export async function CategoryGrid() {
-  const cookieStore = await cookies()
-
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        get(name: string) {
-          return cookieStore.get(name)?.value
-        },
-      },
-    }
-  )
+  const supabase = createPublicClient()
 
   let categories = fallbackCategories
 

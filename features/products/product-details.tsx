@@ -1,12 +1,12 @@
 "use client"
 
-import { useState, useEffect, useRef, useMemo } from "react"
+import { useState, useEffect, useRef } from "react"
 import Image from "next/image"
 import { motion, AnimatePresence } from "framer-motion"
 import type { Product } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { formatPrice, cn } from "@/lib/utils"
+import { formatPrice, cn, optimizeCloudinaryUrl } from "@/lib/utils"
 import {
   Heart, Minus, Plus, Truck, RotateCcw, Shield,
   AlertTriangle, ArrowRight, Lock, CheckCircle2
@@ -16,41 +16,27 @@ import { useAuth } from "@/lib/auth-context"
 import { useWishlist } from "@/lib/wishlist-context"
 import { useToast } from "@/hooks/use-toast"
 import { SiWhatsapp } from "@icons-pack/react-simple-icons"
-import { createClient } from "@/lib/supabase/client"
 import ProductCard from "@/features/products/product-card"
 
 interface ProductDetailsProps {
   product: Product
+  relatedProducts?: Product[]
 }
 
-export function ProductDetails({ product }: ProductDetailsProps) {
+export function ProductDetails({ product, relatedProducts = [] }: ProductDetailsProps) {
   const [quantity, setQuantity] = useState(1)
   const [isAdding, setIsAdding] = useState(false)
   const [stickyVisible, setStickyVisible] = useState(false)
-  const [relatedProducts, setRelatedProducts] = useState<Product[]>([])
   const { addToCart } = useCart()
   const { user } = useAuth()
   const { isInWishlist, addToWishlist, removeFromWishlist } = useWishlist()
   const { toast } = useToast()
   const ctaRef = useRef<HTMLDivElement>(null)
-  const supabase = useMemo(() => createClient(), [])
 
   const inWishlist = isInWishlist(product.id)
   const isLowStock = product.in_stock && product.stock_quantity <= (product.low_stock_threshold || 5) && product.stock_quantity > 0
 
-  // Load cross-sell products
-  useEffect(() => {
-    if (product.category_id) {
-      supabase
-        .from("products")
-        .select("*, category:categories(*)")
-        .eq("category_id", product.category_id)
-        .neq("id", product.id)
-        .eq("in_stock", true)
-        .limit(4)
-        .then((res: any) => setRelatedProducts((res.data as unknown as Product[]) || []))
-    }
-  }, [product.category_id, product.id, supabase])
+
 
   // Sticky CTA observer
   useEffect(() => {
@@ -109,7 +95,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
 
   return (
     <>
-      <div className="bg-white min-h-screen">
+      <div className="bg-transparent min-h-screen">
         <div className="container mx-auto px-4 py-8 lg:py-16 max-w-7xl">
 
           {/* Breadcrumb pseudo-element */}
@@ -144,7 +130,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
                     className="absolute inset-0"
                   >
                     <Image
-                      src={images[activeImage].src}
+                      src={optimizeCloudinaryUrl(images[activeImage].src, "2:3")}
                       alt={`${product.name} - ${images[activeImage].label}`}
                       fill
                       className="object-cover object-center"
@@ -173,7 +159,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
                         activeImage === i ? "border-black" : "border-transparent hover:border-black/20"
                       )}
                     >
-                      <Image src={img.src} alt={img.label} fill className="object-cover" sizes="80px" />
+                      <Image src={optimizeCloudinaryUrl(img.src, "2:3")} alt={img.label} fill className="object-cover" sizes="80px" />
                     </button>
                   ))}
                 </div>
@@ -188,10 +174,10 @@ export function ProductDetails({ product }: ProductDetailsProps) {
               className="flex flex-col pt-4 lg:pt-12"
             >
 
-              <h1 className="text-3xl lg:text-5xl font-serif font-light leading-tight mb-4 text-black">{product.name}</h1>
+              <h1 className="text-4xl lg:text-6xl font-serif font-thin tracking-normal leading-tight mb-4 text-black">{product.name}</h1>
 
               <div className="flex items-end gap-3 mb-8">
-                <span className="text-2xl font-medium text-black">
+                <span className="text-2xl font-light tracking-wide text-black">
                   {formatPrice(product.price)}
                 </span>
                 {product.compare_at_price && product.compare_at_price > product.price && (
@@ -252,7 +238,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
 
                   <div ref={ctaRef} className="flex-1 flex flex-col gap-2">
                     <Button
-                      className="w-full h-14 bg-black text-white border border-black hover:bg-white hover:text-black rounded-none uppercase tracking-widest text-xs font-medium transition-all duration-300 group"
+                      className="w-full h-14 bg-black text-white border border-black hover:bg-white hover:text-black rounded-none uppercase tracking-widest text-xs font-medium transition-all duration-700 group"
                       disabled={!product.in_stock || isAdding}
                       onClick={handleAddToCart}
                     >
@@ -276,7 +262,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
                       className="block w-full"
                     >
                       <Button
-                        className="w-full h-14 bg-black text-white hover:bg-black/90 rounded-none uppercase tracking-widest text-xs font-medium transition-all group"
+                        className="w-full h-14 bg-black text-white hover:bg-black/90 rounded-none uppercase tracking-widest text-xs font-medium transition-all duration-700 group"
                         disabled={!product.in_stock}
                       >
                         <SiWhatsapp className="mr-3 h-4 w-4" />
@@ -289,7 +275,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
                   {/* Wishlist */}
                   <Button
                     variant="outline"
-                    className="h-14 w-14 rounded-none border border-black bg-black text-white hover:bg-white hover:text-black transition-all duration-300 shrink-0"
+                    className="h-14 w-14 rounded-none border border-black bg-black text-white hover:bg-white hover:text-black transition-all duration-700 shrink-0 group"
                     onClick={handleWishlist}
                     aria-label={inWishlist ? "Quitar de favoritos" : "Añadir a favoritos"}
                   >
@@ -306,21 +292,21 @@ export function ProductDetails({ product }: ProductDetailsProps) {
                   <li className="flex gap-3">
                     <Truck className="w-4 h-4 text-black/40 shrink-0 mt-0.5" strokeWidth={1} />
                     <div>
-                      <h4 className="text-[10px] uppercase tracking-widest font-medium mb-0.5">Envíos</h4>
+                      <h4 className="text-[10px] uppercase tracking-[0.2em] font-light mb-0.5">Envíos</h4>
                       <p className="text-[11px] font-light text-black/70 leading-relaxed">Envíos seguros a nivel nacional en Perú. Envío gratuito en compras superiores a S/ 100.</p>
                     </div>
                   </li>
                   <li className="flex gap-3">
                     <RotateCcw className="w-4 h-4 text-black/40 shrink-0 mt-0.5" strokeWidth={1} />
                     <div>
-                      <h4 className="text-[10px] uppercase tracking-widest font-medium mb-0.5">Devoluciones</h4>
+                      <h4 className="text-[10px] uppercase tracking-[0.2em] font-light mb-0.5">Devoluciones</h4>
                       <p className="text-[11px] font-light text-black/70 leading-relaxed">Cambios gratuitos dentro de los 7 días si el producto presenta fallos artesanales.</p>
                     </div>
                   </li>
                   <li className="flex gap-3">
                     <Lock className="w-4 h-4 text-black/40 shrink-0 mt-0.5" strokeWidth={1} />
                     <div>
-                      <h4 className="text-[10px] uppercase tracking-widest font-medium mb-0.5">Pago Seguro</h4>
+                      <h4 className="text-[10px] uppercase tracking-[0.2em] font-light mb-0.5">Pago Seguro</h4>
                       <p className="text-[11px] font-light text-black/70 leading-relaxed">Transacciones e información encriptadas para tu seguridad.</p>
                     </div>
                   </li>

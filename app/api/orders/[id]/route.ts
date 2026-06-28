@@ -1,17 +1,62 @@
 import { NextRequest, NextResponse } from "next/server"
-import { createClient } from "@supabase/supabase-js"
-
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-)
+import { createClient } from "@/lib/supabase/server"
+import { createClient as createAdminClient } from "@supabase/supabase-js"
 
 export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    // A01: Verificar autenticación del usuario
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) {
+      return NextResponse.json(
+        { error: "No autorizado" },
+        { status: 401 }
+      )
+    }
+
     const { id } = await params
+
+    // A01: Primero verificar que el pedido pertenece al usuario
+    const { data: ownership } = await supabase
+      .from("orders")
+      .select("id, user_id")
+      .eq("id", id)
+      .single()
+
+    if (!ownership) {
+      return NextResponse.json(
+        { error: "Pedido no encontrado" },
+        { status: 404 }
+      )
+    }
+
+    // Denegar acceso si el pedido no es del usuario actual (y no es admin)
+    if (ownership.user_id !== user.id) {
+      // Check if admin before allowing cross-user access
+      const { data: adminRole } = await supabase
+        .from("admin_roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .single()
+
+      if (!adminRole) {
+        return NextResponse.json(
+          { error: "Acceso denegado" },
+          { status: 403 }
+        )
+      }
+    }
+
+    // Usar cliente de servicio solo después de verificar ownership
+    const supabaseAdmin = createAdminClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY!,
+      { auth: { autoRefreshToken: false, persistSession: false } }
+    )
 
     const { data: order, error: orderError } = await supabaseAdmin
       .from("orders")
@@ -32,7 +77,7 @@ export async function GET(
       .eq("order_id", id)
 
     if (itemsError) {
-      console.error("Error fetching order items:", itemsError)
+      console.error("[ORDERS_GET] Error fetching order items:", itemsError.message)
     }
 
     return NextResponse.json({
@@ -50,10 +95,11 @@ export async function GET(
       }
     })
   } catch (error) {
-    console.error("Error fetching order:", error)
+    console.error("[ORDERS_GET] Error fetching order:", (error as Error).message)
     return NextResponse.json(
       { error: "Error interno del servidor" },
       { status: 500 }
     )
   }
 }
+

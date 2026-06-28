@@ -56,6 +56,16 @@ Se han implementado mejoras estéticas para elevar la percepción premium de la 
 
 ---
 
+## 🏛️ Nueva Arquitectura de Catálogo (v1.3)
+
+Se ha separado la estructura de taxonomía estricta de las campañas de marketing para mejorar el filtrado:
+- **Categorías Principales**: Clasificación física estricta (`Aretes`, `Collares`, `Pulseras`, `Carteras`).
+- **Colecciones Especiales**: Agrupaciones comerciales promocionales (ej. `Edición Limitada`, `Geometría del Lujo`).
+- **Migración de Datos**: Se actualizó la base de datos para que todos los productos respeten su Categoría Principal independientemente de la Colección a la que pertenezcan, resolviendo el problema de exclusión mutua en los filtros.
+- **Navegación**: Menús y barra lateral de filtros (Store UI) actualizados para mostrar ambas taxonomías de forma paralela.
+
+---
+
 ## 🏗️ Arquitectura y Documentación
 
 Para una visión profunda del sistema, consulta nuestra documentación:

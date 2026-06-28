@@ -1,22 +1,16 @@
-import { createServerClient } from "@supabase/ssr"
-import { cookies } from "next/headers"
+import { createPublicClient } from "@/lib/supabase/server"
 import type { Product } from "@/lib/types"
 import { FeaturedProductsContent } from "./featured-products-content"
+import { serverCache, CACHE_KEYS, CACHE_TTL } from "@/lib/cache"
 
 export async function FeaturedProducts() {
-  const cookieStore = await cookies()
+  // Check server-side cache first
+  const cached = serverCache.get<Product[]>(CACHE_KEYS.FEATURED_PRODUCTS)
+  if (cached) {
+    return <FeaturedProductsContent products={cached} />
+  }
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        get(name: string) {
-          return cookieStore.get(name)?.value
-        },
-      },
-    }
-  )
+  const supabase = createPublicClient()
 
   let products: Product[] = []
 
@@ -28,10 +22,14 @@ export async function FeaturedProducts() {
       .eq("in_stock", true)
       .limit(8)
 
-    if (data) products = data
+    if (data) {
+      products = data
+      serverCache.set(CACHE_KEYS.FEATURED_PRODUCTS, products, CACHE_TTL.FEATURED_PRODUCTS)
+    }
   } catch (err) {
     console.error("Error fetching featured products", err)
   }
 
   return <FeaturedProductsContent products={products} />
 }
+

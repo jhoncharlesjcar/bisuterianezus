@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
+import { createClient, createPublicClient } from "@/lib/supabase/server"
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
 
 // GET /api/reviews?productId=xyz
@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({ error: "Product ID required" }, { status: 400 })
         }
 
-        const supabase = await createClient()
+        const supabase = createPublicClient()
 
         const { data: reviews, error } = await supabase
             .from("reviews")

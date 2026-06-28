@@ -1,7 +1,8 @@
-import { NextResponse } from "next/server"
+import { NextResponse, after } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { isUserAdmin, getCurrentUser } from "@/lib/admin-utils"
 import { createClient as createSupabaseClient } from "@supabase/supabase-js"
+import { serverCache, CACHE_KEYS } from "@/lib/cache"
 
 // GET - Listar todos los pedidos
 export async function GET(request: Request) {
@@ -119,20 +120,22 @@ export async function PUT(request: Request) {
             .single()
 
         if (error) {
-            console.error("Admin Update Error:", error)
-            return NextResponse.json({ 
-                error: error.message || "Error en la base de datos",
-                details: error.details,
-                hint: error.hint
+            console.error("[ORDERS_PUT] DB Error:", error.message, error.details, error.hint)
+            return NextResponse.json({
+                error: "Error al actualizar el pedido. Por favor intenta de nuevo."
             }, { status: 500 })
         }
 
+        // Invalidate admin stats cache in the background
+        after(() => {
+            serverCache.invalidate(CACHE_KEYS.ADMIN_STATS)
+        })
+
         return NextResponse.json({ order })
     } catch (error: any) {
-        console.error("Critical API Error:", error)
-        return NextResponse.json({ 
-            error: "Excepción crítica en el servidor", 
-            details: error.message || "No se pudo procesar la solicitud"
+        console.error("[ORDERS_PUT] Critical Error:", error?.message)
+        return NextResponse.json({
+            error: "Error interno del servidor"
         }, { status: 500 })
     }
 }
@@ -176,6 +179,11 @@ export async function DELETE(request: Request) {
         if (error) {
             return NextResponse.json({ error: error.message }, { status: 500 })
         }
+
+        // Invalidate admin stats cache in the background
+        after(() => {
+            serverCache.invalidate(CACHE_KEYS.ADMIN_STATS)
+        })
 
         return NextResponse.json({ success: true })
     } catch (error) {

@@ -74,8 +74,8 @@ export default function Loading() {
               <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-12 md:gap-x-8 md:gap-y-16">
                 {Array.from({ length: 6 }).map((_, i) => (
                   <div key={i} className="flex flex-col h-full">
-                    {/* aspect-4/5 container */}
-                    <div className="relative overflow-hidden bg-black/5 aspect-4/5 mb-4 animate-pulse rounded-sm" />
+                    {/* aspect-2/3 container */}
+                    <div className="relative overflow-hidden bg-black/5 aspect-2/3 mb-4 animate-pulse rounded-sm" />
                     
                     {/* title placeholder */}
                     <div className="h-4 w-3/4 bg-black/10 animate-pulse mb-2" />

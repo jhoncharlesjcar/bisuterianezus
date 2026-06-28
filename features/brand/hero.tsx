@@ -12,29 +12,29 @@ import { MagneticButton } from "@/components/ui/magnetic-button"
 const STATIC_SLIDES = [
   {
     id: 1,
-    title: "El Despertar\nde la Luz",
-    subtitle: "Colección exclusiva",
-    description: "Maestría peruana que captura la belleza pura de la luz. Revela tu brillo interior con cristales y piedras concebidos para deslumbrar.",
-    cta: "Descubrir la Colección",
+    title: "Hasta el -40% en\nestilos seleccionados*",
+    subtitle: "Rebajas de Temporada",
+    description: "Nuestra selección más fina de collares, aretes y pulseras con acabados exquisitos, ahora a un precio especial por tiempo limitado.",
+    cta: "Comprar ahora",
     ctaLink: "/tienda",
     image: "https://res.cloudinary.com/dn36m0jer/video/upload/f_auto,q_auto/v1771803952/nezus/videos/Generate_a_video_202602212203.mp4",
   },
   {
     id: 2,
-    title: "Elegancia",
-    subtitle: "Revelaciones Recientes",
-    description: "Magia en cada detalle. Un despliegue de resplandor diseñado para transformar lo cotidiano en algo verdaderamente extraordinario.",
-    cta: "Explorar el Privilegio",
-    ctaLink: "/tienda?category=aretes",
+    title: "Siente el resplandor de la luz",
+    subtitle: "Siente el resplandor de la luz",
+    description: "Descubre nuestra colección de temporada diseñada para capturar e irradiar cada destello del verano con colores y formas vibrantes.",
+    cta: "Comprar ahora",
+    ctaLink: "/tienda",
     image: "https://res.cloudinary.com/dn36m0jer/video/upload/f_auto,q_auto/v1771803957/nezus/videos/Generate_a_video_202602212221.mp4",
   },
   {
     id: 3,
-    title: "Brillo Absoluto",
-    subtitle: "Fascinación Asegurada",
-    description: "El virtuosismo de la bisutería fina se encuentra con el poder de la luz. Calidad inigualable que ilumina cada uno de tus instantes.",
-    cta: "Conocer el Legado",
-    ctaLink: "/#nosotros",
+    title: "Tradición y Diseño\nNezus Colección",
+    subtitle: "Tradición y Diseño",
+    description: "Desde nuestra fundación, la pasión por el diseño y la maestría en el tallado y selección de cristales nos definen. Creaciones atemporales.",
+    cta: "Explorar Colección",
+    ctaLink: "/tienda",
     image: "https://res.cloudinary.com/dn36m0jer/video/upload/f_auto,q_auto/v1771803955/nezus/videos/Generate_a_video_202602212208.mp4",
   },
 ]
@@ -43,7 +43,7 @@ const STATIC_SLIDES = [
 function HeroTitle({ text, slideKey }: { text: string; slideKey: number }) {
   const lines = text.split("\n")
   return (
-    <h1 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-serif text-white mb-8 leading-[1.05] tracking-tight font-normal">
+    <h1 className="text-4xl md:text-5xl lg:text-7xl font-serif text-white mb-6 leading-[1.1] tracking-normal font-thin">
       {lines.map((line, lineIdx) => (
         <span key={`${slideKey}-${lineIdx}`} className="block">
           {line.split(" ").map((word, wordIdx) => (
@@ -69,31 +69,6 @@ function HeroTitle({ text, slideKey }: { text: string; slideKey: number }) {
   )
 }
 
-// Animated subtitle line
-function HeroSubtitle({ text, slideKey }: { text: string; slideKey: number }) {
-  return (
-    <div className="flex items-center justify-center md:justify-start gap-4 mb-8">
-      <motion.div
-        key={`line-${slideKey}`}
-        className="h-px bg-white/70"
-        initial={{ width: 0 }}
-        animate={{ width: 64 }}
-        exit={{ width: 0 }}
-        transition={{ duration: 1, delay: 0.1, ease: [0.25, 0.4, 0, 1] }}
-      />
-      <motion.span
-        key={`sub-${slideKey}`}
-        className="text-white/90 text-xs tracking-[0.4em] uppercase font-medium"
-        initial={{ opacity: 0, x: -10 }}
-        animate={{ opacity: 1, x: 0 }}
-        exit={{ opacity: 0, x: 10 }}
-        transition={{ duration: 0.8, delay: 0.2, ease: [0.25, 0.4, 0, 1] }}
-      >
-        {text}
-      </motion.span>
-    </div>
-  )
-}
 
 export function Hero() {
   const [slides, setSlides] = useState<any[]>(STATIC_SLIDES)
@@ -142,7 +117,7 @@ export function Hero() {
     <>
       <section
         id="inicio"
-        className="relative w-full min-h-[500px] h-[80vh] lg:h-[96vh] bg-black overflow-hidden flex items-center"
+        className="relative w-full min-h-screen h-screen bg-black overflow-hidden flex items-center"
         onMouseEnter={() => setIsAutoPlaying(false)}
         onMouseLeave={() => setIsAutoPlaying(true)}
       >
@@ -179,8 +154,8 @@ export function Hero() {
                   sizes="100vw"
                 />
               )}
-              {/* Gradient Overlay */}
-              <div className="absolute inset-0 bg-black/30 md:bg-linear-to-r md:from-black/80 md:via-black/50 md:to-transparent" />
+              {/* Gradient Overlay - extremely subtle for Swarovski look */}
+              <div className="absolute inset-0 bg-black/20" />
             </motion.div>
           </AnimatePresence>
         </div>
@@ -194,20 +169,11 @@ export function Hero() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="max-w-2xl text-center md:text-left pt-20"
+              className="max-w-2xl text-center md:text-left pt-36 lg:pt-56"
             >
-              <HeroSubtitle text={slides[currentSlide].subtitle} slideKey={currentSlide} />
-
               <HeroTitle text={slides[currentSlide].title} slideKey={currentSlide} />
 
-              <motion.p
-                className="text-[11px] md:text-[14px] text-white mb-6 md:mb-12 font-normal leading-relaxed max-w-xl md:pr-12 md:mx-0 mx-auto tracking-wide"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.7, ease: [0.25, 0.4, 0, 1] }}
-              >
-                {slides[currentSlide].description}
-              </motion.p>
+
 
               <motion.div
                 className="flex flex-col sm:flex-row gap-6 justify-center md:justify-start"
@@ -217,7 +183,7 @@ export function Hero() {
               >
                 <MagneticButton strength={0.15}>
                   <Link href={slides[currentSlide].ctaLink}>
-                    <Button className="bg-black text-white hover:bg-white hover:text-black px-6 py-4 md:px-12 md:py-7 rounded-none text-[11px] md:text-xs tracking-[0.25em] uppercase font-bold transition-all duration-300 border border-white/10 shadow-2xl">
+                    <Button className="bg-white text-black border border-white hover:bg-transparent hover:text-white px-6 py-4 sm:px-10 sm:py-5 w-full sm:w-auto min-w-[200px] rounded-none text-xs tracking-[0.2em] uppercase font-normal transition-all duration-700 shadow-none">
                       {slides[currentSlide].cta}
                     </Button>
                   </Link>
@@ -230,46 +196,43 @@ export function Hero() {
         {/* --- NAVIGATION OVERLAYS --- */}
         {/* Dots Indicator */}
         <div
-          className="absolute bottom-8 lg:bottom-12 left-0 right-0 z-20 flex justify-center md:justify-start md:left-16"
+          className="absolute bottom-8 left-0 right-0 z-20 flex justify-center gap-2.5"
           role="tablist"
         >
-          <div className="flex gap-4">
-            {slides.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => setCurrentSlide(index)}
-                role="tab"
-                aria-selected={currentSlide === index}
-                className={cn(
-                  "h-[2px] transition-all duration-700 ease-in-out focus:outline-none",
-                  currentSlide === index
-                    ? "w-16 bg-white"
-                    : "w-8 bg-white/30 hover:bg-white/70"
-                )}
-              />
-            ))}
-          </div>
+          {slides.map((_, index) => (
+            <button
+              key={index}
+              onClick={() => setCurrentSlide(index)}
+              role="tab"
+              aria-selected={currentSlide === index}
+              className={cn(
+                "w-2 h-2 rounded-full transition-all duration-300 focus:outline-none",
+                currentSlide === index
+                  ? "bg-white scale-125"
+                  : "bg-white/40 hover:bg-white/70"
+              )}
+              aria-label={`Ir al slide ${index + 1}`}
+            />
+          ))}
         </div>
 
-        {/* Arrows Navigation */}
-        <div className="absolute bottom-8 right-4 md:right-12 z-20 flex gap-2">
-          <motion.button
-            onClick={prevSlide}
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.95 }}
-            className="p-4 md:p-5 bg-black/20 hover:bg-white/10 text-white backdrop-blur-md transition-all duration-300 border border-white/10"
-          >
-            <ChevronLeft className="w-5 h-5 md:w-6 md:h-6 font-light" />
-          </motion.button>
-          <motion.button
-            onClick={nextSlide}
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.95 }}
-            className="p-4 md:p-5 bg-black/20 hover:bg-white/10 text-white backdrop-blur-md transition-all duration-300 border border-white/10"
-          >
-            <ChevronRight className="w-5 h-5 md:w-6 md:h-6 font-light" />
-          </motion.button>
-        </div>
+        {/* Left Side Arrow */}
+        <button
+          onClick={prevSlide}
+          className="absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-20 text-white/60 hover:text-white transition-colors focus:outline-none hidden md:block"
+          aria-label="Anterior slide"
+        >
+          <ChevronLeft className="w-10 h-10 lg:w-14 lg:h-14 stroke-1" />
+        </button>
+
+        {/* Right Side Arrow */}
+        <button
+          onClick={nextSlide}
+          className="absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-20 text-white/60 hover:text-white transition-colors focus:outline-none hidden md:block"
+          aria-label="Siguiente slide"
+        >
+          <ChevronRight className="w-10 h-10 lg:w-14 lg:h-14 stroke-1" />
+        </button>
       </section>
     </>
   )

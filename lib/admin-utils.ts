@@ -1,13 +1,20 @@
 import { SupabaseClient } from "@supabase/supabase-js"
+import { serverCache, CACHE_KEYS, CACHE_TTL } from "@/lib/cache"
 
 /**
  * Verifica si el usuario actual es admin.
  * Busca en admin_roles O en profiles.role.
+ * Results are cached for 5 minutes per user.
  */
 export async function isUserAdmin(supabase: SupabaseClient): Promise<boolean> {
     const { data: { user } } = await supabase.auth.getUser()
 
     if (!user) return false
+
+    // Check cache first
+    const cacheKey = CACHE_KEYS.ADMIN_ROLE(user.id)
+    const cached = serverCache.get<boolean>(cacheKey)
+    if (cached !== null) return cached
 
     // Check admin_roles first
     const { data: adminRole } = await supabase
@@ -16,7 +23,10 @@ export async function isUserAdmin(supabase: SupabaseClient): Promise<boolean> {
         .eq("user_id", user.id)
         .single()
 
-    if (adminRole) return true
+    if (adminRole) {
+        serverCache.set(cacheKey, true, CACHE_TTL.ADMIN_ROLE)
+        return true
+    }
 
     // Fallback: check profiles.role
     const { data: profile } = await supabase
@@ -25,7 +35,9 @@ export async function isUserAdmin(supabase: SupabaseClient): Promise<boolean> {
         .eq("id", user.id)
         .single()
 
-    return profile?.role === "admin"
+    const isAdmin = profile?.role === "admin"
+    serverCache.set(cacheKey, isAdmin, CACHE_TTL.ADMIN_ROLE)
+    return isAdmin
 }
 
 /**

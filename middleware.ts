@@ -32,7 +32,25 @@ export async function middleware(request: NextRequest) {
 
     const {
         data: { user },
+        error,
     } = await supabase.auth.getUser()
+
+    if (error) {
+        const url = process.env.NEXT_PUBLIC_SUPABASE_URL || ""
+        const projectRef = url.split(".")[0].replace("https://", "").replace("http://", "")
+        if (projectRef) {
+            const cookiePrefix = `sb-${projectRef}-auth-token`
+            request.cookies.getAll().forEach((cookie) => {
+                if (cookie.name.startsWith(cookiePrefix)) {
+                    request.cookies.delete(cookie.name)
+                    supabaseResponse.cookies.delete({
+                        name: cookie.name,
+                        path: "/",
+                    })
+                }
+            })
+        }
+    }
 
     const { pathname } = request.nextUrl
 
