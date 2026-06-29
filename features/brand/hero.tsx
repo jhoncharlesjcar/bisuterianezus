@@ -161,7 +161,7 @@ export function Hero() {
         </div>
 
         {/* --- FOREGROUND CONTENT (TEXT) --- */}
-        <div className="relative z-10 container mx-auto px-4 lg:px-12 h-full flex flex-col justify-center">
+        <div className="relative z-10 container mx-auto px-4 lg:px-12 h-full flex flex-col justify-end pb-[15vh] md:pb-[25vh]">
           <AnimatePresence mode="wait">
             <motion.div
               key={currentSlide}
@@ -169,7 +169,7 @@ export function Hero() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="max-w-2xl text-center md:text-left pt-36 lg:pt-56"
+              className="max-w-2xl text-center md:text-left w-full"
             >
               <HeroTitle text={slides[currentSlide].title} slideKey={currentSlide} />
 

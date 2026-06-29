@@ -17,7 +17,8 @@ export function optimizeCloudinaryUrl(url: string | null | undefined, aspect: st
   if (!url.includes("cloudinary.com")) return url
   
   if (url.includes("/image/upload/")) {
-    return url.replace("/image/upload/", `/image/upload/c_fill,ar_${aspect},g_center,f_auto,q_auto/`)
+    // Use c_limit instead of c_fill to let CSS object-cover and object-position handle the cropping
+    return url.replace("/image/upload/", `/image/upload/c_limit,w_1000,f_auto,q_auto/`)
   }
   return url
 }

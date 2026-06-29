@@ -275,20 +275,20 @@ function TiendaContent() {
             <div className="w-full">
               <div className="flex flex-col w-full min-w-0">
                 {/* Filters Toolbar */}
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-2 gap-6 border-b border-black/5 pb-2">
-                  <div className="text-sm font-normal text-black">
+                <div className="flex flex-row justify-between items-center mb-4 border-b border-black/10 pb-4">
+                  <div className="text-[13px] md:text-sm font-medium text-black whitespace-nowrap">
                     {totalCount} resultados
                   </div>
 
-                  <div className="flex items-center gap-3 w-full sm:w-auto self-end sm:self-auto justify-between sm:justify-end">
+                  <div className="flex items-center gap-2 md:gap-3">
                     <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
                       <SheetTrigger asChild>
                         <Button
                           variant="outline"
-                          className="h-12 px-8 rounded-full border-transparent hover:bg-[#f2efe9] bg-white text-black font-bold gap-3 text-[19px] shadow-none transition-all duration-700"
+                          className="h-9 md:h-10 px-4 md:px-6 rounded-full border border-black/20 hover:bg-[#f2efe9] bg-white text-black font-medium gap-1.5 md:gap-2 text-[12px] md:text-sm shadow-none transition-all duration-300"
                         >
                           <Settings2
-                            className="h-4 w-4"
+                            className="h-3.5 w-3.5 md:h-4 md:w-4"
                             strokeWidth={1.5}
                           />
                           Filtros
@@ -321,9 +321,9 @@ function TiendaContent() {
                       <SheetTrigger asChild>
                         <Button
                           variant="outline"
-                          className="h-12 px-8 rounded-full border-transparent hover:bg-[#f2efe9] bg-white text-black font-bold gap-3 text-[19px] shadow-none transition-all duration-700"
+                          className="h-9 md:h-10 px-4 md:px-6 rounded-full border border-black/20 hover:bg-[#f2efe9] bg-white text-black font-medium gap-1.5 md:gap-2 text-[12px] md:text-sm shadow-none transition-all duration-300"
                         >
-                          <ArrowDownUp className="h-4 w-4" strokeWidth={1.5} />
+                          <ArrowDownUp className="h-3.5 w-3.5 md:h-4 md:w-4" strokeWidth={1.5} />
                           Ordenar
                         </Button>
                       </SheetTrigger>
@@ -365,7 +365,7 @@ function TiendaContent() {
 
                 {/* Product Grid */}
                 {products.length > 0 ? (
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-4 lg:gap-2 gap-y-10 md:gap-y-12">
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-0 md:gap-4 lg:gap-2 md:gap-y-12">
                     {products.map((product, index) => (
                       <div key={product.id}>
                         <ProductCard product={product} index={index} />

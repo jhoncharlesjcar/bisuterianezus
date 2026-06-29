@@ -84,7 +84,7 @@ function TopTicker({
     >
       <div className="container mx-auto px-4 lg:px-12 max-w-7xl flex items-center justify-between">
         <div className="w-6 shrink-0 lg:block hidden" /> {/* Spacer */}
-        <div className="flex-1 flex items-center justify-center text-center overflow-hidden h-10 sm:h-6 relative px-4 sm:px-8">
+        <div className="flex-1 flex items-center justify-center text-center overflow-hidden h-12 sm:h-6 relative px-6 sm:px-8">
           <AnimatePresence>
             <motion.div
               key={msgIndex}
@@ -94,11 +94,11 @@ function TopTicker({
               transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
               className="absolute inset-0 flex items-center justify-center"
             >
-              <p className="text-[9px] sm:text-[11px] uppercase tracking-[0.15em] font-medium flex items-center flex-wrap justify-center gap-x-2 gap-y-0.5 px-4">
-                <span>{messages[msgIndex]}</span>
+              <p className="text-[9px] sm:text-[11px] uppercase tracking-wide sm:tracking-[0.15em] font-medium flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-2 text-center leading-tight">
+                <span className="max-w-[280px] sm:max-w-none block">{messages[msgIndex]}</span>
                 <Link
                   href="/tienda"
-                  className="underline underline-offset-4 hover:text-[#B59D7C] transition-colors font-semibold"
+                  className="underline underline-offset-2 sm:underline-offset-4 hover:text-[#B59D7C] transition-colors font-semibold mt-0.5 sm:mt-0"
                 >
                   Comprar ahora
                 </Link>
@@ -644,6 +644,12 @@ export function Header({
                       Tienda
                     </Link>
                     <Link
+                      href="/club-nezus"
+                      className="block text-4xl sm:text-5xl font-serif font-thin tracking-normal text-black hover:opacity-60 transition-opacity"
+                    >
+                      Club Nezus
+                    </Link>
+                    <Link
                       href="/nosotros"
                       className="block text-4xl sm:text-5xl font-serif font-thin tracking-normal text-black hover:opacity-60 transition-opacity"
                     >
@@ -693,6 +699,12 @@ export function Header({
                     {user ? (
                       <div className="space-y-4 text-center">
                         <Link
+                          href="/perfil?tab=wishlist"
+                          className="block text-sm font-medium tracking-[0.2em] uppercase text-black hover:opacity-60"
+                        >
+                          Favoritos
+                        </Link>
+                        <Link
                           href="/perfil"
                           className="block text-sm font-medium tracking-[0.2em] uppercase text-black hover:opacity-60"
                         >
@@ -716,7 +728,13 @@ export function Header({
                         </button>
                       </div>
                     ) : (
-                      <div className="flex flex-col gap-4">
+                      <div className="flex flex-col gap-4 text-center">
+                        <Link
+                          href="/perfil?tab=wishlist"
+                          className="block text-sm font-medium tracking-[0.2em] uppercase text-black hover:opacity-60 mb-2"
+                        >
+                          Favoritos
+                        </Link>
                         <Button
                           className="w-full bg-white text-black border border-black rounded-none hover:bg-black hover:text-white transition-all duration-300 font-medium tracking-[0.2em] uppercase text-xs h-12"
                           asChild

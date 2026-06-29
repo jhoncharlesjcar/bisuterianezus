@@ -17,13 +17,18 @@ export async function CategoryGrid() {
       .select("*")
       .eq("is_featured", true)
       .order("name")
-      .limit(3)
+      .limit(4)
 
     if (!error && data && data.length > 0) {
       categories = data.map(cat => ({
         ...cat,
         image_url: categoryImages[cat.slug] || categoryImages.aretes
       }))
+      
+      if (categories.length < 4) {
+        const missing = fallbackCategories.filter(f => !categories.some(c => c.slug === f.slug))
+        categories = [...categories, ...missing].slice(0, 4)
+      }
     }
   } catch {
     // Falls back to constant

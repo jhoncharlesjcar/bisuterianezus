@@ -111,36 +111,40 @@ export function Contact() {
     <section className="bg-white">
 
       {/* Newsletter / Subscription Banner */}
-      <div className="w-full py-12 md:py-20 relative overflow-hidden flex items-center justify-center lg:justify-start bg-[#FFF5F6] border-y border-black/5">
+      <div className="w-full py-12 md:py-16 relative overflow-hidden flex items-center justify-center bg-[#FFC4CC] border-y border-black/5">
 
         {/* Text Content */}
         <div className="container mx-auto px-4 relative z-10 w-full flex flex-col items-center">
           <div className="w-full max-w-2xl flex flex-col items-center">
-            <h3 className="text-2xl md:text-3xl lg:text-[32px] font-serif text-black mb-6 md:mb-8 text-center tracking-wide">
+            <h3 
+              className="text-black mb-6 md:mb-8 text-center tracking-wide font-bold"
+              style={{ fontSize: "1.6rem", fontFamily: '"EuclidIgnited", sans-serif' }}
+            >
               Regístrate y consigue un 10 % de descuento
             </h3>
 
-            <p className="text-black/80 font-normal text-[15px] md:text-base mb-8 md:mb-10 leading-relaxed text-center max-w-xl">
+            <p className="text-black font-medium text-[14px] md:text-[15px] mb-8 md:mb-10 leading-relaxed text-center max-w-2xl">
               Entérate antes que nadie de todas las actualizaciones sobre nuevas
-              colecciones, ideas de estilo y acceso exclusivo. Regístrate hoy en
-              el Nezus Club y recibe un 10 % de descuento* en tu próxima compra. <Link href="/terminos" className="underline underline-offset-2 hover:text-black transition-colors">* Se aplican términos y condiciones</Link>
+              colecciones, ideas de estilo y de regalo y acceso exclusivo. Regístrate hoy en
+              el Nezus Club y recibe un 10 % de descuento* en tu próxima compra
+              online (solo en artículos sin descuento). <Link href="/terminos" className="underline underline-offset-2 hover:text-black font-semibold transition-colors">* Se aplican términos y condiciones</Link>
             </p>
 
             <Button
               onClick={() => { setIsModalOpen(true); setModalStep(1); }}
-              className="h-12 md:h-14 px-12 md:px-16 bg-black text-white hover:bg-white hover:text-black hover:border-black border border-transparent rounded-none text-xs font-semibold uppercase tracking-[0.2em] transition-all duration-300 shadow-md"
+              className="h-12 md:h-14 px-12 md:px-16 bg-black text-white hover:bg-black/90 hover:text-white border border-transparent rounded-none text-xs font-semibold uppercase tracking-[0.2em] transition-all duration-300 shadow-none"
             >
               Únete al club
             </Button>
           </div>
         </div>
 
-        {/* Decorative Octagon framed emblem */}
+        {/* Decorative Octagon framed emblem - MASSIVE */}
         <div
-          className="absolute right-[-20%] top-1/2 -translate-y-1/2 w-[240px] md:w-[320px] lg:w-[360px] xl:w-[400px] flex items-center justify-center pointer-events-none opacity-15 lg:opacity-100 lg:-right-[5%] xl:right-16"
+          className="absolute right-[-40%] md:right-[-30%] lg:right-[-30%] xl:right-[-10%] top-1/2 -translate-y-1/2 w-[290px] md:w-[430px] lg:w-[540px] xl:w-[630px] flex items-center justify-center pointer-events-none opacity-20 lg:opacity-100"
         >
-          <div className="relative w-44 h-44 md:w-56 md:h-56 flex items-center justify-center border-2 border-black/10 rounded-[28%] rotate-45 overflow-hidden">
-            <div className="-rotate-45 flex items-center justify-center w-full h-full p-6">
+          <div className="relative w-64 h-60 md:w-[340px] md:h-[340px] lg:w-[450px] lg:h-[450px] flex items-center justify-center border border-black/10 rounded-[30%] rotate-45 overflow-hidden">
+            <div className="-rotate-45 flex items-center justify-center w-full h-full p-8 lg:p-16">
               <img
                 src="/club-emblem.png"
                 alt="Nezus Logo"
