@@ -159,14 +159,14 @@ export function Testimonials() {
                       {/* User info */}
                       <div className="flex items-center gap-2 sm:gap-4">
                         {/* Avatar with initials */}
-                        <div className="w-8 h-8 sm:w-12 sm:h-12 flex items-center justify-center flex-shrink-0 border border-black/10">
+                        <div className="w-8 h-8 sm:w-12 sm:h-12 flex items-center justify-center shrink-0 border border-black/10">
                           <span className="text-[10px] sm:text-xs font-medium text-black tracking-widest">{testimonial.initials}</span>
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1 sm:gap-2 mb-0.5 sm:mb-1">
                             <p className="font-serif text-sm sm:text-base md:text-lg text-black truncate">{testimonial.name}</p>
                             {testimonial.verified && (
-                              <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-black/60 flex-shrink-0" strokeWidth={1.5} />
+                              <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-black/60 shrink-0" strokeWidth={1.5} />
                             )}
                           </div>
                           <p className="text-[9px] sm:text-[11px] font-medium text-black/70 uppercase tracking-[0.15em] truncate">{testimonial.location}</p>

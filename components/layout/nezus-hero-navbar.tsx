@@ -141,7 +141,7 @@ export default function NezusHeroNavbar({
             overflow: "hidden",
           }}
         >
-          <div className="max-w-screen-xl mx-auto px-6 lg:px-10 h-14 flex items-center">
+          <div className="max-w-7xl mx-auto px-6 lg:px-10 h-14 flex items-center">
             {/* Logo pequeño izquierda */}
             <Link
               href="/"
@@ -216,7 +216,7 @@ export default function NezusHeroNavbar({
           }}
         >
           {/* Fila superior: links utilitarios */}
-          <div className="max-w-screen-xl mx-auto px-6 lg:px-10 py-3 flex items-center justify-between">
+          <div className="max-w-7xl mx-auto px-6 lg:px-10 py-3 flex items-center justify-between">
             <span style={{ fontSize: "11px", letterSpacing: "0.08em", color: "rgba(255,255,255,0.85)", textDecoration: "none" }}>
               {/* espacio reservado izquierda */}
             </span>
@@ -330,7 +330,7 @@ export default function NezusHeroNavbar({
 
         {/* ── Contenido hero inferior ──────────────────────────── */}
         <div
-          className="relative px-6 lg:px-16 pb-12 lg:pb-16 max-w-screen-xl mx-auto w-full"
+          className="relative px-6 lg:px-16 pb-12 lg:pb-16 max-w-7xl mx-auto w-full"
           style={{ zIndex: 1 }}
         >
           <motion.p
