@@ -1,12 +1,12 @@
 # 💎 Nezus Bisutería Artesanal Fina
 
-> **Plataforma E-commerce de Lujo** construida con Next.js 16, React 19 y Supabase.
+> **Plataforma E-commerce de Lujo** construida con Next.js, React y Supabase.
 
 ---
 
 ## 🚀 Tecnologías Principales
 
-- **Frontend**: Next.js 16 (App Router), TypeScript, Tailwind CSS.
+- **Frontend**: Next.js (App Router), TypeScript, Tailwind CSS v4.
 - **Backend/DB**: Supabase (PostgreSQL, Auth, Storage).
 - **Animaciones**: Framer Motion (Experiencia Premium).
 - **UI Components**: Radix UI + Lucide Icons.
@@ -18,10 +18,10 @@
 
 ```bash
 ├── app/          # Rutas y Endpoints (App Router)
-├── features/     # Módulos de Negocio (Cart, Products, Auth)
+├── features/     # Módulos de Negocio (Cart, Products, Auth, Brand)
 ├── components/   # Reutilizables (UI, Layout)
-├── lib/          # Configuración, Contextos y Utils
-└── public/       # Activos Estáticos
+├── lib/          # Configuración, Contextos, Constantes y Utils
+└── public/       # Activos Estáticos y Fuentes
 ```
 
 ---
@@ -46,13 +46,32 @@
 
 ---
 
-## ✨ Refinamientos Recientes (v1.2)
+## 🎨 Rediseño Editorial y Fluidez Visual (v1.4) - *Últimas Mejoras*
 
-Se han implementado mejoras estéticas para elevar la percepción premium de la marca:
-- **Footer de Lujo**: Logo "NEZUS" en fuente serif (Playfair Display) con tracking optimizado.
-- **Iconografía Social**: Rediseño de iconos (FB, IG, TikTok) en contenedores circulares minimalistas con inversión de color al pasar el cursor.
-- **Interacción Estándar**: Restablecimiento del cursor del sistema con respuesta visual (puntero/manito) en elementos interactivos (botones e imágenes).
-- **Limpieza de UI**: Simplificación de la barra inferior y actualización de geolocalización.
+Se han implementado directrices de diseño UX/UI de nivel Senior para transformar el sitio en una experiencia visual continua, equilibrada y de alta costura:
+
+### 1. Sistema Tipográfico Unificado (`NovareseStd`)
+- **Implementación Global**: Configurado como la fuente tipográfica predeterminada (`font-sans` y `font-serif`) mediante la directiva `@theme` en Tailwind CSS v4.
+- **Coherencia**: Todo el contenido base, descripciones y títulos del proyecto heredan la fuente elegante NovareseStd, eliminando inconsistencias tipográficas anteriores.
+
+### 2. Transición de Logo Estilo Swarovski
+- **Efecto Scroll**: El logotipo central gigante del Hero se desvanece y se desplaza suavemente hacia arriba (translate-Y) al hacer scroll sin sufrir deformaciones por escala.
+- **Fusión en Header**: En sincronía con el desvanecimiento del logo central, el logotipo del menú de navegación de la esquina izquierda aparece limpiamente reemplazándolo.
+
+### 3. Layout Continuo de Ancho Completo (Full-Bleed)
+- **Nosotros & Promociones**: Los bloques "Nosotros" y la colección "Octagon" se expandieron al 100% del ancho de la pantalla (`w-full`), eliminando los márgenes laterales artificiales.
+- **Alternancia Dinámica**: Se estructuraron en cuadrículas de 50/50 y se estandarizó una altura mínima de `600px`. Se programaron para alternar su orientación para enriquecer la lectura visual:
+  - *Lookbook 3*: Texto (Izquierda) ➔ Imagen (Derecha)
+  - *Promociones*: Imagen (Izquierda) ➔ Texto (Derecha)
+- **Cero Huecos Blancos**: Los rellenos inferiores se redujeron a `pb-0`, eliminando cualquier franja blanca o separación brusca entre secciones contiguas.
+
+### 4. Cuadrícula de Testimonios Ajustada
+- **Distribución Multidispositivo**: Mostrando ahora exactamente **4 testimonios** simultáneos en computadoras de escritorio y **2 testimonios** en dispositivos móviles (en formato de cuadrícula lado a lado).
+- **Legibilidad Mobile**: Adaptación especial de paddings, tamaños de avatares y jerarquía de texto para evitar desbordamientos y mantener un diseño impecable en pantallas pequeñas.
+
+### 5. Compresión y Micro-ajustes de Espacios
+- **Cabecera**: Reducción del 50% en las alturas del Header y en la separación de enlaces y botones para una barra de navegación más minimalista.
+- **Banner del Club**: Reducción del 10% en el alto del banner rosa de suscripción, con un desplazamiento del 10% hacia la izquierda en su emblema octogonal decorativo.
 
 ---
 
@@ -63,14 +82,6 @@ Se ha separado la estructura de taxonomía estricta de las campañas de marketin
 - **Colecciones Especiales**: Agrupaciones comerciales promocionales (ej. `Edición Limitada`, `Geometría del Lujo`).
 - **Migración de Datos**: Se actualizó la base de datos para que todos los productos respeten su Categoría Principal independientemente de la Colección a la que pertenezcan, resolviendo el problema de exclusión mutua en los filtros.
 - **Navegación**: Menús y barra lateral de filtros (Store UI) actualizados para mostrar ambas taxonomías de forma paralela.
-
----
-
-## 🏗️ Arquitectura y Documentación
-
-Para una visión profunda del sistema, consulta nuestra documentación:
-- 📑 **[Guía de Arquitectura](file:///C:/Users/Usuario/.gemini/antigravity/brain/5f20461e-2e06-40b5-8b0c-57488a4ea477/arquitectura_nezus.md)**: Detalle del stack y decisiones de ingeniería.
-- 🔄 **[Último Walkthrough](file:///C:/Users/Usuario/.gemini/antigravity/brain/f460a5a4-95f2-41f2-88ce-da6f79795324/walkthrough.md)**: Historial de cambios rercientes en el diseño del footer y cursor.
 
 ---
 
