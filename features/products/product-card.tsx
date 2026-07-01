@@ -153,25 +153,25 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
         {/* Content Overlaid at Bottom on Desktop, Below Image on Mobile */}
         <div className="relative md:absolute md:bottom-0 md:left-0 md:right-0 z-20 flex flex-col justify-end flex-1 md:flex-none">
           {/* Gradient background for text readability - Desktop Only */}
-          <div className="hidden md:block absolute inset-0 bg-linear-to-t from-black/80 via-black/40 to-transparent pointer-events-none" />
+          <div className="hidden md:block absolute inset-0 bg-linear-to-t from-black/80 via-black/40 to-transparent pointer-events-none opacity-0 md:group-hover:opacity-100 transition-opacity duration-500" />
 
           <div className="relative w-full flex flex-col transition-transform duration-500 ease-out translate-y-0 md:translate-y-[50px] md:group-hover:translate-y-0">
             <div className="px-4 py-4 md:p-6 w-full text-left bg-white md:bg-transparent flex-1">
               <Link href={`/producto/${product.slug}`} className="block">
-                <h3 className="text-xs md:text-base font-bold text-black md:text-white mb-0.5 md:mb-1 transition-colors drop-shadow-none md:drop-shadow-md">
+                <h3 className="text-xs md:text-base font-bold text-black md:!text-white mb-0.5 md:mb-1 transition-colors drop-shadow-none md:drop-shadow-md">
                   {product.name}
                 </h3>
                 {product.short_description && (
-                  <p className="text-[10px] md:text-xs text-black/60 md:text-white/80 font-normal md:font-light mb-1 md:mb-2 line-clamp-1 drop-shadow-none md:drop-shadow-sm">
+                  <p className="text-[10px] md:text-xs text-black/60 md:!text-white/80 font-normal md:font-light mb-1 md:mb-2 line-clamp-1 drop-shadow-none md:drop-shadow-sm">
                     {product.short_description}
                   </p>
                 )}
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] md:text-sm font-medium tracking-widest text-black md:text-white drop-shadow-none md:drop-shadow-md">
+                  <span className="text-[11px] md:text-sm font-medium tracking-widest text-black md:!text-white drop-shadow-none md:drop-shadow-md">
                     {formatPrice(product.price)}
                   </span>
                   {product.compare_at_price && product.compare_at_price > product.price && (
-                    <span className="text-[10px] md:text-xs text-black/40 md:text-white/60 line-through">
+                    <span className="text-[10px] md:text-xs text-black/40 md:!text-white/60 line-through">
                       {formatPrice(product.compare_at_price)}
                     </span>
                   )}
