@@ -67,7 +67,7 @@ export function CategoryBanner({
       </div>
 
       {/* Content overlay */}
-      <div className="relative z-10 container mx-auto px-4 md:px-8 lg:px-12 w-full mt-24">
+      <div className="relative z-10 container mx-auto px-4 max-w-[1460px] w-full mt-24">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -87,7 +87,7 @@ export function CategoryBanner({
             <span className="text-black">{title}</span>
           </div>
 
-          <h1 className="font-serif text-5xl md:text-[80px] leading-tight font-normal tracking-tight text-black mb-8">
+          <h1 className="font-serif text-5xl md:text-[60px] leading-tight font-bold tracking-tight text-black mb-2">
             {title}
           </h1>
 

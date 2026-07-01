@@ -17,16 +17,16 @@ import { MagneticButton } from "@/components/ui/magnetic-button"
 
 export function FeaturedProductsContent({ products }: { products: Product[] }) {
     return (
-        <section id="featured" className="py-16 md:py-24 bg-[#F5F5F5] relative overflow-hidden">
+        <section id="featured" className="pt-10 pb-12 md:pt-16 md:pb-20 lg:pt-20 lg:pb-24 bg-[#F5F5F5] relative overflow-hidden">
             <div className="container mx-auto px-4 md:px-8 lg:px-12 max-w-[1600px]">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.8, ease: [0.25, 0.1, 0.25, 1] }}
-                    className="text-center mb-12 md:mb-16"
+                    className="text-center mb-8 md:mb-12"
                 >
-                    <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif text-black font-normal tracking-wide">
+                    <h2 className="text-2xl md:text-3xl lg:text-4xl font-serif text-black font-bold tracking-wide">
                         A punto para brillar
                     </h2>
                 </motion.div>
@@ -77,10 +77,10 @@ export function FeaturedProductsContent({ products }: { products: Product[] }) {
                 >
                     <div className="flex justify-center">
                         <Link href="/tienda" className="group inline-flex flex-col items-center">
-                            <span className="font-serif uppercase tracking-[0.15em] text-xs text-black/80 group-hover:text-black transition-colors duration-300 mb-1.5">
+                            <span className="font-serif font-bold uppercase tracking-[0.15em] text-xs text-black/80 group-hover:text-black transition-colors duration-300 mb-1.5">
                                 VER TODA LA COLECCIÓN
                             </span>
-                            <span className="w-full h-[1px] bg-black/30 group-hover:bg-black transition-colors duration-300" />
+                            <span className="w-full h-px bg-black/30 group-hover:bg-black transition-colors duration-300" />
                         </Link>
                     </div>
                 </motion.div>

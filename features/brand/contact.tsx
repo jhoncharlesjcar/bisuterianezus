@@ -111,12 +111,12 @@ export function Contact() {
     <section className="bg-white">
 
       {/* Newsletter / Subscription Banner */}
-      <div className="w-full py-12 md:py-16 relative overflow-hidden flex items-center justify-center bg-[#FFC4CC] border-y border-black/5">
+      <div className="w-full py-8 md:py-11 relative overflow-hidden flex items-center justify-center bg-[#FFC4CC] border-y border-black/5">
 
         {/* Text Content */}
         <div className="container mx-auto px-4 relative z-10 w-full flex flex-col items-center">
           <div className="w-full max-w-2xl flex flex-col items-center">
-            <h3 
+            <h3
               className="text-black mb-6 md:mb-8 text-center tracking-wide font-bold"
               style={{ fontSize: "1.6rem", fontFamily: '"EuclidIgnited", sans-serif' }}
             >
@@ -141,7 +141,7 @@ export function Contact() {
 
         {/* Decorative Octagon framed emblem - MASSIVE */}
         <div
-          className="absolute right-[-40%] md:right-[-30%] lg:right-[-30%] xl:right-[-10%] top-1/2 -translate-y-1/2 w-[290px] md:w-[430px] lg:w-[540px] xl:w-[630px] flex items-center justify-center pointer-events-none opacity-20 lg:opacity-100"
+          className="absolute right-[-30%] md:right-[-20%] lg:right-[-0%] xl:right-[-5%] top-1/2 -translate-y-1/2 w-[290px] md:w-[430px] lg:w-[540px] xl:w-[630px] flex items-center justify-center pointer-events-none opacity-20 lg:opacity-100"
         >
           <div className="relative w-64 h-60 md:w-[340px] md:h-[340px] lg:w-[450px] lg:h-[450px] flex items-center justify-center border border-black/10 rounded-[30%] rotate-45 overflow-hidden">
             <div className="-rotate-45 flex items-center justify-center w-full h-full p-8 lg:p-16">

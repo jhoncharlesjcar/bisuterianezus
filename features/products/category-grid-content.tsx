@@ -10,21 +10,21 @@ import { TextReveal, RevealWrapper, AnimatedLine } from "@/components/ui/text-re
 
 export function CategoryGridContent({ categories }: { categories: Category[] }) {
     return (
-        <section className="py-10 md:py-16 lg:py-20 bg-white relative overflow-hidden">
-            <div className="container mx-auto px-4 md:px-8 lg:px-12 max-w-7xl">
+        <section className="pt-10 pb-6 md:pt-16 md:pb-10 lg:pt-20 lg:pb-12 bg-white relative overflow-hidden">
+            <div className="container mx-auto px-2 md:px-4 max-w-[1490px]">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.8, ease: [0.25, 0.1, 0.25, 1] }}
-                    className="text-center mb-12 md:mb-20"
+                    className="text-center mb-8 md:mb-12"
                 >
-                    <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif text-black font-normal tracking-wide">
+                    <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif text-black font-bold tracking-wide">
                         Comprar por categoría
                     </h2>
                 </motion.div>
 
-                <div className="flex flex-wrap justify-center gap-4 md:gap-6 lg:gap-8 max-w-6xl mx-auto">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-1 w-full mx-auto">
                     {categories.map((category, index) => (
                         <motion.div
                             key={category.id}
@@ -32,7 +32,7 @@ export function CategoryGridContent({ categories }: { categories: Category[] }) 
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true, margin: "-50px" }}
                             transition={{ delay: index * 0.1, duration: 0.8, ease: [0.25, 0.1, 0.25, 1] }}
-                            className="w-[calc(50%-8px)] sm:w-[220px] md:w-[260px] lg:w-[280px] flex flex-col items-center group"
+                            className="w-full flex flex-col items-center group"
                         >
                             <Link
                                 href={`/tienda?category=${category.slug}`}

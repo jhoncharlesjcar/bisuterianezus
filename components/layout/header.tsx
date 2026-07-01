@@ -94,11 +94,11 @@ function TopTicker({
               transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
               className="absolute inset-0 flex items-center justify-center"
             >
-              <p className="text-[9px] sm:text-[11px] uppercase tracking-wide sm:tracking-[0.15em] font-medium flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 px-2 text-center leading-tight">
-                <span className="max-w-[280px] sm:max-w-none block">{messages[msgIndex]}</span>
+              <p className="text-[13px] sm:text-[15px] font-bold flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 text-center leading-tight">
+                <span className="max-w-[280px] sm:max-w-none block opacity-90">{messages[msgIndex]}</span>
                 <Link
                   href="/tienda"
-                  className="underline underline-offset-2 sm:underline-offset-4 hover:text-[#B59D7C] transition-colors font-semibold mt-0.5 sm:mt-0"
+                  className="underline underline-offset-[3px] hover:text-white/80 transition-colors font-bold mt-0.5 sm:mt-0"
                 >
                   Comprar ahora
                 </Link>
@@ -229,23 +229,22 @@ export function Header({
       )}
       <div
         className={cn(
-          "container mx-auto px-4 max-w-7xl transition-all duration-500",
-          isWhiteText ? "py-4 lg:py-6" : "py-3 lg:py-4",
+          "container mx-auto px-4 max-w-[1480px] transition-all duration-500",
+          isWhiteText ? "py-2 lg:py-3" : "py-1 lg:py-2",
         )}
       >
-        {/* DESKTOP THREE-ROW LAYOUT (ONLY when isWhiteText is true) */}
         {/* DESKTOP SWAROVSKI-STYLE THREE ROW LAYOUT */}
         <div
           className={cn(
             "hidden lg:flex flex-col w-full transition-all duration-500 relative",
-            scrolled ? "py-2" : "py-4",
+            scrolled ? "py-0" : "pt-0 pb-0",
           )}
         >
-          {/* Row 1: Utilities */}
+          {/* Row 1: Top mini-nav */}
           <div
             className={cn(
-              "flex justify-between items-center w-full transition-all duration-500 font-sans text-[16px] md:text-[18px] font-normal tracking-normal",
-              scrolled ? "h-0 opacity-0 pb-0" : "h-[40px] opacity-100 pb-4",
+              "hidden lg:flex items-center justify-between w-full text-[14px] font-medium transition-all duration-500",
+              scrolled ? "h-0 opacity-0 overflow-hidden" : "h-8 opacity-100",
               textColor,
             )}
           >
@@ -263,11 +262,16 @@ export function Header({
               </Link>
             </div>
             {/* Center */}
-            <div className="w-1/3 flex justify-center text-center">
-              Envío estándar gratuito en pedidos superiores a S/150
+            <div className="w-1/3 flex justify-center text-center relative">
+              <span className="font-serif font-bold text-[15px] flex flex-col relative">
+                <span>Envío estándar gratuito en pedidos</span>
+                <span className="absolute top-full left-1/2 -translate-x-1/2 whitespace-nowrap font-serif font-bold text-[15px]">
+                  superiores a S/150
+                </span>
+              </span>
             </div>
             {/* Right */}
-            <div className="w-1/3 flex justify-end items-center gap-6">
+            <div className="w-1/3 flex justify-end items-center gap-12">
               <Link
                 href="/club-nezus"
                 className={cn("transition-colors", hoverColor)}
@@ -286,7 +290,7 @@ export function Header({
                       )}
                     >
                       <User className="h-4 w-4" strokeWidth={1.5} />
-                      <span>{profile?.full_name || "Mi Cuenta"}</span>
+                      <span>Iniciar sesión</span>
                     </button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
@@ -295,7 +299,7 @@ export function Header({
                   >
                     <div className="px-4 py-3 mb-2 border-b border-black/5">
                       <p className="text-sm font-medium truncate">
-                        {profile?.full_name || "Mi Cuenta"}
+                        Iniciar sesión
                       </p>
                       <p className="text-[10px] text-black/60 truncate uppercase tracking-widest font-light">
                         {user.email}
@@ -376,10 +380,10 @@ export function Header({
           {/* Row 2: Giant Logo */}
           <div
             className={cn(
-              "flex justify-center items-center w-full relative z-10 transition-all duration-500 overflow-hidden",
+              "flex justify-center items-center w-full relative z-10 transition-all duration-700 ease-in-out",
               scrolled
-                ? "h-0 opacity-0 py-0"
-                : "h-[80px] md:h-[120px] opacity-100 py-4 md:py-6",
+                ? "h-0 pointer-events-none py-0"
+                : "h-[80px] md:h-[120px] py-4 md:py-6",
             )}
           >
             <Link
@@ -387,11 +391,13 @@ export function Header({
               className="flex flex-col items-center group relative z-50"
             >
               <span
-                  className={cn(
-                    "font-serif font-thin tracking-normal leading-none transition-all duration-500 opacity-90",
+                className={cn(
+                  "font-serif font-thin tracking-normal leading-none transition-all duration-700 ease-in-out origin-top",
                   textColor,
+                  scrolled
+                    ? "opacity-0 -translate-y-8 scale-[0.6]"
+                    : "opacity-100 translate-y-0 scale-100"
                 )}
-                /* R01: clamp() for fluid type — no abrupt jumps between breakpoints */
                 style={{ fontSize: 'clamp(3rem, 8vw, 7.5rem)' }}
               >
                 NEZUS
@@ -400,20 +406,20 @@ export function Header({
           </div>
 
           {/* Row 3: Navigation and Icons */}
-          <div className="flex justify-center items-center w-full pt-2 lg:pt-4 relative">
+          <div className="flex justify-center items-center w-full pt-0 lg:pt-1 relative">
             {/* Scrolled Logo (Left) */}
             <div
               className={cn(
-                "absolute left-0 flex items-center transition-all duration-500",
+                "absolute left-0 flex items-center transition-all duration-700 ease-in-out",
                 scrolled
                   ? "opacity-100 translate-y-0"
-                  : "opacity-0 -translate-y-4 pointer-events-none",
+                  : "opacity-0 translate-y-4 pointer-events-none",
               )}
             >
               <Link href="/">
                 <span
                   className={cn(
-                    "font-serif font-thin tracking-tight text-[44px] md:text-[48px] opacity-90",
+                    "font-serif font-thin tracking-tight text-[44px] md:text-[48px] opacity-90 transition-colors duration-700",
                     textColor,
                   )}
                 >
@@ -422,7 +428,7 @@ export function Header({
               </Link>
             </div>
 
-            <nav className="flex items-center justify-center gap-8 lg:gap-12 flex-1">
+            <nav className="flex items-center justify-center gap-6 lg:gap-8 flex-1">
               {["Inicio", "Aretes", "Collares", "Pulseras", "Carteras"].map((item) => (
                 <Link
                   key={item}
@@ -580,7 +586,7 @@ export function Header({
             </nav>
 
             {/* Right: Search and Cart */}
-            <div className="absolute right-0 flex items-center gap-5">
+            <div className="absolute right-0 flex items-center gap-12">
               <button
                 onClick={() => setSearchOpen(!searchOpen)}
                 className={cn("transition-colors", hoverColor)}
