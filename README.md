@@ -75,6 +75,35 @@ Se han implementado directrices de diseño UX/UI de nivel Senior para transforma
 
 ---
 
+## 🛍️ Sistema de Checkout y E-commerce Optimizado (v1.5) - *Nuevas Funcionalidades*
+
+Se ha implementado el flujo de conversión final y optimizaciones críticas de rendimiento, SEO y modularidad visual:
+
+### 1. Flujo Completo de Checkout & Pedidos
+- **Creación de Órdenes**: Endpoint `POST /api/orders` para procesar pedidos en base de datos generando un formato personalizado de ticket `NZ-YYYYMMDD-XXXX`.
+- **Formulario de Pago y Envío**: Nueva vista interactiva en `/checkout` que consolida el carrito, calcula los totales dinámicamente y recopila los datos del cliente.
+- **Confirmación con Enlace WhatsApp**: Vista `/pedido-confirmado` que carga de forma segura los datos de la orden (soporta invitados mediante bypass de auth por UUID/Número de Orden) y crea un enlace de redirección a WhatsApp con formato estético premium detallando el pedido y datos de entrega.
+
+### 2. Rendimiento y DX (Developer Experience)
+- **Descomposición del Header**: El archivo monolítico `header.tsx` se dividió extrayendo el cintillo animado de anuncios a `top-ticker.tsx` y el menú dinámico de categorías a `mega-menu.tsx`.
+- **Memoización de Supabase Clients**: Envoltura de `createClient()` usando `useMemo` dentro de `auth-context.tsx` y `wishlist-context.tsx` para evitar regeneraciones del cliente en el ciclo de vida del frontend.
+
+### 3. Sincronización del Schema DB (`supabase/schema.sql`)
+- **Alineación con TypeScript**: Incorporación de la columna `short_description TEXT` a la tabla `products` y cambio de nombre de la tabla de favoritos a `wishlists` (plural).
+
+### 4. Indexación y SEO Avanzado
+- **Robots.txt**: Archivo dinámico `/robots.txt` para controlar el rastreo de bots (excluyendo `/admin` y `/perfil`).
+- **Structured Data JSON-LD**: Bloques de datos estructurados de tipo `Organization` en la página de inicio y `Product` / `Offer` en el detalle del producto para rich snippets de Google.
+
+### 5. Ajustes Visuales de la Tienda
+- **Estética Editorial**: Peso tipográfico del Hero Carousel reducido a `font-light` para la esencia Swarovski.
+- **Botones de Filtro/Orden**: Aumentados un **30%** en tamaño de texto/iconos y un **20%** en ancho horizontal (`px-8` / `px-10`).
+- **Reducción de Espacios**: Eliminación del espacio divisorio e intermedio entre la barra de filtros y la cuadrícula.
+- **Espacio Lateral Móvil**: Ajuste a `px-1` en el contenedor para posicionar las tarjetas de productos más pegadas a los bordes de la pantalla.
+- **Eliminación de Efecto Hover**: Se removió la animación que levantaba las tarjetas en el eje Y al pasar el cursor.
+
+---
+
 ## 🏛️ Nueva Arquitectura de Catálogo (v1.3)
 
 Se ha separado la estructura de taxonomía estricta de las campañas de marketing para mejorar el filtrado:
