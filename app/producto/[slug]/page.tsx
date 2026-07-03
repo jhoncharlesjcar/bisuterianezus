@@ -67,9 +67,29 @@ export default async function ProductPage({ params }: PageProps) {
 
   const relatedProducts = dbRelated || []
 
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": product.name,
+    "image": product.image_url ? [product.image_url] : [],
+    "description": product.description || `${product.name} - Bisutería artesanal de alta calidad`,
+    "sku": product.sku || product.slug,
+    "offers": {
+      "@type": "Offer",
+      "url": `https://nezusbisuteria.com/producto/${product.slug}`,
+      "priceCurrency": "PEN",
+      "price": product.price,
+      "itemCondition": "https://schema.org/NewCondition",
+      "availability": product.in_stock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock"
+    }
+  }
 
   return (
     <div className="min-h-screen flex flex-col pt-[140px] md:pt-[200px] lg:pt-[260px] bg-[#f2efe9]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+      />
       <Header variant="solid" />
       <main className="flex-1">
         <ProductDetails product={product} relatedProducts={relatedProducts} />

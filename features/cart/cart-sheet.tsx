@@ -163,12 +163,14 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
 
                             <div className="space-y-3">
                                 <Button
+                                    asChild
                                     className="w-full bg-black text-white border border-black hover:bg-white hover:text-black transition-all duration-300 rounded-none h-14 group"
-                                    onClick={handleWhatsAppCheckout}
+                                    onClick={() => setIsOpen(false)}
                                 >
-                                    <SiWhatsapp className="mr-3 h-4 w-4" />
-                                    <span className="uppercase tracking-widest text-xs font-medium">Comprar por WhatsApp</span>
-                                    <ChevronRight className="ml-3 h-4 w-4 transition-transform group-hover:translate-x-1" strokeWidth={1.5} />
+                                    <Link href="/checkout" className="flex items-center justify-center">
+                                        <span className="uppercase tracking-widest text-xs font-medium">Iniciar Compra</span>
+                                        <ChevronRight className="ml-3 h-4 w-4 transition-transform group-hover:translate-x-1" strokeWidth={1.5} />
+                                    </Link>
                                 </Button>
                             </div>
                             <p className="text-[10px] text-center text-black/60 uppercase tracking-widest">

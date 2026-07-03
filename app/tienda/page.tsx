@@ -243,7 +243,7 @@ function TiendaContent() {
           description={pageDescription}
           breadcrumbCategory="Tienda"
         />
-        <div className="container mx-auto px-4 pt-2 pb-12 lg:pt-2 lg:pb-16 max-w-[1600px]">
+        <div className="container mx-auto px-1 md:px-4 pt-2 pb-12 lg:pt-2 lg:pb-16 max-w-[1600px]">
           {loading ? (
             <div className="flex flex-col justify-center items-center py-32 opacity-50">
               <Loader2
@@ -275,7 +275,7 @@ function TiendaContent() {
             <div className="w-full">
               <div className="flex flex-col w-full min-w-0">
                 {/* Filters Toolbar */}
-                <div className="flex flex-row justify-between items-center mb-4 border-b border-black/10 pb-4">
+                <div className="flex flex-row justify-between items-center mb-0 pb-0">
                   <div className="text-[13px] md:text-sm font-medium text-black whitespace-nowrap">
                     {totalCount} resultados
                   </div>
@@ -285,10 +285,10 @@ function TiendaContent() {
                       <SheetTrigger asChild>
                         <Button
                           variant="outline"
-                          className="h-9 md:h-10 px-4 md:px-6 rounded-full border border-black/20 hover:bg-[#f2efe9] bg-white text-black font-medium gap-1.5 md:gap-2 text-[12px] md:text-sm shadow-none transition-all duration-300"
+                          className="h-12 md:h-[52px] px-6 md:px-10 rounded-full border border-black/20 hover:bg-[#f2efe9] bg-white text-black font-medium gap-2 md:gap-3 text-sm md:text-[17px] shadow-none transition-all duration-300"
                         >
                           <Settings2
-                            className="h-3.5 w-3.5 md:h-4 md:w-4"
+                            className="h-4.5 w-4.5 md:h-5 md:w-5"
                             strokeWidth={1.5}
                           />
                           Filtros
@@ -321,9 +321,9 @@ function TiendaContent() {
                       <SheetTrigger asChild>
                         <Button
                           variant="outline"
-                          className="h-9 md:h-10 px-4 md:px-6 rounded-full border border-black/20 hover:bg-[#f2efe9] bg-white text-black font-medium gap-1.5 md:gap-2 text-[12px] md:text-sm shadow-none transition-all duration-300"
+                          className="h-12 md:h-[52px] px-8 md:px-10 rounded-full border border-black/20 hover:bg-[#f2efe9] bg-white text-black font-medium gap-2 md:gap-3 text-sm md:text-[17px] shadow-none transition-all duration-300"
                         >
-                          <ArrowDownUp className="h-3.5 w-3.5 md:h-4 md:w-4" strokeWidth={1.5} />
+                          <ArrowDownUp className="h-4.5 w-4.5 md:h-5 md:w-5" strokeWidth={1.5} />
                           Ordenar
                         </Button>
                       </SheetTrigger>

@@ -4,8 +4,28 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-sans: 'Novarese', "ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", serif;
-  --font-serif: 'Novarese', "ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", serif;
+  --font-sans: 'NovareseStd', 'NOVARESESTD', 'Novarese', "ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", serif;
+  --font-serif: 'NovareseStd', 'NOVARESESTD', 'Novarese', "ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", serif;
+}
+
+@font-face {
+  font-family: 'NovareseStd';
+  src: url('/NovareseStd-Book/NovareseStd-Book.woff2') format('woff2'),
+       url('/NovareseStd-Book/NovareseStd-Book.woff') format('woff'),
+       url('/NovareseStd-Book/NovareseStd-Book.ttf') format('truetype');
+  font-weight: 100 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'NOVARESESTD';
+  src: url('/NovareseStd-Book/NovareseStd-Book.woff2') format('woff2'),
+       url('/NovareseStd-Book/NovareseStd-Book.woff') format('woff'),
+       url('/NovareseStd-Book/NovareseStd-Book.ttf') format('truetype');
+  font-weight: 100 400;
+  font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
@@ -19,12 +39,52 @@
 }
 
 @font-face {
+  font-family: 'NovareseStd';
+  src: url('/NovareseStd-BookItalic/NovareseStd-BookItalic.woff2') format('woff2'),
+       url('/NovareseStd-BookItalic/NovareseStd-BookItalic.woff') format('woff'),
+       url('/NovareseStd-BookItalic/NovareseStd-BookItalic.ttf') format('truetype');
+  font-weight: 100 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'NOVARESESTD';
+  src: url('/NovareseStd-BookItalic/NovareseStd-BookItalic.woff2') format('woff2'),
+       url('/NovareseStd-BookItalic/NovareseStd-BookItalic.woff') format('woff'),
+       url('/NovareseStd-BookItalic/NovareseStd-BookItalic.ttf') format('truetype');
+  font-weight: 100 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
   font-family: 'Novarese';
   src: url('/NovareseStd-BookItalic/NovareseStd-BookItalic.woff2') format('woff2'),
        url('/NovareseStd-BookItalic/NovareseStd-BookItalic.woff') format('woff'),
        url('/NovareseStd-BookItalic/NovareseStd-BookItalic.ttf') format('truetype');
   font-weight: 100 400;
   font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'NovareseStd';
+  src: url('/NovareseStd-Medium/NovareseStd-Medium.woff2') format('woff2'),
+       url('/NovareseStd-Medium/NovareseStd-Medium.woff') format('woff'),
+       url('/NovareseStd-Medium/NovareseStd-Medium.ttf') format('truetype');
+  font-weight: 500 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'NOVARESESTD';
+  src: url('/NovareseStd-Medium/NovareseStd-Medium.woff2') format('woff2'),
+       url('/NovareseStd-Medium/NovareseStd-Medium.woff') format('woff'),
+       url('/NovareseStd-Medium/NovareseStd-Medium.ttf') format('truetype');
+  font-weight: 500 900;
+  font-style: normal;
   font-display: swap;
 }
 
@@ -120,9 +180,9 @@
 }
 
 @theme inline {
-  --font-sans: "Novarese", "Inter", sans-serif;
-  --font-serif: "Novarese", "Playfair Display", serif;
-  --font-swarovski: "ITC Novarese Pro Medium", "system-ui", sans-serif;
+  --font-sans: "NovareseStd", "NOVARESESTD", "Novarese", "Inter", sans-serif;
+  --font-serif: "NovareseStd", "NOVARESESTD", "Novarese", "Playfair Display", serif;
+  --font-swarovski: "NovareseStd", "NOVARESESTD", "ITC Novarese Pro Medium", "system-ui", sans-serif;
   --font-inter: "Inter", "system-ui", sans-serif;
   --font-mono: "Geist Mono", "Geist Mono Fallback";
   --color-background: var(--background);

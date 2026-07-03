@@ -12,8 +12,32 @@ import { CookieBanner } from "@/components/layout/cookie-banner"
 export const revalidate = 3600 // 1 hour
 
 export default function Home() {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Nezus Bisutería",
+    "url": "https://nezusbisuteria.com",
+    "logo": "https://nezusbisuteria.com/icon.png",
+    "sameAs": [
+      "https://instagram.com/bisuterianezus",
+      "https://www.facebook.com/share/1GAMLHfNR1/",
+      "https://tiktok.com/@bisuteria.nezus"
+    ],
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "telephone": "+51935128673",
+      "contactType": "customer service",
+      "areaServed": "PE",
+      "availableLanguage": "Spanish"
+    }
+  }
+
   return (
     <main className="min-h-screen">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <Header />
       <Hero />
       <CategoryGrid />

@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS products (
     low_stock_threshold INTEGER DEFAULT 5,
     sku VARCHAR(100) UNIQUE,
     featured BOOLEAN DEFAULT false,
+    short_description TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
@@ -241,10 +242,10 @@ CREATE TABLE IF NOT EXISTS profiles (
 );
 
 -- ============================================
--- WISHLIST
+-- WISHLISTS
 -- ============================================
 
-CREATE TABLE IF NOT EXISTS wishlist (
+CREATE TABLE IF NOT EXISTS wishlists (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL,
     product_id UUID REFERENCES products(id) ON DELETE CASCADE NOT NULL,
@@ -252,7 +253,7 @@ CREATE TABLE IF NOT EXISTS wishlist (
     UNIQUE(user_id, product_id)
 );
 
-CREATE INDEX idx_wishlist_user ON wishlist(user_id);
+CREATE INDEX idx_wishlists_user ON wishlists(user_id);
 
 -- ============================================
 -- FUNCTIONS & TRIGGERS
@@ -357,7 +358,7 @@ ALTER TABLE coupons ENABLE ROW LEVEL SECURITY;
 ALTER TABLE coupon_usage ENABLE ROW LEVEL SECURITY;
 ALTER TABLE admin_roles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
-ALTER TABLE wishlist ENABLE ROW LEVEL SECURITY;
+ALTER TABLE wishlists ENABLE ROW LEVEL SECURITY;
 
 -- Products policies (public read, admin write)
 CREATE POLICY "Products are viewable by everyone" ON products FOR SELECT USING (true);
@@ -416,8 +417,8 @@ CREATE POLICY "Admins can view all profiles" ON profiles FOR SELECT USING (
     EXISTS (SELECT 1 FROM admin_roles WHERE user_id = auth.uid())
 );
 
--- Wishlist policies
-CREATE POLICY "Users can manage own wishlist" ON wishlist FOR ALL USING (auth.uid() = user_id);
+-- Wishlists policies
+CREATE POLICY "Users can manage own wishlist" ON wishlists FOR ALL USING (auth.uid() = user_id);
 
 -- Admin roles policies
 CREATE POLICY "Users can view own admin role" ON admin_roles FOR SELECT USING (auth.uid() = user_id);

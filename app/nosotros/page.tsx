@@ -133,16 +133,16 @@ export default function Nosotros() {
 
                         </motion.div>
 
-                        {/* COLUMNA DERECHA: Imagen y Tarjeta */}
+                        {/* COLUMNA DERECHA: Imagen y Reseña */}
                         <motion.div
                             initial="hidden"
                             whileInView="visible"
                             viewport={{ once: true, margin: "-50px" }}
                             variants={fadeUp}
-                            className="relative h-[600px] lg:h-[850px] w-full mt-10 lg:mt-0"
+                            className="flex flex-col gap-6 w-full mt-10 lg:mt-0"
                         >
                             {/* Imagen Principal */}
-                            <div className="absolute inset-0 bg-[#EAEAEA] overflow-hidden">
+                            <div className="relative h-[500px] lg:h-[750px] w-full bg-[#EAEAEA] overflow-hidden rounded-none border border-black/5">
                                 <Image
                                     src="/images/nosotros-showroom.png"
                                     alt="Piezas únicas Nezus"
@@ -152,27 +152,20 @@ export default function Nosotros() {
                                 />
                             </div>
 
-                            {/* Floating Review Card */}
-                            <motion.div
-                                initial={{ opacity: 0, y: 40, x: -20 }}
-                                whileInView={{ opacity: 1, y: 0, x: 0 }}
-                                transition={{ duration: 1, delay: 0.4, ease: [0.32, 0.72, 0, 1] }}
-                                viewport={{ once: true }}
-                                className="absolute -bottom-6 -left-4 md:-left-8 p-5 max-w-[160px] md:max-w-[200px] z-10 backdrop-blur-lg bg-white/15 border border-white/25 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.3)]"
-                            >
-                                <div className="flex gap-0.5 mb-3">
+                            {/* Reseña en texto debajo de la imagen */}
+                            <div className="flex flex-col items-start text-left space-y-3 px-2">
+                                <div className="flex gap-0.5">
                                     {[1, 2, 3, 4, 5].map((i) => (
-                                        <Star key={i} className="w-2.5 h-2.5 fill-[#D4AF37] text-[#D4AF37]" />
+                                        <Star key={i} className="w-4 h-4 fill-[#D4AF37] text-[#D4AF37]" strokeWidth={1} />
                                     ))}
                                 </div>
-                                <p className="font-serif text-xs md:text-sm text-black/90 mb-4 leading-snug">
+                                <p className="font-serif text-base md:text-lg italic text-black/80 leading-relaxed max-w-xl">
                                     "accesorios que elevan cualquier look."
                                 </p>
-                                <hr className="border-white/30 mb-2" />
-                                <span className="text-[7px] tracking-[0.2em] font-medium text-black/50 uppercase">
-                                    El encanto del detalle
+                                <span className="text-[9px] tracking-[0.25em] font-medium text-black/50 uppercase block">
+                                    — El encanto del detalle
                                 </span>
-                            </motion.div>
+                            </div>
                         </motion.div>
 
                     </div>

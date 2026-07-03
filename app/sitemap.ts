@@ -3,15 +3,14 @@ import { createPublicClient } from '@/lib/supabase/server'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = createPublicClient()
-  const baseUrl = 'https://nezus.com' // Cambiar por el dominio real en producción
+  const baseUrl = 'https://nezusbisuteria.com' // Cambiar por el dominio real en producción
 
   // 1. Páginas Estáticas
   const routes = [
     '',
-    '/catalogo',
+    '/tienda',
     '/nosotros',
-    '/contacto',
-    '/carrito',
+    '/club-nezus',
   ].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date(),
@@ -38,7 +37,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .select('slug')
 
   const categoryRoutes = (categories || []).map((category) => ({
-    url: `${baseUrl}/catalogo?categoria=${category.slug}`,
+    url: `${baseUrl}/tienda?category=${category.slug}`,
     lastModified: new Date(),
     changeFrequency: 'weekly' as const,
     priority: 0.7,

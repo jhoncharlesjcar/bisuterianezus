@@ -3,6 +3,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect, useMemo } from "react";
+import { TopTicker } from "./top-ticker";
+import { MegaMenu } from "./mega-menu";
 import {
   Menu,
   User,
@@ -46,79 +48,7 @@ import { SearchOverlay } from "./search-overlay";
 
 import { categoryImages, fallbackCategories } from "@/lib/constants";
 
-const defaultMessages = [
-  "Envíos gratis a todo el Perú en compras mayores a S/150",
-  "Pago Seguro y Confirmaciones Directas vía WhatsApp",
-  "Asesoría personalizada por WhatsApp",
-];
 
-function TopTicker({
-  scrolled,
-  variant = "transparent",
-  onClose,
-}: {
-  scrolled: boolean;
-  variant?: "transparent" | "solid";
-  onClose?: () => void;
-}) {
-  const { config } = useSiteConfig();
-  const [msgIndex, setMsgIndex] = useState(0);
-
-  const messages = config?.announcement_messages?.length
-    ? config.announcement_messages
-    : defaultMessages;
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setMsgIndex((prev) => (prev + 1) % messages.length);
-    }, 3600);
-    return () => clearInterval(timer);
-  }, [messages.length]);
-
-  return (
-    <div
-      className={cn(
-        "w-full transition-colors duration-500 z-30",
-        "bg-black border-b border-white/5 py-2 relative text-white",
-      )}
-    >
-      <div className="container mx-auto px-4 lg:px-12 max-w-7xl flex items-center justify-between">
-        <div className="w-6 shrink-0 lg:block hidden" /> {/* Spacer */}
-        <div className="flex-1 flex items-center justify-center text-center overflow-hidden h-12 sm:h-6 relative px-6 sm:px-8">
-          <AnimatePresence>
-            <motion.div
-              key={msgIndex}
-              initial={{ y: "-100%", opacity: 0 }}
-              animate={{ y: "0%", opacity: 1 }}
-              exit={{ y: "100%", opacity: 0 }}
-              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute inset-0 flex items-center justify-center"
-            >
-              <p className="text-[13px] sm:text-[15px] font-bold flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 text-center leading-tight">
-                <span className="max-w-[280px] sm:max-w-none block opacity-90">{messages[msgIndex]}</span>
-                <Link
-                  href="/tienda"
-                  className="underline underline-offset-[3px] hover:text-white/80 transition-colors font-bold mt-0.5 sm:mt-0"
-                >
-                  Comprar ahora
-                </Link>
-              </p>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-        {onClose && (
-          <button
-            onClick={onClose}
-            className="text-white/60 hover:text-white transition-colors absolute right-4 lg:right-12 top-1/2 -translate-y-1/2"
-            aria-label="Cerrar anuncio"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
 
 export function Header({
   variant = "transparent",
@@ -471,94 +401,11 @@ export function Header({
                   <span className="absolute bottom-1 left-0 w-full h-[3px] bg-current scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out" />
                 </button>
 
-                <AnimatePresence>
-                  {showMegaMenu && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 4, scale: 0.98 }}
-                      transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-                      className="absolute top-full left-1/2 -translate-x-1/2 w-[900px] bg-white border border-black/5 shadow-2xl p-10 overflow-hidden origin-top text-black"
-                    >
-                      <div className="grid grid-cols-12 gap-12 relative z-10 text-left">
-                        <div className="col-span-3 space-y-6">
-                          <h3 className="text-xs font-medium tracking-[0.2em] uppercase text-black/70 mb-6 border-b border-black/5 pb-4">
-                            Explorar
-                          </h3>
-                          <ul className="space-y-4">
-                            {categories.filter(c => ["aretes", "collares", "pulseras", "carteras"].includes(c.slug)).map((category) => (
-                              <li key={category.id}>
-                                <Link
-                                  href={`/tienda?category=${category.slug}`}
-                                  className="text-black hover:text-black/80 transition-all flex items-center gap-3 group/item text-sm font-bold uppercase tracking-widest"
-                                  onClick={handleLinkClick}
-                                >
-                                  {category.name}
-                                </Link>
-                              </li>
-                            ))}
-                            <li className="pt-4 mt-4 border-t border-black/5">
-                              <span className="text-[10px] uppercase font-bold tracking-widest text-black/40">Colecciones</span>
-                            </li>
-                            {categories.filter(c => !["aretes", "collares", "pulseras", "carteras"].includes(c.slug)).map((category) => (
-                              <li key={category.id}>
-                                <Link
-                                  href={`/tienda?category=${category.slug}`}
-                                  className="text-black hover:text-black/80 transition-all flex items-center gap-3 group/item text-sm font-normal"
-                                  onClick={handleLinkClick}
-                                >
-                                  {category.name}
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
-                          <Link
-                            href="/tienda"
-                            className="inline-flex items-center gap-2 mt-8 text-black text-xs font-medium uppercase tracking-[0.15em] hover:opacity-70 transition-all border-b border-black pb-1"
-                            onClick={handleLinkClick}
-                          >
-                            Ver Todo
-                          </Link>
-                        </div>
-
-                        <div className="col-span-9 grid grid-cols-4 gap-6">
-                          {categories
-                            .filter((c) =>
-                              ["aretes", "collares", "pulseras", "carteras"].includes(
-                                c.slug,
-                              ),
-                            )
-                            .slice(0, 4)
-                            .map((category) => (
-                              <Link
-                                key={category.id}
-                                href={`/tienda?category=${category.slug}`}
-                                className="group flex flex-col gap-4"
-                                onClick={handleLinkClick}
-                              >
-                                <div className="relative aspect-square bg-[#F5F5F5] overflow-hidden flex items-center justify-center">
-                                  <Image
-                                    src={
-                                      categoryImages[category.slug] ||
-                                      category.image_url ||
-                                      "/images/placeholder-category.jpg"
-                                    }
-                                    alt={category.name}
-                                    fill
-                                    sizes="(max-width: 768px) 100vw, 280px"
-                                    className="object-cover mix-blend-multiply transition-transform duration-700 ease-out group-hover:scale-105"
-                                  />
-                                </div>
-                                <h4 className="text-sm font-medium text-black text-center tracking-widest uppercase">
-                                  {category.name}
-                                </h4>
-                              </Link>
-                            ))}
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <MegaMenu
+                  isOpen={showMegaMenu}
+                  categories={categories}
+                  onLinkClick={handleLinkClick}
+                />
               </div>
 
               <Link

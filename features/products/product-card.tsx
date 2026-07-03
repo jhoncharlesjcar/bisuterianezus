@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import type { Product } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { formatPrice, optimizeCloudinaryUrl } from "@/lib/utils"
-import { ShoppingCart, Check, Heart, Eye } from "lucide-react"
+import { ShoppingCart, Check, Heart, Eye, ChevronLeft, ChevronRight } from "lucide-react"
 import { useCart } from "@/lib/cart-context"
 import { useAuth } from "@/lib/auth-context"
 import { useWishlist } from "@/lib/wishlist-context"
@@ -27,6 +27,24 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
   const { toast } = useToast()
   const [isAdding, setIsAdding] = useState(false)
   const [showQuickView, setShowQuickView] = useState(false)
+  const [currentImageIndex, setCurrentImageIndex] = useState(0)
+
+  const images = [
+    product.image_url || "/placeholder.svg",
+    ...(product.lifestyle_image_url ? [product.lifestyle_image_url] : [])
+  ]
+
+  const handlePrevImage = (e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length)
+  }
+
+  const handleNextImage = (e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setCurrentImageIndex((prev) => (prev + 1) % images.length)
+  }
 
   const inWishlist = isInWishlist(product.id)
 
@@ -83,40 +101,81 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
         whileInView={{ opacity: 1, y: 0, scale: 1 }}
         viewport={{ once: true, margin: "-50px" }}
         transition={{ duration: 0.7, delay: index * 0.08, ease: [0.25, 0.4, 0, 1] }}
-        whileHover={{ y: -6, transition: { duration: 0.35, ease: [0.23, 1, 0.32, 1] } }}
-        className="group flex flex-col h-full bg-white transition-all duration-700 shadow-none md:shadow-sm border border-black/10 md:border-black/5 rounded-none"
+        className="relative group flex flex-col h-full bg-white transition-all duration-700 shadow-none md:shadow-sm border border-black/10 md:border-black/5 rounded-none"
       >
         <div className="relative overflow-hidden bg-transparent w-full h-full aspect-4/5">
           <div className="absolute inset-0 z-0">
-            {/* Mobile Carousel / Desktop Overlap */}
-            <div className="flex w-full h-full overflow-x-auto snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] md:block md:overflow-visible">
-              
+            {/* Mobile/Tablet: Scroll snap carousel */}
+            <div className="flex w-full h-full overflow-x-auto snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] md:hidden">
               {/* Product Image */}
               <Link href={`/producto/${product.slug}`} className="relative block w-full h-full shrink-0 snap-center">
                 <Image
                   src={optimizeCloudinaryUrl(product.image_url, "4:5") || "/placeholder.svg"}
                   alt={`Joya Nezus: ${product.name}`}
                   fill
-                  className="object-cover object-[50%_90%] transition-opacity duration-1000 ease-in-out md:group-hover:opacity-0"
+                  className="object-cover object-[50%_90%]"
                   style={product.image_position ? { objectPosition: product.image_position } : undefined}
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  sizes="(max-width: 768px) 100vw"
                 />
               </Link>
 
               {/* Lifestyle Image */}
-              {product.lifestyle_image_url ? (
-                <Link href={`/producto/${product.slug}`} className="relative block w-full h-full shrink-0 snap-center md:absolute md:inset-0 md:opacity-0 md:group-hover:opacity-100 transition-[opacity,transform] duration-[1200ms,1500ms] ease-out md:group-hover:scale-105">
+              {product.lifestyle_image_url && (
+                <Link href={`/producto/${product.slug}`} className="relative block w-full h-full shrink-0 snap-center">
                   <Image
                     src={optimizeCloudinaryUrl(product.lifestyle_image_url, "4:5")}
                     alt={`${product.name} lifestyle`}
                     fill
                     loading="lazy"
                     className="object-cover object-[50%_90%]"
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    sizes="(max-width: 768px) 100vw"
                   />
                 </Link>
-              ) : (
-                <div className="hidden md:block absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+              )}
+            </div>
+
+            {/* Desktop: State-controlled single image with hover arrows */}
+            <div className="hidden md:block relative w-full h-full group/image overflow-hidden">
+              <Link href={`/producto/${product.slug}`} className="relative block w-full h-full">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={currentImageIndex}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.35, ease: "easeInOut" }}
+                    className="absolute inset-0 w-full h-full"
+                  >
+                    <Image
+                      src={optimizeCloudinaryUrl(images[currentImageIndex], "4:5")}
+                      alt={`Joya Nezus: ${product.name}`}
+                      fill
+                      className="object-cover object-[50%_90%] transition-transform duration-[1.5s] ease-out group-hover/image:scale-105"
+                      style={product.image_position ? { objectPosition: product.image_position } : undefined}
+                      sizes="(max-width: 1200px) 50vw, 33vw"
+                    />
+                  </motion.div>
+                </AnimatePresence>
+              </Link>
+
+              {/* Desktop Carousel Arrows */}
+              {images.length > 1 && (
+                <>
+                  <button
+                    onClick={handlePrevImage}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 z-30 w-9 h-9 bg-white/20 backdrop-blur-md border border-white/30 text-black flex items-center justify-center rounded-none shadow-xs transition-all duration-300 opacity-0 group-hover/image:opacity-100 hover:bg-white/35 hover:border-white/50 focus-visible:outline-none"
+                    aria-label="Imagen anterior"
+                  >
+                    <ChevronLeft className="h-5.5 w-5.5" strokeWidth={1.2} />
+                  </button>
+                  <button
+                    onClick={handleNextImage}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 z-30 w-9 h-9 bg-white/20 backdrop-blur-md border border-white/30 text-black flex items-center justify-center rounded-none shadow-xs transition-all duration-300 opacity-0 group-hover/image:opacity-100 hover:bg-white/35 hover:border-white/50 focus-visible:outline-none"
+                    aria-label="Imagen siguiente"
+                  >
+                    <ChevronRight className="h-5.5 w-5.5" strokeWidth={1.2} />
+                  </button>
+                </>
               )}
             </div>
           </div>
@@ -150,50 +209,42 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
 
         </div>
 
-        {/* Content Overlaid at Bottom on Desktop, Below Image on Mobile */}
-        <div className="relative md:absolute md:bottom-0 md:left-0 md:right-0 z-20 flex flex-col justify-end flex-1 md:flex-none">
-          {/* Gradient background for text readability - Desktop Only */}
-          <div className="hidden md:block absolute inset-0 bg-linear-to-t from-black/80 via-black/40 to-transparent pointer-events-none opacity-0 md:group-hover:opacity-100 transition-opacity duration-500" />
-
-          <div className="relative w-full flex flex-col transition-transform duration-500 ease-out translate-y-0 md:translate-y-[50px] md:group-hover:translate-y-0">
-            <div className="px-4 py-4 md:p-6 w-full text-left bg-white md:bg-transparent flex-1">
-              <Link href={`/producto/${product.slug}`} className="block">
-                <h3 className="text-xs md:text-base font-bold text-black md:text-white! mb-0.5 md:mb-1 transition-colors drop-shadow-none md:drop-shadow-md">
-                  {product.name}
-                </h3>
-                {product.short_description && (
-                  <p className="text-[10px] md:text-xs text-black/60 md:text-white/80! font-normal md:font-light mb-1 md:mb-2 line-clamp-1 drop-shadow-none md:drop-shadow-sm">
-                    {product.short_description}
-                  </p>
-                )}
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] md:text-sm font-medium tracking-widest text-black md:text-white! drop-shadow-none md:drop-shadow-md">
-                    {formatPrice(product.price)}
-                  </span>
-                  {product.compare_at_price && product.compare_at_price > product.price && (
-                    <span className="text-[10px] md:text-xs text-black/40 md:text-white/60! line-through">
-                      {formatPrice(product.compare_at_price)}
-                    </span>
-                  )}
-                </div>
-              </Link>
-            </div>
-
-              {/* Desktop Add to Cart */}
-              {product.in_stock && (
-                <div className="w-full hidden md:block h-[50px]">
-                  <button
-                    className="bg-[#FFDEE3] hover:bg-[#FFC4CC] w-full h-full border border-black text-black text-xs font-medium tracking-widest uppercase active:opacity-80 transition-all duration-700 flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-inset"
-                    onClick={handleAddToCart}
-                    disabled={isAdding}
-                  >
-                    {isAdding ? "AÑADIDO" : "AÑADIR A LA BOLSA"}
-                  </button>
-                </div>
+        {/* Content below image */}
+        <div className="relative flex flex-col justify-end flex-1 bg-white">
+          <div className="px-4 py-4 md:p-6 w-full text-left flex-1 flex flex-col justify-between">
+            <Link href={`/producto/${product.slug}`} className="block flex-1">
+              <h3 className="text-xs md:text-base font-bold text-black mb-0.5 md:mb-1 transition-colors">
+                {product.name}
+              </h3>
+              {product.short_description && (
+                <p className="text-[10px] md:text-xs text-black/60 font-normal md:font-light mb-1 md:mb-2 line-clamp-1">
+                  {product.short_description}
+                </p>
               )}
-            </div>
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] md:text-sm font-medium tracking-widest text-black">
+                  {formatPrice(product.price)}
+                </span>
+                {product.compare_at_price && product.compare_at_price > product.price && (
+                  <span className="text-[10px] md:text-xs text-black/40 line-through">
+                    {formatPrice(product.compare_at_price)}
+                  </span>
+                )}
+              </div>
+            </Link>
+
+            {/* Add to Cart */}
+            {product.in_stock && (
+              <button
+                className="block mt-3 bg-transparent text-black text-xs font-bold tracking-widest uppercase underline underline-offset-[5px] hover:text-black/70 active:opacity-80 transition-all duration-300 focus-visible:outline-none text-left w-fit opacity-100 md:opacity-0 md:group-hover:opacity-100"
+                onClick={handleAddToCart}
+                disabled={isAdding}
+              >
+                {isAdding ? "AÑADIDO" : "AÑADIR A LA BOLSA"}
+              </button>
+            )}
           </div>
-        {/* Mobile Add to Cart removed to match clean grid layout */}
+        </div>
       </motion.div>
 
       <QuickViewModal

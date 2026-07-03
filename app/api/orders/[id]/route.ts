@@ -11,20 +11,20 @@ export async function GET(
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
 
-    if (!user) {
-      return NextResponse.json(
-        { error: "No autorizado" },
-        { status: 401 }
-      )
-    }
-
     const { id } = await params
 
-    // A01: Primero verificar que el pedido pertenece al usuario
-    const { data: ownership } = await supabase
+    // A01: Primero verificar ownership
+    const supabaseAdmin = createAdminClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY!,
+      { auth: { autoRefreshToken: false, persistSession: false } }
+    )
+
+    const isOrderNumber = id.startsWith("NZ-")
+    const { data: ownership } = await supabaseAdmin
       .from("orders")
       .select("id, user_id")
-      .eq("id", id)
+      .eq(isOrderNumber ? "order_number" : "id", id)
       .single()
 
     if (!ownership) {
@@ -34,34 +34,39 @@ export async function GET(
       )
     }
 
-    // Denegar acceso si el pedido no es del usuario actual (y no es admin)
-    if (ownership.user_id !== user.id) {
-      // Check if admin before allowing cross-user access
-      const { data: adminRole } = await supabase
-        .from("admin_roles")
-        .select("role")
-        .eq("user_id", user.id)
-        .single()
-
-      if (!adminRole) {
+    // Si el pedido pertenece a un usuario registrado
+    if (ownership.user_id !== null) {
+      // Exigir autenticación
+      if (!user) {
         return NextResponse.json(
-          { error: "Acceso denegado" },
-          { status: 403 }
+          { error: "No autorizado" },
+          { status: 401 }
         )
+      }
+
+      // Denegar acceso si el pedido no es del usuario actual (y no es admin)
+      if (ownership.user_id !== user.id) {
+        const { data: adminRole } = await supabase
+          .from("admin_roles")
+          .select("role")
+          .eq("user_id", user.id)
+          .single()
+
+        if (!adminRole) {
+          return NextResponse.json(
+            { error: "Acceso denegado" },
+            { status: 403 }
+          )
+        }
       }
     }
 
-    // Usar cliente de servicio solo después de verificar ownership
-    const supabaseAdmin = createAdminClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!,
-      { auth: { autoRefreshToken: false, persistSession: false } }
-    )
+    // Reutilizar cliente de servicio verificado arriba
 
     const { data: order, error: orderError } = await supabaseAdmin
       .from("orders")
       .select("*")
-      .eq("id", id)
+      .eq(isOrderNumber ? "order_number" : "id", id)
       .single()
 
     if (orderError || !order) {
@@ -74,7 +79,7 @@ export async function GET(
     const { data: items, error: itemsError } = await supabaseAdmin
       .from("order_items")
       .select("*")
-      .eq("order_id", id)
+      .eq("order_id", order.id)
 
     if (itemsError) {
       console.error("[ORDERS_GET] Error fetching order items:", itemsError.message)

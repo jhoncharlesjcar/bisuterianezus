@@ -1,6 +1,6 @@
 "use client"
 
-import { Suspense, useEffect } from "react"
+import { Suspense, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { motion } from "framer-motion"
@@ -9,15 +9,58 @@ import { Header } from "@/components/layout/header"
 import { Button } from "@/components/ui/button"
 import { SiWhatsapp } from "@icons-pack/react-simple-icons"
 import { useCart } from "@/lib/cart-context"
+import { formatPrice } from "@/lib/utils"
 
 function ConfirmacionContent() {
     const searchParams = useSearchParams()
     const orderId = searchParams.get("order") || "—"
     const { clearCart } = useCart()
 
+    const [order, setOrder] = useState<any>(null)
+    const [loading, setLoading] = useState(true)
+
     useEffect(() => {
         clearCart()
     }, [clearCart])
+
+    useEffect(() => {
+        if (orderId && orderId !== "—") {
+            fetch(`/api/orders/${orderId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (!data.error) {
+                        setOrder(data)
+                    }
+                    setLoading(false)
+                })
+                .catch(err => {
+                    console.error("Error loading order:", err)
+                    setLoading(false)
+                })
+        } else {
+            setLoading(false)
+        }
+    }, [orderId])
+
+    const getWhatsAppLink = () => {
+        if (!order) {
+            return `https://wa.me/51935128673?text=${encodeURIComponent(`Hola, acabo de realizar un pedido (Orden: ${orderId}). Adjunto mi constancia de pago.`)}`
+        }
+
+        const itemsText = order.items
+            ?.map((item: any) => `• ${item.product_name} x${item.quantity} (${formatPrice(item.unit_price)})`)
+            .join("\n")
+
+        const paymentText = order.payment_method === 'contraentrega' 
+            ? 'Contra Entrega (Efectivo/Yape al recibir)' 
+            : order.payment_method === 'yape_plin' 
+            ? 'Yape/Plin' 
+            : 'Transferencia Bancaria'
+
+        const message = `¡Hola Nezus! Acabo de realizar un pedido en la web:\n\n*Nº de Orden:* ${order.order_number}\n*Cliente:* ${order.shipping_full_name}\n*Celular:* ${order.shipping_phone}\n*Dirección:* ${order.shipping_address_line1}, ${order.shipping_city}\n*Método de Pago:* ${paymentText}\n\n*Detalle del Pedido:*\n${itemsText}\n\n*Total:* ${formatPrice(order.total)}\n\nAdjunto mi comprobante / coordino la entrega.`
+
+        return `https://wa.me/51935128673?text=${encodeURIComponent(message)}`
+    }
 
     return (
         <main className="min-h-screen bg-[#FAFAFA] text-black">
@@ -49,8 +92,35 @@ function ConfirmacionContent() {
 
                     {orderId !== "—" && (
                         <p className="text-xs uppercase tracking-widest text-black/40 font-medium mb-12">
-                            Nº de orden: <span className="text-black">{orderId}</span>
+                            Nº de orden: <span className="text-black">{order?.order_number || orderId}</span>
                         </p>
+                    )}
+
+                    {/* Order Details Mini-Card */}
+                    {order && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="bg-white border border-black/5 p-6 text-left mb-12 space-y-4 shadow-2xs"
+                        >
+                            <h3 className="text-xs font-bold uppercase tracking-widest text-black/80 border-b border-black/5 pb-2">
+                                Resumen del Envío
+                            </h3>
+                            <div className="grid grid-cols-2 gap-4 text-xs font-light">
+                                <div>
+                                    <p className="text-black/40 uppercase tracking-wider text-[9px] mb-0.5">Destinatario</p>
+                                    <p className="font-medium text-black">{order.shipping_full_name}</p>
+                                </div>
+                                <div>
+                                    <p className="text-black/40 uppercase tracking-wider text-[9px] mb-0.5">Celular</p>
+                                    <p className="font-medium text-black">{order.shipping_phone}</p>
+                                </div>
+                                <div className="col-span-2">
+                                    <p className="text-black/40 uppercase tracking-wider text-[9px] mb-0.5">Dirección de Entrega</p>
+                                    <p className="font-medium text-black">{order.shipping_address_line1}, {order.shipping_city}</p>
+                                </div>
+                            </div>
+                        </motion.div>
                     )}
 
                     {/* Steps */}
@@ -64,7 +134,7 @@ function ConfirmacionContent() {
                             {
                                 icon: MessageCircle,
                                 title: "Envía tu Constancia",
-                                desc: "Envíanos la captura de tu pago por WhatsApp al 935 128 673.",
+                                desc: "Envíanos la captura de tu pago por WhatsApp para validar tu envío.",
                             },
                             {
                                 icon: Package,
@@ -93,11 +163,12 @@ function ConfirmacionContent() {
                     {/* CTAs */}
                     <div className="flex flex-col sm:flex-row gap-4 justify-center">
                         <a
-                            href={`https://wa.me/51935128673?text=${encodeURIComponent(`Hola, acabo de realizar un pedido (Orden: ${orderId}). Adjunto mi constancia de pago.`)}`}
+                            href={getWhatsAppLink()}
                             target="_blank"
                             rel="noopener noreferrer"
+                            className="w-full sm:w-auto"
                         >
-                            <Button className="bg-[#25D366] hover:bg-[#20BD5A] text-white rounded-none h-14 px-8 uppercase tracking-widest text-[10px] font-medium w-full sm:w-auto">
+                            <Button className="bg-[#25D366] hover:bg-[#20BD5A] text-white rounded-none h-14 px-8 uppercase tracking-widest text-[10px] font-medium w-full">
                                 <SiWhatsapp className="w-4 h-4 mr-3" />
                                 Enviar Constancia
                             </Button>
@@ -112,8 +183,6 @@ function ConfirmacionContent() {
                     </div>
                 </motion.div>
             </div>
-
-
         </main>
     )
 }

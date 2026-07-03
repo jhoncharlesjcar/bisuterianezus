@@ -43,7 +43,7 @@ const STATIC_SLIDES = [
 function HeroTitle({ text, slideKey }: { text: string; slideKey: number }) {
   const lines = text.split("\n")
   return (
-    <h1 className="text-3xl md:text-4xl lg:text-5xl font-serif text-white mb-6 leading-[1.1] tracking-normal font-bold">
+    <h1 className="text-3xl md:text-4xl lg:text-5xl font-serif text-white mb-6 leading-[1.1] tracking-normal font-light">
       {lines.map((line, lineIdx) => (
         <span key={`${slideKey}-${lineIdx}`} className="block">
           {line.split(" ").map((word, wordIdx) => (
@@ -176,14 +176,14 @@ export function Hero() {
 
 
               <motion.div
-                className="flex flex-col sm:flex-row gap-6 justify-center md:justify-start"
+                className="flex flex-col sm:flex-row gap-6 items-center md:items-start justify-center md:justify-start"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.9, ease: [0.25, 0.4, 0, 1] }}
               >
                 <MagneticButton strength={0.15}>
-                  <Link href={slides[currentSlide].ctaLink}>
-                    <Button className="bg-white text-black border border-white hover:bg-transparent hover:text-white px-6 py-4 sm:px-10 sm:py-5 w-full sm:w-auto min-w-[240px] rounded-none text-lg tracking-normal normal-case font-bold transition-all duration-700 shadow-none">
+                  <Link href={slides[currentSlide].ctaLink} className="block w-fit">
+                    <Button className="bg-white text-black border border-white hover:bg-transparent hover:text-white px-8 py-3.5 sm:px-10 sm:py-5 w-fit rounded-none text-base sm:text-lg tracking-normal normal-case font-bold transition-all duration-700 shadow-none">
                       {slides[currentSlide].cta}
                     </Button>
                   </Link>
