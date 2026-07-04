@@ -98,6 +98,36 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'NovareseStd-Book';
+  src: url('/NovareseStd-Book/NovareseStd-Book.woff2') format('woff2'),
+       url('/NovareseStd-Book/NovareseStd-Book.woff') format('woff'),
+       url('/NovareseStd-Book/NovareseStd-Book.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'NovareseStd-BookItalic';
+  src: url('/NovareseStd-BookItalic/NovareseStd-BookItalic.woff2') format('woff2'),
+       url('/NovareseStd-BookItalic/NovareseStd-BookItalic.woff') format('woff'),
+       url('/NovareseStd-BookItalic/NovareseStd-BookItalic.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'NovareseStd-Medium';
+  src: url('/NovareseStd-Medium/NovareseStd-Medium.woff2') format('woff2'),
+       url('/NovareseStd-Medium/NovareseStd-Medium.woff') format('woff'),
+       url('/NovareseStd-Medium/NovareseStd-Medium.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* Updated color palette to match Nezus logo - gold and black elegance */
   --background: oklch(0.98 0.01 60);

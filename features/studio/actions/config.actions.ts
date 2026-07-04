@@ -1,0 +1,110 @@
+'use server'
+// features/studio/actions/config.actions.ts
+
+import { revalidatePath } from 'next/cache'
+import { createClient } from '@/lib/supabase/server'
+import type { StudioConfig } from '../types/studio.types'
+import { DEFAULT_STUDIO_CONFIG } from '../lib/config-defaults'
+
+const CONFIG_KEYS: (keyof StudioConfig)[] = ['theme', 'header', 'hero', 'sections', 'motion', 'seo', 'footer', 'analytics']
+
+/**
+ * Fetches the currently published Studio config from Supabase.
+ * Returns DEFAULT_STUDIO_CONFIG if no config has been published yet.
+ */
+export async function getPublishedConfig(): Promise<StudioConfig> {
+  try {
+    const supabase = await createClient()
+    const { data, error } = await supabase
+      .from('studio_config')
+      .select('key, value')
+      .in('key', CONFIG_KEYS)
+
+    if (error || !data || data.length === 0) {
+      return DEFAULT_STUDIO_CONFIG
+    }
+
+    const config = { ...DEFAULT_STUDIO_CONFIG } as StudioConfig
+    for (const row of data) {
+      const key = row.key as keyof StudioConfig
+      if (CONFIG_KEYS.includes(key)) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        ;(config as any)[key] = row.value
+      }
+    }
+    return config
+  } catch {
+    return DEFAULT_STUDIO_CONFIG
+  }
+}
+
+/**
+ * Publishes the full StudioConfig to Supabase.
+ * Each key is upserted individually for granular updates.
+ * Creates a version snapshot before publishing.
+ * Revalidates the storefront pages.
+ */
+export async function publishConfig(
+  config: StudioConfig
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { success: false, error: 'Not authenticated' }
+
+    // Create version snapshot before publishing
+    await supabase.from('studio_versions').insert({
+      config_snapshot: config,
+      label:           null,
+      auto_saved:      false,
+      created_by:      user.id,
+    })
+
+    // Upsert each config key
+    const upserts = CONFIG_KEYS.map((key) => ({
+      key,
+      value:        config[key],
+      published_by: user.id,
+      published_at: new Date().toISOString(),
+    }))
+
+    const { error } = await supabase
+      .from('studio_config')
+      .upsert(upserts, { onConflict: 'key' })
+
+    if (error) return { success: false, error: error.message }
+
+    // Revalidate storefront pages so changes appear immediately
+    revalidatePath('/')
+    revalidatePath('/tienda')
+
+    return { success: true }
+  } catch (e) {
+    return { success: false, error: String(e) }
+  }
+}
+
+/**
+ * Resets both active and draft configuration keys to factory defaults.
+ */
+export async function resetConfigToDefaults(): Promise<{ success: boolean; error?: string }> {
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { success: false, error: 'Not authenticated' }
+
+    // Clear active database configurations
+    await supabase.from('studio_config').delete().in('key', CONFIG_KEYS)
+    
+    // Clear user drafts
+    await supabase.from('studio_drafts').delete().in('key', CONFIG_KEYS)
+
+    // Revalidate paths
+    revalidatePath('/')
+    revalidatePath('/tienda')
+
+    return { success: true }
+  } catch (e) {
+    return { success: false, error: String(e) }
+  }
+}

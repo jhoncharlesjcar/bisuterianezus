@@ -97,11 +97,11 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
   return (
     <>
       <motion.div
-        initial={{ opacity: 0, y: 30, scale: 0.97 }}
-        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-50px" }}
-        transition={{ duration: 0.7, delay: index * 0.08, ease: [0.25, 0.4, 0, 1] }}
-        className="relative group flex flex-col h-full bg-white transition-all duration-700 shadow-none md:shadow-sm border border-black/10 md:border-black/5 rounded-none"
+        transition={{ duration: 0.8, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
+        className="relative group flex flex-col h-full bg-white transition-all duration-700 shadow-none border-0 rounded-none"
       >
         <div className="relative overflow-hidden bg-transparent w-full h-full aspect-4/5">
           <div className="absolute inset-0 z-0">
@@ -150,7 +150,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
                       src={optimizeCloudinaryUrl(images[currentImageIndex], "4:5")}
                       alt={`Joya Nezus: ${product.name}`}
                       fill
-                      className="object-cover object-[50%_90%] transition-transform duration-[1.5s] ease-out group-hover/image:scale-105"
+                      className="object-cover object-[50%_90%] transition-transform duration-[2s] ease-[cubic-bezier(0.25,0.4,0,1)] group-hover/image:scale-103"
                       style={product.image_position ? { objectPosition: product.image_position } : undefined}
                       sizes="(max-width: 1200px) 50vw, 33vw"
                     />
@@ -181,7 +181,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
           </div>
 
           {/* Quick Actions overlay */}
-          <div className="absolute top-2 right-2 md:top-4 md:right-4 flex flex-col gap-3 z-30 translate-x-0 opacity-100 md:translate-x-12 md:opacity-0 md:group-hover:translate-x-0 md:group-hover:opacity-100 transition-all duration-500">
+          <div className="absolute top-2 right-2 md:top-4 md:right-4 flex flex-col gap-3 z-30 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-700">
             {/* U04: focus-visible ring for keyboard accessibility */}
             <button
               onClick={handleWishlist}

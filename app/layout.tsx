@@ -8,74 +8,89 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { Footer } from "@/components/layout/footer"
 import { MarketingPopup } from "@/components/layout/marketing-popup"
 import "./globals.css"
+import { getPublishedConfig } from "@/features/studio/actions/config.actions"
+import { generateCSSVariables } from "@/features/studio/lib/css-variables"
+import { StudioPreviewProvider } from "@/features/studio/components/shell/studio-preview-provider"
+import { AnalyticsScripts } from "@/components/layout/analytics-scripts"
+import { checkAndRunScheduledPublishes } from "@/features/studio/actions/publish.actions"
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://nezusbisuteria.com"),
-  title: {
-    default: "Nezus Bisutería | Accesorios de Bisutería Fina",
-    template: "%s | Nezus Bisutería",
-  },
-  description:
-    "Bisutería Nezus - Una empresa comprometida con la belleza y el estilo, ofreciendo accesorios de bisutería fina artesanal con los más altos estándares de calidad. Envíos a todo Perú.",
-  keywords: ["bisutería", "aretes", "collares", "pulseras", "joyería artesanal", "Perú", "accesorios"],
-  authors: [{ name: "Nezus Bisutería" }],
-  creator: "Nezus Bisutería",
-  openGraph: {
-    type: "website",
-    locale: "es_PE",
-    url: "https://nezusbisuteria.com",
-    siteName: "Nezus Bisutería",
-    title: "Nezus Bisutería | Accesorios de Bisutería Fina",
-    description: "Descubre nuestra colección de bisutería artesanal única. Aretes, collares y pulseras hechos con amor.",
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Nezus Bisutería",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Nezus Bisutería | Accesorios de Bisutería Fina",
-    description: "Descubre nuestra colección de bisutería artesanal única.",
-    images: ["/og-image.jpg"],
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-  icons: {
-    icon: "/icon.png",
-    apple: "/apple-icon.png",
-  },
+export async function generateMetadata(): Promise<Metadata> {
+  const config = await getPublishedConfig()
+  const seo = config.seo
+
+  const siteName = seo?.siteName || "Nezus Bisutería"
+  const siteDesc = seo?.siteDescription || "Bisutería Nezus - Accesorios de bisutería fina artesanal"
+  const ogImg = seo?.defaultOgImage || "/og-image.jpg"
+
+  return {
+    metadataBase: new URL("https://nezusbisuteria.com"),
+    title: {
+      default: `${siteName} | Accesorios de Bisutería Fina`,
+      template: `%s | ${siteName}`,
+    },
+    description: siteDesc,
+    keywords: ["bisutería", "aretes", "collares", "pulseras", "joyería artesanal", "Perú", "accesorios"],
+    openGraph: {
+      type: "website",
+      locale: "es_PE",
+      url: "https://nezusbisuteria.com",
+      siteName: siteName,
+      title: `${siteName} | Accesorios de Bisutería Fina`,
+      description: siteDesc,
+      images: [{ url: ogImg }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${siteName} | Accesorios de Bisutería Fina`,
+      description: siteDesc,
+      images: [ogImg],
+      creator: seo?.twitterHandle,
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
+    icons: {
+      icon: "/icon.png",
+      apple: "/apple-icon.png",
+    },
+  }
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  await checkAndRunScheduledPublishes().catch(() => null)
+  const config = await getPublishedConfig()
+  const cssVariables = generateCSSVariables(config)
+
   return (
     <html lang="es" className="scroll-smooth" suppressHydrationWarning>
-      <body suppressHydrationWarning className="font-sans bg-white text-black selection:bg-pink-200 selection:text-pink-900">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="light"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <Providers>
-            <PageTransition>
-              {children}
-            </PageTransition>
-            <Footer />
-            <MarketingPopup />
-            <Toaster position="top-center" richColors />
-            <Analytics />
-          </Providers>
-        </ThemeProvider>
+      <head>
+        <style id="nezus-studio-tokens" dangerouslySetInnerHTML={{ __html: cssVariables }} />
+      </head>
+      <body suppressHydrationWarning className="bg-white text-black selection:bg-pink-200 selection:text-pink-900 font-(family-name:--studio-font-sans)">
+        <StudioPreviewProvider initialConfig={config}>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="light"
+            enableSystem
+            disableTransitionOnChange
+          >
+            <Providers>
+              <AnalyticsScripts />
+              <PageTransition>
+                {children}
+              </PageTransition>
+              <Footer />
+              <MarketingPopup />
+              <Toaster position="top-center" richColors />
+              <Analytics />
+            </Providers>
+          </ThemeProvider>
+        </StudioPreviewProvider>
       </body>
     </html>
   )

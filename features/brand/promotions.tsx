@@ -11,10 +11,10 @@ export function Promotions() {
         
         {/* Left Side: Large Luxury Image (swapped to alternate with Lookbook index 2) */}
         <motion.div
-          initial={{ opacity: 0, x: -30 }}
-          whileInView={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, y: 35 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
+          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
           className="relative min-h-[420px] lg:min-h-[600px] bg-[#EAEAEA] lg:order-1"
         >
           <Image
@@ -28,10 +28,10 @@ export function Promotions() {
 
         {/* Right Side: Text Panel (swapped to alternate with Lookbook index 2) */}
         <motion.div
-          initial={{ opacity: 0, x: 30 }}
-          whileInView={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, y: 35 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
+          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
           className="bg-white p-8 md:p-16 flex flex-col justify-center items-start text-left space-y-6 lg:space-y-8 lg:order-2"
         >
           <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-black/60" style={{ fontFamily: '"ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", "Novarese", serif' }}>COLECCIÓN ESTELAR</span>

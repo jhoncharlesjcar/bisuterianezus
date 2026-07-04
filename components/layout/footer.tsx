@@ -12,6 +12,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import { createClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
 import { useSiteConfig } from "@/hooks/use-site-config"
+import { useStudioConfig } from "@/features/studio/components/shell/studio-preview-provider"
 import {
   Accordion,
   AccordionContent,
@@ -35,13 +36,16 @@ export function Footer() {
 
   if (pathname.startsWith("/admin")) return null
 
+  const { config: studioConfig } = useStudioConfig()
+  const footerConfig = studioConfig.footer
+
   const currentConfig = {
-    whatsapp_number: config?.whatsapp_number || DEFAULT_CONFIG.whatsapp_number,
-    contact_email: config?.contact_email || DEFAULT_CONFIG.contact_email,
+    whatsapp_number: footerConfig?.contactPhone || config?.whatsapp_number || DEFAULT_CONFIG.whatsapp_number,
+    contact_email: footerConfig?.contactEmail || config?.contact_email || DEFAULT_CONFIG.contact_email,
     instagram_url: config?.instagram_url || DEFAULT_CONFIG.instagram_url,
     facebook_url: config?.facebook_url || DEFAULT_CONFIG.facebook_url,
     tiktok_url: config?.tiktok_url || DEFAULT_CONFIG.tiktok_url,
-    address: config?.address || DEFAULT_CONFIG.address
+    address: footerConfig?.contactAddress || config?.address || DEFAULT_CONFIG.address
   }
 
   const contactMethods = [
@@ -61,41 +65,82 @@ export function Footer() {
 
   return (
     <>
-      <footer id="contacto" className="relative bg-black text-white font-swarovski border-t border-neutral-900">
+      <footer
+        id="contacto"
+        className={cn(
+          "relative font-swarovski border-t",
+          footerConfig?.background === 'white'
+            ? "bg-white text-black border-neutral-200"
+            : footerConfig?.background === 'dark'
+            ? "bg-[#111111] text-white border-neutral-900"
+            : "bg-black text-white border-neutral-900",
+          footerConfig?.textAlignment === 'center' ? "text-center" : "text-left"
+        )}
+      >
         <div className="container mx-auto px-4 md:px-8 lg:px-16 py-16 md:py-20 max-w-[1400px]">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8">
 
             {/* Column 1: Brand Info */}
-            <div className="lg:col-span-4 flex flex-col items-start pr-0 md:pr-12">
+            <div className={cn(
+              "lg:col-span-4 flex flex-col pr-0 md:pr-12",
+              footerConfig?.textAlignment === 'center' ? "items-center text-center" : "items-start text-left"
+            )}>
               <Link href="/" className="inline-block mb-6 group relative">
-                <span className="font-serif text-5xl font-normal tracking-[0.45em] mr-[-0.45em] block leading-none text-white">NEZUS</span>
+                <span className={cn(
+                  "font-serif text-5xl font-normal tracking-[0.45em] mr-[-0.45em] block leading-none",
+                  footerConfig?.background === 'white' ? "text-black" : "text-white"
+                )}>NEZUS</span>
               </Link>
 
-              <p className="text-white text-xs md:text-sm font-normal leading-relaxed max-w-sm mb-10">
-                Elevando la esencia de la mujer peruana con piezas que combinan tradición, modernidad y un brillo inigualable.
+              <p className={cn(
+                "text-xs md:text-sm font-normal leading-relaxed max-w-sm mb-10",
+                footerConfig?.background === 'white' ? "text-black/70" : "text-white/80"
+              )}>
+                {footerConfig?.slogan || "Elevando la esencia de la mujer peruana con piezas que combinan tradición, modernidad y un brillo inigualable."}
               </p>
 
               {/* Social Section */}
-              <div className="flex flex-col items-start w-full space-y-5">
-                <span className="text-[9px] uppercase tracking-[0.2em] text-[#B59D7C] font-semibold font-swarovski leading-relaxed max-w-xs">
-                  SÍGUENOS EN NUESTRAS REDES SOCIALES PARA NO PERDERTE DE LAS NOVEDADES.
-                </span>
-                <div className="flex justify-start items-center gap-4 w-full">
-                  {contactMethods.map((method, i) => (
-                    <a
-                      key={i}
-                      href={method.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group relative flex items-center justify-center"
-                    >
-                      <div className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center transition-all duration-300 hover:bg-white hover:border-white hover:text-black">
-                        <method.icon className="w-4 h-4 text-white transition-all duration-300 group-hover:text-black group-hover:scale-110" />
-                      </div>
-                    </a>
-                  ))}
+              {footerConfig?.showSocials && (
+                <div className={cn(
+                  "flex flex-col w-full space-y-5",
+                  footerConfig?.textAlignment === 'center' ? "items-center" : "items-start"
+                )}>
+                  <span className={cn(
+                    "text-[9px] uppercase tracking-[0.2em] font-semibold font-swarovski leading-relaxed max-w-xs",
+                    footerConfig?.background === 'white' ? "text-black/50" : "text-white"
+                  )}>
+                    SÍGUENOS EN NUESTRAS REDES SOCIALES PARA NO PERDERTE DE LAS NOVEDADES.
+                  </span>
+                  <div className={cn(
+                    "flex items-center gap-4 w-full",
+                    footerConfig?.textAlignment === 'center' ? "justify-center" : "justify-start"
+                  )}>
+                    {contactMethods.map((method, i) => (
+                      <a
+                        key={i}
+                        href={method.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group relative flex items-center justify-center"
+                      >
+                        <div className={cn(
+                          "w-10 h-10 rounded-full border flex items-center justify-center transition-all duration-300",
+                          footerConfig?.background === 'white'
+                            ? "border-black/20 hover:bg-black hover:border-black hover:text-white"
+                            : "border-white/20 hover:bg-white hover:border-white hover:text-black"
+                        )}>
+                          <method.icon className={cn(
+                            "w-4 h-4 transition-all duration-300 group-hover:scale-110",
+                            footerConfig?.background === 'white'
+                              ? "text-black group-hover:text-white"
+                              : "text-white group-hover:text-black"
+                          )} />
+                        </div>
+                      </a>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
 
             {/* ---------------- MOBILE ACCORDION VIEW ---------------- */}
@@ -214,7 +259,10 @@ export function Footer() {
             {/* ---------------- DESKTOP VIEW ---------------- */}
             {/* Column 2: Explora Nezus */}
             <div className="hidden lg:block lg:col-span-3 space-y-6">
-              <h3 className="text-[11px] uppercase tracking-[0.25em] text-white font-bold font-swarovski">
+              <h3 className={cn(
+                "text-[11px] uppercase tracking-[0.25em] font-bold font-swarovski",
+                footerConfig?.background === 'white' ? "text-black" : "text-white"
+              )}>
                 EXPLORA NEZUS
               </h3>
               <ul className="space-y-3.5">
@@ -244,7 +292,10 @@ export function Footer() {
 
             {/* Column 3: Condiciones Legales */}
             <div className="hidden lg:block lg:col-span-2 space-y-6">
-              <h3 className="text-[11px] uppercase tracking-[0.25em] text-white font-bold font-swarovski">
+              <h3 className={cn(
+                "text-[11px] uppercase tracking-[0.25em] font-bold font-swarovski",
+                footerConfig?.background === 'white' ? "text-black" : "text-white"
+              )}>
                 CONDICIONES LEGALES
               </h3>
               <ul className="space-y-3.5">
@@ -266,7 +317,10 @@ export function Footer() {
 
             {/* Column 4: Contacto */}
             <div className="hidden lg:block lg:col-span-3 space-y-6">
-              <h3 className="text-[11px] uppercase tracking-[0.25em] text-white font-bold font-swarovski">
+              <h3 className={cn(
+                "text-[11px] uppercase tracking-[0.25em] font-bold font-swarovski",
+                footerConfig?.background === 'white' ? "text-black" : "text-white"
+              )}>
                 CONTACTO
               </h3>
               <div className="flex flex-col space-y-5">
@@ -320,12 +374,18 @@ export function Footer() {
         <div className="border-t border-white/5">
           <div className="container mx-auto px-4 md:px-8 lg:px-16 py-8 max-w-[1400px]">
             <div className="flex flex-col md:flex-row justify-between items-center gap-8">
-              <p className="text-[8px] text-white/50 uppercase tracking-[0.25em] font-light text-center md:text-left leading-relaxed max-w-md font-swarovski">
-                &copy; {new Date().getFullYear()} Nezus Bisutería Artesanal Fina. Todos los derechos reservados. Diseñado por Jcar Labs.
+              <p className={cn(
+                "text-[8px] uppercase tracking-[0.25em] font-light text-center md:text-left leading-relaxed max-w-md font-swarovski",
+                footerConfig?.background === 'white' ? "text-black/50" : "text-white/50"
+              )}>
+                {footerConfig?.copyrightText || `© ${new Date().getFullYear()} Nezus Bisutería Artesanal Fina. Todos los derechos reservados. Diseñado por Jcar Labs.`}
               </p>
 
               <div className="flex items-center gap-8">
-                <span className="text-[8px] text-white/30 uppercase tracking-[0.2em] font-light font-swarovski">
+                <span className={cn(
+                  "text-[8px] uppercase tracking-[0.2em] font-light font-swarovski",
+                  footerConfig?.background === 'white' ? "text-black/30" : "text-white/30"
+                )}>
                   Lima, Perú
                 </span>
               </div>

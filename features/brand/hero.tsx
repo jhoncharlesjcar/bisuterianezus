@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { MagneticButton } from "@/components/ui/magnetic-button"
+import { useStudioConfig } from "@/features/studio/components/shell/studio-preview-provider"
 
 const STATIC_SLIDES = [
   {
@@ -50,13 +51,13 @@ function HeroTitle({ text, slideKey }: { text: string; slideKey: number }) {
             <span key={wordIdx} className="overflow-hidden inline-block mr-[0.25em]">
               <motion.span
                 className="inline-block"
-                initial={{ y: "120%", opacity: 0 }}
+                initial={{ y: "100%", opacity: 0 }}
                 animate={{ y: "0%", opacity: 1 }}
-                exit={{ y: "-120%", opacity: 0 }}
+                exit={{ y: "-100%", opacity: 0 }}
                 transition={{
-                  duration: 0.9,
-                  delay: 0.3 + (lineIdx * 3 + wordIdx) * 0.08,
-                  ease: [0.25, 0.4, 0, 1],
+                  duration: 1.1,
+                  delay: 0.25 + (lineIdx * 2 + wordIdx) * 0.05,
+                  ease: [0.16, 1, 0.3, 1],
                 }}
               >
                 {word}
@@ -71,9 +72,29 @@ function HeroTitle({ text, slideKey }: { text: string; slideKey: number }) {
 
 
 export function Hero() {
-  const [slides, setSlides] = useState<any[]>(STATIC_SLIDES)
+  const [apiSlides, setApiSlides] = useState<any[]>(STATIC_SLIDES)
   const [currentSlide, setCurrentSlide] = useState(0)
   const [isAutoPlaying, setIsAutoPlaying] = useState(true)
+
+  const { config: studioConfig } = useStudioConfig()
+  const heroConfig = studioConfig.hero
+
+  // Dynamically compute the active slides: use Studio slides if set, otherwise API/Static
+  const slides = (heroConfig?.slides && heroConfig.slides.length > 0)
+    ? heroConfig.slides.map(s => ({
+        id: s.id,
+        title: s.title,
+        subtitle: s.subtitle || '',
+        description: '',
+        cta: s.ctaText,
+        ctaLink: s.ctaHref,
+        image: s.image,
+        textPosition: s.textPosition || 'left',
+        overlayOpacity: s.overlayOpacity ?? 0.35,
+        secondaryCtaText: s.secondaryCtaText,
+        secondaryCtaHref: s.secondaryCtaHref,
+      }))
+    : apiSlides
 
   useEffect(() => {
     async function loadBanners() {
@@ -85,12 +106,14 @@ export function Hero() {
             id: b.id,
             title: b.title || "Nezus Bisutería",
             subtitle: b.subtitle || "Colección Exclusiva",
-            description: "", // Opcional, se puede añadir a la tabla después
+            description: "",
             cta: b.button_text || "Ver Colección",
             ctaLink: b.button_link || "/tienda",
             image: b.image_url,
+            textPosition: 'left',
+            overlayOpacity: 0.35,
           }))
-          setSlides(dynamicSlides)
+          setApiSlides(dynamicSlides)
         }
       } catch (error) {
         console.error("Error loading banners, using static:", error)
@@ -108,16 +131,37 @@ export function Hero() {
   }, [slides.length])
 
   useEffect(() => {
-    if (!isAutoPlaying) return
-    const interval = setInterval(nextSlide, 8500)
+    if (!isAutoPlaying || !heroConfig.autoplay) return
+    const delay = heroConfig.autoplayDelay || 8500
+    const interval = setInterval(nextSlide, delay)
     return () => clearInterval(interval)
-  }, [isAutoPlaying, nextSlide])
+  }, [isAutoPlaying, nextSlide, heroConfig.autoplay, heroConfig.autoplayDelay])
+
+  const slide = slides[currentSlide] || slides[0] || STATIC_SLIDES[0]
+  const overlayOpacityVal = slide.overlayOpacity ?? 0.35
+
+  // Alignment classes for textPosition
+  const textPositionClass = cn(
+    slide.textPosition === 'center' && "max-w-2xl text-center mx-auto items-center justify-center",
+    slide.textPosition === 'right' && "max-w-2xl text-right ml-auto items-end justify-end md:text-right",
+    (slide.textPosition === 'left' || !slide.textPosition) && "max-w-2xl text-left mr-auto items-start justify-start md:text-left"
+  )
+
+  const containerAlignClass = cn(
+    slide.textPosition === 'center' && "items-center justify-center",
+    slide.textPosition === 'right' && "items-end justify-end",
+    (slide.textPosition === 'left' || !slide.textPosition) && "items-start justify-start"
+  )
 
   return (
     <>
       <section
         id="inicio"
-        className="relative w-full min-h-screen h-screen bg-black overflow-hidden flex items-center"
+        className="relative w-full overflow-hidden flex items-center bg-black"
+        style={{
+          height: heroConfig.height || '100vh',
+          minHeight: heroConfig.height || '600px'
+        }}
         onMouseEnter={() => setIsAutoPlaying(false)}
         onMouseLeave={() => setIsAutoPlaying(true)}
       >
@@ -130,14 +174,14 @@ export function Hero() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
               transition={{
-                opacity: { duration: 1.8, ease: [0.4, 0, 0.2, 1] },
+                opacity: { duration: (heroConfig.transitionDuration || 800) / 1000, ease: [0.4, 0, 0.2, 1] },
                 scale: { duration: 12, ease: "linear" },
               }}
               className="w-full h-full relative"
             >
-              {slides[currentSlide].image.endsWith(".mp4") ? (
+              {slide.image.endsWith(".mp4") ? (
                 <video
-                  src={slides[currentSlide].image}
+                  src={slide.image}
                   autoPlay
                   muted
                   loop
@@ -146,16 +190,19 @@ export function Hero() {
                 />
               ) : (
                 <Image
-                  src={slides[currentSlide].image}
+                  src={slide.image}
                   className="w-full h-full object-cover"
-                  alt={slides[currentSlide].title || "Imagen Nezus"}
+                  alt={slide.title || "Imagen Nezus"}
                   fill
                   priority={currentSlide === 0}
                   sizes="100vw"
                 />
               )}
-              {/* Gradient Overlay - extremely subtle for Swarovski look */}
-              <div className="absolute inset-0 bg-black/20" />
+              {/* Dynamic Gradient Overlay */}
+              <div 
+                className="absolute inset-0 bg-black transition-opacity duration-500" 
+                style={{ opacity: overlayOpacityVal }}
+              />
             </motion.div>
           </AnimatePresence>
         </div>
@@ -169,25 +216,35 @@ export function Hero() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="max-w-2xl text-center md:text-left w-full"
+              className={textPositionClass}
             >
-              <HeroTitle text={slides[currentSlide].title} slideKey={currentSlide} />
+              <HeroTitle text={slide.title} slideKey={currentSlide} />
 
 
 
               <motion.div
-                className="flex flex-col sm:flex-row gap-6 items-center md:items-start justify-center md:justify-start"
-                initial={{ opacity: 0, y: 20 }}
+                className={cn("flex flex-col sm:flex-row gap-6 items-center w-full", containerAlignClass)}
+                initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.9, ease: [0.25, 0.4, 0, 1] }}
+                transition={{ duration: 1, delay: 0.8, ease: [0.16, 1, 0.3, 1] }}
               >
                 <MagneticButton strength={0.15}>
-                  <Link href={slides[currentSlide].ctaLink} className="block w-fit">
+                  <Link href={slide.ctaLink} className="block w-fit">
                     <Button className="bg-white text-black border border-white hover:bg-transparent hover:text-white px-8 py-3.5 sm:px-10 sm:py-5 w-fit rounded-none text-base sm:text-lg tracking-normal normal-case font-bold transition-all duration-700 shadow-none">
-                      {slides[currentSlide].cta}
+                      {slide.cta}
                     </Button>
                   </Link>
                 </MagneticButton>
+
+                {slide.secondaryCtaText && slide.secondaryCtaHref && (
+                  <MagneticButton strength={0.15}>
+                    <Link href={slide.secondaryCtaHref} className="block w-fit">
+                      <Button className="bg-transparent text-white border border-white hover:bg-white hover:text-black px-8 py-3.5 sm:px-10 sm:py-5 w-fit rounded-none text-base sm:text-lg tracking-normal normal-case font-bold transition-all duration-700 shadow-none">
+                        {slide.secondaryCtaText}
+                      </Button>
+                    </Link>
+                  </MagneticButton>
+                )}
               </motion.div>
             </motion.div>
           </AnimatePresence>

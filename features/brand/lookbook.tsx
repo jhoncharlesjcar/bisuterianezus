@@ -133,10 +133,10 @@ function CollectionItem({ collection, index }: { collection: any, index: number 
 
             {/* Text Side */}
             <motion.div
-                initial={{ opacity: 0, x: isEven ? -30 : 30 }}
-                whileInView={{ opacity: 1, x: 0 }}
+                initial={{ opacity: 0, y: 35 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-100px" }}
-                transition={{ duration: 0.8, delay: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
+                transition={{ duration: 0.9, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
                 className={cn(
                     "bg-white p-8 md:p-16 lg:p-24 flex flex-col justify-center items-start text-left space-y-6 lg:space-y-8",
                     isEven ? "lg:order-1" : "lg:order-2"

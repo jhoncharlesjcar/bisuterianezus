@@ -14,7 +14,8 @@ import {
     LogOut,
     ExternalLink,
     Settings,
-    Bell
+    Bell,
+    Wand2
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useAdmin } from "@/lib/admin-context"
@@ -26,6 +27,7 @@ import "@/styles/admin.css"
 
 const navigation = [
     { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
+    { name: "✦ Experience Studio", href: "/admin/studio", icon: Wand2 },
     { name: "Home Builder", href: "/admin/home", icon: Settings },
     { name: "Productos", href: "/admin/productos", icon: Package },
     { name: "Pedidos", href: "/admin/pedidos", icon: ShoppingCart },
@@ -202,7 +204,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <main className="flex-1 overflow-y-auto md:mt-0 mt-16 relative bg-white">
                 <div className="container mx-auto p-6 lg:p-12 max-w-7xl relative">
                     {/* Header Bar */}
-                    <div className="flex items-center justify-between mb-12 hidden md:flex">
+                    <div className="hidden md:flex items-center justify-between mb-12">
                         <div className="flex items-center gap-4">
                             <div className="h-10 w-10 bg-black flex items-center justify-center">
                                 <LayoutDashboard className="h-5 w-5 text-white" />
@@ -216,7 +218,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                                 <Bell className="h-5 w-5" strokeWidth={1.5} />
                                 <span className="absolute -top-1 -right-1 h-2 w-2 bg-black rounded-full border-2 border-white" />
                             </button>
-                            <div className="h-6 w-[1px] bg-black/10" />
+                            <div className="h-6 w-px bg-black/10" />
                             <div className="flex items-center gap-3">
                                 <div className="text-right hidden lg:block">
                                     <p className="text-[11px] font-bold uppercase tracking-widest">{profile?.full_name || "Administrador"}</p>

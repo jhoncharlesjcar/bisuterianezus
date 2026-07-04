@@ -114,5 +114,29 @@ Se ha separado la estructura de taxonomía estricta de las campañas de marketin
 
 ---
 
+## 💎 Nezus Experience Studio (v2.0) — *Fases 1, 2 y 3 Completadas*
+
+Se ha desarrollado y desplegado **Nezus Experience Studio**, un completo **Experience Management System (EMS)** a nivel Enterprise que permite administrar visualmente el 100% de la interfaz de usuario, temas y scripts del storefront sin modificar código:
+
+### 1. Editor de Disposición Visual (Drag & Drop)
+- **Orden de Secciones**: Permite reordenar la estructura de la página de inicio arrastrando y soltando las secciones (Hero, Colecciones, Nosotros, Testimonios, etc.).
+- **Mapeo de Datos Híbrido**: Utiliza un patrón de **Slots** en React que mantiene el renderizado rápido del lado del servidor (SSR) para SEO de los componentes pesados, mientras el Studio reordena los bloques en el cliente.
+- **Márgenes y Fondos**: Configura la visibilidad (mostrar/ocultar), rellenos superiores/inferiores y fondos de cada sección de forma independiente.
+
+### 2. Header & Hero Builders
+- **Header Personalizado**: Administra la altura del menú, la activación de la barra fija (*Sticky*), el nivel de desenfoque del efecto de cristal (*Glassmorphism*) y la visibilidad de los iconos de Club Nezus, Carrito, Búsqueda, Favoritos y Perfil.
+- **Hero Slider Dinámico**: Administrador completo de slides. Soporta carga de videos MP4 de alta gama de Cloudinary o imágenes, configuración de títulos fluidos, opacidad del overlay negro de protección de textos, alineación de textos (derecha/centro/izquierda) y botones de acción principal y secundario con enlaces personalizados.
+
+### 3. Pie de Página (Footer) & Tema Presets
+- **Footer Adaptable**: Edita el slogan de marca, copyright, teléfonos, correos y dirección física. Soporta temas de color (Negro absoluto, Gris oscuro, Blanco) adaptando automáticamente el contraste del texto e iconos.
+- **Presets en Base de Datos**: Permite guardar paletas de color y tipografías personalizadas directamente en la base de datos de Supabase, con la opción de restaurar a los valores premium de fábrica (`NovareseStd` y videos originales) con un solo clic.
+
+### 4. Gestor de Analíticas e Historial
+- **Analytics Script Engine**: Inyecta dinámicamente y de forma asíncrona píxeles de **Google Analytics**, **GTM**, **Facebook Pixel**, **TikTok Pixel** e **Hotjar**.
+- **Historial & Rollback**: Registro de versiones con capacidad de restaurar y volver a cualquier estado de diseño publicado anteriormente con un solo clic.
+- **Publicaciones Programadas**: Cola de lanzamientos automáticos para activar cambios de diseño en una fecha y hora futura de forma autónoma.
+
+---
+
 ## ✒️ Autoría
 Diseñado y Desarrollado por **Jcar Labs** para Nezus.

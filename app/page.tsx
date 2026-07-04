@@ -1,4 +1,5 @@
 import { Header } from "@/components/layout/header"
+import { StorefrontLayoutWrapper } from "@/components/layout/storefront-sections"
 import { Hero } from "@/features/brand/hero"
 import { CategoryGrid } from "@/features/products/category-grid"
 import { FeaturedProducts } from "@/features/products/featured-products"
@@ -39,14 +40,16 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Header />
-      <Hero />
-      <CategoryGrid />
-      <FeaturedProducts />
-      <About />
-      <Lookbook />
-      <Promotions />
-      <Testimonials />
-      <Contact />
+      <StorefrontLayoutWrapper
+        hero={<Hero />}
+        collections={<CategoryGrid />}
+        products={<FeaturedProducts />}
+        about={<About />}
+        lookbook={<Lookbook />}
+        promotions={<Promotions />}
+        testimonials={<Testimonials />}
+        newsletter={<Contact />}
+      />
       <CookieBanner />
     </main>
   )

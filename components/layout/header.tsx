@@ -45,6 +45,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useAdmin } from "@/lib/admin-context";
 import { useSiteConfig } from "@/hooks/use-site-config";
 import { SearchOverlay } from "./search-overlay";
+import { useStudioConfig } from "@/features/studio/components/shell/studio-preview-provider";
 
 import { categoryImages, fallbackCategories } from "@/lib/constants";
 
@@ -60,6 +61,8 @@ export function Header({
   const { user, profile, loading, signOut } = useAuth();
   const { isAdmin } = useAdmin();
   const { config } = useSiteConfig();
+  const { config: studioConfig } = useStudioConfig();
+  const headerConfig = studioConfig.header;
   const { itemCount: wishlistCount } = useWishlist();
   const router = useRouter();
   const pathname = usePathname();
@@ -137,15 +140,24 @@ export function Header({
   return (
     <header
       className={cn(
-        "fixed top-0 left-0 right-0 z-50 flex flex-col",
+        headerConfig.sticky ? "fixed" : "absolute",
+        "top-0 left-0 right-0 z-50 flex flex-col",
         isTransparentBg
           ? isWhiteText
             ? "bg-transparent text-white border-b border-transparent"
             : "bg-transparent text-black border-b border-transparent"
-          : "bg-white/95 backdrop-blur-md shadow-sm border-b border-transparent",
+          : headerConfig.glassEffect
+            ? "bg-white/95 border-b border-transparent shadow-sm"
+            : "bg-white border-b border-transparent shadow-sm",
       )}
       style={{
         transform: "translateY(0)",
+        backdropFilter: !isTransparentBg && headerConfig.glassEffect
+          ? `blur(var(--studio-header-blur, ${headerConfig.blurAmount}))`
+          : undefined,
+        WebkitBackdropFilter: !isTransparentBg && headerConfig.glassEffect
+          ? `blur(var(--studio-header-blur, ${headerConfig.blurAmount}))`
+          : undefined,
         transition:
           "background-color 0.6s cubic-bezier(0.25, 0.4, 0, 1), border-color 0.6s cubic-bezier(0.25, 0.4, 0, 1), padding 0.6s cubic-bezier(0.25, 0.4, 0, 1)",
       }}
@@ -202,108 +214,119 @@ export function Header({
             </div>
             {/* Right */}
             <div className="w-1/3 flex justify-end items-center gap-12">
-              <Link
-                href="/club-nezus"
-                className={cn("transition-colors", hoverColor)}
-              >
-                Club Nezus
-              </Link>
-              {!isMounted || loading ? (
-                <div className="w-4 h-4 bg-black/10 animate-pulse rounded-full" />
-              ) : user ? (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button
-                      className={cn(
-                        "flex items-center gap-2 transition-colors",
-                        hoverColor,
-                      )}
-                    >
-                      <User className="h-4 w-4" strokeWidth={1.5} />
-                      <span>Iniciar sesión</span>
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    align="end"
-                    className="w-56 p-2 bg-white border border-black/10 shadow-xl rounded-none text-black"
-                  >
-                    <div className="px-4 py-3 mb-2 border-b border-black/5">
-                      <p className="text-sm font-medium truncate">
-                        Iniciar sesión
-                      </p>
-                      <p className="text-[10px] text-black/60 truncate uppercase tracking-widest font-light">
-                        {user.email}
-                      </p>
-                    </div>
-                    <DropdownMenuItem
-                      asChild
-                      className="rounded-none focus:bg-black/5 cursor-pointer py-2.5"
-                    >
-                      <Link
-                        href="/perfil"
-                        className="text-xs uppercase tracking-wider font-medium"
+              {headerConfig.showClubNezus && (
+                <Link
+                  href="/club-nezus"
+                  className={cn("transition-colors", hoverColor)}
+                >
+                  Club Nezus
+                </Link>
+              )}
+              {headerConfig.showUser && (
+                !isMounted || loading ? (
+                  <div
+                    className={cn(
+                      "w-4 h-4 animate-pulse rounded-full",
+                      isWhiteText ? "bg-white/20" : "bg-black/10",
+                    )}
+                  />
+                ) : user ? (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        className={cn(
+                          "flex items-center gap-2 transition-colors",
+                          hoverColor,
+                        )}
                       >
-                        Mi Perfil
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      asChild
-                      className="rounded-none focus:bg-black/5 cursor-pointer py-2.5"
+                        <User className="h-4 w-4" strokeWidth={1.5} />
+                        <span>{profile?.full_name?.split(' ')[0] || "Mi Cuenta"}</span>
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                      align="end"
+                      className="w-56 p-2 bg-white border border-black/10 shadow-xl rounded-none text-black"
                     >
-                      <Link
-                        href="/perfil?tab=pedidos"
-                        className="text-xs uppercase tracking-wider font-medium"
-                      >
-                        Mis Pedidos
-                      </Link>
-                    </DropdownMenuItem>
-                    {isAdmin && (
+                      <div className="px-4 py-3 mb-2 border-b border-black/5">
+                        <p className="text-sm font-medium truncate">
+                          {profile?.full_name || "Mi Cuenta"}
+                        </p>
+                        <p className="text-[10px] text-black/60 truncate uppercase tracking-widest font-light">
+                          {user.email}
+                        </p>
+                      </div>
                       <DropdownMenuItem
                         asChild
                         className="rounded-none focus:bg-black/5 cursor-pointer py-2.5"
                       >
                         <Link
-                          href="/admin"
+                          href="/perfil"
                           className="text-xs uppercase tracking-wider font-medium"
                         >
-                          Panel Admin
+                          Mi Perfil
                         </Link>
                       </DropdownMenuItem>
+                      <DropdownMenuItem
+                        asChild
+                        className="rounded-none focus:bg-black/5 cursor-pointer py-2.5"
+                      >
+                        <Link
+                          href="/perfil?tab=pedidos"
+                          className="text-xs uppercase tracking-wider font-medium"
+                        >
+                          Mis Pedidos
+                        </Link>
+                      </DropdownMenuItem>
+                      {isAdmin && (
+                        <DropdownMenuItem
+                          asChild
+                          className="rounded-none focus:bg-black/5 cursor-pointer py-2.5"
+                        >
+                          <Link
+                            href="/admin"
+                            className="text-xs uppercase tracking-wider font-medium"
+                          >
+                            Panel Admin
+                          </Link>
+                        </DropdownMenuItem>
+                      )}
+                      <DropdownMenuSeparator className="bg-black/5" />
+                      <DropdownMenuItem
+                        onClick={handleSignOut}
+                        className="rounded-none focus:bg-black/5 cursor-pointer py-2.5 text-red-600 focus:text-red-700"
+                      >
+                        <span className="text-xs uppercase tracking-wider font-medium">
+                          Cerrar Sesión
+                        </span>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                ) : (
+                  <Link
+                    href="/login"
+                    className={cn(
+                      "flex items-center gap-2 transition-colors",
+                      hoverColor,
                     )}
-                    <DropdownMenuSeparator className="bg-black/5" />
-                    <DropdownMenuItem
-                      onClick={handleSignOut}
-                      className="rounded-none focus:bg-black/5 cursor-pointer py-2.5 text-red-600 focus:text-red-700"
-                    >
-                      <span className="text-xs uppercase tracking-wider font-medium">
-                        Cerrar Sesión
-                      </span>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              ) : (
+                  >
+                    <User className="h-4 w-4" strokeWidth={1.5} />
+                    <span>Iniciar sesión</span>
+                  </Link>
+                )
+              )}
+              {headerConfig.showWishlist && (
                 <Link
-                  href="/login"
-                  className={cn(
-                    "flex items-center gap-2 transition-colors",
-                    hoverColor,
-                  )}
+                  href="/perfil?tab=wishlist"
+                  className={cn("transition-colors relative", hoverColor)}
                 >
-                  <User className="h-4 w-4" strokeWidth={1.5} />
-                  <span>Iniciar sesión</span>
+                  <Heart className="h-4 w-4" strokeWidth={1.5} />
+                  {wishlistCount > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 flex items-center justify-center bg-black text-white text-[8px] rounded-full">
+                      {wishlistCount}
+                    </span>
+                  )}
                 </Link>
               )}
-              <Link
-                href="/perfil?tab=wishlist"
-                className={cn("transition-colors relative", hoverColor)}
-              >
-                <Heart className="h-4 w-4" strokeWidth={1.5} />
-                {wishlistCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 flex items-center justify-center bg-black text-white text-[8px] rounded-full">
-                    {wishlistCount}
-                  </span>
-                )}
-              </Link>
             </div>
           </div>
 
@@ -328,7 +351,13 @@ export function Header({
                     ? "opacity-0 -translate-y-8 scale-[0.6]"
                     : "opacity-100 translate-y-0 scale-100"
                 )}
-                style={{ fontSize: 'clamp(3rem, 8vw, 7.5rem)' }}
+                style={{
+                  fontSize: headerConfig.logoSize === 'sm'
+                    ? 'clamp(2rem, 5vw, 4.5rem)'
+                    : headerConfig.logoSize === 'lg'
+                    ? 'clamp(4.5rem, 11vw, 10rem)'
+                    : 'clamp(3.5rem, 8vw, 7.5rem)'
+                }}
               >
                 NEZUS
               </span>
@@ -434,13 +463,17 @@ export function Header({
 
             {/* Right: Search and Cart */}
             <div className="absolute right-0 flex items-center gap-12">
-              <button
-                onClick={() => setSearchOpen(!searchOpen)}
-                className={cn("transition-colors", hoverColor)}
-              >
-                <Search className="h-4 w-4" strokeWidth={1.5} />
-              </button>
-              <CartSheet scrolled={!isWhiteText} />
+              {headerConfig.showSearch && (
+                <button
+                  onClick={() => setSearchOpen(!searchOpen)}
+                  className={cn("transition-colors", hoverColor)}
+                >
+                  <Search className="h-4 w-4" strokeWidth={1.5} />
+                </button>
+              )}
+              {headerConfig.showCart && (
+                <CartSheet scrolled={!isWhiteText} />
+              )}
             </div>
           </div>
         </div>

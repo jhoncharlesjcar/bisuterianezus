@@ -4,7 +4,7 @@ import { motion } from "framer-motion"
 import Image from "next/image"
 import Link from "next/link"
 
-export function About() {
+export function About({ title, subtitle }: { title?: string; subtitle?: string }) {
   return (
     <section id="nosotros" className="pt-8 md:pt-12 lg:pt-16 pb-0 bg-white relative overflow-hidden border-t border-black/5">
       <div className="container mx-auto px-4 md:px-8 lg:px-12 max-w-7xl">
@@ -17,9 +17,11 @@ export function About() {
           transition={{ duration: 0.8 }}
           className="text-center max-w-3xl mx-auto mb-8 md:mb-12 space-y-3"
         >
-          <span className="text-[10px] font-medium tracking-[0.4em] uppercase text-black/50">Nuestra Filosofía</span>
+          <span className="text-[10px] font-medium tracking-[0.4em] uppercase text-black/50">
+            {subtitle || "Nuestra Filosofía"}
+          </span>
           <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl font-normal text-black tracking-wide leading-tight">
-            Maestros del Brillo desde 2024
+            {title || "Maestros del Brillo desde 2024"}
           </h2>
           <p className="text-sm md:text-base text-black/60 font-light leading-relaxed max-w-2xl mx-auto tracking-wide">
             Desde nuestra fundación, nos impulsa la pasión por el diseño y la maestría artesanal, convirtiendo la bisutería fina en piezas memorables cargadas de luz y elegancia.
@@ -32,10 +34,10 @@ export function About() {
 
         {/* Left Column: Tall Campaign Image */}
         <motion.div
-          initial={{ opacity: 0, x: -30 }}
-          whileInView={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, y: 35 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
+          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
           className="relative min-h-[420px] lg:min-h-[600px] bg-[#EAEAEA]"
         >
           <Image
@@ -49,10 +51,10 @@ export function About() {
 
         {/* Right Column: Beige/Cream Panel */}
         <motion.div
-          initial={{ opacity: 0, x: 30 }}
-          whileInView={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, y: 35 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
+          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
           className="bg-[#F9F6F0] p-8 md:p-16 flex flex-col justify-center items-start text-left space-y-6 lg:space-y-8"
         >
           <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-black/60" style={{ fontFamily: '"ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", "Novarese", serif' }}>Curaduría Exclusiva</span>
