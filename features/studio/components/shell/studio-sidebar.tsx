@@ -3,7 +3,8 @@
 
 import {
   Palette, Layout, Image as ImageIcon, Layers,
-  Zap, Image, Search, Clock, ChevronRight, Sliders, BarChart2, Upload
+  Zap, Image, Search, Clock, ChevronRight, Sliders, BarChart2, Upload,
+  FolderHeart, Tag
 } from 'lucide-react'
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import { cn } from '@/lib/utils'
@@ -17,18 +18,20 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { id: 'theme',     label: 'Tema',          icon: Palette },
-  { id: 'header',    label: 'Header',        icon: Layout },
-  { id: 'hero',      label: 'Hero',          icon: ImageIcon },
-  { id: 'sections',  label: 'Secciones',     icon: Layers },
-  { id: 'layout',    label: 'Disposición',   icon: Layers,   badge: 'D&D' },
-  { id: 'motion',    label: 'Animaciones',   icon: Zap },
-  { id: 'footer',    label: 'Footer',        icon: Sliders },
-  { id: 'analytics', label: 'Analíticas',    icon: BarChart2 },
-  { id: 'media',     label: 'Medios',        icon: Image },
-  { id: 'seo',       label: 'SEO',           icon: Search },
-  { id: 'publish',   label: 'Publicar',      icon: Upload },
-  { id: 'versions',  label: 'Historial',     icon: Clock },
+  { id: 'theme',      label: 'Tema',          icon: Palette },
+  { id: 'header',     label: 'Header',        icon: Layout },
+  { id: 'hero',       label: 'Hero',          icon: ImageIcon },
+  { id: 'categories', label: 'Categorías',    icon: FolderHeart },
+  { id: 'promotions', label: 'Promociones',   icon: Tag },
+  { id: 'sections',   label: 'Secciones',     icon: Layers },
+  { id: 'layout',     label: 'Disposición',   icon: Layers,   badge: 'D&D' },
+  { id: 'motion',     label: 'Animaciones',   icon: Zap },
+  { id: 'footer',     label: 'Footer',        icon: Sliders },
+  { id: 'analytics',  label: 'Analíticas',    icon: BarChart2 },
+  { id: 'media',      label: 'Medios',        icon: Image },
+  { id: 'seo',        label: 'SEO',           icon: Search },
+  { id: 'publish',    label: 'Publicar',      icon: Upload },
+  { id: 'versions',   label: 'Historial',     icon: Clock },
 ]
 
 export function StudioSidebar() {
@@ -38,7 +41,7 @@ export function StudioSidebar() {
     <aside className="w-[200px] shrink-0 bg-[#111111] border-r border-white/6 flex flex-col overflow-hidden">
       {/* Module nav */}
       <nav className="flex-1 p-2 space-y-0.5 overflow-y-auto scrollbar-thin">
-        <p className="px-3 py-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/20">
+        <p className="px-3 py-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/45">
           Módulos
         </p>
         {NAV_ITEMS.map(({ id, label, icon: Icon, badge }) => {
@@ -48,20 +51,20 @@ export function StudioSidebar() {
               key={id}
               onClick={() => setActiveModule(id)}
               className={cn(
-                "w-full flex items-center gap-2.5 px-3 py-2 rounded text-left transition-all group text-[11px] font-medium tracking-wide",
+                "w-full flex items-center gap-2.5 px-3 py-2 rounded text-left transition-all duration-150 group text-[11px] font-medium tracking-wide focus-visible:ring-1 focus-visible:ring-[#D4AF37]/50 focus-visible:outline-none active:scale-[0.97] active:translate-y-[0.5px]",
                 isActive
                   ? "bg-white/10 text-white"
-                  : "text-white/40 hover:text-white/70 hover:bg-white/5"
+                  : "text-white/60 hover:text-white/90 hover:bg-white/5"
               )}
             >
-              <Icon className="w-3.5 h-3.5 shrink-0" />
+              <Icon className="w-3.5 h-3.5 shrink-0 text-white/60 group-hover:text-white/90 transition-colors" />
               <span className="flex-1">{label}</span>
               {badge && (
                 <span className="text-[8px] bg-[#D4AF37]/20 text-[#D4AF37] px-1 rounded font-bold tracking-wider">
                   {badge}
                 </span>
               )}
-              {isActive && <ChevronRight className="w-3 h-3 text-white/30" />}
+              {isActive && <ChevronRight className="w-3 h-3 text-white/50" />}
             </button>
           )
         })}

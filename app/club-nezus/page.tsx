@@ -7,7 +7,7 @@ import { motion } from "framer-motion"
 import { useState, useEffect } from "react"
 import {
     Check,
-    ChevronDown,
+    Plus,
     MessageCircle,
     CalendarCheck,
     HelpCircle,
@@ -71,8 +71,8 @@ function FaqItem({ q, a }: { q: string; a: string }) {
                 className="w-full flex items-center justify-between py-5 text-left group"
             >
                 <span className="text-sm md:text-base font-medium text-black pr-8">{q}</span>
-                <ChevronDown
-                    className={`w-5 h-5 text-black/40 shrink-0 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+                <Plus
+                    className={`w-4 h-4 text-black/60 shrink-0 transition-transform duration-300 ${open ? "rotate-45" : ""}`}
                 />
             </button>
             <motion.div
@@ -129,7 +129,7 @@ export default function ClubNezus() {
                             className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center py-20 lg:py-32"
                         >
                             {/* Left — Text */}
-                            <div className="flex flex-col items-start text-left">
+                            <div className="flex flex-col items-start text-left order-2 lg:order-1">
                                 <motion.h1
                                     variants={fadeUp}
                                     className="text-5xl md:text-6xl lg:text-7xl font-serif font-light text-black mb-6 tracking-tight"
@@ -156,7 +156,7 @@ export default function ClubNezus() {
                             {/* Right — Emblem */}
                             <motion.div
                                 variants={fadeUp}
-                                className="flex items-center justify-center relative"
+                                className="flex items-center justify-center relative order-1 lg:order-2"
                             >
                                 <div className="w-[400px] h-[400px] md:w-[550px] md:h-[550px] lg:w-[650px] lg:h-[650px] relative">
                                     <Image

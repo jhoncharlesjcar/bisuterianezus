@@ -9,7 +9,7 @@ import { ThemePresets } from './theme-presets'
 
 function SectionHeader({ children }: { children: React.ReactNode }) {
   return (
-    <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/30">
+    <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/45">
       {children}
     </p>
   )
@@ -22,12 +22,12 @@ function ColorRow({ label, value, onChange }: {
 }) {
   return (
     <div className="flex items-center justify-between px-4 py-2.5 group hover:bg-white/3 transition-colors">
-      <span className="text-[11px] text-white/60 font-medium">{label}</span>
+      <span className="text-[11px] text-white/80 font-medium">{label}</span>
       <div className="flex items-center gap-2">
-        <span className="text-[10px] text-white/30 font-mono">{value}</span>
-        <label className="relative cursor-pointer">
+        <span className="text-[10px] text-white/50 font-mono">{value}</span>
+        <label className="relative cursor-pointer focus-within:ring-1 focus-within:ring-[#D4AF37] rounded">
           <div
-            className="w-6 h-6 rounded border border-white/10 cursor-pointer"
+            className="w-6 h-6 rounded border border-white/10 cursor-pointer active:scale-[0.9] transition-transform duration-100"
             style={{ backgroundColor: value }}
           />
           <input
@@ -54,8 +54,8 @@ function SliderRow({ label, value, min, max, step, unit, onChange }: {
   return (
     <div className="px-4 py-2.5">
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[11px] text-white/60 font-medium">{label}</span>
-        <span className="text-[10px] text-white/40 font-mono">{value}{unit}</span>
+        <span className="text-[11px] text-white/80 font-medium">{label}</span>
+        <span className="text-[10px] text-white/55 font-mono">{value}{unit}</span>
       </div>
       <input
         type="range"
@@ -64,7 +64,7 @@ function SliderRow({ label, value, min, max, step, unit, onChange }: {
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full h-1 bg-white/10 rounded appearance-none cursor-pointer accent-[#D4AF37]"
+        className="w-full h-1 bg-white/10 rounded appearance-none cursor-pointer accent-[#D4AF37] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all"
       />
     </div>
   )
@@ -78,11 +78,11 @@ function SelectRow({ label, value, options, onChange }: {
 }) {
   return (
     <div className="flex items-center justify-between px-4 py-2.5 group hover:bg-white/3 transition-colors">
-      <span className="text-[11px] text-white/60 font-medium">{label}</span>
+      <span className="text-[11px] text-white/80 font-medium">{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="bg-white/5 border border-white/10 rounded text-[10px] text-white/80 px-2 py-1 focus:outline-none focus:border-white/20 cursor-pointer"
+        className="bg-white/5 border border-white/10 rounded text-[10px] text-white/80 px-2 py-1 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/50 active:scale-[0.97] transition-all cursor-pointer focus-visible:ring-1 focus-visible:ring-[#D4AF37]"
       >
         {options.map((opt) => (
           <option key={opt.value} value={opt.value} className="bg-[#1a1a1a]">
@@ -117,7 +117,7 @@ const SANS_OPTIONS = [
 const EASE_OPTIONS = [
   { value: 'cubic-bezier(0.16, 1, 0.3, 1)',        label: 'Luxury (expo)' },
   { value: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)', label: 'Ease-out' },
-  { value: 'cubic-bezier(0.34, 1.56, 0.64, 1)',    label: 'Spring' },
+  { value: 'cubic-bezier(0.23, 1, 0.32, 1)',        label: 'Suave (expo)' },
   { value: 'linear',                                label: 'Linear' },
 ]
 
@@ -125,18 +125,19 @@ export function ThemeBuilder() {
   const { config, updateConfig } = useStudioStore()
   const theme = config.theme
 
+  // BUG-08 FIX: read fresh theme from store on every call to avoid stale closures
   const update = useCallback((patch: Partial<ThemeConfig>) => {
+    const freshTheme = useStudioStore.getState().config.theme
     const next: ThemeConfig = {
-      colors:     { ...theme.colors,     ...(patch.colors     ?? {}) },
-      typography: { ...theme.typography, ...(patch.typography ?? {}) },
-      spacing:    { ...theme.spacing,    ...(patch.spacing    ?? {}) },
-      radius:     { ...theme.radius,     ...(patch.radius     ?? {}) },
-      animation:  { ...theme.animation,  ...(patch.animation  ?? {}) },
+      colors:     { ...freshTheme.colors,     ...(patch.colors     ?? {}) },
+      typography: { ...freshTheme.typography, ...(patch.typography ?? {}) },
+      spacing:    { ...freshTheme.spacing,    ...(patch.spacing    ?? {}) },
+      radius:     { ...freshTheme.radius,     ...(patch.radius     ?? {}) },
+      animation:  { ...freshTheme.animation,  ...(patch.animation  ?? {}) },
     }
     updateConfig('theme', next, 'Updated theme')
-    // Auto-save draft (fire and forget)
     saveDraft('theme', next).catch(() => null)
-  }, [theme, updateConfig])
+  }, [updateConfig]) // ← no [theme] dep — reads fresh via getState()
 
   return (
     <div className="pb-8">
@@ -179,12 +180,12 @@ export function ThemeBuilder() {
       <SectionHeader>Border Radius</SectionHeader>
       {(['sm', 'md', 'lg'] as const).map((key) => (
         <div key={key} className="flex items-center justify-between px-4 py-2.5">
-          <span className="text-[11px] text-white/60 font-medium capitalize">{key.toUpperCase()}</span>
+          <span className="text-[11px] text-white/80 font-medium capitalize">{key.toUpperCase()}</span>
           <input
             type="text"
             value={theme.radius[key]}
             onChange={(e) => update({ radius: { ...theme.radius, [key]: e.target.value } })}
-            className="bg-white/5 border border-white/10 rounded text-[10px] text-white/80 px-2 py-1 w-20 focus:outline-none focus:border-white/20 font-mono"
+            className="bg-white/5 border border-white/10 rounded text-[10px] text-white/85 px-2 py-1 w-20 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/50 focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none font-mono transition-all"
           />
         </div>
       ))}
@@ -198,12 +199,12 @@ export function ThemeBuilder() {
         onChange={(v) => update({ animation: { ...theme.animation, easeLuxury: v } })}
       />
       <div className="flex items-center justify-between px-4 py-2.5">
-        <span className="text-[11px] text-white/60 font-medium">Duración base</span>
+        <span className="text-[11px] text-white/80 font-medium">Duración base</span>
         <input
           type="text"
           value={theme.animation.durationBase}
           onChange={(e) => update({ animation: { ...theme.animation, durationBase: e.target.value } })}
-          className="bg-white/5 border border-white/10 rounded text-[10px] text-white/80 px-2 py-1 w-20 focus:outline-none focus:border-white/20 font-mono"
+          className="bg-white/5 border border-white/10 rounded text-[10px] text-white/85 px-2 py-1 w-20 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/50 focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none font-mono transition-all"
         />
       </div>
     </div>

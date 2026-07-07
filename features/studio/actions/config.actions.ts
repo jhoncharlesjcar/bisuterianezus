@@ -5,8 +5,9 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import type { StudioConfig } from '../types/studio.types'
 import { DEFAULT_STUDIO_CONFIG } from '../lib/config-defaults'
+import { sanitizeObject } from '../lib/sanitizer'
 
-const CONFIG_KEYS: (keyof StudioConfig)[] = ['theme', 'header', 'hero', 'sections', 'motion', 'seo', 'footer', 'analytics']
+const CONFIG_KEYS: (keyof StudioConfig)[] = ['theme', 'header', 'hero', 'categories', 'promotions', 'sections', 'motion', 'seo', 'footer', 'analytics']
 
 /**
  * Fetches the currently published Studio config from Supabase.
@@ -52,9 +53,12 @@ export async function publishConfig(
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { success: false, error: 'Not authenticated' }
 
+    // Sanitize full configuration recursively to prevent Stored XSS
+    const sanitizedConfig = sanitizeObject(config)
+
     // Create version snapshot before publishing
     await supabase.from('studio_versions').insert({
-      config_snapshot: config,
+      config_snapshot: sanitizedConfig,
       label:           null,
       auto_saved:      false,
       created_by:      user.id,
@@ -63,7 +67,7 @@ export async function publishConfig(
     // Upsert each config key
     const upserts = CONFIG_KEYS.map((key) => ({
       key,
-      value:        config[key],
+      value:        sanitizedConfig[key],
       published_by: user.id,
       published_at: new Date().toISOString(),
     }))

@@ -22,5 +22,10 @@ export interface SeoConfig {
   defaultOgImage: string
   twitterHandle?: string
   googleSiteVerification?: string
+  canonicalDomain?: string
+  keywords?: string
+  jsonLdOrganization?: boolean
+  jsonLdProduct?: boolean
+  robotsTxt?: string
   pages: PageSeoConfig[]
 }

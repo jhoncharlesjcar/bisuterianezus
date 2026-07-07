@@ -1,8 +1,11 @@
 'use client'
 // features/studio/components/shell/studio-topbar.tsx
 
-import { useCallback } from 'react'
-import { Monitor, Tablet, Smartphone, Undo2, Redo2, Eye, Upload, Save, Loader2, RotateCcw } from 'lucide-react'
+import { useCallback, useEffect } from 'react'
+import {
+  Monitor, Tablet, Smartphone, Undo2, Redo2, Eye,
+  Upload, Save, Loader2, RotateCcw,
+} from 'lucide-react'
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import { publishConfig, resetConfigToDefaults } from '@/features/studio/actions/config.actions'
 import { saveDraft } from '@/features/studio/actions/draft.actions'
@@ -12,9 +15,51 @@ import Link from 'next/link'
 
 const VIEWPORT_BUTTONS: { id: ViewportSize; icon: React.ElementType; label: string }[] = [
   { id: 'desktop', icon: Monitor,    label: 'Desktop (1440px)' },
-  { id: 'tablet',  icon: Tablet,     label: 'Tablet (768px)' },
-  { id: 'mobile',  icon: Smartphone, label: 'Mobile (390px)' },
+  { id: 'tablet',  icon: Tablet,     label: 'Tablet (768px)'   },
+  { id: 'mobile',  icon: Smartphone, label: 'Mobile (390px)'   },
 ]
+
+// ─── BUG-04 FIX ──────────────────────────────────────────────────────────────
+// 4 mutually-exclusive states, always visible, never empty
+function StatusBadge({
+  isSaving,
+  isDirty,
+  lastSavedAt,
+}: {
+  isSaving:    boolean
+  isDirty:     boolean
+  lastSavedAt: Date | null
+}) {
+  if (isSaving) {
+    return (
+      <span className="text-[10px] text-amber-400/80 tracking-wide font-medium hidden sm:flex items-center gap-1">
+        <Loader2 className="w-3 h-3 animate-spin" />
+        Guardando…
+      </span>
+    )
+  }
+  if (isDirty) {
+    return (
+      <span className="text-[10px] text-amber-400/80 tracking-wide font-medium hidden sm:flex items-center gap-1.5">
+        <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+        Sin publicar
+      </span>
+    )
+  }
+  if (lastSavedAt) {
+    return (
+      <span className="text-[10px] text-white/40 tracking-wide font-medium hidden sm:block">
+        Guardado {lastSavedAt.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' })}
+      </span>
+    )
+  }
+  // Initial clean state (just loaded from DB)
+  return (
+    <span className="text-[10px] text-white/25 tracking-wide font-medium hidden sm:block">
+      Publicado
+    </span>
+  )
+}
 
 export function StudioTopbar() {
   const {
@@ -49,8 +94,22 @@ export function StudioTopbar() {
     }
   }, [config, setIsPublishing, setPublishedConfig, markClean])
 
+  // ─── BUG-14 FIX ────────────────────────────────────────────────────────────
+  // Two-step destructive reset: first confirm, then type keyword to proceed
   const handleReset = useCallback(async () => {
-    if (!confirm('¿Restablecer todo el Studio a los valores de fábrica (incluyendo los videos originales de Cloudinary)? Esto eliminará tus borradores y la configuración activa.')) return
+    const firstConfirm = window.confirm(
+      '⚠️ ATENCIÓN: Esta acción eliminará todos tus borradores y la configuración activa, restableciendo el Studio a los valores de fábrica.\n\n¿Deseas continuar?'
+    )
+    if (!firstConfirm) return
+
+    const keyword = window.prompt(
+      'Para confirmar, escribe exactamente: RESTABLECER'
+    )
+    if (keyword !== 'RESTABLECER') {
+      alert('Acción cancelada. La clave no coincide.')
+      return
+    }
+
     const result = await resetConfigToDefaults()
     if (result.success) {
       window.location.reload()
@@ -59,9 +118,27 @@ export function StudioTopbar() {
     }
   }, [])
 
-  const formattedTime = lastSavedAt
-    ? lastSavedAt.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' })
-    : null
+  // ─── BUG-05 FIX ────────────────────────────────────────────────────────────
+  // Global keyboard shortcuts: Ctrl+Z → undo, Ctrl+Y / Ctrl+Shift+Z → redo
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const isCtrl = e.ctrlKey || e.metaKey
+      if (!isCtrl) return
+
+      if (e.key === 'z' && !e.shiftKey) {
+        e.preventDefault()
+        if (canUndo()) undo()
+        return
+      }
+      if (e.key === 'y' || (e.key === 'z' && e.shiftKey)) {
+        e.preventDefault()
+        if (canRedo()) redo()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [undo, redo, canUndo, canRedo])
 
   return (
     <header className="h-12 bg-[#0a0a0a] border-b border-white/6 flex items-center justify-between px-4 z-50 shrink-0">
@@ -81,10 +158,10 @@ export function StudioTopbar() {
             disabled={!canUndo()}
             title="Deshacer (Ctrl+Z)"
             className={cn(
-              "w-7 h-7 flex items-center justify-center rounded transition-colors",
+              'w-7 h-7 flex items-center justify-center rounded transition-all focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none',
               canUndo()
-                ? "text-white/60 hover:text-white hover:bg-white/10"
-                : "text-white/20 cursor-not-allowed"
+                ? 'text-white/75 hover:text-white hover:bg-white/10 active:scale-[0.95]'
+                : 'text-white/20 cursor-not-allowed'
             )}
           >
             <Undo2 className="w-3.5 h-3.5" />
@@ -94,10 +171,10 @@ export function StudioTopbar() {
             disabled={!canRedo()}
             title="Rehacer (Ctrl+Y)"
             className={cn(
-              "w-7 h-7 flex items-center justify-center rounded transition-colors",
+              'w-7 h-7 flex items-center justify-center rounded transition-all focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none',
               canRedo()
-                ? "text-white/60 hover:text-white hover:bg-white/10"
-                : "text-white/20 cursor-not-allowed"
+                ? 'text-white/75 hover:text-white hover:bg-white/10 active:scale-[0.95]'
+                : 'text-white/20 cursor-not-allowed'
             )}
           >
             <Redo2 className="w-3.5 h-3.5" />
@@ -113,10 +190,10 @@ export function StudioTopbar() {
             onClick={() => setViewport(id)}
             title={label}
             className={cn(
-              "w-7 h-7 flex items-center justify-center rounded transition-all",
+              'w-7 h-7 flex items-center justify-center rounded transition-all focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none active:scale-[0.95]',
               viewport === id
-                ? "bg-white/15 text-white"
-                : "text-white/40 hover:text-white/70"
+                ? 'bg-white/15 text-white'
+                : 'text-white/60 hover:text-white/90'
             )}
           >
             <Icon className="w-3.5 h-3.5" />
@@ -126,19 +203,16 @@ export function StudioTopbar() {
 
       {/* Right: Status + Actions */}
       <div className="flex items-center gap-3">
-        {/* Save status */}
-        <span className="text-[10px] text-white/30 tracking-wide hidden sm:block">
-          {isSaving ? 'Guardando…' : formattedTime ? `Guardado ${formattedTime}` : ''}
-          {isDirty && !isSaving && !formattedTime ? '● Sin guardar' : ''}
-        </span>
+        {/* BUG-04 FIX: always-visible status */}
+        <StatusBadge isSaving={isSaving} isDirty={isDirty} lastSavedAt={lastSavedAt} />
 
-        {/* Reset Defaults */}
+        {/* Reset Defaults — BUG-14: two-step confirm */}
         <button
           onClick={handleReset}
-          className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-red-400/80 hover:text-red-400 transition-colors font-semibold mr-2"
+          className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-red-400/80 hover:text-red-400 active:scale-[0.96] transition-all focus-visible:ring-1 focus-visible:ring-red-400 focus-visible:outline-none font-semibold mr-2"
           title="Restablecer Studio a la configuración inicial"
         >
-          <RotateCcw className="w-3 h-3 animate-spin-reverse-once" />
+          <RotateCcw className="w-3 h-3" />
           <span className="hidden md:inline">Restablecer</span>
         </button>
 
@@ -146,7 +220,7 @@ export function StudioTopbar() {
         <Link
           href="/"
           target="_blank"
-          className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-white/40 hover:text-white/70 transition-colors font-semibold"
+          className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-white/60 hover:text-white/90 active:scale-[0.96] transition-all focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none font-semibold"
         >
           <Eye className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">Vista previa</span>
@@ -157,10 +231,10 @@ export function StudioTopbar() {
           onClick={handleSaveDraft}
           disabled={isSaving || !isDirty}
           className={cn(
-            "flex items-center gap-1.5 px-3 h-7 rounded text-[10px] uppercase tracking-widest font-semibold transition-all",
+            'flex items-center gap-1.5 px-3 h-7 rounded text-[10px] uppercase tracking-widest font-semibold transition-all focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none',
             isDirty
-              ? "bg-white/10 text-white/80 hover:bg-white/15"
-              : "bg-transparent text-white/20 cursor-not-allowed"
+              ? 'bg-white/10 text-white/90 hover:bg-white/15 active:scale-[0.96]'
+              : 'bg-transparent text-white/20 cursor-not-allowed'
           )}
         >
           {isSaving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />}
@@ -172,16 +246,13 @@ export function StudioTopbar() {
           onClick={handlePublish}
           disabled={isPublishing || !isDirty}
           className={cn(
-            "flex items-center gap-1.5 px-3 h-7 rounded text-[10px] uppercase tracking-widest font-semibold transition-all",
+            'flex items-center gap-1.5 px-3 h-7 rounded text-[10px] uppercase tracking-widest font-semibold transition-all focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none',
             isDirty && !isPublishing
-              ? "bg-[#D4AF37] text-black hover:bg-[#C9A84C]"
-              : "bg-white/5 text-white/20 cursor-not-allowed"
+              ? 'bg-[#D4AF37] text-black hover:bg-[#C9A84C] active:scale-[0.96]'
+              : 'bg-white/5 text-white/20 cursor-not-allowed'
           )}
         >
-          {isPublishing
-            ? <Loader2 className="w-3 h-3 animate-spin" />
-            : <Upload className="w-3 h-3" />
-          }
+          {isPublishing ? <Loader2 className="w-3 h-3 animate-spin" /> : <Upload className="w-3 h-3" />}
           <span>{isPublishing ? 'Publicando…' : 'Publicar'}</span>
         </button>
       </div>

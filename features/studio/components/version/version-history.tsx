@@ -14,6 +14,7 @@ export function VersionHistory() {
   const [versions, setVersions]     = useState<StudioVersion[]>([])
   const [loading, setLoading]       = useState(true)
   const [rollingBack, setRollingBack] = useState<string | null>(null)
+  const [confirmingRollback, setConfirmingRollback] = useState<string | null>(null)
   const [editingLabel, setEditingLabel] = useState<string | null>(null)
   const [labelInput, setLabelInput] = useState('')
   const { setConfig, setPublishedConfig, markClean } = useStudioStore()
@@ -28,7 +29,7 @@ export function VersionHistory() {
   useEffect(() => { load() }, [load])
 
   const handleRollback = useCallback(async (v: StudioVersion) => {
-    if (!confirm(`¿Restaurar versión de ${formatDistanceToNow(new Date(v.createdAt), { locale: es, addSuffix: true })}?`)) return
+    setConfirmingRollback(null)
     setRollingBack(v.id)
     const result = await rollbackToVersion(v.id)
     if (result.success && result.config) {
@@ -125,14 +126,32 @@ export function VersionHistory() {
                 Etiquetar
               </button>
               <div className="flex-1" />
-              <button
-                onClick={() => handleRollback(v)}
-                disabled={rollingBack === v.id}
-                className="flex items-center gap-1 text-[10px] text-white/50 hover:text-[#D4AF37] transition-colors font-semibold disabled:opacity-40"
-              >
-                <RotateCcw className={cn("w-2.5 h-2.5", rollingBack === v.id && "animate-spin")} />
-                Restaurar
-              </button>
+              {confirmingRollback === v.id ? (
+                <div className="flex items-center gap-2">
+                  <span className="text-[9px] text-white/40">¿Restaurar?</span>
+                  <button
+                    onClick={() => handleRollback(v)}
+                    className="text-[#D4AF37] text-[10px] font-bold hover:text-[#C9A84C]"
+                  >
+                    Sí
+                  </button>
+                  <button
+                    onClick={() => setConfirmingRollback(null)}
+                    className="text-white/40 text-[10px] hover:text-white/60"
+                  >
+                    No
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => setConfirmingRollback(v.id)}
+                  disabled={rollingBack === v.id}
+                  className="flex items-center gap-1 text-[10px] text-white/50 hover:text-[#D4AF37] transition-colors font-semibold disabled:opacity-40"
+                >
+                  <RotateCcw className={cn("w-2.5 h-2.5", rollingBack === v.id && "animate-spin")} />
+                  Restaurar
+                </button>
+              )}
             </div>
           </div>
         ))}

@@ -53,15 +53,11 @@ export function StorefrontLayoutWrapper(props: StorefrontLayoutWrapperProps) {
         }
 
         // Apply wrapper padding/background style if customized in Builder
-        if (section.id === 'about') {
-          return (
-            <div key={section.id} style={sectionStyles}>
-              {slot}
-            </div>
-          )
-        }
-
-        return <React.Fragment key={section.id}>{slot}</React.Fragment>
+        return (
+          <div key={section.id} style={sectionStyles}>
+            {slot}
+          </div>
+        )
       })}
     </>
   )

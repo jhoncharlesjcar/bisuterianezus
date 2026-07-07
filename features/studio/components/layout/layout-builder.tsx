@@ -37,7 +37,7 @@ const SECTION_LABELS: Record<SectionId, string> = {
   footer:       'Footer',
 }
 
-function SortableItem({ section }: { section: SectionConfig }) {
+function SortableItem({ section, displayIndex }: { section: SectionConfig; displayIndex: number }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: section.id,
   })
@@ -80,7 +80,7 @@ function SortableItem({ section }: { section: SectionConfig }) {
         {SECTION_LABELS[section.id]}
       </span>
 
-      <span className="text-[9px] text-white/20 font-mono">#{section.order + 1}</span>
+      <span className="text-[9px] text-white/20 font-mono">#{displayIndex}</span>
     </div>
   )
 }
@@ -128,8 +128,8 @@ export function LayoutBuilder() {
           strategy={verticalListSortingStrategy}
         >
           <div className="space-y-1.5">
-            {sections.map((section) => (
-              <SortableItem key={section.id} section={section} />
+            {sections.map((section, idx) => (
+              <SortableItem key={section.id} section={section} displayIndex={idx + 1} />
             ))}
           </div>
         </SortableContext>

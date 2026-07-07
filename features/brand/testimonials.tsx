@@ -94,8 +94,8 @@ export function Testimonials() {
             <AnimatedLine className="w-12 text-black/30" direction="left" />
           </div>
           <RevealWrapper>
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif font-normal text-black mb-6 tracking-tight">
-              Nuestros <span className="italic text-black/90">Clientes</span>
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-medium text-black mb-6 tracking-tight">
+              Nuestros <span className="font-novarese text-black/90">Clientes</span>
             </h2>
           </RevealWrapper>
           <p className="text-black/70 max-w-xl mx-auto text-base md:text-lg font-light leading-relaxed">

@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 
 function SectionHeader({ children }: { children: React.ReactNode }) {
   return (
-    <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/30">
+    <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/45">
       {children}
     </p>
   )
@@ -24,19 +24,19 @@ function ToggleRow({ label, description, value, onChange }: {
   return (
     <div className="flex items-start gap-3 px-4 py-3 hover:bg-white/3 transition-colors">
       <div className="flex-1 min-w-0">
-        <p className="text-[11px] text-white/70 font-medium">{label}</p>
-        {description && <p className="text-[10px] text-white/30 mt-0.5 leading-relaxed">{description}</p>}
+        <p className="text-[11px] text-white/80 font-medium">{label}</p>
+        {description && <p className="text-[9px] text-white/50 mt-0.5 leading-relaxed">{description}</p>}
       </div>
       <button
         onClick={() => onChange(!value)}
         className={cn(
-          "relative w-9 h-5 rounded-full transition-colors shrink-0 mt-0.5",
+          "relative w-9 h-5 rounded-full transition-all shrink-0 mt-0.5 focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none active:scale-[0.9] duration-150",
           value ? "bg-[#D4AF37]" : "bg-white/10"
         )}
       >
         <span className={cn(
           "absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all",
-          value ? "left-4" : "left-0.5"
+          value ? "left-4.5" : "left-0.5"
         )} />
       </button>
     </div>
@@ -68,57 +68,57 @@ export function AnalyticsBuilder() {
 
       <div className="px-4 py-2 space-y-4">
         <div>
-          <label className="block text-[9px] text-white/40 mb-1 uppercase tracking-wider">Google Analytics ID</label>
+          <label className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">Google Analytics ID</label>
           <input
             type="text"
             value={analytics.googleAnalyticsId}
             onChange={(e) => update({ googleAnalyticsId: e.target.value })}
             placeholder="G-XXXXXXXXXX"
-            className="w-full bg-white/5 border border-white/10 rounded px-2.5 py-1.5 text-[10px] text-white/80 placeholder:text-white/20 focus:outline-none font-mono"
+            className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 placeholder:text-white/30 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all font-mono"
           />
         </div>
 
         <div>
-          <label className="block text-[9px] text-white/40 mb-1 uppercase tracking-wider">Google Tag Manager ID</label>
+          <label className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">Google Tag Manager ID</label>
           <input
             type="text"
             value={analytics.googleTagManagerId}
             onChange={(e) => update({ googleTagManagerId: e.target.value })}
             placeholder="GTM-XXXXXXX"
-            className="w-full bg-white/5 border border-white/10 rounded px-2.5 py-1.5 text-[10px] text-white/80 placeholder:text-white/20 focus:outline-none font-mono"
+            className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 placeholder:text-white/30 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all font-mono"
           />
         </div>
 
         <div>
-          <label className="block text-[9px] text-white/40 mb-1 uppercase tracking-wider">Facebook Pixel ID</label>
+          <label className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">Facebook Pixel ID</label>
           <input
             type="text"
             value={analytics.facebookPixelId}
             onChange={(e) => update({ facebookPixelId: e.target.value })}
             placeholder="123456789012345"
-            className="w-full bg-white/5 border border-white/10 rounded px-2.5 py-1.5 text-[10px] text-white/80 placeholder:text-white/20 focus:outline-none font-mono"
+            className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 placeholder:text-white/30 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all font-mono"
           />
         </div>
 
         <div>
-          <label className="block text-[9px] text-white/40 mb-1 uppercase tracking-wider">TikTok Pixel ID</label>
+          <label className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">TikTok Pixel ID</label>
           <input
             type="text"
             value={analytics.tiktokPixelId}
             onChange={(e) => update({ tiktokPixelId: e.target.value })}
             placeholder="CXXXXXXXXXXXXXXXXXX"
-            className="w-full bg-white/5 border border-white/10 rounded px-2.5 py-1.5 text-[10px] text-white/80 placeholder:text-white/20 focus:outline-none font-mono"
+            className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 placeholder:text-white/30 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all font-mono"
           />
         </div>
 
         <div>
-          <label className="block text-[9px] text-white/40 mb-1 uppercase tracking-wider">Hotjar Site ID</label>
+          <label className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">Hotjar Site ID</label>
           <input
             type="text"
             value={analytics.hotjarId}
             onChange={(e) => update({ hotjarId: e.target.value })}
             placeholder="1234567"
-            className="w-full bg-white/5 border border-white/10 rounded px-2.5 py-1.5 text-[10px] text-white/80 placeholder:text-white/20 focus:outline-none font-mono"
+            className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 placeholder:text-white/30 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all font-mono"
           />
         </div>
       </div>

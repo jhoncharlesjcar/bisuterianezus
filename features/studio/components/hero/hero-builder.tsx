@@ -1,7 +1,7 @@
 'use client'
 // features/studio/components/hero/hero-builder.tsx
 
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { Plus, Trash2, ChevronDown, ChevronUp } from 'lucide-react'
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import type { HeroConfig, HeroSlide } from '@/features/studio/types/hero.types'
@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
 
 function SectionHeader({ children }: { children: React.ReactNode }) {
   return (
-    <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/30">
+    <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/45">
       {children}
     </p>
   )
@@ -25,19 +25,19 @@ function ToggleRow({ label, description, value, onChange }: {
   return (
     <div className="flex items-start gap-3 px-4 py-3 hover:bg-white/3 transition-colors">
       <div className="flex-1 min-w-0">
-        <p className="text-[11px] text-white/70 font-medium">{label}</p>
-        {description && <p className="text-[10px] text-white/30 mt-0.5 leading-relaxed">{description}</p>}
+        <p className="text-[11px] text-white/80 font-medium">{label}</p>
+        {description && <p className="text-[9px] text-white/50 mt-0.5 leading-relaxed">{description}</p>}
       </div>
       <button
         onClick={() => onChange(!value)}
         className={cn(
-          "relative w-9 h-5 rounded-full transition-colors shrink-0 mt-0.5",
+          "relative w-9 h-5 rounded-full transition-all shrink-0 mt-0.5 focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none active:scale-[0.9] duration-150",
           value ? "bg-[#D4AF37]" : "bg-white/10"
         )}
       >
         <span className={cn(
           "absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all",
-          value ? "left-4" : "left-0.5"
+          value ? "left-4.5" : "left-0.5"
         )} />
       </button>
     </div>
@@ -56,8 +56,8 @@ function SliderRow({ label, value, min, max, step, unit, onChange }: {
   return (
     <div className="px-4 py-2.5">
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[11px] text-white/60 font-medium">{label}</span>
-        <span className="text-[10px] text-white/40 font-mono">{value}{unit}</span>
+        <span className="text-[11px] text-white/80 font-medium">{label}</span>
+        <span className="text-[10px] text-white/55 font-mono">{value}{unit}</span>
       </div>
       <input
         type="range"
@@ -66,7 +66,7 @@ function SliderRow({ label, value, min, max, step, unit, onChange }: {
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full h-1 bg-white/10 rounded appearance-none cursor-pointer accent-[#D4AF37]"
+        className="w-full h-1 bg-white/10 rounded appearance-none cursor-pointer accent-[#D4AF37] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all"
       />
     </div>
   )
@@ -80,11 +80,11 @@ function SelectRow({ label, value, options, onChange }: {
 }) {
   return (
     <div className="flex items-center justify-between px-4 py-2.5 group hover:bg-white/3 transition-colors">
-      <span className="text-[11px] text-white/60 font-medium">{label}</span>
+      <span className="text-[11px] text-white/80 font-medium">{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="bg-white/5 border border-white/10 rounded text-[10px] text-white/80 px-2 py-1 focus:outline-none focus:border-white/20 cursor-pointer"
+        className="bg-white/5 border border-white/10 rounded text-[10px] text-white/80 px-2 py-1 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/50 active:scale-[0.97] transition-all cursor-pointer focus-visible:ring-1 focus-visible:ring-[#D4AF37]"
       >
         {options.map((opt) => (
           <option key={opt.value} value={opt.value} className="bg-[#1a1a1a]">
@@ -98,6 +98,7 @@ function SelectRow({ label, value, options, onChange }: {
 
 export function HeroBuilder() {
   const { config, updateConfig } = useStudioStore()
+  const [errorMessage, setErrorMessage] = useState('')
   const hero = config.hero
 
   const update = useCallback((patch: Partial<HeroConfig>) => {
@@ -127,8 +128,10 @@ export function HeroBuilder() {
   }, [hero.slides, update])
 
   const removeSlide = useCallback((index: number) => {
+    setErrorMessage('')
     if (hero.slides.length <= 1) {
-      alert('Debes mantener al menos un slide en el carrusel.')
+      setErrorMessage('Debes mantener al menos un slide en el carrusel.')
+      setTimeout(() => setErrorMessage(''), 3000)
       return
     }
     const updatedSlides = hero.slides.filter((_, i) => i !== index)
@@ -147,6 +150,11 @@ export function HeroBuilder() {
 
   return (
     <div className="pb-8">
+      {errorMessage && (
+        <div className="mx-4 mt-4 p-3 bg-red-950/30 border border-red-900/50 rounded text-red-400 text-[11px] leading-relaxed">
+          {errorMessage}
+        </div>
+      )}
       <SectionHeader>Ajustes del Carrusel</SectionHeader>
 
       <ToggleRow
@@ -209,135 +217,137 @@ export function HeroBuilder() {
 
       <SectionHeader>Diapositivas ({hero.slides.length})</SectionHeader>
 
-      <div className="space-y-4 px-2">
+      <div className="space-y-4 px-3">
         {hero.slides.map((slide, idx) => (
-          <div key={slide.id} className="bg-white/3 border border-white/6 rounded p-3 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold text-[#D4AF37] uppercase tracking-wider">Slide #{idx + 1}</span>
-              <div className="flex items-center gap-1">
-                <button
-                  disabled={idx === 0}
-                  onClick={() => moveSlide(idx, 'up')}
-                  className="w-5 h-5 flex items-center justify-center rounded text-white/40 hover:text-white hover:bg-white/10 disabled:opacity-20"
-                >
-                  <ChevronUp className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  disabled={idx === hero.slides.length - 1}
-                  onClick={() => moveSlide(idx, 'down')}
-                  className="w-5 h-5 flex items-center justify-center rounded text-white/40 hover:text-white hover:bg-white/10 disabled:opacity-20"
-                >
-                  <ChevronDown className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={() => removeSlide(idx)}
-                  className="w-5 h-5 flex items-center justify-center rounded text-red-400 hover:text-red-500 hover:bg-red-500/10"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <div>
-                <label className="block text-[9px] text-white/40 uppercase tracking-wider mb-1">Imagen URL</label>
-                <input
-                  type="text"
-                  value={slide.image}
-                  onChange={(e) => updateSlide(idx, { image: e.target.value })}
-                  placeholder="/images/hero-1.jpg"
-                  className="w-full bg-white/5 border border-white/10 rounded px-2.5 py-1.5 text-[10px] text-white/80 placeholder:text-white/20 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[9px] text-white/40 uppercase tracking-wider mb-1">Título</label>
-                <input
-                  type="text"
-                  value={slide.title}
-                  onChange={(e) => updateSlide(idx, { title: e.target.value })}
-                  className="w-full bg-white/5 border border-white/10 rounded px-2.5 py-1.5 text-[10px] text-white/80 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[9px] text-white/40 uppercase tracking-wider mb-1">Subtítulo</label>
-                <input
-                  type="text"
-                  value={slide.subtitle ?? ''}
-                  onChange={(e) => updateSlide(idx, { subtitle: e.target.value || undefined })}
-                  className="w-full bg-white/5 border border-white/10 rounded px-2.5 py-1.5 text-[10px] text-white/80 focus:outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-[9px] text-white/40 uppercase tracking-wider mb-1">Texto Botón</label>
-                  <input
-                    type="text"
-                    value={slide.ctaText}
-                    onChange={(e) => updateSlide(idx, { ctaText: e.target.value })}
-                    className="w-full bg-white/5 border border-white/10 rounded px-2.5 py-1.5 text-[10px] text-white/80 focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[9px] text-white/40 uppercase tracking-wider mb-1">Enlace Botón</label>
-                  <input
-                    type="text"
-                    value={slide.ctaHref}
-                    onChange={(e) => updateSlide(idx, { ctaHref: e.target.value })}
-                    className="w-full bg-white/5 border border-white/10 rounded px-2.5 py-1.5 text-[10px] text-white/80 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-[9px] text-white/40 uppercase tracking-wider mb-1">Botón Secundario</label>
-                  <input
-                    type="text"
-                    value={slide.secondaryCtaText ?? ''}
-                    onChange={(e) => updateSlide(idx, { secondaryCtaText: e.target.value || undefined })}
-                    placeholder="Opcional"
-                    className="w-full bg-white/5 border border-white/10 rounded px-2.5 py-1.5 text-[10px] text-white/80 focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[9px] text-white/40 uppercase tracking-wider mb-1">Enlace Secundario</label>
-                  <input
-                    type="text"
-                    value={slide.secondaryCtaHref ?? ''}
-                    onChange={(e) => updateSlide(idx, { secondaryCtaHref: e.target.value || undefined })}
-                    placeholder="Opcional"
-                    className="w-full bg-white/5 border border-white/10 rounded px-2.5 py-1.5 text-[10px] text-white/80 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-[9px] text-white/40 uppercase tracking-wider mb-1">Posición Texto</label>
-                  <select
-                    value={slide.textPosition}
-                    onChange={(e) => updateSlide(idx, { textPosition: e.target.value as any })}
-                    className="w-full bg-white/5 border border-white/10 rounded px-2.5 py-1.5 text-[10px] text-white/80 focus:outline-none"
+          <div key={slide.id} className="group p-1 bg-[#161616] border border-white/6 rounded-2xl transition-all duration-200">
+            <div className="p-3.5 space-y-3 rounded-[calc(1rem-4px)] bg-transparent">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-bold text-[#D4AF37] uppercase tracking-wider">Slide #{idx + 1}</span>
+                <div className="flex items-center gap-1">
+                  <button
+                    disabled={idx === 0}
+                    onClick={() => moveSlide(idx, 'up')}
+                    className="w-5 h-5 flex items-center justify-center rounded text-white/50 hover:text-white hover:bg-white/10 disabled:opacity-20 transition-all focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none active:scale-[0.9]"
                   >
-                    <option value="left" className="bg-[#1a1a1a]">Izquierda</option>
-                    <option value="center" className="bg-[#1a1a1a]">Centro</option>
-                    <option value="right" className="bg-[#1a1a1a]">Derecha</option>
-                  </select>
+                    <ChevronUp className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    disabled={idx === hero.slides.length - 1}
+                    onClick={() => moveSlide(idx, 'down')}
+                    className="w-5 h-5 flex items-center justify-center rounded text-white/50 hover:text-white hover:bg-white/10 disabled:opacity-20 transition-all focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none active:scale-[0.9]"
+                  >
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => removeSlide(idx)}
+                    className="w-5 h-5 flex items-center justify-center rounded text-red-400 hover:text-red-500 hover:bg-red-500/10 transition-all focus-visible:ring-1 focus-visible:ring-red-400 focus-visible:outline-none active:scale-[0.9]"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
                 </div>
+              </div>
+
+              <div className="space-y-2">
                 <div>
-                  <label className="block text-[9px] text-white/40 uppercase tracking-wider mb-1">Opacidad Overlay ({slide.overlayOpacity})</label>
+                  <label className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Imagen URL</label>
                   <input
-                    type="range"
-                    min={0}
-                    max={0.9}
-                    step={0.05}
-                    value={slide.overlayOpacity}
-                    onChange={(e) => updateSlide(idx, { overlayOpacity: Number(e.target.value) })}
-                    className="w-full h-1 bg-white/10 rounded appearance-none cursor-pointer accent-[#D4AF37] mt-3"
+                    type="text"
+                    value={slide.image}
+                    onChange={(e) => updateSlide(idx, { image: e.target.value })}
+                    placeholder="/images/hero-1.jpg"
+                    className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 placeholder:text-white/30 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all font-mono"
                   />
+                </div>
+
+                <div>
+                  <label className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Título</label>
+                  <input
+                    type="text"
+                    value={slide.title}
+                    onChange={(e) => updateSlide(idx, { title: e.target.value })}
+                    className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Subtítulo</label>
+                  <input
+                    type="text"
+                    value={slide.subtitle ?? ''}
+                    onChange={(e) => updateSlide(idx, { subtitle: e.target.value || undefined })}
+                    className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Texto Botón</label>
+                    <input
+                      type="text"
+                      value={slide.ctaText}
+                      onChange={(e) => updateSlide(idx, { ctaText: e.target.value })}
+                      className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Enlace Botón</label>
+                    <input
+                      type="text"
+                      value={slide.ctaHref}
+                      onChange={(e) => updateSlide(idx, { ctaHref: e.target.value })}
+                      className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all font-mono"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Botón Secundario</label>
+                    <input
+                      type="text"
+                      value={slide.secondaryCtaText ?? ''}
+                      onChange={(e) => updateSlide(idx, { secondaryCtaText: e.target.value || undefined })}
+                      placeholder="Opcional"
+                      className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 placeholder:text-white/30 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Enlace Secundario</label>
+                    <input
+                      type="text"
+                      value={slide.secondaryCtaHref ?? ''}
+                      onChange={(e) => updateSlide(idx, { secondaryCtaHref: e.target.value || undefined })}
+                      placeholder="Opcional"
+                      className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 placeholder:text-white/30 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all font-mono"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Posición Texto</label>
+                    <select
+                      value={slide.textPosition}
+                      onChange={(e) => updateSlide(idx, { textPosition: e.target.value as any })}
+                      className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all cursor-pointer"
+                    >
+                      <option value="left" className="bg-[#1a1a1a]">Izquierda</option>
+                      <option value="center" className="bg-[#1a1a1a]">Centro</option>
+                      <option value="right" className="bg-[#1a1a1a]">Derecha</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Opacidad Overlay ({slide.overlayOpacity})</label>
+                    <input
+                      type="range"
+                      min={0}
+                      max={0.9}
+                      step={0.05}
+                      value={slide.overlayOpacity}
+                      onChange={(e) => updateSlide(idx, { overlayOpacity: Number(e.target.value) })}
+                      className="w-full h-1 bg-white/10 rounded appearance-none cursor-pointer accent-[#D4AF37] mt-3 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -346,7 +356,7 @@ export function HeroBuilder() {
 
         <button
           onClick={addSlide}
-          className="w-full flex items-center justify-center gap-1.5 border border-dashed border-white/20 rounded p-2.5 text-[10px] uppercase tracking-wider font-semibold text-white/60 hover:text-white hover:border-white/40 hover:bg-white/5 transition-all mt-2"
+          className="w-full flex items-center justify-center gap-1.5 border border-dashed border-white/20 rounded-xl p-2.5 text-[10px] uppercase tracking-wider font-semibold text-white/60 hover:text-white hover:border-white/40 hover:bg-white/5 focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none active:scale-[0.98] transition-all mt-2"
         >
           <Plus className="w-3.5 h-3.5" />
           Añadir Diapositiva

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
 import { SiTiktok, SiWhatsapp, SiInstagram, SiFacebook } from "@icons-pack/react-simple-icons"
-import { MapPin, Phone, Mail, ChevronRight, CreditCard, Truck, Shield, Clock, Instagram, Facebook, ArrowRight } from "lucide-react"
+import { MapPin, Phone, Mail, ChevronRight, CreditCard, Truck, Shield, Clock, Instagram, Facebook, ArrowRight, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 import { motion, AnimatePresence } from "framer-motion"
@@ -144,11 +144,27 @@ export function Footer() {
             </div>
 
             {/* ---------------- MOBILE ACCORDION VIEW ---------------- */}
-            <div className="lg:hidden col-span-1 mt-8 space-y-2 border-t border-white/10 pt-8">
+            <div className={cn(
+              "lg:hidden col-span-1 mt-8 space-y-2 border-t pt-8",
+              footerConfig?.background === 'white' ? "border-black/10" : "border-white/10"
+            )}>
               <Accordion type="single" collapsible className="w-full">
                 {/* Accordion 1: Explora Nezus */}
-                <AccordionItem value="explora" className="border-b border-white/10">
-                  <AccordionTrigger className="text-[11px] uppercase tracking-[0.25em] text-white font-bold font-swarovski py-4 hover:no-underline">
+                <AccordionItem
+                  value="explora"
+                  className={cn(
+                    "border-b",
+                    footerConfig?.background === 'white' ? "border-black/10" : "border-white/10"
+                  )}
+                >
+                  <AccordionTrigger
+                    Icon={Plus}
+                    iconClassName={footerConfig?.background === 'white' ? "text-black/60" : "text-white/60"}
+                    className={cn(
+                      "text-[11px] uppercase tracking-[0.25em] font-bold font-swarovski py-4 hover:no-underline",
+                      footerConfig?.background === 'white' ? "text-black" : "text-white"
+                    )}
+                  >
                     EXPLORA NEZUS
                   </AccordionTrigger>
                   <AccordionContent>
@@ -168,7 +184,10 @@ export function Footer() {
                         <li key={i}>
                           <Link
                             href={item.href || `/tienda?category=${item.value}`}
-                            className="text-[13px] text-white/80 hover:text-[#B59D7C] transition-colors font-medium tracking-wide block py-1"
+                            className={cn(
+                              "text-[13px] hover:text-[#B59D7C] transition-colors font-medium tracking-wide block py-1",
+                              footerConfig?.background === 'white' ? "text-black/80" : "text-white/80"
+                            )}
                           >
                             {item.label}
                           </Link>
@@ -179,8 +198,21 @@ export function Footer() {
                 </AccordionItem>
 
                 {/* Accordion 2: Condiciones Legales */}
-                <AccordionItem value="legales" className="border-b border-white/10">
-                  <AccordionTrigger className="text-[11px] uppercase tracking-[0.25em] text-white font-bold font-swarovski py-4 hover:no-underline">
+                <AccordionItem
+                  value="legales"
+                  className={cn(
+                    "border-b",
+                    footerConfig?.background === 'white' ? "border-black/10" : "border-white/10"
+                  )}
+                >
+                  <AccordionTrigger
+                    Icon={Plus}
+                    iconClassName={footerConfig?.background === 'white' ? "text-black/60" : "text-white/60"}
+                    className={cn(
+                      "text-[11px] uppercase tracking-[0.25em] font-bold font-swarovski py-4 hover:no-underline",
+                      footerConfig?.background === 'white' ? "text-black" : "text-white"
+                    )}
+                  >
                     CONDICIONES LEGALES
                   </AccordionTrigger>
                   <AccordionContent>
@@ -192,7 +224,10 @@ export function Footer() {
                         <li key={i}>
                           <Link
                             href={item.href}
-                            className="text-[13px] text-white/80 hover:text-[#B59D7C] transition-colors font-medium tracking-wide block py-1"
+                            className={cn(
+                              "text-[13px] hover:text-[#B59D7C] transition-colors font-medium tracking-wide block py-1",
+                              footerConfig?.background === 'white' ? "text-black/80" : "text-white/80"
+                            )}
                           >
                             {item.label}
                           </Link>
@@ -204,7 +239,14 @@ export function Footer() {
 
                 {/* Accordion 3: Contacto */}
                 <AccordionItem value="contacto" className="border-none">
-                  <AccordionTrigger className="text-[11px] uppercase tracking-[0.25em] text-white font-bold font-swarovski py-4 hover:no-underline">
+                  <AccordionTrigger
+                    Icon={Plus}
+                    iconClassName={footerConfig?.background === 'white' ? "text-black/60" : "text-white/60"}
+                    className={cn(
+                      "text-[11px] uppercase tracking-[0.25em] font-bold font-swarovski py-4 hover:no-underline",
+                      footerConfig?.background === 'white' ? "text-black" : "text-white"
+                    )}
+                  >
                     CONTACTO
                   </AccordionTrigger>
                   <AccordionContent>
@@ -215,10 +257,19 @@ export function Footer() {
                         rel="noopener noreferrer"
                         className="group flex items-start gap-3.5 transition-all duration-300"
                       >
-                        <SiWhatsapp className="w-5 h-5 shrink-0 text-white mt-0.5" />
+                        <SiWhatsapp className={cn(
+                          "w-5 h-5 shrink-0 mt-0.5",
+                          footerConfig?.background === 'white' ? "text-black" : "text-white"
+                        )} />
                         <div className="flex flex-col">
-                          <span className="font-swarovski font-bold text-sm text-white leading-tight">Asesoría Via WhatsApp</span>
-                          <span className="text-[13px] text-white/90 font-medium mt-0.5">{currentConfig.whatsapp_number}</span>
+                          <span className={cn(
+                            "font-swarovski font-bold text-sm leading-tight",
+                            footerConfig?.background === 'white' ? "text-black" : "text-white"
+                          )}>Asesoría Via WhatsApp</span>
+                          <span className={cn(
+                            "text-[13px] font-medium mt-0.5",
+                            footerConfig?.background === 'white' ? "text-black/90" : "text-white/90"
+                          )}>{currentConfig.whatsapp_number}</span>
                         </div>
                       </a>
 
@@ -226,26 +277,50 @@ export function Footer() {
                         href={`mailto:${currentConfig.contact_email}`}
                         className="group flex items-start gap-3.5 transition-all duration-300"
                       >
-                        <Mail className="w-5 h-5 shrink-0 text-white mt-0.5" />
+                        <Mail className={cn(
+                          "w-5 h-5 shrink-0 mt-0.5",
+                          footerConfig?.background === 'white' ? "text-black" : "text-white"
+                        )} />
                         <div className="flex flex-col">
-                          <span className="font-swarovski font-bold text-sm text-white leading-tight">Correo</span>
-                          <span className="text-[13px] text-white/90 font-medium mt-0.5">{currentConfig.contact_email}</span>
+                          <span className={cn(
+                            "font-swarovski font-bold text-sm leading-tight",
+                            footerConfig?.background === 'white' ? "text-black" : "text-white"
+                          )}>Correo</span>
+                          <span className={cn(
+                            "text-[13px] font-medium mt-0.5",
+                            footerConfig?.background === 'white' ? "text-black/90" : "text-white/90"
+                          )}>{currentConfig.contact_email}</span>
                         </div>
                       </a>
 
                       <div className="flex items-start gap-3.5">
-                        <MapPin className="w-5 h-5 shrink-0 text-white mt-0.5" strokeWidth={1.5} />
+                        <MapPin className={cn(
+                          "w-5 h-5 shrink-0 mt-0.5",
+                          footerConfig?.background === 'white' ? "text-black" : "text-white"
+                        )} strokeWidth={1.5} />
                         <div className="flex flex-col">
-                          <span className="font-swarovski font-bold text-sm text-white leading-tight">Ubicación</span>
-                          <span className="text-[13px] text-white/90 font-medium mt-0.5 leading-relaxed">{currentConfig.address}</span>
+                          <span className={cn(
+                            "font-swarovski font-bold text-sm leading-tight",
+                            footerConfig?.background === 'white' ? "text-black" : "text-white"
+                          )}>Ubicación</span>
+                          <span className={cn(
+                            "text-[13px] font-medium mt-0.5 leading-relaxed",
+                            footerConfig?.background === 'white' ? "text-black/90" : "text-white/90"
+                          )}>{currentConfig.address}</span>
                         </div>
                       </div>
 
                       {/* Embedded Map Mobile */}
-                      <div className="w-full aspect-2/1 bg-[#121212] border border-white/10 overflow-hidden relative shadow-inner mt-2">
+                      <div className={cn(
+                        "w-full aspect-2/1 border overflow-hidden relative shadow-inner mt-2",
+                        footerConfig?.background === 'white' ? "bg-neutral-100 border-black/10" : "bg-[#121212] border-white/10"
+                      )}>
                         <iframe
                           src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d243.83190837711345!2d-77.07198562984713!3d-12.09088078789748!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9105c9a6e5b6267f%3A0xb2d20716b1830baa!2s06000%20Jr%2C%20Jir%C3%B3n%20Jos%C3%A9%20G%C3%A1lvez%20444%2C%20Magdalena%20del%20Mar%2015086!5e0!3m2!1ses-419!2spe!4v1780170831941!5m2!1ses-419!2spe"
-                          className="w-full h-full grayscale invert border-0 opacity-80 hover:opacity-100 transition-opacity duration-300"
+                          className={cn(
+                            "w-full h-full border-0 opacity-80 hover:opacity-100 transition-opacity duration-300",
+                            footerConfig?.background === 'white' ? "" : "grayscale invert"
+                          )}
                           allowFullScreen
                           loading="lazy"
                         />

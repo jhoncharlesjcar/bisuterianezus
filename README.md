@@ -114,27 +114,33 @@ Se ha separado la estructura de taxonomía estricta de las campañas de marketin
 
 ---
 
-## 💎 Nezus Experience Studio (v2.0) — *Fases 1, 2 y 3 Completadas*
+## 💎 Nezus Experience Studio (v2.1) — *Sistema de Gestión Empresarial*
 
-Se ha desarrollado y desplegado **Nezus Experience Studio**, un completo **Experience Management System (EMS)** a nivel Enterprise que permite administrar visualmente el 100% de la interfaz de usuario, temas y scripts del storefront sin modificar código:
+Nezus Experience Studio ha evolucionado hacia un **Headless CMS & Experience Management System (EMS)** completo. Permite administrar visualmente el 100% de la interfaz de usuario, temas, páginas, marketing y scripts del storefront sin modificar código:
 
 ### 1. Editor de Disposición Visual (Drag & Drop)
-- **Orden de Secciones**: Permite reordenar la estructura de la página de inicio arrastrando y soltando las secciones (Hero, Colecciones, Nosotros, Testimonios, etc.).
-- **Mapeo de Datos Híbrido**: Utiliza un patrón de **Slots** en React que mantiene el renderizado rápido del lado del servidor (SSR) para SEO de los componentes pesados, mientras el Studio reordena los bloques en el cliente.
+- **Orden de Secciones**: Permite reordenar la estructura de la página arrastrando y soltando las secciones (Hero, Colecciones, Nosotros, Testimonios, etc.).
+- **Mapeo de Datos Híbrido**: Utiliza un patrón de **Slots** en React que mantiene el renderizado SSR para SEO de los componentes pesados, mientras el Studio reordena los bloques en el cliente.
 - **Márgenes y Fondos**: Configura la visibilidad (mostrar/ocultar), rellenos superiores/inferiores y fondos de cada sección de forma independiente.
 
-### 2. Header & Hero Builders
-- **Header Personalizado**: Administra la altura del menú, la activación de la barra fija (*Sticky*), el nivel de desenfoque del efecto de cristal (*Glassmorphism*) y la visibilidad de los iconos de Club Nezus, Carrito, Búsqueda, Favoritos y Perfil.
-- **Hero Slider Dinámico**: Administrador completo de slides. Soporta carga de videos MP4 de alta gama de Cloudinary o imágenes, configuración de títulos fluidos, opacidad del overlay negro de protección de textos, alineación de textos (derecha/centro/izquierda) y botones de acción principal y secundario con enlaces personalizados.
+### 2. Header, Hero & Marketing Builders
+- **Header Personalizado**: Administra la altura del menú, la activación de la barra fija (*Sticky*), el nivel de desenfoque del efecto de cristal (*Glassmorphism*) y la visibilidad de iconos.
+- **Hero Slider Dinámico**: Administrador completo de slides. Soporta carga de videos MP4 de alta gama de Cloudinary o imágenes, configuración de títulos fluidos, opacidad del overlay negro y botones de acción.
+- **Módulo de Promociones (Fase 8)**: Controla el banner promocional "Octagon", textos de campaña y el contador regresivo comercial sin necesidad de tocar código.
 
-### 3. Pie de Página (Footer) & Tema Presets
-- **Footer Adaptable**: Edita el slogan de marca, copyright, teléfonos, correos y dirección física. Soporta temas de color (Negro absoluto, Gris oscuro, Blanco) adaptando automáticamente el contraste del texto e iconos.
-- **Presets en Base de Datos**: Permite guardar paletas de color y tipografías personalizadas directamente en la base de datos de Supabase, con la opción de restaurar a los valores premium de fábrica (`NovareseStd` y videos originales) con un solo clic.
+### 3. SEO Studio Enterprise (Fase 9)
+- **Score SEO en Tiempo Real**: Auditoría interactiva que califica la configuración SEO sobre 100 puntos basándose en buenas prácticas.
+- **Open Graph Preview**: Previsualizador exacto de cómo se verá la tienda compartida en WhatsApp, Facebook y Twitter.
+- **JSON-LD Integrado**: Inyección automática de esquemas *Organization* y *Product* para indexación semántica en Google.
 
-### 4. Gestor de Analíticas e Historial
-- **Analytics Script Engine**: Inyecta dinámicamente y de forma asíncrona píxeles de **Google Analytics**, **GTM**, **Facebook Pixel**, **TikTok Pixel** e **Hotjar**.
-- **Historial & Rollback**: Registro de versiones con capacidad de restaurar y volver a cualquier estado de diseño publicado anteriormente con un solo clic.
+### 4. Gestión de Páginas Dinámicas (Fase 6)
+- **Router Dinámico Catch-all (`/[slug]`)**: Permite la generación de infinitas landings y campañas públicas integradas orgánicamente a la tienda.
+- **Wizard de Plantillas Estrictas**: Crea páginas nuevas utilizando 4 plantillas aprobadas por el Design System (Colección, Campaña, Editorial, Informativa), garantizando que editores de contenido no rompan la estética visual de la marca.
+
+### 5. Arquitectura, Historial & Publicación Programada
+- **Historial & Rollback (Fase 10)**: Registro de versiones (snapshots) con capacidad de restaurar y volver a cualquier estado de diseño publicado anteriormente con un solo clic.
 - **Publicaciones Programadas**: Cola de lanzamientos automáticos para activar cambios de diseño en una fecha y hora futura de forma autónoma.
+- **Prevención de Errores (Fase 12)**: Implementación de Error Boundaries, validación de orígenes `postMessage` cruzados, control estricto de loops de re-render (memory leaks solucionados), y optimización total de Zustand State.
 
 ---
 

@@ -117,22 +117,22 @@ export function Contact() {
         <div className="container mx-auto px-4 relative z-10 w-full flex flex-col items-center">
           <div className="w-full max-w-2xl flex flex-col items-center">
             <h3
-              className="text-black mb-6 md:mb-8 text-center tracking-wide font-bold"
-              style={{ fontSize: "1.6rem", fontFamily: '"EuclidIgnited", sans-serif' }}
+              className="text-black mb-6 md:mb-8 text-center tracking-wide font-medium"
+              style={{ fontSize: "1.6rem", fontFamily: '"novarese pro"' }}
             >
               Regístrate y consigue un 10 % de descuento
             </h3>
 
-            <p className="text-black font-medium text-[14px] md:text-[15px] mb-8 md:mb-10 leading-relaxed text-center max-w-2xl">
+            <p className="text-black font-semibold text-[15px] md:text-[18px] mb-8 md:mb-10 leading-relaxed text-center max-w-2xl">
               Entérate antes que nadie de todas las actualizaciones sobre nuevas
               colecciones, ideas de estilo y de regalo y acceso exclusivo. Regístrate hoy en
               el Nezus Club y recibe un 10 % de descuento* en tu próxima compra
-              online (solo en artículos sin descuento). <Link href="/terminos" className="underline underline-offset-2 hover:text-black font-semibold transition-colors">* Se aplican términos y condiciones</Link>
+              online (solo en artículos sin descuento). <Link href="/terminos" className="underline underline-offset-2 hover:text-black font-bold transition-colors">* Se aplican términos y condiciones</Link>
             </p>
 
             <Button
               onClick={() => { setIsModalOpen(true); setModalStep(1); }}
-              className="h-12 md:h-14 px-12 md:px-16 bg-black text-white hover:bg-black/90 hover:text-white border border-transparent rounded-none text-xs font-semibold uppercase tracking-[0.2em] transition-all duration-300 shadow-none"
+              className="h-5 md:h-10 px-10 md:px-15 bg-black text-white hover:bg-black/90 hover:text-white border border-transparent rounded-none text-xs font-bold normal tracking-[0.2em] transition-all duration-300 shadow-none"
             >
               Únete al club
             </Button>

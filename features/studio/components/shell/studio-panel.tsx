@@ -11,22 +11,28 @@ import { SeoBuilder }     from '../seo/seo-builder'
 import { VersionHistory } from '../version/version-history'
 import { HeaderBuilder }  from '../header/header-builder'
 import { HeroBuilder }    from '../hero/hero-builder'
+import { CategoriesBuilder } from '../categories/categories-builder'
+import { PromotionsBuilder } from '../promotions/promotions-builder'
 import { FooterBuilder }  from '../footer/footer-builder'
 import { AnalyticsBuilder } from '../analytics/analytics-builder'
 import { PublishBuilder } from '../publish/publish-builder'
 import { cn } from '@/lib/utils'
 
 const MODULE_LABELS: Record<string, string> = {
-  theme:    'Tema & Colores',
-  header:   'Header',
-  hero:     'Hero',
-  sections: 'Secciones',
-  layout:   'Disposición',
-  motion:   'Animaciones',
-  media:    'Biblioteca de Medios',
-  seo:      'SEO',
-  versions: 'Historial de Versiones',
-  publish:  'Publicar & Programar',
+  theme:      'Tema & Colores',
+  header:     'Header',
+  hero:       'Hero',
+  categories: 'Categorías Destacadas',
+  promotions: 'Colección Destacada',
+  sections:   'Secciones',
+  layout:     'Disposición',
+  motion:     'Animaciones',
+  media:      'Biblioteca de Medios',
+  seo:        'SEO',
+  footer:     'Footer & Newsletter',     // BUG-11 FIX
+  analytics:  'Analíticas',             // BUG-11 FIX
+  versions:   'Historial de Versiones',
+  publish:    'Publicar & Programar',
 }
 
 function ComingSoon({ label }: { label: string }) {
@@ -59,18 +65,20 @@ export function StudioPanel() {
 
       {/* Panel body */}
       <div className="flex-1 overflow-y-auto scrollbar-thin">
-        {activeModule === 'theme'    && <ThemeBuilder />}
-        {activeModule === 'sections' && <SectionBuilder />}
-        {activeModule === 'layout'   && <LayoutBuilder />}
-        {activeModule === 'motion'   && <MotionBuilder />}
-        {activeModule === 'seo'      && <SeoBuilder />}
-        {activeModule === 'versions' && <VersionHistory />}
-        {activeModule === 'header'   && <HeaderBuilder />}
-        {activeModule === 'hero'     && <HeroBuilder />}
-        {activeModule === 'footer'   && <FooterBuilder />}
-        {activeModule === 'analytics'&& <AnalyticsBuilder />}
-        {activeModule === 'publish'  && <PublishBuilder />}
-        {activeModule === 'media'    && <ComingSoon label="Media Library" />}
+        {activeModule === 'theme'      && <ThemeBuilder />}
+        {activeModule === 'sections'   && <SectionBuilder />}
+        {activeModule === 'layout'     && <LayoutBuilder />}
+        {activeModule === 'motion'     && <MotionBuilder />}
+        {activeModule === 'seo'        && <SeoBuilder />}
+        {activeModule === 'versions'   && <VersionHistory />}
+        {activeModule === 'header'     && <HeaderBuilder />}
+        {activeModule === 'hero'       && <HeroBuilder />}
+        {activeModule === 'categories' && <CategoriesBuilder />}
+        {activeModule === 'promotions' && <PromotionsBuilder />}
+        {activeModule === 'footer'     && <FooterBuilder />}
+        {activeModule === 'analytics'  && <AnalyticsBuilder />}
+        {activeModule === 'publish'    && <PublishBuilder />}
+        {activeModule === 'media'      && <ComingSoon label="Media Library" />}
       </div>
     </aside>
   )

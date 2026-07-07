@@ -9,14 +9,18 @@ import type { MotionConfig } from './motion.types'
 import type { SeoConfig } from './seo.types'
 import type { FooterConfig } from './footer.types'
 import type { AnalyticsConfig } from './analytics.types'
+import type { CategoriesConfig } from './categories.types'
+import type { PromotionsConfig } from './promotions.types'
 
-export type { ThemeConfig, HeroConfig, HeaderConfig, SectionsConfig, SectionId, MotionConfig, SeoConfig, FooterConfig, AnalyticsConfig }
+export type { ThemeConfig, HeroConfig, HeaderConfig, SectionsConfig, SectionId, MotionConfig, SeoConfig, FooterConfig, AnalyticsConfig, CategoriesConfig, PromotionsConfig }
 
 // ─── Studio Modules ───────────────────────────────────────────────────────────
 export type StudioModule =
   | 'theme'
   | 'header'
   | 'hero'
+  | 'categories'
+  | 'promotions'
   | 'sections'
   | 'layout'
   | 'motion'
@@ -47,6 +51,8 @@ export interface StudioConfig {
   theme: ThemeConfig
   header: HeaderConfig
   hero: HeroConfig
+  categories: CategoriesConfig
+  promotions: PromotionsConfig
   sections: SectionsConfig
   motion: MotionConfig
   seo: SeoConfig

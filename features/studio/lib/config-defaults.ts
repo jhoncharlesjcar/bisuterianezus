@@ -134,6 +134,11 @@ export const DEFAULT_STUDIO_CONFIG: StudioConfig = {
     siteDescription: 'Accesorios de bisutería fina artesanal. Diseños exclusivos que expresan tu estilo único.',
     defaultOgImage:  '/og-image.jpg',
     twitterHandle:   '@nezusbisuteria',
+    canonicalDomain: 'https://nezus.pe',
+    keywords:        'bisutería, joyas artesanales, accesorios mujer, nezus, joyería peruana',
+    jsonLdOrganization: true,
+    jsonLdProduct:   true,
+    robotsTxt:       'User-agent: *\nAllow: /\nSitemap: https://nezus.pe/sitemap.xml',
     pages:           [],
   },
 
@@ -147,6 +152,44 @@ export const DEFAULT_STUDIO_CONFIG: StudioConfig = {
     contactAddress: 'Jr. José Gálvez 444 stand N°25 Magdalena del Mar, Lima, Perú',
     background: 'black',
     textAlignment: 'left',
+  },
+
+  categories: {
+    // BUG-10 FIX: empty array → system uses is_featured flag from Supabase
+    featuredIds: [],
+  },
+
+  promotions: {
+    promotions: [
+      {
+        id: "main",
+        title: "20% en Colección Estelar",
+        subtitle: "Cortesía de Temporada",
+        description: "Eleva tu magnetismo. Descuento aplicable directamente en las piezas exclusivas de la colección.",
+        link: "/tienda?category=coleccion-estelar",
+        image_url: "https://res.cloudinary.com/dn36m0jer/image/upload/v1771386099/nezus/products/img-20251121-wa0243.jpg",
+        countdown_date: "2026-12-31T23:59:59-05:00",
+        show_countdown: false
+      },
+      {
+        id: "promo2",
+        title: "Envío Gratuito",
+        subtitle: "Cortesía de Nezus",
+        description: "En seleccion de piezas sobre S/100",
+        link: "/tienda?category=elegancia-nocturna",
+        image_url: "https://res.cloudinary.com/dn36m0jer/image/upload/v1771386111/nezus/products/img-20251121-wa0252.jpg",
+        show_countdown: false
+      },
+      {
+        id: "promo3",
+        title: "Edición Limitada",
+        subtitle: "Colecciones Efímeras",
+        description: "Curaduría de accesorios exclusivos",
+        link: "/tienda?category=edicion-limitada",
+        image_url: "https://res.cloudinary.com/dn36m0jer/image/upload/v1771386092/nezus/products/christmas-tree-earrings-1.jpg",
+        show_countdown: false
+      }
+    ]
   },
 
   analytics: {

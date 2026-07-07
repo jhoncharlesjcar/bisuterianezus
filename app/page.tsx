@@ -5,7 +5,7 @@ import { CategoryGrid } from "@/features/products/category-grid"
 import { FeaturedProducts } from "@/features/products/featured-products"
 import { About } from "@/features/brand/about"
 import { Lookbook } from "@/features/brand/lookbook"
-import { Promotions } from "@/features/brand/promotions"
+import { OctagonCollection } from "@/features/brand/octagon-collection"
 import { Testimonials } from "@/features/brand/testimonials"
 import { Contact } from "@/features/brand/contact"
 import { CookieBanner } from "@/components/layout/cookie-banner"
@@ -46,7 +46,7 @@ export default function Home() {
         products={<FeaturedProducts />}
         about={<About />}
         lookbook={<Lookbook />}
-        promotions={<Promotions />}
+        promotions={<OctagonCollection />}
         testimonials={<Testimonials />}
         newsletter={<Contact />}
       />

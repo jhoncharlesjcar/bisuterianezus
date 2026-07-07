@@ -3,6 +3,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import type { StudioConfig } from '../types/studio.types'
+import { sanitizeObject } from '../lib/sanitizer'
 
 /**
  * Auto-saves a single config key as a draft for the current user.
@@ -17,10 +18,13 @@ export async function saveDraft<K extends keyof StudioConfig>(
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { success: false, error: 'Not authenticated' }
 
+    // Sanitize values recursively to prevent XSS injection
+    const sanitizedValue = sanitizeObject(value)
+
     const { error } = await supabase
       .from('studio_drafts')
       .upsert(
-        { key, value, created_by: user.id },
+        { key, value: sanitizedValue, created_by: user.id },
         { onConflict: 'key,created_by' }
       )
 

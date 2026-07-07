@@ -78,26 +78,26 @@ export function ThemePresets() {
               key={preset.id}
               onClick={() => handleApply(preset)}
               className={cn(
-                "flex flex-col items-start p-2.5 rounded border text-left transition-all relative group",
+                "flex flex-col items-start p-2.5 rounded-lg border text-left transition-all duration-150 relative group focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none active:scale-[0.96]",
                 isActive
                   ? "bg-white/10 border-[#D4AF37]"
-                  : "bg-white/3 border-white/6 hover:bg-white/5 hover:border-white/10"
+                  : "bg-white/3 border-white/6 hover:bg-white/5 hover:border-white/12"
               )}
             >
               {/* Preview bubble */}
               <div className="flex gap-1.5 mb-2 items-center">
                 <div 
-                  className="w-3.5 h-3.5 rounded-full border border-white/10"
+                  className="w-3.5 h-3.5 rounded-full border border-white/10 shadow-sm"
                   style={{ backgroundColor: preset.previewColor }}
                 />
                 <div 
-                  className="w-3.5 h-3.5 rounded-full border border-white/10"
+                  className="w-3.5 h-3.5 rounded-full border border-white/10 shadow-sm"
                   style={{ backgroundColor: preset.config.colors.background }}
                 />
               </div>
 
-              <span className="text-[10px] font-semibold text-white/80 truncate w-full">{preset.name}</span>
-              <span className="text-[8px] text-white/30 uppercase tracking-widest mt-0.5">
+              <span className="text-[10px] font-semibold text-white/85 truncate w-full">{preset.name}</span>
+              <span className="text-[8px] text-white/50 uppercase tracking-widest mt-0.5 font-medium">
                 {preset.isSystem ? 'Sistema' : 'Usuario'}
               </span>
 
@@ -114,7 +114,7 @@ export function ThemePresets() {
                     e.stopPropagation()
                     handleDelete(preset.id, preset.name)
                   }}
-                  className="absolute top-1.5 right-1.5 text-white/20 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity p-0.5 rounded"
+                  className="absolute top-1.5 right-1.5 text-white/40 hover:text-red-400 opacity-0 group-hover:opacity-100 focus:opacity-100 active:scale-[0.92] transition-all p-0.5 rounded focus-visible:ring-1 focus-visible:ring-red-400 focus-visible:outline-none"
                   title="Eliminar preset"
                 >
                   <Trash2 className="w-2.5 h-2.5" />
@@ -127,7 +127,7 @@ export function ThemePresets() {
 
       {/* Save current theme as preset */}
       <div className="border-t border-white/6 pt-3 space-y-2">
-        <label className="block text-[9px] text-white/40 uppercase tracking-wider">Guardar actual como preset</label>
+        <label className="block text-[9px] text-white/60 uppercase tracking-wider font-semibold">Guardar actual como preset</label>
         <div className="flex gap-1.5">
           <input
             type="text"
@@ -135,15 +135,15 @@ export function ThemePresets() {
             onChange={(e) => setNewPresetName(e.target.value)}
             placeholder="Ej: Oro Rosa Otoñal"
             disabled={saving}
-            className="flex-1 bg-white/5 border border-white/10 rounded px-2.5 py-1 text-[10px] text-white/80 placeholder:text-white/20 focus:outline-none focus:border-white/20"
+            className="flex-1 bg-white/5 border border-white/10 focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/50 rounded px-2.5 py-1 text-[10px] text-white/80 placeholder:text-white/35 focus:outline-none transition-all"
           />
           <button
             onClick={handleSave}
             disabled={saving || !newPresetName.trim()}
             className={cn(
-              "flex items-center justify-center w-7 h-7 rounded shrink-0 transition-colors",
+              "flex items-center justify-center w-7 h-7 rounded shrink-0 transition-all focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none",
               newPresetName.trim() && !saving
-                ? "bg-[#D4AF37] text-black hover:bg-[#C9A84C]"
+                ? "bg-[#D4AF37] text-black hover:bg-[#C9A84C] active:scale-[0.95]"
                 : "bg-white/5 text-white/20 cursor-not-allowed"
             )}
             title="Guardar Preset"

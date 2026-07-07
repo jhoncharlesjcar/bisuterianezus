@@ -72,29 +72,31 @@ function HeroTitle({ text, slideKey }: { text: string; slideKey: number }) {
 
 
 export function Hero() {
-  const [apiSlides, setApiSlides] = useState<any[]>(STATIC_SLIDES)
+  const [apiSlides, setApiSlides] = useState<any[]>([])
   const [currentSlide, setCurrentSlide] = useState(0)
   const [isAutoPlaying, setIsAutoPlaying] = useState(true)
 
   const { config: studioConfig } = useStudioConfig()
   const heroConfig = studioConfig.hero
 
-  // Dynamically compute the active slides: use Studio slides if set, otherwise API/Static
-  const slides = (heroConfig?.slides && heroConfig.slides.length > 0)
-    ? heroConfig.slides.map(s => ({
-        id: s.id,
-        title: s.title,
-        subtitle: s.subtitle || '',
-        description: '',
-        cta: s.ctaText,
-        ctaLink: s.ctaHref,
-        image: s.image,
-        textPosition: s.textPosition || 'left',
-        overlayOpacity: s.overlayOpacity ?? 0.35,
-        secondaryCtaText: s.secondaryCtaText,
-        secondaryCtaHref: s.secondaryCtaHref,
-      }))
-    : apiSlides
+  // Dynamically compute the active slides: use database banners if defined, otherwise Studio/static config
+  const slides = (apiSlides && apiSlides.length > 0)
+    ? apiSlides
+    : (heroConfig?.slides && heroConfig.slides.length > 0)
+      ? heroConfig.slides.map(s => ({
+          id: s.id,
+          title: s.title,
+          subtitle: s.subtitle || '',
+          description: '',
+          cta: s.ctaText,
+          ctaLink: s.ctaHref,
+          image: s.image,
+          textPosition: s.textPosition || 'left',
+          overlayOpacity: s.overlayOpacity ?? 0.35,
+          secondaryCtaText: s.secondaryCtaText,
+          secondaryCtaHref: s.secondaryCtaHref,
+        }))
+      : STATIC_SLIDES
 
   useEffect(() => {
     async function loadBanners() {
@@ -114,9 +116,12 @@ export function Hero() {
             overlayOpacity: 0.35,
           }))
           setApiSlides(dynamicSlides)
+        } else {
+          setApiSlides([])
         }
       } catch (error) {
         console.error("Error loading banners, using static:", error)
+        setApiSlides([])
       }
     }
     loadBanners()

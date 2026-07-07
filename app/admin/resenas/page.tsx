@@ -224,7 +224,7 @@ export default function AdminReviewsPage() {
                                         </div>
                                     </div>
 
-                                    <div className="mt-6 p-4 border border-black/5 rounded-xl bg-black/[0.01]">
+                                    <div className="mt-6 p-4 border border-black/5 rounded-xl bg-black/1">
                                         {review.title && <p className="text-sm font-medium text-black mb-2">{review.title}</p>}
                                         <p className="text-sm text-black/70 italic leading-relaxed">
                                             "{review.comment || "Sin comentarios adicionales."}"

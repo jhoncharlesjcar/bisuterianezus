@@ -6,7 +6,7 @@ import { revalidatePath } from 'next/cache'
 import type { StudioConfig } from '../types/studio.types'
 import type { ScheduledPublish } from '../types/publish.types'
 
-const CONFIG_KEYS: (keyof StudioConfig)[] = ['theme', 'header', 'hero', 'sections', 'motion', 'seo', 'footer', 'analytics']
+const CONFIG_KEYS: (keyof StudioConfig)[] = ['theme', 'header', 'hero', 'categories', 'promotions', 'sections', 'motion', 'seo', 'footer', 'analytics']
 
 /**
  * Lists all scheduled publishes.

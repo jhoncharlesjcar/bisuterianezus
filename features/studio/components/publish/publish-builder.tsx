@@ -62,7 +62,7 @@ export function PublishBuilder() {
 
   const handleSchedulePublish = async () => {
     if (!scheduleDate) {
-      alert('Por favor selecciona una fecha y hora.')
+      setErrorMessage('Por favor selecciona una fecha y hora.')
       return
     }
 
@@ -93,8 +93,9 @@ export function PublishBuilder() {
     const result = await cancelScheduledPublish(id)
     if (result.success) {
       loadScheduled()
+      setSuccessMessage('Publicación cancelada correctamente.')
     } else {
-      alert('Error al cancelar.')
+      setErrorMessage('Error al cancelar la publicación programada.')
     }
   }
 

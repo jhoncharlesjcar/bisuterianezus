@@ -24,6 +24,7 @@ export async function POST(req: NextRequest) {
       shipping_country = "Perú",
       payment_method,
       notes = "",
+      coupon_code = null,
     } = body
 
     if (!items || items.length === 0) {
@@ -68,6 +69,7 @@ export async function POST(req: NextRequest) {
         payment_method,
         payment_status: "pending",
         notes,
+        coupon_code,
       })
       .select("*")
       .single()
@@ -75,6 +77,38 @@ export async function POST(req: NextRequest) {
     if (orderError || !order) {
       console.error("Error creating order:", orderError)
       return NextResponse.json({ error: "Error al crear el pedido en base de datos" }, { status: 500 })
+    }
+
+    // Register coupon usage if applied
+    if (coupon_code && discount_amount > 0) {
+      try {
+        const { data: coupon } = await supabaseAdmin
+          .from("coupons")
+          .select("id, usage_count")
+          .eq("code", coupon_code.toUpperCase())
+          .single()
+
+        if (coupon) {
+          // Insert usage record
+          await supabaseAdmin
+            .from("coupon_usage")
+            .insert({
+              coupon_id: coupon.id,
+              user_id: user?.id || null,
+              order_id: order.id,
+              discount_amount: discount_amount,
+            })
+
+          // Increment usage count
+          await supabaseAdmin
+            .from("coupons")
+            .update({ usage_count: (coupon.usage_count || 0) + 1 })
+            .eq("id", coupon.id)
+        }
+      } catch (couponUsageErr) {
+        console.error("Failed to register coupon usage:", couponUsageErr)
+        // Log the error but do not crash the order placement
+      }
     }
 
     // Insert order items

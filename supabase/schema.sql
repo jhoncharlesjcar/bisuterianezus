@@ -410,6 +410,12 @@ CREATE POLICY "Admins can manage coupons" ON coupons FOR ALL USING (
     EXISTS (SELECT 1 FROM admin_roles WHERE user_id = auth.uid())
 );
 
+-- Coupon usage policies
+CREATE POLICY "Users can view own coupon usage" ON coupon_usage FOR SELECT USING (auth.uid() = user_id);
+CREATE POLICY "Admins can view all coupon usage" ON coupon_usage FOR SELECT USING (
+    EXISTS (SELECT 1 FROM admin_roles WHERE user_id = auth.uid())
+);
+
 -- Profiles policies
 CREATE POLICY "Users can view own profile" ON profiles FOR SELECT USING (auth.uid() = id);
 CREATE POLICY "Users can update own profile" ON profiles FOR UPDATE USING (auth.uid() = id);

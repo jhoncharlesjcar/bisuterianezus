@@ -18,18 +18,24 @@ export default function StudioLayout({ children }: { children: React.ReactNode }
   const [ready, setReady] = useState(false)
 
   // Bootstrap: load published config then overlay any user drafts
+  // BUG-06 FIX: always reach ready=true even when Supabase calls fail
   useEffect(() => {
     ;(async () => {
-      const published = await getPublishedConfig()
-      setPublishedConfig(published)
+      try {
+        const published = await getPublishedConfig()
+        setPublishedConfig(published)
 
-      const drafts = await getDrafts()
-      if (Object.keys(drafts).length > 0) {
-        const merged = { ...published, ...drafts }
-        setConfig(merged)
+        const drafts = await getDrafts()
+        if (Object.keys(drafts).length > 0) {
+          const merged = { ...published, ...drafts }
+          setConfig(merged)
+        }
+      } catch (err) {
+        // Non-fatal: Studio opens with default config, no permanent spinner
+        console.error('[Studio] Bootstrap failed — using defaults:', err)
+      } finally {
+        setReady(true)
       }
-
-      setReady(true)
     })()
   }, [setConfig, setPublishedConfig])
 

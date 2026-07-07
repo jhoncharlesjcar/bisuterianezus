@@ -40,6 +40,9 @@ export function StudioPreviewProvider({
 
     // Listen for postMessage from Nezus Experience Studio
     const handleMessage = (event: MessageEvent) => {
+      // BUG-15 FIX: only accept messages from the same origin
+      if (event.origin !== window.location.origin) return
+
       if (event.data?.type === 'NEZUS_STUDIO_UPDATE') {
         const nextConfig = event.data.config as StudioConfig
         if (nextConfig) {

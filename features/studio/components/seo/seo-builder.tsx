@@ -5,23 +5,66 @@ import { useCallback } from 'react'
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import type { SeoConfig } from '@/features/studio/types/seo.types'
 import { saveDraft } from '@/features/studio/actions/draft.actions'
+import { cn } from '@/lib/utils'
+import { SeoScore } from './seo-score'
+import { OgPreview } from './og-preview'
 
-function Field({ label, value, placeholder, onChange, multiline }: {
+function SectionHeader({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/45">
+      {children}
+    </p>
+  )
+}
+
+function Field({ label, value, placeholder, onChange, multiline, isMono }: {
   label: string
   value: string
   placeholder?: string
   onChange: (v: string) => void
   multiline?: boolean
+  isMono?: boolean
 }) {
-  const cls = "w-full bg-white/5 border border-white/10 rounded px-3 py-2 text-[11px] text-white/80 placeholder:text-white/20 focus:outline-none focus:border-white/20 resize-none"
+  const cls = cn(
+    "w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 placeholder:text-white/30 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all resize-none",
+    isMono && "font-mono"
+  )
   return (
     <div className="px-4 py-2">
-      <label className="block text-[10px] text-white/40 mb-1.5 uppercase tracking-wider">{label}</label>
+      <label className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">{label}</label>
       {multiline ? (
         <textarea rows={3} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} className={cls} />
       ) : (
         <input type="text" placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} className={cls} />
       )}
+    </div>
+  )
+}
+
+function ToggleRow({ label, description, value, onChange }: {
+  label: string
+  description?: string
+  value: boolean
+  onChange: (v: boolean) => void
+}) {
+  return (
+    <div className="flex items-start gap-3 px-4 py-3 hover:bg-white/3 transition-colors">
+      <div className="flex-1 min-w-0">
+        <p className="text-[11px] text-white/80 font-medium">{label}</p>
+        {description && <p className="text-[9px] text-white/50 mt-0.5 leading-relaxed">{description}</p>}
+      </div>
+      <button
+        onClick={() => onChange(!value)}
+        className={cn(
+          "relative w-9 h-5 rounded-full transition-all shrink-0 mt-0.5 focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none active:scale-[0.9] duration-150",
+          value ? "bg-[#D4AF37]" : "bg-white/10"
+        )}
+      >
+        <span className={cn(
+          "absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all",
+          value ? "left-4.5" : "left-0.5"
+        )} />
+      </button>
     </div>
   )
 }
@@ -38,26 +81,54 @@ export function SeoBuilder() {
 
   return (
     <div className="pb-8">
-      <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/30">
-        SEO Global
-      </p>
+      <SeoScore seo={seo} />
+      
+      <SectionHeader>Global SEO</SectionHeader>
       <Field label="Nombre del sitio"    value={seo.siteName}        placeholder="Nezus Bisutería"          onChange={(v) => update({ siteName: v })} />
       <Field label="Descripción"         value={seo.siteDescription} placeholder="Descripción del sitio…"   onChange={(v) => update({ siteDescription: v })} multiline />
-      <Field label="Imagen OG por defecto" value={seo.defaultOgImage} placeholder="/og-image.jpg"           onChange={(v) => update({ defaultOgImage: v })} />
+      <Field label="Palabras Clave"      value={seo.keywords ?? ''}  placeholder="bisutería, moda, mujer"   onChange={(v) => update({ keywords: v })} />
+      <Field label="Dominio Canónico"    value={seo.canonicalDomain ?? ''} placeholder="https://nezus.pe"   onChange={(v) => update({ canonicalDomain: v })} isMono />
+      
+      <OgPreview seo={seo} />
+      
+      <SectionHeader>Redes Sociales</SectionHeader>
+      <Field label="Imagen OG por defecto" value={seo.defaultOgImage} placeholder="/og-image.jpg"           onChange={(v) => update({ defaultOgImage: v })} isMono />
       <Field label="Twitter Handle"      value={seo.twitterHandle ?? ''} placeholder="@nezusbisuteria"      onChange={(v) => update({ twitterHandle: v })} />
 
-      <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/30">
-        Verificación
-      </p>
+      <SectionHeader>Datos Estructurados (JSON-LD)</SectionHeader>
+      <ToggleRow 
+        label="Organization Schema" 
+        description="Añade metadata estructurada sobre tu marca para Google." 
+        value={seo.jsonLdOrganization ?? false} 
+        onChange={(v) => update({ jsonLdOrganization: v })} 
+      />
+      <ToggleRow 
+        label="Product Schema" 
+        description="Habilita rich snippets para los productos en la tienda." 
+        value={seo.jsonLdProduct ?? false} 
+        onChange={(v) => update({ jsonLdProduct: v })} 
+      />
+
+      <SectionHeader>Avanzado</SectionHeader>
       <Field
         label="Google Site Verification"
         value={seo.googleSiteVerification ?? ''}
         placeholder="GA1234567890"
         onChange={(v) => update({ googleSiteVerification: v })}
+        isMono
+      />
+      
+      <Field
+        label="Robots.txt"
+        value={seo.robotsTxt ?? ''}
+        placeholder="User-agent: *"
+        onChange={(v) => update({ robotsTxt: v })}
+        multiline
+        isMono
       />
 
-      <p className="px-4 pt-4 text-[10px] text-white/20 leading-relaxed">
-        SEO por página disponible en Fase 2.
+      <p className="px-4 pt-6 text-[10px] text-white/40 leading-relaxed font-light">
+        El SEO específico por página (Page-level SEO) se configurará automáticamente en el Módulo de Páginas dinámicas.
       </p>
     </div>
   )

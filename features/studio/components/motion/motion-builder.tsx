@@ -7,6 +7,14 @@ import type { MotionConfig } from '@/features/studio/types/motion.types'
 import { saveDraft } from '@/features/studio/actions/draft.actions'
 import { cn } from '@/lib/utils'
 
+function SectionHeader({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/45">
+      {children}
+    </p>
+  )
+}
+
 function ToggleRow({ label, description, value, onChange }: {
   label: string
   description?: string
@@ -16,19 +24,19 @@ function ToggleRow({ label, description, value, onChange }: {
   return (
     <div className="flex items-start gap-3 px-4 py-3 hover:bg-white/3 transition-colors">
       <div className="flex-1 min-w-0">
-        <p className="text-[11px] text-white/70 font-medium">{label}</p>
-        {description && <p className="text-[10px] text-white/30 mt-0.5 leading-relaxed">{description}</p>}
+        <p className="text-[11px] text-white/80 font-medium">{label}</p>
+        {description && <p className="text-[9px] text-white/50 mt-0.5 leading-relaxed">{description}</p>}
       </div>
       <button
         onClick={() => onChange(!value)}
         className={cn(
-          "relative w-9 h-5 rounded-full transition-colors shrink-0 mt-0.5",
+          "relative w-9 h-5 rounded-full transition-all shrink-0 mt-0.5 focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none active:scale-[0.9] duration-150",
           value ? "bg-[#D4AF37]" : "bg-white/10"
         )}
       >
         <span className={cn(
           "absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all",
-          value ? "left-4" : "left-0.5"
+          value ? "left-4.5" : "left-0.5"
         )} />
       </button>
     </div>
@@ -42,13 +50,13 @@ function SliderRow({ label, value, min, max, step, unit, onChange }: {
   return (
     <div className="px-4 py-2.5">
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[11px] text-white/60 font-medium">{label}</span>
-        <span className="text-[10px] text-white/40 font-mono">{value}{unit}</span>
+        <span className="text-[11px] text-white/80 font-medium">{label}</span>
+        <span className="text-[10px] text-white/55 font-mono">{value}{unit}</span>
       </div>
       <input
         type="range" min={min} max={max} step={step} value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full h-1 bg-white/10 rounded appearance-none cursor-pointer accent-[#D4AF37]"
+        className="w-full h-1 bg-white/10 rounded appearance-none cursor-pointer accent-[#D4AF37] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all"
       />
     </div>
   )
@@ -66,9 +74,7 @@ export function MotionBuilder() {
 
   return (
     <div className="pb-8">
-      <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/30">
-        Control Global
-      </p>
+      <SectionHeader>Control Global</SectionHeader>
 
       <ToggleRow
         label="Animaciones activas"
@@ -95,9 +101,7 @@ export function MotionBuilder() {
         onChange={(v) => update({ hoverEnabled: v })}
       />
 
-      <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/30">
-        Tiempos
-      </p>
+      <SectionHeader>Tiempos</SectionHeader>
       <SliderRow
         label="Duración por defecto"
         value={motion.defaultDuration}

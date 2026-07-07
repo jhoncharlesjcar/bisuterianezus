@@ -28,7 +28,6 @@ import "@/styles/admin.css"
 const navigation = [
     { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
     { name: "✦ Experience Studio", href: "/admin/studio", icon: Wand2 },
-    { name: "Home Builder", href: "/admin/home", icon: Settings },
     { name: "Productos", href: "/admin/productos", icon: Package },
     { name: "Pedidos", href: "/admin/pedidos", icon: ShoppingCart },
     { name: "Cupones", href: "/admin/cupones", icon: Tag },

@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 
 function SectionHeader({ children }: { children: React.ReactNode }) {
   return (
-    <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/30">
+    <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/45">
       {children}
     </p>
   )
@@ -24,19 +24,19 @@ function ToggleRow({ label, description, value, onChange }: {
   return (
     <div className="flex items-start gap-3 px-4 py-3 hover:bg-white/3 transition-colors">
       <div className="flex-1 min-w-0">
-        <p className="text-[11px] text-white/70 font-medium">{label}</p>
-        {description && <p className="text-[10px] text-white/30 mt-0.5 leading-relaxed">{description}</p>}
+        <p className="text-[11px] text-white/80 font-medium">{label}</p>
+        {description && <p className="text-[9px] text-white/50 mt-0.5 leading-relaxed">{description}</p>}
       </div>
       <button
         onClick={() => onChange(!value)}
         className={cn(
-          "relative w-9 h-5 rounded-full transition-colors shrink-0 mt-0.5",
+          "relative w-9 h-5 rounded-full transition-all shrink-0 mt-0.5 focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none active:scale-[0.9] duration-150",
           value ? "bg-[#D4AF37]" : "bg-white/10"
         )}
       >
         <span className={cn(
           "absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all",
-          value ? "left-4" : "left-0.5"
+          value ? "left-4.5" : "left-0.5"
         )} />
       </button>
     </div>
@@ -51,11 +51,11 @@ function SelectRow({ label, value, options, onChange }: {
 }) {
   return (
     <div className="flex items-center justify-between px-4 py-2.5 group hover:bg-white/3 transition-colors">
-      <span className="text-[11px] text-white/60 font-medium">{label}</span>
+      <span className="text-[11px] text-white/80 font-medium">{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="bg-white/5 border border-white/10 rounded text-[10px] text-white/80 px-2 py-1 focus:outline-none focus:border-white/20 cursor-pointer"
+        className="bg-white/5 border border-white/10 rounded text-[10px] text-white/80 px-2 py-1 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/50 active:scale-[0.97] transition-all cursor-pointer focus-visible:ring-1 focus-visible:ring-[#D4AF37]"
       >
         {options.map((opt) => (
           <option key={opt.value} value={opt.value} className="bg-[#1a1a1a]">
@@ -105,12 +105,12 @@ export function FooterBuilder() {
       <SectionHeader>Marca y Slogan</SectionHeader>
 
       <div className="px-4 py-2">
-        <label className="block text-[9px] text-white/40 mb-1.5 uppercase tracking-wider">Slogan de la marca</label>
+        <label className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">Slogan de la marca</label>
         <textarea
           rows={3}
           value={footer.slogan}
           onChange={(e) => update({ slogan: e.target.value })}
-          className="w-full bg-white/5 border border-white/10 rounded px-3 py-2 text-[11px] text-white/80 placeholder:text-white/20 focus:outline-none focus:border-white/20"
+          className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 placeholder:text-white/30 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all resize-none"
         />
       </div>
 
@@ -132,32 +132,32 @@ export function FooterBuilder() {
 
       <div className="px-4 py-2 space-y-3">
         <div>
-          <label className="block text-[9px] text-white/40 mb-1 uppercase tracking-wider">Teléfono / WhatsApp</label>
+          <label className="block text-[9px] text-white/60 mb-1 uppercase tracking-wider font-semibold">Teléfono / WhatsApp</label>
           <input
             type="text"
             value={footer.contactPhone}
             onChange={(e) => update({ contactPhone: e.target.value })}
-            className="w-full bg-white/5 border border-white/10 rounded px-2.5 py-1.5 text-[10px] text-white/80 focus:outline-none"
+            className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all"
           />
         </div>
 
         <div>
-          <label className="block text-[9px] text-white/40 mb-1 uppercase tracking-wider">Email de Contacto</label>
+          <label className="block text-[9px] text-white/60 mb-1 uppercase tracking-wider font-semibold">Email de Contacto</label>
           <input
             type="text"
             value={footer.contactEmail}
             onChange={(e) => update({ contactEmail: e.target.value })}
-            className="w-full bg-white/5 border border-white/10 rounded px-2.5 py-1.5 text-[10px] text-white/80 focus:outline-none"
+            className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all"
           />
         </div>
 
         <div>
-          <label className="block text-[9px] text-white/40 mb-1 uppercase tracking-wider">Dirección Física</label>
+          <label className="block text-[9px] text-white/60 mb-1 uppercase tracking-wider font-semibold">Dirección Física</label>
           <input
             type="text"
             value={footer.contactAddress}
             onChange={(e) => update({ contactAddress: e.target.value })}
-            className="w-full bg-white/5 border border-white/10 rounded px-2.5 py-1.5 text-[10px] text-white/80 focus:outline-none"
+            className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all"
           />
         </div>
       </div>
@@ -165,12 +165,12 @@ export function FooterBuilder() {
       <SectionHeader>Copyright</SectionHeader>
 
       <div className="px-4 py-2">
-        <label className="block text-[9px] text-white/40 mb-1.5 uppercase tracking-wider">Texto de Derechos Reservados</label>
+        <label className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">Texto de Derechos Reservados</label>
         <input
           type="text"
           value={footer.copyrightText}
           onChange={(e) => update({ copyrightText: e.target.value })}
-          className="w-full bg-white/5 border border-white/10 rounded px-2.5 py-1.5 text-[10px] text-white/80 focus:outline-none"
+          className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all"
         />
       </div>
     </div>
