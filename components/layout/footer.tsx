@@ -9,6 +9,14 @@ import { MapPin, Phone, Mail, ChevronRight, CreditCard, Truck, Shield, Clock, In
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 import { motion, AnimatePresence } from "framer-motion"
+import { useRef } from "react"
+import { useGSAP } from "@gsap/react"
+import gsap from "gsap"
+import { ScrollTrigger } from "gsap/ScrollTrigger"
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger, useGSAP)
+}
 import { createClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
 import { useSiteConfig } from "@/hooks/use-site-config"
@@ -63,10 +71,30 @@ export function Footer() {
     },
   ]
 
+  const footerRef = useRef<HTMLElement>(null)
+
+  useGSAP(() => {
+    gsap.fromTo(
+      ".footer-content-gsap",
+      { opacity: 0 },
+      {
+        opacity: 1,
+        duration: 1.5,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: footerRef.current,
+          start: "top 95%",
+          once: true,
+        }
+      }
+    )
+  }, { scope: footerRef })
+
   return (
     <>
       <footer
         id="contacto"
+        ref={footerRef}
         className={cn(
           "relative font-swarovski border-t",
           footerConfig?.background === 'white'
@@ -77,7 +105,7 @@ export function Footer() {
           footerConfig?.textAlignment === 'center' ? "text-center" : "text-left"
         )}
       >
-        <div className="container mx-auto px-4 md:px-8 lg:px-16 py-16 md:py-20 max-w-[1400px]">
+        <div className="container mx-auto px-4 md:px-8 lg:px-16 py-16 md:py-20 max-w-[1400px] footer-content-gsap opacity-0">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8">
 
             {/* Column 1: Brand Info */}
@@ -446,7 +474,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="border-t border-white/5">
+        <div className="border-t border-white/5 footer-content-gsap opacity-0">
           <div className="container mx-auto px-4 md:px-8 lg:px-16 py-8 max-w-[1400px]">
             <div className="flex flex-col md:flex-row justify-between items-center gap-8">
               <p className={cn(

@@ -46,7 +46,18 @@
 
 ---
 
-## 🎨 Rediseño Editorial y Fluidez Visual (v1.4) - *Últimas Mejoras*
+## 🎭 GSAP Motion Design System (v1.6) - *Nuevas Animaciones de Lujo*
+
+Se implementó una coreografía de animaciones uniforme y optimizada basada enteramente en **GSAP** (GreenSock) para garantizar una experiencia de "Lujo Silencioso" y 60 FPS:
+- **Reveal por Máscaras (Clip-path)**: Todas las imágenes de campaña y productos en la tienda se revelan simulando el efecto de "levantar un velo", eliminando los fade-ins desincronizados.
+- **Stagger Editorial**: La cuadrícula de la tienda y filtros (`app/tienda`) carga con un ritmo secuencial delicado (`stagger: 0.05`) que guía el ojo del usuario de manera armónica.
+- **Parallax Imperceptible**: Fondos y emblemas decorativos (como el Newsletter) incorporan un sutil parallax (5%-8%) al hacer scroll, añadiendo profundidad sin marear al usuario.
+- **Performance GPU**: Todas las animaciones delegan el trabajo al hilo secundario de la GPU (opacity, clip-path), eliminando reflows y saltos bruscos (ej. eliminación del `y: 20` del carrusel de productos).
+- **Consistencia Visual**: Eliminación de Framer Motion en componentes clave para unificar todo bajo la dirección de arte "Nezus Motion".
+
+---
+
+## 🎨 Rediseño Editorial y Fluidez Visual (v1.4) - *Mejoras Anteriores*
 
 Se han implementado directrices de diseño UX/UI de nivel Senior para transformar el sitio en una experiencia visual continua, equilibrada y de alta costura:
 

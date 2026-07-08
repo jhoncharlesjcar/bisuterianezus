@@ -4,6 +4,7 @@ import { Header } from "@/components/layout/header"
 import Image from "next/image"
 import { motion } from "framer-motion"
 import { Star, Gem, Heart, Sparkles, UserCheck } from "lucide-react"
+import { AnimatedTitle } from "@/components/ui/animated-title"
 
 // Animation variants
 const fadeUp = {
@@ -53,9 +54,14 @@ export default function Nosotros() {
                             </motion.div>
 
                             {/* Titular */}
-                            <motion.h1 variants={fadeUp} className="text-4xl md:text-5xl lg:text-[64px] leading-[1.1] font-serif font-light text-black mb-8 tracking-tight">
-                                Elegancia redefinida para <br className="hidden lg:block" /> la mujer moderna
-                            </motion.h1>
+                            <AnimatedTitle
+                                text={"Elegancia redefinida para\nla mujer moderna"}
+                                theme="light"
+                                className="text-4xl md:text-5xl lg:text-[64px] leading-[1.1] font-serif font-light text-black mb-8 tracking-tight text-left"
+                                duration={1.1}
+                                stagger={0.03}
+                                ease="power3.out"
+                            />
 
                             {/* Párrafo */}
                             <motion.p variants={fadeUp} className="text-black/70 text-base md:text-lg font-light leading-relaxed mb-12 max-w-xl">

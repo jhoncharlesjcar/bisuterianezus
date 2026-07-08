@@ -2,8 +2,15 @@
 
 import { useState, useMemo } from "react"
 import Link from "next/link"
-import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
+import { useRef } from "react"
+import { useGSAP } from "@gsap/react"
+import gsap from "gsap"
+import { ScrollTrigger } from "gsap/ScrollTrigger"
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger, useGSAP)
+}
 import { Input } from "@/components/ui/input"
 import { useToast } from "@/hooks/use-toast"
 import { Eye, EyeOff } from "lucide-react"
@@ -107,8 +114,79 @@ export function Contact() {
     setIsSubmitting(false)
   }
 
+  const containerRef = useRef<HTMLElement>(null)
+
+  useGSAP(() => {
+    // Title mask reveal
+    gsap.fromTo(
+      ".newsletter-title",
+      { opacity: 0, clipPath: "inset(100% 0 0 0)", y: 20 },
+      {
+        opacity: 1,
+        clipPath: "inset(0% 0% 0% 0%)",
+        y: 0,
+        duration: 1,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".newsletter-title",
+          start: "top 85%",
+        }
+      }
+    )
+
+    // Paragraph fade in
+    gsap.fromTo(
+      ".newsletter-text",
+      { opacity: 0 },
+      {
+        opacity: 1,
+        duration: 1.2,
+        delay: 0.2,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: ".newsletter-title",
+          start: "top 85%",
+        }
+      }
+    )
+
+    // Button reveal
+    gsap.fromTo(
+      ".newsletter-btn",
+      { opacity: 0, clipPath: "inset(0 100% 0 0)" },
+      {
+        opacity: 1,
+        clipPath: "inset(0% 0% 0% 0%)",
+        duration: 1,
+        delay: 0.4,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".newsletter-title",
+          start: "top 85%",
+        }
+      }
+    )
+    
+    // Subtle parallax on the octagon emblem
+    gsap.fromTo(
+      ".newsletter-emblem",
+      { yPercent: 5, rotate: 45 },
+      {
+        yPercent: -5,
+        rotate: 45,
+        ease: "none",
+        scrollTrigger: {
+          trigger: containerRef.current,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 1.5,
+        }
+      }
+    )
+  }, { scope: containerRef })
+
   return (
-    <section className="bg-white">
+    <section ref={containerRef} className="bg-white">
 
       {/* Newsletter / Subscription Banner */}
       <div className="w-full py-8 md:py-11 relative overflow-hidden flex items-center justify-center bg-[#FFC4CC] border-y border-black/5">
@@ -117,13 +195,13 @@ export function Contact() {
         <div className="container mx-auto px-4 relative z-10 w-full flex flex-col items-center">
           <div className="w-full max-w-2xl flex flex-col items-center">
             <h3
-              className="text-black mb-6 md:mb-8 text-center tracking-wide font-medium"
+              className="text-black mb-6 md:mb-8 text-center tracking-wide font-medium newsletter-title opacity-0"
               style={{ fontSize: "1.6rem", fontFamily: '"novarese pro"' }}
             >
               Regístrate y consigue un 10 % de descuento
             </h3>
 
-            <p className="text-black font-semibold text-[15px] md:text-[18px] mb-8 md:mb-10 leading-relaxed text-center max-w-2xl">
+            <p className="text-black font-semibold text-[15px] md:text-[18px] mb-8 md:mb-10 leading-relaxed text-center max-w-2xl newsletter-text opacity-0">
               Entérate antes que nadie de todas las actualizaciones sobre nuevas
               colecciones, ideas de estilo y de regalo y acceso exclusivo. Regístrate hoy en
               el Nezus Club y recibe un 10 % de descuento* en tu próxima compra
@@ -132,7 +210,7 @@ export function Contact() {
 
             <Button
               onClick={() => { setIsModalOpen(true); setModalStep(1); }}
-              className="h-5 md:h-10 px-10 md:px-15 bg-black text-white hover:bg-black/90 hover:text-white border border-transparent rounded-none text-xs font-bold normal tracking-[0.2em] transition-all duration-300 shadow-none"
+              className="h-5 md:h-10 px-10 md:px-15 bg-black text-white hover:bg-black/90 hover:text-white border border-transparent rounded-none text-xs font-bold normal tracking-[0.2em] transition-all duration-300 shadow-none newsletter-btn opacity-0"
             >
               Únete al club
             </Button>
@@ -143,7 +221,7 @@ export function Contact() {
         <div
           className="absolute right-[-30%] md:right-[-20%] lg:right-[-0%] xl:right-[-5%] top-1/2 -translate-y-1/2 w-[290px] md:w-[430px] lg:w-[540px] xl:w-[630px] flex items-center justify-center pointer-events-none opacity-20 lg:opacity-100"
         >
-          <div className="relative w-64 h-60 md:w-[340px] md:h-[340px] lg:w-[450px] lg:h-[450px] flex items-center justify-center border border-black/10 rounded-[30%] rotate-45 overflow-hidden">
+          <div className="relative w-64 h-60 md:w-[340px] md:h-[340px] lg:w-[450px] lg:h-[450px] flex items-center justify-center border border-black/10 rounded-[30%] overflow-hidden newsletter-emblem">
             <div className="-rotate-45 flex items-center justify-center w-full h-full p-8 lg:p-16">
               <img
                 src="/club-emblem.png"

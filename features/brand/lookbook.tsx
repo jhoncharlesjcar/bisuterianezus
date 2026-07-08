@@ -1,11 +1,19 @@
 "use client"
 
-import { motion, useScroll, useTransform } from "framer-motion"
+import { motion } from "framer-motion"
 import Image from "next/image"
 import Link from "next/link"
 import { useRef } from "react"
 import { cn } from "@/lib/utils"
 import { RevealWrapper, AnimatedLine } from "@/components/ui/text-reveal"
+import { AnimatedTitle } from "@/components/ui/animated-title"
+import { useGSAP } from "@gsap/react"
+import gsap from "gsap"
+import { ScrollTrigger } from "gsap/ScrollTrigger"
+
+if (typeof window !== "undefined") {
+    gsap.registerPlugin(ScrollTrigger)
+}
 
 const collections = [
     {
@@ -50,23 +58,28 @@ export function Lookbook() {
         <section id="lookbook" ref={containerRef} className="pt-12 pb-0 bg-white overflow-hidden">
             {/* Centered Title Block */}
             <div className="container mx-auto px-4 md:px-8 lg:px-12 max-w-[1490px] mb-12">
-                <motion.div
-                    initial={{ opacity: 0, y: 40 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.8, ease: [0.25, 0.1, 0.25, 1] }}
-                    className="text-center"
-                >
-                    <div className="flex items-center justify-center gap-4 mb-4">
+                <div className="text-center">
+                    <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.6, delay: 0.1 }}
+                        className="flex items-center justify-center gap-4 mb-4"
+                    >
                         <AnimatedLine className="w-12 text-black/30" direction="right" />
                         <span className="text-black text-xs font-bold tracking-[0.4em] uppercase" style={{ fontFamily: '"ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", "Novarese", serif' }}>Editorial</span>
                         <AnimatedLine className="w-12 text-black/30" direction="left" />
-                    </div>
-                    <RevealWrapper>
-                        <h2 className="text-3xl md:text-5xl lg:text-6xl font-serif text-black mb-6 leading-[1.1] font-light">
-                            Lookbook <span className="italic">2026</span>
-                        </h2>
-                    </RevealWrapper>
+                    </motion.div>
+                    
+                    <AnimatedTitle
+                        text="Lookbook 2026"
+                        theme="light"
+                        className="text-3xl md:text-5xl lg:text-6xl font-serif text-black mb-6 leading-[1.1] font-light text-center"
+                        duration={1.1}
+                        stagger={0.03}
+                        ease="power3.out"
+                    />
+                    
                     <motion.p
                         initial={{ opacity: 0, y: 15 }}
                         whileInView={{ opacity: 1, y: 0 }}
@@ -76,7 +89,7 @@ export function Lookbook() {
                     >
                         Una narrativa visual de elegancia, sofisticación y brillo absoluto. Descubre la pieza que eleva tu estilo al siguiente nivel.
                     </motion.p>
-                </motion.div>
+                </div>
             </div>
 
             {/* Continuous Full-Bleed Grid Items */}
@@ -91,15 +104,48 @@ export function Lookbook() {
 
 function CollectionItem({ collection, index }: { collection: any, index: number }) {
     const itemRef = useRef<HTMLDivElement>(null)
+    const imageContainerRef = useRef<HTMLDivElement>(null)
+    const imageRef = useRef<HTMLDivElement>(null)
     const isEven = index % 2 === 0
 
-    // Real parallax effect using useScroll + useTransform
-    const { scrollYProgress } = useScroll({
-        target: itemRef,
-        offset: ["start end", "end start"],
-    })
+    useGSAP(
+        () => {
+            if (!imageContainerRef.current || !imageRef.current) return
 
-    const imageY = useTransform(scrollYProgress, [0, 1], ["-10%", "10%"])
+            // Reveal mask vertical sweep (clipPath)
+            gsap.fromTo(
+                imageContainerRef.current,
+                { clipPath: "inset(0% 0% 100% 0%)" },
+                {
+                    clipPath: "inset(0% 0% 0% 0%)",
+                    duration: 1.5,
+                    ease: "power3.out",
+                    scrollTrigger: {
+                        trigger: imageContainerRef.current,
+                        start: "top 85%",
+                        toggleActions: "play none none reverse",
+                    },
+                }
+            )
+
+            // Subtle parallax vertical offset (8% travel)
+            gsap.fromTo(
+                imageRef.current,
+                { yPercent: -8 },
+                {
+                    yPercent: 8,
+                    ease: "none",
+                    scrollTrigger: {
+                        trigger: imageContainerRef.current,
+                        start: "top bottom",
+                        end: "bottom top",
+                        scrub: 1.2,
+                    },
+                }
+            )
+        },
+        { scope: itemRef }
+    )
 
     return (
         <div 
@@ -107,18 +153,16 @@ function CollectionItem({ collection, index }: { collection: any, index: number 
             className="grid lg:grid-cols-2 gap-0 items-stretch w-full border-b border-black/5 last:border-b-0"
         >
             {/* Image Side with Parallax */}
-            <motion.div
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                viewport={{ once: true, margin: "-100px" }}
-                transition={{ duration: 1.2, ease: "easeInOut" }}
+            <div
+                ref={imageContainerRef}
                 className={cn(
                     "relative overflow-hidden w-full h-full min-h-[420px] lg:min-h-[600px] bg-neutral-100/50",
                     isEven ? "lg:order-2" : "lg:order-1"
                 )}
+                style={{ clipPath: "inset(0% 0% 100% 0%)" }}
             >
-                <motion.div
-                    style={{ y: imageY }}
+                <div
+                    ref={imageRef}
                     className="absolute inset-[-10%] w-[120%] h-[120%]"
                 >
                     <Image
@@ -128,8 +172,8 @@ function CollectionItem({ collection, index }: { collection: any, index: number 
                         className="object-cover"
                         sizes="(max-width: 1024px) 100vw, 50vw"
                     />
-                </motion.div>
-            </motion.div>
+                </div>
+            </div>
 
             {/* Text Side */}
             <motion.div

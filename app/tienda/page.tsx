@@ -2,6 +2,14 @@
 
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger, useGSAP);
+}
 import { createClient } from "@/lib/supabase/client";
 import type { Product, Category } from "@/lib/types";
 import { fallbackCategories } from "@/lib/constants";
@@ -44,6 +52,7 @@ function TiendaContent() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   // Initialize state from URL params
   const [searchTerm, setSearchTerm] = useState(
@@ -226,6 +235,26 @@ function TiendaContent() {
     activeCategory?.description ||
     "Explora nuestra cuidada selección de joyería artesanal. Cada pieza es diseñada para realzar tu estilo con elegancia discreta.";
 
+  useGSAP(() => {
+    if (products.length > 0) {
+      gsap.fromTo(
+        ".product-card-gsap",
+        { opacity: 0, clipPath: "inset(15% 0 0 0)" },
+        {
+          opacity: 1,
+          clipPath: "inset(0% 0% 0% 0%)",
+          duration: 1.2,
+          stagger: 0.05,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: ".products-grid-gsap",
+            start: "top 85%",
+          }
+        }
+      );
+    }
+  }, { dependencies: [products], scope: containerRef });
+
   const resetFilters = () => {
     setCategory("todos");
     setPriceRange([0, maxPrice]);
@@ -235,7 +264,7 @@ function TiendaContent() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f2efe9]">
+    <div ref={containerRef} className="min-h-screen flex flex-col bg-[#f2efe9]">
       <Header variant="transparent" />
       <main className="flex-1">
         <CategoryBanner
@@ -365,7 +394,7 @@ function TiendaContent() {
 
                 {/* Product Grid */}
                 {products.length > 0 ? (
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-0 md:gap-4 lg:gap-2 md:gap-y-12">
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-0 md:gap-4 lg:gap-2 md:gap-y-12 products-grid-gsap">
                     {products.map((product, index) => (
                       <div key={product.id}>
                         <ProductCard product={product} index={index} />

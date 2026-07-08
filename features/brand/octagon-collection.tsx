@@ -1,11 +1,19 @@
 'use client'
 
 import { useRef } from 'react'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { motion } from 'framer-motion'
 import Image from 'next/image'
 import Link from 'next/link'
 import { RevealWrapper, AnimatedLine } from '@/components/ui/text-reveal'
 import { useStudioConfig } from '@/features/studio/components/shell/studio-preview-provider'
+import { AnimatedTitle } from "@/components/ui/animated-title"
+import { useGSAP } from "@gsap/react"
+import gsap from "gsap"
+import { ScrollTrigger } from "gsap/ScrollTrigger"
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger)
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  OctagonCollection
@@ -39,11 +47,47 @@ export function OctagonCollection() {
   const imageUrl = promo?.image_url || FALLBACK.image
   const ctaHref = promo?.link || FALLBACK.ctaPrimary.href
 
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start end', 'end start'],
-  })
-  const imageY = useTransform(scrollYProgress, [0, 1], ['-8%', '8%'])
+  const imageContainerRef = useRef<HTMLDivElement>(null)
+  const imageRef = useRef<HTMLDivElement>(null)
+
+  useGSAP(
+    () => {
+      if (!imageContainerRef.current || !imageRef.current) return
+
+      // Reveal mask vertical sweep (clipPath)
+      gsap.fromTo(
+        imageContainerRef.current,
+        { clipPath: "inset(0% 0% 100% 0%)" },
+        {
+          clipPath: "inset(0% 0% 0% 0%)",
+          duration: 1.5,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: imageContainerRef.current,
+            start: "top 85%",
+            toggleActions: "play none none reverse",
+          },
+        }
+      )
+
+      // Subtle parallax vertical offset (5% travel)
+      gsap.fromTo(
+        imageRef.current,
+        { yPercent: -5 },
+        {
+          yPercent: 5,
+          ease: "none",
+          scrollTrigger: {
+            trigger: imageContainerRef.current,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 1.2,
+          },
+        }
+      )
+    },
+    { scope: containerRef }
+  )
 
   return (
     <section
@@ -54,16 +98,14 @@ export function OctagonCollection() {
       <div className="grid lg:grid-cols-2 gap-0 items-stretch w-full">
 
         {/* ── Left: Full-bleed image with parallax ── */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true, margin: '-120px' }}
-          transition={{ duration: 1.2, ease: 'easeInOut' }}
+        <div
+          ref={imageContainerRef}
           className="relative overflow-hidden w-full min-h-[440px] lg:min-h-[680px] bg-neutral-100"
+          style={{ clipPath: "inset(0% 0% 100% 0%)" }}
         >
-          <motion.div
-            style={{ y: imageY }}
-            className="absolute inset-[-8%] w-[116%] h-[116%]"
+          <div
+            ref={imageRef}
+            className="absolute inset-[-10%] w-[120%] h-[120%]"
           >
             <Image
               src={imageUrl}
@@ -73,8 +115,8 @@ export function OctagonCollection() {
               sizes="(max-width: 1024px) 100vw, 50vw"
               priority
             />
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
 
         {/* ── Right: Text editorial panel ── */}
         <motion.div
@@ -96,16 +138,14 @@ export function OctagonCollection() {
           </div>
 
           {/* Headline */}
-          <RevealWrapper>
-            <h2
-              className="text-4xl md:text-5xl lg:text-6xl font-bold text-black tracking-wide leading-[1.08]"
-              style={{ fontFamily: FONT }}
-            >
-              {headline}
-              <br />
-              <span className="itc novarese">{FALLBACK.headlineEm}</span>
-            </h2>
-          </RevealWrapper>
+          <AnimatedTitle
+            text={`${headline}\n${FALLBACK.headlineEm}`}
+            theme="light"
+            className="text-4xl md:text-5xl lg:text-6xl font-bold text-black tracking-wide leading-[1.08] text-left"
+            duration={1.1}
+            stagger={0.03}
+            ease="power3.out"
+          />
 
           {/* Body copy */}
           <motion.p

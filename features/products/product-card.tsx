@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { motion, AnimatePresence } from "framer-motion"
+import { AnimatePresence, motion } from "framer-motion"
 import type { Product } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { formatPrice, optimizeCloudinaryUrl } from "@/lib/utils"
@@ -96,12 +96,8 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
 
   return (
     <>
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-50px" }}
-        transition={{ duration: 0.8, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
-        className="relative group flex flex-col h-full bg-white transition-all duration-700 shadow-none border-0 rounded-none"
+      <div
+        className="relative group flex flex-col h-full bg-white transition-all duration-700 shadow-none border-0 rounded-none product-card-gsap"
       >
         <div className="relative overflow-hidden bg-transparent w-full h-full aspect-4/5">
           <div className="absolute inset-0 z-0">
@@ -245,7 +241,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
             )}
           </div>
         </div>
-      </motion.div>
+      </div>
 
       <QuickViewModal
         product={product}

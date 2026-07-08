@@ -6,6 +6,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight, Clock } from "lucide-react"
 import { useStudioConfig } from "@/features/studio/components/shell/studio-preview-provider"
+import { AnimatedTitle } from "@/components/ui/animated-title"
 
 interface PromoItem {
   id: string
@@ -141,11 +142,34 @@ export function Promotions() {
     <section id="promociones" className="py-20 lg:py-28 bg-[#faf8f5] relative overflow-hidden">
       <div className="container mx-auto px-4 md:px-8 lg:px-16 max-w-[1400px]">
         <div className="text-center mb-16 space-y-4">
-          <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-black/40">OFERTAS EXCLUSIVAS</span>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif font-light text-black tracking-tight">Atenciones de Temporada</h2>
-          <p className="text-sm text-black/50 font-light max-w-xl mx-auto">
+          <motion.span
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="text-[10px] font-bold tracking-[0.3em] uppercase text-black/40 block"
+          >
+            OFERTAS EXCLUSIVAS
+          </motion.span>
+          
+          <AnimatedTitle
+            text="Atenciones de Temporada"
+            theme="light"
+            className="text-3xl md:text-4xl lg:text-5xl font-serif font-light text-black tracking-tight text-center"
+            duration={1.1}
+            stagger={0.03}
+            ease="power3.out"
+          />
+          
+          <motion.p
+            initial={{ opacity: 0, y: 15 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.3 }}
+            className="text-sm text-black/50 font-light max-w-xl mx-auto"
+          >
             Descubre piezas excepcionales con atenciones exclusivas, disponibles por tiempo limitado.
-          </p>
+          </motion.p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">

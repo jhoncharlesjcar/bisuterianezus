@@ -4,6 +4,7 @@ import { useRef } from "react"
 import { motion } from "framer-motion"
 import { Star, ShieldCheck, Quote, Sparkles } from "lucide-react"
 import { RevealWrapper, AnimatedLine } from "@/components/ui/text-reveal"
+import { AnimatedTitle } from "@/components/ui/animated-title"
 import {
   Carousel,
   CarouselContent,
@@ -81,27 +82,38 @@ export function Testimonials() {
   return (
     <section id="testimonials" className="py-10 md:py-16 lg:py-20 bg-white relative overflow-hidden">
       <div className="container mx-auto px-4 md:px-8 lg:px-12 max-w-[1600px]">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-8 md:mb-12 lg:mb-16"
-        >
-          <div className="flex items-center justify-center gap-4 mb-6">
+        <div className="text-center mb-8 md:mb-12 lg:mb-16">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="flex items-center justify-center gap-4 mb-6"
+          >
             <AnimatedLine className="w-12 text-black/30" direction="right" />
             <span className="text-xs font-medium tracking-[0.2em] uppercase text-black/80">Experiencias</span>
             <AnimatedLine className="w-12 text-black/30" direction="left" />
-          </div>
-          <RevealWrapper>
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-medium text-black mb-6 tracking-tight">
-              Nuestros <span className="font-novarese text-black/90">Clientes</span>
-            </h2>
-          </RevealWrapper>
-          <p className="text-black/70 max-w-xl mx-auto text-base md:text-lg font-light leading-relaxed">
+          </motion.div>
+          
+          <AnimatedTitle
+            text="Nuestros Clientes"
+            theme="light"
+            className="text-3xl md:text-4xl lg:text-5xl font-medium text-black mb-6 tracking-tight text-center"
+            duration={1.1}
+            stagger={0.03}
+            ease="power3.out"
+          />
+          
+          <motion.p
+            initial={{ opacity: 0, y: 15 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.3 }}
+            className="text-black/70 max-w-xl mx-auto text-base md:text-lg font-light leading-relaxed"
+          >
             Descubre las historias de quienes ya disfrutan de nuestras piezas exclusivas.
-          </p>
-        </motion.div>
+          </motion.p>
+        </div>
 
         <div className="relative px-1 md:px-4">
           <Carousel
