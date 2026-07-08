@@ -13,6 +13,8 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
+import { useStudioConfig } from "@/features/studio/components/shell/studio-preview-provider";
+
 interface CategoryBannerProps {
   title: string;
   description?: string;
@@ -38,9 +40,17 @@ export function CategoryBanner({
   // Bright vibrant yellow background matching the Swarovski reference for ALL categories
   const bgColor = "bg-gradient-to-br from-[#FFF4A3] via-[#FFE81E] to-[#FFCC00]";
 
+  const { config: studioConfig } = useStudioConfig();
+  const motionConfig = studioConfig.motion;
+
   useGSAP(
     () => {
       if (!imageContainerRef.current || !imageRef.current) return;
+      
+      if (!motionConfig.enabled) {
+        gsap.set(imageContainerRef.current, { clipPath: "inset(0% 0% 0% 0%)" });
+        return;
+      }
 
       // Reveal mask vertical sweep (clipPath)
       gsap.fromTo(
@@ -48,13 +58,13 @@ export function CategoryBanner({
         { clipPath: "inset(0% 0% 100% 0%)" },
         {
           clipPath: "inset(0% 0% 0% 0%)",
-          duration: 1.4,
-          ease: "power3.out",
-          scrollTrigger: {
+          duration: motionConfig.defaultDuration * 1.4,
+          ease: motionConfig.defaultEase === 'luxury' ? "power3.out" : "power2.out",
+          scrollTrigger: motionConfig.scrollTrigger ? {
             trigger: imageContainerRef.current,
             start: "top 85%",
             toggleActions: "play none none reverse",
-          },
+          } : undefined,
         }
       );
 
@@ -65,16 +75,16 @@ export function CategoryBanner({
         {
           yPercent: 6,
           ease: "none",
-          scrollTrigger: {
+          scrollTrigger: motionConfig.scrollTrigger ? {
             trigger: bannerRef.current,
             start: "top bottom",
             end: "bottom top",
             scrub: 1.2,
-          },
+          } : undefined,
         }
       );
     },
-    { scope: bannerRef }
+    { dependencies: [motionConfig], scope: bannerRef }
   );
 
   return (

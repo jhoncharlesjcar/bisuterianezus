@@ -10,6 +10,7 @@ import { AnimatedTitle } from "@/components/ui/animated-title"
 import { useGSAP } from "@gsap/react"
 import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
+import { useStudioConfig } from "@/features/studio/components/shell/studio-preview-provider"
 
 if (typeof window !== "undefined") {
     gsap.registerPlugin(ScrollTrigger)
@@ -108,9 +109,17 @@ function CollectionItem({ collection, index }: { collection: any, index: number 
     const imageRef = useRef<HTMLDivElement>(null)
     const isEven = index % 2 === 0
 
+    const { config: studioConfig } = useStudioConfig()
+    const motionConfig = studioConfig.motion
+
     useGSAP(
         () => {
             if (!imageContainerRef.current || !imageRef.current) return
+            
+            if (!motionConfig.enabled) {
+                gsap.set(imageContainerRef.current, { clipPath: "inset(0% 0% 0% 0%)" })
+                return
+            }
 
             // Reveal mask vertical sweep (clipPath)
             gsap.fromTo(
@@ -118,13 +127,13 @@ function CollectionItem({ collection, index }: { collection: any, index: number 
                 { clipPath: "inset(0% 0% 100% 0%)" },
                 {
                     clipPath: "inset(0% 0% 0% 0%)",
-                    duration: 1.5,
-                    ease: "power3.out",
-                    scrollTrigger: {
+                    duration: motionConfig.defaultDuration * 1.5,
+                    ease: motionConfig.defaultEase === 'luxury' ? "power3.out" : "power2.out",
+                    scrollTrigger: motionConfig.scrollTrigger ? {
                         trigger: imageContainerRef.current,
                         start: "top 85%",
                         toggleActions: "play none none reverse",
-                    },
+                    } : undefined,
                 }
             )
 
@@ -135,16 +144,16 @@ function CollectionItem({ collection, index }: { collection: any, index: number 
                 {
                     yPercent: 8,
                     ease: "none",
-                    scrollTrigger: {
+                    scrollTrigger: motionConfig.scrollTrigger ? {
                         trigger: imageContainerRef.current,
                         start: "top bottom",
                         end: "bottom top",
                         scrub: 1.2,
-                    },
+                    } : undefined,
                 }
             )
         },
-        { scope: itemRef }
+        { dependencies: [motionConfig], scope: itemRef }
     )
 
     return (

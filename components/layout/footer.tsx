@@ -74,21 +74,26 @@ export function Footer() {
   const footerRef = useRef<HTMLElement>(null)
 
   useGSAP(() => {
+    if (!studioConfig.motion.enabled) {
+      gsap.set(".footer-content-gsap", { opacity: 1 })
+      return
+    }
+
     gsap.fromTo(
       ".footer-content-gsap",
       { opacity: 0 },
       {
         opacity: 1,
-        duration: 1.5,
-        ease: "power2.out",
-        scrollTrigger: {
+        duration: studioConfig.motion.defaultDuration * 1.5,
+        ease: studioConfig.motion.defaultEase === 'luxury' ? "power3.out" : "power2.out",
+        scrollTrigger: studioConfig.motion.scrollTrigger ? {
           trigger: footerRef.current,
           start: "top 95%",
           once: true,
-        }
+        } : undefined
       }
     )
-  }, { scope: footerRef })
+  }, { dependencies: [studioConfig.motion], scope: footerRef })
 
   return (
     <>

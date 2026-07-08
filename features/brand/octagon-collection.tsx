@@ -50,9 +50,16 @@ export function OctagonCollection() {
   const imageContainerRef = useRef<HTMLDivElement>(null)
   const imageRef = useRef<HTMLDivElement>(null)
 
+  const motionConfig = config?.motion || { enabled: true, defaultDuration: 1, defaultEase: 'luxury', scrollTrigger: true }
+
   useGSAP(
     () => {
       if (!imageContainerRef.current || !imageRef.current) return
+      
+      if (!motionConfig.enabled) {
+        gsap.set(imageContainerRef.current, { clipPath: "inset(0% 0% 0% 0%)" })
+        return
+      }
 
       // Reveal mask vertical sweep (clipPath)
       gsap.fromTo(
@@ -60,13 +67,13 @@ export function OctagonCollection() {
         { clipPath: "inset(0% 0% 100% 0%)" },
         {
           clipPath: "inset(0% 0% 0% 0%)",
-          duration: 1.5,
-          ease: "power3.out",
-          scrollTrigger: {
+          duration: motionConfig.defaultDuration * 1.5,
+          ease: motionConfig.defaultEase === 'luxury' ? "power3.out" : "power2.out",
+          scrollTrigger: motionConfig.scrollTrigger ? {
             trigger: imageContainerRef.current,
             start: "top 85%",
             toggleActions: "play none none reverse",
-          },
+          } : undefined,
         }
       )
 
@@ -77,16 +84,16 @@ export function OctagonCollection() {
         {
           yPercent: 5,
           ease: "none",
-          scrollTrigger: {
+          scrollTrigger: motionConfig.scrollTrigger ? {
             trigger: imageContainerRef.current,
             start: "top bottom",
             end: "bottom top",
             scrub: 1.2,
-          },
+          } : undefined,
         }
       )
     },
-    { scope: containerRef }
+    { dependencies: [motionConfig], scope: containerRef }
   )
 
   return (

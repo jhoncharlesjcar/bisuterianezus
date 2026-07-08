@@ -21,6 +21,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { peruLocations } from "@/lib/peru-locations"
 import { useAuth } from "@/lib/auth-context"
 import { createClient } from "@/lib/supabase/client"
+import { useStudioConfig } from "@/features/studio/components/shell/studio-preview-provider"
 
 export function Contact() {
   const { toast } = useToast()
@@ -115,8 +116,18 @@ export function Contact() {
   }
 
   const containerRef = useRef<HTMLElement>(null)
+  const { config: studioConfig } = useStudioConfig()
+  const motionConfig = studioConfig.motion
 
   useGSAP(() => {
+    if (!motionConfig.enabled) {
+      gsap.set(".newsletter-title", { opacity: 1, clipPath: "inset(0% 0% 0% 0%)", y: 0 })
+      gsap.set(".newsletter-text", { opacity: 1 })
+      gsap.set(".newsletter-btn", { opacity: 1, clipPath: "inset(0% 0% 0% 0%)" })
+      gsap.set(".newsletter-emblem", { yPercent: 0, rotate: 45 })
+      return
+    }
+
     // Title mask reveal
     gsap.fromTo(
       ".newsletter-title",
@@ -125,12 +136,12 @@ export function Contact() {
         opacity: 1,
         clipPath: "inset(0% 0% 0% 0%)",
         y: 0,
-        duration: 1,
-        ease: "power3.out",
-        scrollTrigger: {
+        duration: motionConfig.defaultDuration,
+        ease: motionConfig.defaultEase === 'luxury' ? "power3.out" : "power2.out",
+        scrollTrigger: motionConfig.scrollTrigger ? {
           trigger: ".newsletter-title",
           start: "top 85%",
-        }
+        } : undefined
       }
     )
 
@@ -140,13 +151,13 @@ export function Contact() {
       { opacity: 0 },
       {
         opacity: 1,
-        duration: 1.2,
-        delay: 0.2,
+        duration: motionConfig.defaultDuration * 1.2,
+        delay: motionConfig.defaultDelay + 0.2,
         ease: "power2.out",
-        scrollTrigger: {
+        scrollTrigger: motionConfig.scrollTrigger ? {
           trigger: ".newsletter-title",
           start: "top 85%",
-        }
+        } : undefined
       }
     )
 
@@ -157,13 +168,13 @@ export function Contact() {
       {
         opacity: 1,
         clipPath: "inset(0% 0% 0% 0%)",
-        duration: 1,
-        delay: 0.4,
-        ease: "power3.out",
-        scrollTrigger: {
+        duration: motionConfig.defaultDuration,
+        delay: motionConfig.defaultDelay + 0.4,
+        ease: motionConfig.defaultEase === 'luxury' ? "power3.out" : "power2.out",
+        scrollTrigger: motionConfig.scrollTrigger ? {
           trigger: ".newsletter-title",
           start: "top 85%",
-        }
+        } : undefined
       }
     )
     
@@ -175,15 +186,15 @@ export function Contact() {
         yPercent: -5,
         rotate: 45,
         ease: "none",
-        scrollTrigger: {
+        scrollTrigger: motionConfig.scrollTrigger ? {
           trigger: containerRef.current,
           start: "top bottom",
           end: "bottom top",
           scrub: 1.5,
-        }
+        } : undefined
       }
     )
-  }, { scope: containerRef })
+  }, { dependencies: [motionConfig], scope: containerRef })
 
   return (
     <section ref={containerRef} className="bg-white">

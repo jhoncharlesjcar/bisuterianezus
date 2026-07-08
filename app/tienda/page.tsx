@@ -45,6 +45,7 @@ import {
 } from "@/components/ui/sheet";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import { useStudioConfig } from "@/features/studio/components/shell/studio-preview-provider";
 
 function TiendaContent() {
   const searchParams = useSearchParams();
@@ -235,25 +236,33 @@ function TiendaContent() {
     activeCategory?.description ||
     "Explora nuestra cuidada selección de joyería artesanal. Cada pieza es diseñada para realzar tu estilo con elegancia discreta.";
 
+  const { config: studioConfig } = useStudioConfig();
+  const motionConfig = studioConfig.motion;
+
   useGSAP(() => {
     if (products.length > 0) {
+      if (!motionConfig.enabled) {
+        gsap.set(".product-card-gsap", { opacity: 1, clipPath: "inset(0% 0% 0% 0%)" });
+        return;
+      }
+
       gsap.fromTo(
         ".product-card-gsap",
         { opacity: 0, clipPath: "inset(15% 0 0 0)" },
         {
           opacity: 1,
           clipPath: "inset(0% 0% 0% 0%)",
-          duration: 1.2,
-          stagger: 0.05,
+          duration: motionConfig.defaultDuration,
+          stagger: motionConfig.staggerDelay,
           ease: "power2.out",
-          scrollTrigger: {
+          scrollTrigger: motionConfig.scrollTrigger ? {
             trigger: ".products-grid-gsap",
             start: "top 85%",
-          }
+          } : undefined
         }
       );
     }
-  }, { dependencies: [products], scope: containerRef });
+  }, { dependencies: [products, motionConfig], scope: containerRef });
 
   const resetFilters = () => {
     setCategory("todos");

@@ -13,14 +13,24 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger)
 }
 
+import { useStudioConfig } from "@/features/studio/components/shell/studio-preview-provider"
+
 export function About({ title, subtitle }: { title?: string; subtitle?: string }) {
   const sectionRef = useRef<HTMLDivElement>(null)
   const imageContainerRef = useRef<HTMLDivElement>(null)
   const imageRef = useRef<HTMLDivElement>(null)
 
+  const { config: studioConfig } = useStudioConfig()
+  const motionConfig = studioConfig.motion
+
   useGSAP(
     () => {
       if (!imageContainerRef.current || !imageRef.current) return
+      
+      if (!motionConfig.enabled) {
+        gsap.set(imageContainerRef.current, { clipPath: "inset(0% 0% 0% 0%)" })
+        return
+      }
 
       // Reveal animation: clipPath vertical mask sweep (like raising a veil)
       gsap.fromTo(
@@ -28,13 +38,13 @@ export function About({ title, subtitle }: { title?: string; subtitle?: string }
         { clipPath: "inset(0% 0% 100% 0%)" },
         {
           clipPath: "inset(0% 0% 0% 0%)",
-          duration: 1.5,
-          ease: "power3.out",
-          scrollTrigger: {
+          duration: motionConfig.defaultDuration * 1.5,
+          ease: motionConfig.defaultEase === 'luxury' ? "power3.out" : "power2.out",
+          scrollTrigger: motionConfig.scrollTrigger ? {
             trigger: imageContainerRef.current,
             start: "top 85%",
             toggleActions: "play none none reverse",
-          },
+          } : undefined,
         }
       )
 
@@ -45,16 +55,16 @@ export function About({ title, subtitle }: { title?: string; subtitle?: string }
         {
           yPercent: 6,
           ease: "none",
-          scrollTrigger: {
+          scrollTrigger: motionConfig.scrollTrigger ? {
             trigger: imageContainerRef.current,
             start: "top bottom",
             end: "bottom top",
             scrub: 1.2,
-          },
+          } : undefined,
         }
       )
     },
-    { scope: sectionRef }
+    { dependencies: [motionConfig], scope: sectionRef }
   )
 
   return (
