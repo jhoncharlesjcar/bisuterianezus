@@ -84,7 +84,7 @@ export function MegaMenu({ isOpen, categories, onLinkClick }: MegaMenuProps) {
                         src={
                           categoryImages[category.slug] ||
                           category.image_url ||
-                          "/images/placeholder-category.jpg"
+                          "/placeholder.jpg"
                         }
                         alt={category.name}
                         fill

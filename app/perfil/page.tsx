@@ -1,7 +1,7 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
+import { useState, useEffect, Suspense } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
@@ -29,8 +29,11 @@ const profileSchema = z.object({
 
 type ProfileForm = z.infer<typeof profileSchema>
 
-export default function ProfilePage() {
+function ProfileContent() {
   const { user, profile, loading, signOut, updateProfile } = useAuth()
+  const searchParams = useSearchParams()
+  const tabParam = searchParams ? searchParams.get("tab") : null
+  const [activeTab, setActiveTab] = useState("profile")
   const [orders, setOrders] = useState<Order[]>([])
   const [wishlist, setWishlist] = useState<WishlistItem[]>([])
   const [isUpdating, setIsUpdating] = useState(false)
@@ -38,6 +41,16 @@ export default function ProfilePage() {
   const router = useRouter()
   const { toast } = useToast()
   const supabase = createClient()
+
+  useEffect(() => {
+    if (tabParam === "wishlist") {
+      setActiveTab("wishlist")
+    } else if (tabParam === "pedidos" || tabParam === "orders") {
+      setActiveTab("orders")
+    } else if (tabParam === "profile") {
+      setActiveTab("profile")
+    }
+  }, [tabParam])
 
   const {
     register,
@@ -190,7 +203,7 @@ export default function ProfilePage() {
             </Button>
           </div>
 
-          <Tabs defaultValue="profile" className="space-y-12">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-12">
             <TabsList className="bg-transparent border-b border-black/10 w-full justify-start rounded-none h-auto p-0 flex gap-8">
               <TabsTrigger
                 value="profile"
@@ -370,7 +383,7 @@ export default function ProfilePage() {
                           >
                             {item.product && (
                               <>
-                                <div className="aspect-[3/4] relative mb-4 overflow-hidden bg-[#FAFAFA]">
+                                <div className="aspect-3/4 relative mb-4 overflow-hidden bg-[#FAFAFA]">
                                   <Image
                                     src={item.product.image_url || "/placeholder.svg"}
                                     alt={item.product.name}
@@ -412,5 +425,17 @@ export default function ProfilePage() {
         </motion.div>
       </main>
     </div>
+  )
+}
+
+export default function ProfilePage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center bg-[#FAFAFA]">
+        <Loader2 className="h-8 w-8 animate-spin text-black/50" strokeWidth={1} />
+      </div>
+    }>
+      <ProfileContent />
+    </Suspense>
   )
 }

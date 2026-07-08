@@ -102,7 +102,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
         <div className="relative overflow-hidden bg-transparent w-full h-full aspect-4/5">
           <div className="absolute inset-0 z-0">
             {/* Mobile/Tablet: Scroll snap carousel */}
-            <div className="flex w-full h-full overflow-x-auto snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] md:hidden">
+            <div className="flex w-full h-full overflow-x-auto snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none md:hidden">
               {/* Product Image */}
               <Link href={`/producto/${product.slug}`} className="relative block w-full h-full shrink-0 snap-center">
                 <Image

@@ -67,6 +67,7 @@ export function Header({
   const router = useRouter();
   const pathname = usePathname();
   const [showMegaMenu, setShowMegaMenu] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -486,7 +487,7 @@ export function Header({
         >
           {/* Mobile/Sticky Left Menu */}
           <div className="flex items-center lg:hidden justify-self-start -ml-2">
-            <Sheet>
+            <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger asChild>
                 <Button
                   suppressHydrationWarning
@@ -519,30 +520,35 @@ export function Header({
                   <nav className="flex-1 py-10 md:py-16 text-center space-y-8 flex flex-col justify-center items-center">
                     <Link
                       href="/"
+                      onClick={() => setMobileMenuOpen(false)}
                       className="block text-4xl sm:text-5xl font-serif font-thin tracking-normal text-black hover:opacity-60 transition-opacity"
                     >
                       Inicio
                     </Link>
                     <Link
                       href="/tienda"
+                      onClick={() => setMobileMenuOpen(false)}
                       className="block text-4xl sm:text-5xl font-serif font-thin tracking-normal text-black hover:opacity-60 transition-opacity"
                     >
                       Tienda
                     </Link>
                     <Link
                       href="/club-nezus"
+                      onClick={() => setMobileMenuOpen(false)}
                       className="block text-4xl sm:text-5xl font-serif font-thin tracking-normal text-black hover:opacity-60 transition-opacity"
                     >
                       Club Nezus
                     </Link>
                     <Link
                       href="/nosotros"
+                      onClick={() => setMobileMenuOpen(false)}
                       className="block text-4xl sm:text-5xl font-serif font-thin tracking-normal text-black hover:opacity-60 transition-opacity"
                     >
                       Nosotros
                     </Link>
                     <Link
                       href="/#contacto"
+                      onClick={() => setMobileMenuOpen(false)}
                       className="block text-4xl sm:text-5xl font-serif font-thin tracking-normal text-black hover:opacity-60 transition-opacity"
                     >
                       Contacto
@@ -553,10 +559,11 @@ export function Header({
                         Categorías
                       </h4>
                       <div className="space-y-4">
-                        {categories.filter(c => ["aretes", "collares", "pulseras", "carteras"].includes(c.slug)).map((category) => (
+                        {categories.filter(c => c && c.slug && ["aretes", "collares", "pulseras", "carteras"].includes(c.slug)).map((category) => (
                           <Link
                             key={category.id}
                             href={`/tienda?category=${category.slug}`}
+                            onClick={() => setMobileMenuOpen(false)}
                             className="block py-2 text-sm sm:text-base font-bold uppercase tracking-[0.2em] text-black hover:text-black/70 transition-colors"
                           >
                             {category.name}
@@ -568,10 +575,11 @@ export function Header({
                         Colecciones Especiales
                       </h4>
                       <div className="space-y-4">
-                        {categories.filter(c => !["aretes", "collares", "pulseras", "carteras"].includes(c.slug)).map((category) => (
+                        {categories.filter(c => c && c.slug && !["aretes", "collares", "pulseras", "carteras"].includes(c.slug)).map((category) => (
                           <Link
                             key={category.id}
                             href={`/tienda?category=${category.slug}`}
+                            onClick={() => setMobileMenuOpen(false)}
                             className="block py-2 text-sm sm:text-base font-normal text-black hover:text-black/70 transition-colors"
                           >
                             {category.name}
@@ -586,12 +594,14 @@ export function Header({
                       <div className="space-y-4 text-center">
                         <Link
                           href="/perfil?tab=wishlist"
+                          onClick={() => setMobileMenuOpen(false)}
                           className="block text-sm font-medium tracking-[0.2em] uppercase text-black hover:opacity-60"
                         >
                           Favoritos
                         </Link>
                         <Link
                           href="/perfil"
+                          onClick={() => setMobileMenuOpen(false)}
                           className="block text-sm font-medium tracking-[0.2em] uppercase text-black hover:opacity-60"
                         >
                           Mi Cuenta
@@ -600,6 +610,7 @@ export function Header({
                         {isAdmin && (
                           <Link
                             href="/admin"
+                            onClick={() => setMobileMenuOpen(false)}
                             className="block text-sm font-medium tracking-[0.2em] uppercase text-black hover:opacity-60 border border-black/10 py-3 mt-2 bg-black/5"
                           >
                             Panel Admin
@@ -607,7 +618,10 @@ export function Header({
                         )}
 
                         <button
-                          onClick={handleSignOut}
+                          onClick={() => {
+                            handleSignOut();
+                            setMobileMenuOpen(false);
+                          }}
                           className="w-full text-xs text-black/50 hover:text-black transition-colors uppercase tracking-widest mt-4"
                         >
                           Cerrar Sesión
@@ -617,6 +631,7 @@ export function Header({
                       <div className="flex flex-col gap-4 text-center">
                         <Link
                           href="/perfil?tab=wishlist"
+                          onClick={() => setMobileMenuOpen(false)}
                           className="block text-sm font-medium tracking-[0.2em] uppercase text-black hover:opacity-60 mb-2"
                         >
                           Favoritos
@@ -625,7 +640,7 @@ export function Header({
                           className="w-full bg-white text-black border border-black rounded-none hover:bg-black hover:text-white transition-all duration-300 font-medium tracking-[0.2em] uppercase text-xs h-12"
                           asChild
                         >
-                          <Link href="/login">Ingresar / Unirse</Link>
+                          <Link href="/login" onClick={() => setMobileMenuOpen(false)}>Ingresar / Unirse</Link>
                         </Button>
                       </div>
                     )}
@@ -706,8 +721,8 @@ export function Header({
               <Search className="h-5 w-5" strokeWidth={1.5} />
             </Button>
 
-            {user && (
-              <Link href="/perfil">
+            {headerConfig.showWishlist && (
+              <Link href="/perfil?tab=wishlist">
                 <Button
                   variant="ghost"
                   size="icon"

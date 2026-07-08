@@ -4,7 +4,7 @@ export const categoryImages: Record<string, string> = {
     aretes: "https://res.cloudinary.com/dn36m0jer/image/upload/v1771386082/nezus/products/aretes-gota-dorada-cristales.jpg",
     collares: "/images/collar-perlas-flor-lila.jpeg",
     pulseras: "https://res.cloudinary.com/dn36m0jer/image/upload/v1771387398/nezus/products/pulseras-mostacilla-pareja.jpg",
-    carteras: "/images/placeholder-cartera.jpg", // Add a placeholder for carteras
+    carteras: "/placeholder.jpg", // Add a placeholder for carteras
 }
 
 export const fallbackCategories: Category[] = [
