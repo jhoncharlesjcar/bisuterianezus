@@ -105,3 +105,49 @@ export async function labelVersion(
     return { success: false, error: String(e) }
   }
 }
+
+/**
+ * Returns a lightweight preview of a version snapshot without publishing it.
+ */
+export interface VersionPreviewSummary {
+  visibleSections: string[]
+  themeName: string
+  heroImage: string | null
+}
+
+export async function getVersionPreview(
+  versionId: string
+): Promise<{ success: boolean; error?: string; preview?: VersionPreviewSummary }> {
+  try {
+    const supabase = await createClient()
+    const { data: version, error } = await supabase
+      .from('studio_versions')
+      .select('config_snapshot')
+      .eq('id', versionId)
+      .single()
+
+    if (error || !version) return { success: false, error: 'Versión no encontrada' }
+
+    const config = version.config_snapshot as StudioConfig
+
+    // Extract visible sections in order
+    const visibleSections = config.sections?.sections
+      ?.filter((s: any) => s.visible)
+      ?.sort((a: any, b: any) => a.order - b.order)
+      ?.map((s: any) => s.id) ?? []
+
+    // Extract theme identifier from typography serif font
+    const themeName = config.theme?.typography?.fontSerif || 'Personalizado'
+
+    // Extract hero image from first slide
+    const heroImage = config.hero?.slides?.[0]?.image || null
+
+    return {
+      success: true,
+      preview: { visibleSections, themeName, heroImage },
+    }
+  } catch (e) {
+    return { success: false, error: String(e) }
+  }
+}
+

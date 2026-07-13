@@ -4,10 +4,10 @@
 
 import { create } from 'zustand'
 import { subscribeWithSelector } from 'zustand/middleware'
-import type { StudioConfig, StudioModule, ViewportSize, HistoryEntry } from '../types/studio.types'
+import type { StudioConfig, StudioModule, ViewportSize, HistoryEntry, StudioVideo } from '../types/studio.types'
 import { DEFAULT_STUDIO_CONFIG } from '../lib/config-defaults'
 
-const MAX_HISTORY = 50
+const MAX_HISTORY = 20
 
 interface StudioState {
   // ─── Config ─────────────────────────────────────────────────────────────
@@ -27,6 +27,10 @@ interface StudioState {
   viewport: ViewportSize
   selectedSectionId: string | null
   panelOpen: boolean
+
+  // ─── Video Commerce ──────────────────────────────────────────────────────
+  studioVideos: StudioVideo[]
+  activeVideoId: string | null
 
   // ─── Actions: Config ──────────────────────────────────────────────────────
   updateConfig: <K extends keyof StudioConfig>(
@@ -55,6 +59,13 @@ interface StudioState {
   setViewport:        (v: ViewportSize) => void
   setSelectedSection: (id: string | null) => void
   setPanelOpen:       (open: boolean) => void
+
+  // ─── Actions: Video Commerce ─────────────────────────────────────────────
+  setStudioVideos: (videos: StudioVideo[]) => void
+  setActiveVideoId: (id: string | null) => void
+  addStudioVideo: (video: StudioVideo) => void
+  updateStudioVideo: (id: string, updates: Partial<StudioVideo>) => void
+  deleteStudioVideo: (id: string) => void
 }
 
 export const useStudioStore = create<StudioState>()(
@@ -74,6 +85,9 @@ export const useStudioStore = create<StudioState>()(
     viewport:          'desktop',
     selectedSectionId: null,
     panelOpen:         true,
+
+    studioVideos:      [],
+    activeVideoId:     null,
 
     // ── Config Actions ────────────────────────────────────────────────────
     updateConfig: (key, value, description = `Updated ${key}`) => {
@@ -150,5 +164,17 @@ export const useStudioStore = create<StudioState>()(
     setViewport:        (v)    => set({ viewport: v }),
     setSelectedSection: (id)   => set({ selectedSectionId: id }),
     setPanelOpen:       (open) => set({ panelOpen: open }),
+
+    // ── Video Commerce Actions ────────────────────────────────────────────
+    setStudioVideos:    (videos)  => set({ studioVideos: videos }),
+    setActiveVideoId:   (id)      => set({ activeVideoId: id }),
+    addStudioVideo:     (video)   => set((state) => ({ studioVideos: [video, ...state.studioVideos] })),
+    updateStudioVideo:  (id, updates) => set((state) => ({
+      studioVideos: state.studioVideos.map((v) => v.id === id ? { ...v, ...updates } : v)
+    })),
+    deleteStudioVideo:  (id)      => set((state) => ({
+      studioVideos: state.studioVideos.filter((v) => v.id !== id),
+      activeVideoId: state.activeVideoId === id ? null : state.activeVideoId
+    })),
   }))
 )

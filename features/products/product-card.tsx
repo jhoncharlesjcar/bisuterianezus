@@ -28,6 +28,8 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
   const [isAdding, setIsAdding] = useState(false)
   const [showQuickView, setShowQuickView] = useState(false)
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
+  const [isHovering, setIsHovering] = useState(false)
+  const videoRef = useRef<HTMLVideoElement>(null)
 
   const images = [
     product.image_url || "/placeholder.svg",
@@ -131,7 +133,11 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
             </div>
 
             {/* Desktop: State-controlled single image with hover arrows */}
-            <div className="hidden md:block relative w-full h-full group/image overflow-hidden">
+            <div
+              className="hidden md:block relative w-full h-full group/image overflow-hidden"
+              onMouseEnter={() => setIsHovering(true)}
+              onMouseLeave={() => setIsHovering(false)}
+            >
               <Link href={`/producto/${product.slug}`} className="relative block w-full h-full">
                 <AnimatePresence mode="wait">
                   <motion.div
@@ -152,6 +158,33 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
                     />
                   </motion.div>
                 </AnimatePresence>
+
+                {/* Micro-video hover overlay */}
+                {product.video_url && (
+                  <AnimatePresence>
+                    {isHovering && (
+                      <motion.div
+                        key="hover-video"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.6, ease: "easeOut" }}
+                        className="absolute inset-0 z-10 w-full h-full"
+                      >
+                        <video
+                          ref={videoRef}
+                          src={product.video_url}
+                          muted
+                          autoPlay
+                          loop
+                          playsInline
+                          preload="none"
+                          className="w-full h-full object-cover"
+                        />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                )}
               </Link>
 
               {/* Desktop Carousel Arrows */}

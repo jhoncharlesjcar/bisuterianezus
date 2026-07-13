@@ -4,7 +4,7 @@
 import {
   Palette, Layout, Image as ImageIcon, Layers,
   Zap, Image, Search, Clock, ChevronRight, Sliders, BarChart2, Upload,
-  FolderHeart, Tag
+  FolderHeart, Tag, Film
 } from 'lucide-react'
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import { cn } from '@/lib/utils'
@@ -23,6 +23,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'hero',       label: 'Hero',          icon: ImageIcon },
   { id: 'categories', label: 'Categorías',    icon: FolderHeart },
   { id: 'promotions', label: 'Promociones',   icon: Tag },
+  { id: 'video-commerce', label: 'Video Commerce', icon: Film },
   { id: 'sections',   label: 'Secciones',     icon: Layers },
   { id: 'layout',     label: 'Disposición',   icon: Layers,   badge: 'D&D' },
   { id: 'motion',     label: 'Animaciones',   icon: Zap },

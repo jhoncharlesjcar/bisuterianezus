@@ -14,6 +14,7 @@ const SECTION_LABELS: Record<SectionId, string> = {
   lookbook:     'Lookbook',
   collections:  'Colecciones',
   promotions:   'Promociones',
+  videoCommerce: 'Video Commerce',
   products:     'Productos',
   testimonials: 'Testimonios',
   newsletter:   'Newsletter',

@@ -1,9 +1,9 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { 
-    History, 
-    Search, 
+import {
+    History,
+    Search,
     Filter,
     ArrowRight,
     Clock,
@@ -104,8 +104,8 @@ export default function AuditPage() {
                 <div className="flex items-center gap-3">
                     <div className="relative group">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40 group-focus-within:text-amber-500 transition-colors" />
-                        <Input 
-                            placeholder="Buscar acción o usuario..." 
+                        <Input
+                            placeholder="Buscar acción o usuario..."
                             className="admin-input pl-10 w-[300px] h-12"
                             value={filter}
                             onChange={(e) => setFilter(e.target.value)}
@@ -119,7 +119,7 @@ export default function AuditPage() {
                 <div className="overflow-x-auto">
                     <table className="w-full text-left">
                         <thead>
-                            <tr className="border-b border-white/5 bg-white/[0.02]">
+                            <tr className="border-b border-white/5 bg-white/2">
                                 <th className="px-6 py-4 text-[10px] font-medium uppercase tracking-[0.2em] text-white/50">Fecha y Hora</th>
                                 <th className="px-6 py-4 text-[10px] font-medium uppercase tracking-[0.2em] text-white/50">Usuario</th>
                                 <th className="px-6 py-4 text-[10px] font-medium uppercase tracking-[0.2em] text-white/50">Acción</th>
@@ -129,7 +129,7 @@ export default function AuditPage() {
                         </thead>
                         <tbody className="divide-y divide-white/5">
                             {logs.map((log) => (
-                                <tr key={log.id} className="hover:bg-white/[0.01] transition-colors group">
+                                <tr key={log.id} className="hover:bg-white/1 transition-colors group">
                                     <td className="px-6 py-5">
                                         <div className="flex items-center gap-2 text-xs text-white/80">
                                             <Clock className="h-3 w-3" />
@@ -173,7 +173,7 @@ export default function AuditPage() {
                             <History className="h-8 w-8 text-[#333]" />
                         </div>
                         <div>
-                             <p className="text-white/70 font-light">No hay registros aún</p>
+                            <p className="text-white/70 font-light">No hay registros aún</p>
                             <p className="text-white/40 text-sm font-light">Las acciones administrativas aparecerán aquí.</p>
                         </div>
                     </div>

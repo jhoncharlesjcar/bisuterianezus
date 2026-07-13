@@ -1,0 +1,30 @@
+# Task Tracker — Phase 5: Solution Architecture & Technical Design
+
+- `[x]` Lote 1: Core de Arquitectura y Estructura
+  - `[x]` architecture-principles.md
+  - `[x]` folder-architecture.md
+  - `[x]` module-dependencies.md
+  - `[x]` technical-standards.md
+- `[x]` Lote 2: Estrategia de Datos y Flujos
+  - `[x]` state-management.md
+  - `[x]` rendering-strategy.md
+  - `[x]` database-guidelines.md
+  - `[x]` api-guidelines.md
+- `[x]` Lote 3: Normas de Calidad, Rendimiento y Seguridad
+  - `[x]` coding-guidelines.md
+  - `[x]` performance-guidelines.md
+  - `[x]` security-guidelines.md
+  - `[x]` error-handling.md
+  - `[x]` logging-monitoring.md
+  - `[x]` testing-strategy.md
+  - `[x]` deployment-strategy.md
+- `[x]` Lote 4: Blueprints Técnicos de Características
+  - `[x]` features/experience-studio.md
+  - `[x]` features/products.md
+  - `[x]` features/checkout.md
+  - `[x]` features/campaigns.md
+  - `[x]` features/seo.md
+  - `[x]` features/motion.md
+  - `[x]` features/video.md
+- `[x]` Lote 5: Master Plan Técnico
+  - `[x]` technical-master-plan.md

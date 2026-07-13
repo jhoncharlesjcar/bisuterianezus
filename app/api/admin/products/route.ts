@@ -4,6 +4,7 @@ import { isUserAdmin, getCurrentUser } from "@/lib/admin-utils"
 import { logAuditAction } from "@/lib/audit-utils"
 import { serverCache, CACHE_KEYS } from "@/lib/cache"
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
+import { z } from "zod"
 
 export const dynamic = 'force-dynamic'
 
@@ -57,14 +58,30 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: "Acceso denegado" }, { status: 403 })
         }
 
-        const body = await request.json()
-        const { name, description, price, category_id, collection_id, image_url, lifestyle_image_url, stock_quantity, in_stock, featured, meta_title, meta_description } = body
+        const productCreateSchema = z.object({
+            name: z.string().min(3, "El nombre debe tener al menos 3 caracteres").max(100, "El nombre no puede exceder 100 caracteres"),
+            description: z.string().optional(),
+            price: z.preprocess((val) => typeof val === 'string' ? parseFloat(val) : val, z.number().positive("El precio debe ser un número positivo").max(100000, "El precio no puede exceder 100000")),
+            category_id: z.string().uuid("ID de categoría inválido").optional().nullable(),
+            collection_id: z.string().uuid("ID de colección inválido").optional().nullable(),
+            image_url: z.string().optional(),
+            lifestyle_image_url: z.string().optional(),
+            stock_quantity: z.preprocess((val) => {
+                if (typeof val === 'string') return parseInt(val, 10)
+                if (typeof val === 'undefined' || val === null) return 10
+                return val
+            }, z.number().int().nonnegative("La cantidad de stock no puede ser negativa").optional().default(10)),
+            in_stock: z.boolean().optional().default(true),
+            featured: z.boolean().optional().default(false),
+        })
 
-        // A04: Validar el precio en backend (no solo en frontend)
-        const parsedPrice = typeof price === 'number' ? price : parseFloat(price)
-        if (!name || isNaN(parsedPrice) || parsedPrice <= 0 || parsedPrice > 100000) {
-            return NextResponse.json({ error: "Datos inválidos: nombre o precio fuera de rango" }, { status: 400 })
+        const body = await request.json()
+        const result = productCreateSchema.safeParse(body)
+        if (!result.success) {
+            const formattedErrors = result.error.errors.map(err => err.message).join(", ")
+            return NextResponse.json({ error: `Datos inválidos: ${formattedErrors}` }, { status: 400 })
         }
+        const { name, description, price, category_id, collection_id, image_url, lifestyle_image_url, stock_quantity, in_stock, featured } = result.data
 
         const slug = name.toLowerCase()
             .replace(/\s+/g, "-")
@@ -77,15 +94,15 @@ export async function POST(request: Request) {
                 name,
                 slug,
                 description,
-                price: typeof price === 'number' ? price : parseFloat(price),
+                price,
                 category_id: category_id || null,
                 collection_id: collection_id || null,
                 image_url,
                 lifestyle_image_url,
-                stock_quantity: (typeof stock_quantity === 'number' ? stock_quantity : parseInt(stock_quantity)) || 10,
+                stock_quantity,
                 low_stock_threshold: 5,
-                in_stock: in_stock ?? true,
-                featured: featured ?? false,
+                in_stock,
+                featured,
             })
             .select()
             .single()

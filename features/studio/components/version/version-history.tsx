@@ -2,13 +2,26 @@
 // features/studio/components/version/version-history.tsx
 
 import { useEffect, useState, useCallback } from 'react'
-import { Clock, RotateCcw, Tag, ChevronDown } from 'lucide-react'
-import { listVersions, rollbackToVersion, labelVersion } from '@/features/studio/actions/version.actions'
+import { Clock, RotateCcw, Tag, Eye } from 'lucide-react'
+import { listVersions, rollbackToVersion, labelVersion, getVersionPreview } from '@/features/studio/actions/version.actions'
+import type { VersionPreviewSummary } from '@/features/studio/actions/version.actions'
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import type { StudioVersion } from '@/features/studio/types/studio.types'
 import { cn } from '@/lib/utils'
 import { formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
+
+const SECTION_LABELS: Record<string, string> = {
+  hero: 'Hero',
+  collections: 'Colecciones',
+  products: 'Productos',
+  about: 'Nosotros',
+  lookbook: 'Lookbook',
+  promotions: 'Promociones',
+  videoCommerce: 'Video Commerce',
+  testimonials: 'Reseñas',
+  newsletter: 'Newsletter',
+}
 
 export function VersionHistory() {
   const [versions, setVersions]     = useState<StudioVersion[]>([])
@@ -17,6 +30,9 @@ export function VersionHistory() {
   const [confirmingRollback, setConfirmingRollback] = useState<string | null>(null)
   const [editingLabel, setEditingLabel] = useState<string | null>(null)
   const [labelInput, setLabelInput] = useState('')
+  const [previewingId, setPreviewingId] = useState<string | null>(null)
+  const [previewData, setPreviewData] = useState<VersionPreviewSummary | null>(null)
+  const [restoredBanner, setRestoredBanner] = useState(false)
   const { setConfig, setPublishedConfig, markClean } = useStudioStore()
 
   const load = useCallback(async () => {
@@ -36,6 +52,8 @@ export function VersionHistory() {
       setConfig(result.config)
       setPublishedConfig(result.config)
       markClean()
+      setRestoredBanner(true)
+      setTimeout(() => setRestoredBanner(false), 3000)
       await load()
     }
     setRollingBack(null)
@@ -48,6 +66,20 @@ export function VersionHistory() {
     setLabelInput('')
     await load()
   }, [labelInput, load])
+
+  const handlePreview = useCallback(async (versionId: string) => {
+    if (previewingId === versionId) {
+      setPreviewingId(null)
+      setPreviewData(null)
+      return
+    }
+    setPreviewingId(versionId)
+    setPreviewData(null)
+    const result = await getVersionPreview(versionId)
+    if (result.success && result.preview) {
+      setPreviewData(result.preview)
+    }
+  }, [previewingId])
 
   if (loading) {
     return (
@@ -69,6 +101,13 @@ export function VersionHistory() {
 
   return (
     <div className="pb-8">
+      {/* Success banner */}
+      {restoredBanner && (
+        <div className="mx-2 mb-3 px-3 py-2 bg-green-600/15 border border-green-500/20 rounded text-[10px] text-green-400 font-medium flex items-center gap-2">
+          <span>✓</span> Versión restaurada correctamente
+        </div>
+      )}
+
       <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/30">
         {versions.length} Versión{versions.length !== 1 ? 'es' : ''}
       </p>
@@ -116,6 +155,33 @@ export function VersionHistory() {
               </div>
             ) : null}
 
+            {/* Preview panel */}
+            {previewingId === v.id && previewData && (
+              <div className="bg-white/5 border border-white/8 rounded p-2.5 space-y-1.5">
+                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/40">Vista previa del snapshot</p>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[9px] text-white/30">Tema:</span>
+                  <span className="text-[10px] text-white/70 font-medium">{previewData.themeName}</span>
+                </div>
+                <div>
+                  <span className="text-[9px] text-white/30">Secciones visibles:</span>
+                  <div className="flex flex-wrap gap-1 mt-1">
+                    {previewData.visibleSections.map((id) => (
+                      <span key={id} className="text-[8px] bg-white/8 text-white/50 px-1.5 py-0.5 rounded">
+                        {SECTION_LABELS[id] || id}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                {previewData.heroImage && (
+                  <div>
+                    <span className="text-[9px] text-white/30">Hero:</span>
+                    <p className="text-[9px] text-white/50 truncate mt-0.5">{previewData.heroImage}</p>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Actions */}
             <div className="flex gap-2">
               <button
@@ -124,6 +190,16 @@ export function VersionHistory() {
               >
                 <Tag className="w-2.5 h-2.5" />
                 Etiquetar
+              </button>
+              <button
+                onClick={() => handlePreview(v.id)}
+                className={cn(
+                  "flex items-center gap-1 text-[10px] transition-colors",
+                  previewingId === v.id ? "text-[#D4AF37]" : "text-white/30 hover:text-white/60"
+                )}
+              >
+                <Eye className="w-2.5 h-2.5" />
+                Vista previa
               </button>
               <div className="flex-1" />
               {confirmingRollback === v.id ? (
@@ -159,3 +235,4 @@ export function VersionHistory() {
     </div>
   )
 }
+

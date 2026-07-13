@@ -1,9 +1,19 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { createClient as createAdminClient } from "@supabase/supabase-js"
+import { sanitizeString } from "@/features/studio/lib/sanitizer"
+import { checkPayloadSize } from "@/lib/security-utils"
 
 export async function POST(req: NextRequest) {
   try {
+    // Check payload size (Max 512KB)
+    if (!checkPayloadSize(req, 512 * 1024)) {
+      return NextResponse.json(
+        { error: "El tamaño de la petición excede el límite permitido." },
+        { status: 413 }
+      )
+    }
+
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
 
@@ -35,6 +45,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Faltan campos obligatorios" }, { status: 400 })
     }
 
+    // Sanitize string inputs to prevent Stored XSS in administration panel
+    const sanitizedFullName = shipping_full_name ? sanitizeString(shipping_full_name) : ""
+    const sanitizedPhone = shipping_phone ? sanitizeString(shipping_phone) : ""
+    const sanitizedAddress1 = shipping_address_line1 ? sanitizeString(shipping_address_line1) : ""
+    const sanitizedAddress2 = shipping_address_line2 ? sanitizeString(shipping_address_line2) : ""
+    const sanitizedCity = shipping_city ? sanitizeString(shipping_city) : ""
+    const sanitizedState = shipping_state ? sanitizeString(shipping_state) : ""
+    const sanitizedPostalCode = shipping_postal_code ? sanitizeString(shipping_postal_code) : ""
+    const sanitizedCountry = shipping_country ? sanitizeString(shipping_country) : "Perú"
+    const sanitizedNotes = notes ? sanitizeString(notes) : ""
+    const sanitizedCouponCode = coupon_code ? sanitizeString(coupon_code).toUpperCase() : null
+
     // Generate a premium order number
     const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, "")
     const randomSuffix = Math.floor(1000 + Math.random() * 9000)
@@ -47,45 +69,67 @@ export async function POST(req: NextRequest) {
       { auth: { autoRefreshToken: false, persistSession: false } }
     )
 
-    // Insert order
-    const { data: order, error: orderError } = await supabaseAdmin
-      .from("orders")
-      .insert({
-        user_id: user?.id || null,
-        order_number: orderNumber,
-        status: "pending",
-        subtotal,
-        discount_amount,
-        shipping_cost,
-        total,
-        shipping_full_name,
-        shipping_phone,
-        shipping_address_line1,
-        shipping_address_line2,
-        shipping_city,
-        shipping_state,
-        shipping_postal_code,
-        shipping_country,
-        payment_method,
-        payment_status: "pending",
-        notes,
-        coupon_code,
-      })
-      .select("*")
-      .single()
-
-    if (orderError || !order) {
-      console.error("Error creating order:", orderError)
-      return NextResponse.json({ error: "Error al crear el pedido en base de datos" }, { status: 500 })
+    // Prepare transaction payload parameters
+    const orderPayload = {
+      user_id: user?.id || null,
+      order_number: orderNumber,
+      subtotal,
+      discount_amount,
+      shipping_cost,
+      total,
+      shipping_full_name: sanitizedFullName,
+      shipping_phone: sanitizedPhone,
+      shipping_address_line1: sanitizedAddress1,
+      shipping_address_line2: sanitizedAddress2,
+      shipping_city: sanitizedCity,
+      shipping_state: sanitizedState,
+      shipping_postal_code: sanitizedPostalCode,
+      shipping_country: sanitizedCountry,
+      payment_method,
+      notes: sanitizedNotes,
+      coupon_code: sanitizedCouponCode,
     }
 
+    const itemsPayload = items.map((item: any) => ({
+      product_id: item.product.id,
+      product_name: item.product.name,
+      product_image: item.product.image_url || null,
+      quantity: item.quantity,
+      unit_price: item.product.price,
+    }))
+
+    // Execute atomic transaction via RPC
+    const { data: transactionResult, error: transactionError } = await supabaseAdmin
+      .rpc("create_order_transactional", {
+        order_payload: orderPayload,
+        items_payload: itemsPayload,
+      })
+
+    if (transactionError) {
+      console.error("Error creating order transactionally:", transactionError)
+      // Check if it is an out of stock exception (code 23514 or message contains stock/insuficiente)
+      const isStockError = transactionError.code === "23514" || 
+                           transactionError.message?.toLowerCase().includes("stock") ||
+                           transactionError.message?.toLowerCase().includes("insuficiente")
+      
+      if (isStockError) {
+        return NextResponse.json({
+          error: transactionError.message || "Stock insuficiente para completar el pedido."
+        }, { status: 409 })
+      }
+      return NextResponse.json({ error: "Error al registrar el pedido en el servidor." }, { status: 500 })
+    }
+
+    const orderId = transactionResult.id
+    const finalOrderNumber = transactionResult.order_number
+
     // Register coupon usage if applied
-    if (coupon_code && discount_amount > 0) {
+    if (sanitizedCouponCode && discount_amount > 0) {
       try {
         const { data: coupon } = await supabaseAdmin
           .from("coupons")
           .select("id, usage_count")
-          .eq("code", coupon_code.toUpperCase())
+          .eq("code", sanitizedCouponCode)
           .single()
 
         if (coupon) {
@@ -95,7 +139,7 @@ export async function POST(req: NextRequest) {
             .insert({
               coupon_id: coupon.id,
               user_id: user?.id || null,
-              order_id: order.id,
+              order_id: orderId,
               discount_amount: discount_amount,
             })
 
@@ -111,30 +155,10 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Insert order items
-    const orderItems = items.map((item: any) => ({
-      order_id: order.id,
-      product_id: item.product.id,
-      product_name: item.product.name,
-      product_image: item.product.image_url || null,
-      quantity: item.quantity,
-      unit_price: item.product.price,
-      total_price: item.product.price * item.quantity,
-    }))
-
-    const { error: itemsError } = await supabaseAdmin
-      .from("order_items")
-      .insert(orderItems)
-
-    if (itemsError) {
-      console.error("Error creating order items:", itemsError)
-      // We don't rollback but log it. In production, we'd wrap in transaction or handle cleanly.
-    }
-
     return NextResponse.json({
       success: true,
-      orderId: order.id,
-      orderNumber: order.order_number,
+      orderId,
+      orderNumber: finalOrderNumber,
     })
   } catch (error) {
     console.error("Error in checkout api:", error)

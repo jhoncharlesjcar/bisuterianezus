@@ -10,6 +10,7 @@ const DEFAULT_SECTION_ORDER: SectionId[] = [
   'about',
   'lookbook',
   'promotions',
+  'videoCommerce',
   'products',
   'testimonials',
   'newsletter',

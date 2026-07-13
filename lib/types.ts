@@ -34,6 +34,8 @@ export interface Product {
   // Virtual field for average rating
   average_rating?: number
   review_count?: number
+  // Micro-video URL for hover preview (MP4, 3-4s, muted)
+  video_url?: string
 }
 
 export interface CartItem {

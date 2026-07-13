@@ -2,8 +2,58 @@
 // components/layout/storefront-sections.tsx
 // Renders homepage sections dynamically using the slot pattern to mix Server and Client components.
 
-import React from 'react'
+import React, { useRef, useEffect } from 'react'
 import { useStudioConfig } from '@/features/studio/components/shell/studio-preview-provider'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger)
+}
+
+/**
+ * Editorial mask reveal wrapper.
+ * Applies a vertical clip-path sweep (bottom→up) on scroll,
+ * simulating the unveiling of a luxury magazine page.
+ * Hero and newsletter are excluded from this effect.
+ */
+function SectionReveal({ children, sectionId }: { children: React.ReactNode; sectionId: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const excludedSections = ['hero', 'newsletter']
+
+  useEffect(() => {
+    if (!ref.current || excludedSections.includes(sectionId)) return
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        ref.current,
+        { clipPath: 'inset(100% 0% 0% 0%)' },
+        {
+          clipPath: 'inset(0% 0% 0% 0%)',
+          duration: 1.4,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: ref.current,
+            start: 'top 90%',
+            toggleActions: 'play none none none',
+          },
+        }
+      )
+    }, ref)
+
+    return () => ctx.revert()
+  }, [sectionId])
+
+  if (excludedSections.includes(sectionId)) {
+    return <>{children}</>
+  }
+
+  return (
+    <div ref={ref} style={{ clipPath: 'inset(100% 0% 0% 0%)' }}>
+      {children}
+    </div>
+  )
+}
 
 interface StorefrontLayoutWrapperProps {
   hero: React.ReactNode
@@ -12,6 +62,7 @@ interface StorefrontLayoutWrapperProps {
   about: React.ReactNode
   lookbook: React.ReactNode
   promotions: React.ReactNode
+  videoCommerce?: React.ReactNode
   testimonials: React.ReactNode
   newsletter: React.ReactNode
 }
@@ -29,6 +80,7 @@ export function StorefrontLayoutWrapper(props: StorefrontLayoutWrapperProps) {
         {props.about}
         {props.lookbook}
         {props.promotions}
+        {props.videoCommerce}
         {props.testimonials}
         {props.newsletter}
       </>
@@ -36,7 +88,29 @@ export function StorefrontLayoutWrapper(props: StorefrontLayoutWrapperProps) {
   }
 
   // Sort sections by their configured order
-  const sortedSections = [...config.sections.sections].sort((a, b) => a.order - b.order)
+  let sectionsList = [...config.sections.sections]
+
+  // Inject videoCommerce dynamically if missing from database configurations
+  if (!sectionsList.some((s) => s.id === 'videoCommerce')) {
+    const promotionsIndex = sectionsList.findIndex((s) => s.id === 'promotions')
+    const promotionsOrder = promotionsIndex !== -1 ? sectionsList[promotionsIndex].order : 5
+    
+    // Shift all subsequent sections' order to insert videoCommerce after promotions
+    sectionsList = sectionsList.map((s) => {
+      if (s.order > promotionsOrder) {
+        return { ...s, order: s.order + 1 }
+      }
+      return s
+    })
+
+    sectionsList.push({
+      id: 'videoCommerce',
+      visible: true,
+      order: promotionsOrder + 1,
+    } as any)
+  }
+
+  const sortedSections = sectionsList.sort((a, b) => a.order - b.order)
 
   return (
     <>
@@ -55,10 +129,13 @@ export function StorefrontLayoutWrapper(props: StorefrontLayoutWrapperProps) {
         // Apply wrapper padding/background style if customized in Builder
         return (
           <div key={section.id} style={sectionStyles}>
-            {slot}
+            <SectionReveal sectionId={section.id}>
+              {slot}
+            </SectionReveal>
           </div>
         )
       })}
     </>
   )
 }
+

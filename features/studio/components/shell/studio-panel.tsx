@@ -16,9 +16,11 @@ import { PromotionsBuilder } from '../promotions/promotions-builder'
 import { FooterBuilder }  from '../footer/footer-builder'
 import { AnalyticsBuilder } from '../analytics/analytics-builder'
 import { PublishBuilder } from '../publish/publish-builder'
+import { VideoCommerceBuilder } from '../video-commerce/video-commerce-builder'
 import { cn } from '@/lib/utils'
 
 const MODULE_LABELS: Record<string, string> = {
+  'video-commerce': 'Video Commerce',
   theme:      'Tema & Colores',
   header:     'Header',
   hero:       'Hero',
@@ -78,6 +80,7 @@ export function StudioPanel() {
         {activeModule === 'footer'     && <FooterBuilder />}
         {activeModule === 'analytics'  && <AnalyticsBuilder />}
         {activeModule === 'publish'    && <PublishBuilder />}
+        {activeModule === 'video-commerce' && <VideoCommerceBuilder />}
         {activeModule === 'media'      && <ComingSoon label="Media Library" />}
       </div>
     </aside>

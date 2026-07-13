@@ -10,6 +10,7 @@ export type SectionId =
   | 'testimonials'
   | 'newsletter'
   | 'instagram'
+  | 'videoCommerce'
   | 'footer'
 
 export interface SectionConfig {

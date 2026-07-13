@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createPublicClient } from "@/lib/supabase/server"
 import type { SearchFilters } from "@/lib/types"
+import { sanitizeSearchQuery } from "@/lib/security-utils"
 
 export async function GET(request: NextRequest) {
     try {
@@ -8,7 +9,7 @@ export async function GET(request: NextRequest) {
         const supabase = createPublicClient()
 
         // Parse filters
-        const query = searchParams.get("q") || ""
+        const query = sanitizeSearchQuery(searchParams.get("q") || "")
         const categories = searchParams.get("categories")?.split(",").filter(Boolean) || []
         const minPrice = searchParams.get("minPrice") ? Number.parseFloat(searchParams.get("minPrice")!) : undefined
         const maxPrice = searchParams.get("maxPrice") ? Number.parseFloat(searchParams.get("maxPrice")!) : undefined

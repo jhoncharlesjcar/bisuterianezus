@@ -30,6 +30,19 @@ export type StudioModule =
   | 'footer'
   | 'versions'
   | 'publish'
+  | 'video-commerce'
+
+export interface StudioVideo {
+  id: string
+  title: string
+  source: 'tiktok' | 'reels' | 'shorts' | 'custom'
+  video_url: string
+  external_id: string
+  thumbnail_url: string
+  status: 'draft' | 'published' | 'archived'
+  publish_at: string
+  product_ids: string[]
+}
 
 // ─── Studio Viewport ──────────────────────────────────────────────────────────
 export type ViewportSize = 'desktop' | 'tablet' | 'mobile'
@@ -91,12 +104,12 @@ export interface StudioThemePreset {
 export const STUDIO_PERMISSIONS: Record<string, StudioModule[]> = {
   admin: [
     'theme', 'header', 'hero', 'sections',
-    'layout', 'motion', 'media', 'seo',
+    'layout', 'motion', 'media', 'seo', 'video-commerce',
   ],
   super_admin: [
     'theme', 'header', 'hero', 'sections',
     'layout', 'motion', 'media', 'seo',
-    'analytics', 'versions', 'publish',
+    'analytics', 'versions', 'publish', 'video-commerce',
   ],
 }
 
