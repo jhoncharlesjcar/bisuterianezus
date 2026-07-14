@@ -46,7 +46,7 @@ export function CategoryBanner({
   useGSAP(
     () => {
       if (!imageContainerRef.current || !imageRef.current) return;
-      
+
       if (!motionConfig.enabled) {
         gsap.set(imageContainerRef.current, { clipPath: "inset(0% 0% 0% 0%)" });
         return;
@@ -102,33 +102,33 @@ export function CategoryBanner({
         <div ref={imageRef} className="absolute inset-[-10%] w-[120%] h-[120%]">
           {isAretes && (
             <Image
-              src="/images/banners/aretes-banner-swarovski.png"
+              src="/images/banners/aretes-banner-premium.png"
               fill
-              className="object-cover object-center mix-blend-multiply opacity-70"
+              className="object-cover object-center mix-blend-multiply opacity-100"
               alt="Aretes"
               priority
             />
           )}
           {isCollares && (
             <Image
-              src="/images/banners/collares-banner-swarovski.png"
+              src="/images/banners/collares-banner-premium.png"
               fill
-              className="object-cover object-center mix-blend-multiply opacity-70"
+              className="object-cover object-center mix-blend-multiply opacity-100"
               alt="Collares y Colgantes"
               priority
             />
           )}
           {isPulseras && (
             <Image
-              src="/images/banners/pulseras-banner-swarovski.png"
+              src="/images/banners/pulseras-banner-premium.png"
               fill
-              className="object-cover object-center mix-blend-multiply opacity-70"
+              className="object-cover object-center mix-blend-multiply opacity-100"
               alt="Pulseras"
               priority
             />
           )}
           {/* Subtle radial gradient to simulate lighting */}
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.6)_0%,transparent_80%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.6)_0%,transparent_80%)] z-20 pointer-events-none" />
         </div>
       </div>
 

@@ -4,17 +4,20 @@ import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
-import { motion } from "framer-motion"
-import { ArrowLeft, CreditCard, ShoppingBag, Truck, Check, Loader2 } from "lucide-react"
+import { motion, AnimatePresence } from "framer-motion"
+import { ArrowLeft, Check, Loader2 } from "lucide-react"
 import { Header } from "@/components/layout/header"
 import { Button } from "@/components/ui/button"
 import { useCart } from "@/lib/cart-context"
 import { formatPrice } from "@/lib/utils"
 import { useAuth } from "@/lib/auth-context"
+import { CheckoutForm } from "./checkout-form"
+import { CouponSection } from "./coupon-section"
+import { peruLocations } from "@/lib/peru-locations"
 
 export default function CheckoutPage() {
   const router = useRouter()
-  const { items, total, itemCount } = useCart()
+  const { items, total, itemCount, clearCart } = useCart()
   const { user, profile } = useAuth()
   
   const [loading, setLoading] = useState(false)
@@ -24,9 +27,17 @@ export default function CheckoutPage() {
   const [fullName, setFullName] = useState("")
   const [phone, setPhone] = useState("")
   const [address, setAddress] = useState("")
-  const [city, setCity] = useState("")
   const [notes, setNotes] = useState("")
   const [paymentMethod, setPaymentMethod] = useState("yape_plin")
+
+  // Cascading location states
+  const [regionKey, setRegionKey] = useState("")
+  const [provinciaKey, setProvinciaKey] = useState("")
+  const [distritoKey, setDistritoKey] = useState("")
+
+  // Coupon states
+  const [couponCode, setCouponCode] = useState<string | null>(null)
+  const [discountAmount, setDiscountAmount] = useState(0)
 
   // Auto fill if user is logged in
   useEffect(() => {
@@ -44,14 +55,44 @@ export default function CheckoutPage() {
   }, [items, router, loading])
 
   const shippingCost = total >= 150 ? 0 : 10
-  const orderTotal = total + shippingCost
+  const orderTotal = Math.max(0, total - discountAmount + shippingCost)
+
+  const handleCouponApplied = (code: string, amount: number) => {
+    setCouponCode(code)
+    setDiscountAmount(amount)
+  }
+
+  const handleCouponRemoved = () => {
+    setCouponCode(null)
+    setDiscountAmount(0)
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
     setError(null)
 
+    if (!fullName || !phone || !address || !regionKey || !provinciaKey || !distritoKey) {
+      setError("Por favor, completa todos los campos obligatorios del envío.")
+      setLoading(false)
+      return
+    }
+
     try {
+      // Build shipping location labels from keys
+      const regionLabel = peruLocations.regions[regionKey]?.label || ""
+      const provinciaLabel = regionKey && provinciaKey && peruLocations.regions[regionKey]?.provincias[provinciaKey] 
+        ? peruLocations.regions[regionKey].provincias[provinciaKey].label 
+        : ""
+      const distritosWithUbigeo = regionKey && provinciaKey && peruLocations.regions[regionKey]?.provincias[provinciaKey]
+        ? peruLocations.regions[regionKey].provincias[provinciaKey].distritosWithUbigeo
+        : []
+      const distritoLabel = distritoKey 
+        ? distritosWithUbigeo.find(d => d.code === distritoKey)?.label || ""
+        : ""
+
+      const shippingCity = provinciaLabel && distritoLabel ? `${provinciaLabel} / ${distritoLabel}` : ""
+
       const response = await fetch("/api/orders", {
         method: "POST",
         headers: {
@@ -60,14 +101,18 @@ export default function CheckoutPage() {
         body: JSON.stringify({
           items,
           subtotal: total,
+          discount_amount: discountAmount,
           shipping_cost: shippingCost,
           total: orderTotal,
           shipping_full_name: fullName,
           shipping_phone: phone,
           shipping_address_line1: address,
-          shipping_city: city,
+          shipping_city: shippingCity,
+          shipping_state: regionLabel,
+          shipping_postal_code: distritoKey, // Save UBIGEO in postal code
           payment_method: paymentMethod,
           notes,
+          coupon_code: couponCode,
         }),
       })
 
@@ -77,7 +122,10 @@ export default function CheckoutPage() {
         throw new Error(data.error || "Algo salió mal al procesar tu pedido.")
       }
 
-      // Success - Redirect to confirmation page with the order number
+      // Clear local cart context on success
+      clearCart()
+
+      // Redirect to confirmation page with the order number
       router.push(`/pedido-confirmado?order=${data.orderNumber}`)
     } catch (err: any) {
       setError(err.message)
@@ -117,61 +165,22 @@ export default function CheckoutPage() {
                 <h2 className="text-sm font-bold uppercase tracking-widest text-black/80 border-b border-black/5 pb-3 mb-6">
                   1. Información de Envío
                 </h2>
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div className="space-y-2 md:col-span-2">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-black/60">Nombre Completo *</label>
-                    <input
-                      type="text"
-                      required
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      placeholder="Ej. María García"
-                      className="w-full h-12 px-4 border border-black/10 focus:border-black focus:outline-none transition-colors text-sm rounded-none"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-black/60">Celular / WhatsApp *</label>
-                    <input
-                      type="tel"
-                      required
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="Ej. 987654321"
-                      className="w-full h-12 px-4 border border-black/10 focus:border-black focus:outline-none transition-colors text-sm rounded-none"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-black/60">Ciudad / Departamento *</label>
-                    <input
-                      type="text"
-                      required
-                      value={city}
-                      onChange={(e) => setCity(e.target.value)}
-                      placeholder="Ej. Lima / Magdalena del Mar"
-                      className="w-full h-12 px-4 border border-black/10 focus:border-black focus:outline-none transition-colors text-sm rounded-none"
-                    />
-                  </div>
-                  <div className="space-y-2 md:col-span-2">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-black/60">Dirección Completa *</label>
-                    <input
-                      type="text"
-                      required
-                      value={address}
-                      onChange={(e) => setAddress(e.target.value)}
-                      placeholder="Ej. Av. Brasil 3500 Dpto 402"
-                      className="w-full h-12 px-4 border border-black/10 focus:border-black focus:outline-none transition-colors text-sm rounded-none"
-                    />
-                  </div>
-                  <div className="space-y-2 md:col-span-2">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-black/60">Notas del Pedido (Opcional)</label>
-                    <textarea
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                      placeholder="Instrucciones especiales para el repartidor o detalles del pedido."
-                      className="w-full h-24 p-4 border border-black/10 focus:border-black focus:outline-none transition-colors text-sm rounded-none resize-none"
-                    />
-                  </div>
-                </div>
+                <CheckoutForm
+                  fullName={fullName}
+                  setFullName={setFullName}
+                  phone={phone}
+                  setPhone={setPhone}
+                  address={address}
+                  setAddress={setAddress}
+                  notes={notes}
+                  setNotes={setNotes}
+                  regionKey={regionKey}
+                  setRegionKey={setRegionKey}
+                  provinciaKey={provinciaKey}
+                  setProvinciaKey={setProvinciaKey}
+                  distritoKey={distritoKey}
+                  setDistritoKey={setDistritoKey}
+                />
               </div>
 
               {/* Payment Method Section */}
@@ -265,12 +274,38 @@ export default function CheckoutPage() {
                 ))}
               </div>
 
+              {/* Live Coupon Section */}
+              <CouponSection
+                subtotal={total}
+                appliedCoupon={couponCode}
+                discountAmount={discountAmount}
+                onCouponApplied={handleCouponApplied}
+                onCouponRemoved={handleCouponRemoved}
+              />
+
               {/* Subtotal, Shipping, Total */}
               <div className="border-t border-black/5 pt-4 space-y-3 text-xs">
                 <div className="flex justify-between text-black/60">
                   <span className="uppercase tracking-wider">Subtotal</span>
                   <span className="font-medium">{formatPrice(total)}</span>
                 </div>
+                
+                {/* Coupon discount line */}
+                <AnimatePresence>
+                  {discountAmount > 0 && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.3, ease: "easeInOut" }}
+                      className="flex justify-between text-emerald-600 font-medium overflow-hidden"
+                    >
+                      <span className="uppercase tracking-wider">Descuento ({couponCode})</span>
+                      <span>-{formatPrice(discountAmount)}</span>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
                 <div className="flex justify-between text-black/60">
                   <span className="uppercase tracking-wider">Envío</span>
                   <span className="font-medium">

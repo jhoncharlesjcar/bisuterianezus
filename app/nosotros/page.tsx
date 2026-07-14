@@ -55,7 +55,7 @@ export default function Nosotros() {
 
                             {/* Titular */}
                             <AnimatedTitle
-                                text={"Elegancia redefinida para\nla mujer moderna"}
+                                text={"Artesanía con alma,\ndiseño con intención"}
                                 theme="light"
                                 className="text-4xl md:text-5xl lg:text-[64px] leading-[1.1] font-serif font-light text-black mb-8 tracking-tight text-left"
                                 duration={1.1}
@@ -65,7 +65,7 @@ export default function Nosotros() {
 
                             {/* Párrafo */}
                             <motion.p variants={fadeUp} className="text-black/70 text-base md:text-lg font-light leading-relaxed mb-12 max-w-xl">
-                                En Nezus Bisutería, creemos que cada mujer es única y lo expresamos a través de cada accesorio que diseñamos para ti; piezas que combinan el diseño contemporáneo con un aura de elegancia, creando colecciones para resaltar tu estilo único.
+                                En Nezus creemos que cada pieza comienza mucho antes de tomar forma. Comienza con una idea, una emoción y el deseo de crear algo que no pueda ser reemplazado por la producción en serie. Aquí, el tiempo invertido no es un costo; es parte de su valor.
                             </motion.p>
 
                             {/* Divisor */}
@@ -77,10 +77,10 @@ export default function Nosotros() {
                                 <motion.div variants={fadeUp}>
                                     <div className="flex items-center gap-3 mb-3">
                                         <Gem className="w-5 h-5 text-black/50" strokeWidth={1.5} />
-                                        <h3 className="text-lg font-serif font-medium text-black">Piezas Únicas</h3>
+                                        <h3 className="text-lg font-serif font-medium text-black">Tiempo & Dedicación</h3>
                                     </div>
                                     <p className="text-black/60 font-light text-sm leading-relaxed">
-                                        Cada uno de nuestros productos son piezas unicas con diseños unicos garantizando la exclusividad.
+                                        Cada diseño es elaborado con paciencia y precisión. El valor no reside en la prisa, sino en el cuidado de cada detalle.
                                     </p>
                                 </motion.div>
 
@@ -88,10 +88,10 @@ export default function Nosotros() {
                                 <motion.div variants={fadeUp}>
                                     <div className="flex items-center gap-3 mb-3">
                                         <Heart className="w-5 h-5 text-black/50" strokeWidth={1.5} />
-                                        <h3 className="text-lg font-serif font-medium text-black">Estética Radiante</h3>
+                                        <h3 className="text-lg font-serif font-medium text-black">Identidad Propia</h3>
                                     </div>
                                     <p className="text-black/60 font-light text-sm leading-relaxed">
-                                        Siluetas que redefinen la geometría de la elegancia, donde cada piedra y elemento juega con la luz creando un diseño deslumbrante.
+                                        Nuestras piezas no buscan parecer exclusivas: lo son por las manos que las crean y por la historia que cada una transmite.
                                     </p>
                                 </motion.div>
 
@@ -99,10 +99,10 @@ export default function Nosotros() {
                                 <motion.div variants={fadeUp}>
                                     <div className="flex items-center gap-3 mb-3">
                                         <Sparkles className="w-5 h-5 text-black/50" strokeWidth={1.5} />
-                                        <h3 className="text-lg font-serif font-medium text-black">Hecho con Amor</h3>
+                                        <h3 className="text-lg font-serif font-medium text-black">Artesanía Fina</h3>
                                     </div>
                                     <p className="text-black/60 font-light text-sm leading-relaxed">
-                                        Cada pieza es elaborada 100% a mano, con técnicas artesanales que garantizan un brillo único y duradero.
+                                        Creaciones hechas 100% a mano con metales y cristales seleccionados para perdurar y celebrar tu autenticidad.
                                     </p>
                                 </motion.div>
 
@@ -110,10 +110,10 @@ export default function Nosotros() {
                                 <motion.div variants={fadeUp}>
                                     <div className="flex items-center gap-3 mb-3">
                                         <UserCheck className="w-5 h-5 text-black/50" strokeWidth={1.5} />
-                                        <h3 className="text-lg font-serif font-medium text-black">Sofisticación Absoluta</h3>
+                                        <h3 className="text-lg font-serif font-medium text-black">Exclusividad Accesible</h3>
                                     </div>
                                     <p className="text-black/60 font-light text-sm leading-relaxed">
-                                        Asesoría de estilo exclusiva, asistiéndote en la selección de la joya perfecta para que seas el centro de atención en esos momentos trascendentales y especiales.
+                                        Creemos que la exclusividad no debe depender del precio. Acercamos el diseño de autor sin comprometer la calidad.
                                     </p>
                                 </motion.div>
                             </motion.div>
@@ -130,9 +130,9 @@ export default function Nosotros() {
                                     />
                                 </div>
                                 <div>
-                                    <span className="text-[8px] font-medium tracking-[0.25em] uppercase text-black/50 block mb-2">Nuestra Misión</span>
+                                    <span className="text-[8px] font-medium tracking-[0.25em] uppercase text-black/50 block mb-2">Filosofía de Experiencia</span>
                                     <p className="font-serif italic text-sm md:text-base text-black/80 leading-relaxed">
-                                        "Crear piezas únicas que capturen la esencia de cada mujer, combinando materiales de alta calidad con diseños innovadores que reflejen su personalidad y estilo."
+                                        "Nezus es un atelier digital donde la tecnología permanece en silencio para que la artesanía sea la protagonista. Diseñamos experiencias que acompañan historias, celebran la autenticidad y permanecen en la memoria."
                                     </p>
                                 </div>
                             </motion.div>
@@ -166,10 +166,10 @@ export default function Nosotros() {
                                     ))}
                                 </div>
                                 <p className="font-serif text-base md:text-lg italic text-black/80 leading-relaxed max-w-xl">
-                                    "accesorios que elevan cualquier look."
+                                    "Una creación hecha con intención, identidad y cuidado."
                                 </p>
                                 <span className="text-[9px] tracking-[0.25em] font-medium text-black/50 uppercase block">
-                                    — El encanto del detalle
+                                    — El encanto de lo auténtico
                                 </span>
                             </div>
                         </motion.div>

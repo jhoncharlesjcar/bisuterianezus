@@ -111,7 +111,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
                   src={optimizeCloudinaryUrl(product.image_url, "4:5") || "/placeholder.svg"}
                   alt={`Joya Nezus: ${product.name}`}
                   fill
-                  className="object-cover object-[50%_90%]"
+                  className="object-cover object-center"
                   style={product.image_position ? { objectPosition: product.image_position } : undefined}
                   sizes="(max-width: 768px) 100vw"
                 />
@@ -125,7 +125,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
                     alt={`${product.name} lifestyle`}
                     fill
                     loading="lazy"
-                    className="object-cover object-[50%_90%]"
+                    className="object-cover object-center"
                     sizes="(max-width: 768px) 100vw"
                   />
                 </Link>
@@ -152,7 +152,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
                       src={optimizeCloudinaryUrl(images[currentImageIndex], "4:5")}
                       alt={`Joya Nezus: ${product.name}`}
                       fill
-                      className="object-cover object-[50%_90%] transition-transform duration-[2s] ease-[cubic-bezier(0.25,0.4,0,1)] group-hover/image:scale-103"
+                      className="object-cover object-center transition-transform duration-[2s] ease-[cubic-bezier(0.25,0.4,0,1)] group-hover/image:scale-103"
                       style={product.image_position ? { objectPosition: product.image_position } : undefined}
                       sizes="(max-width: 1200px) 50vw, 33vw"
                     />
@@ -238,9 +238,8 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
 
         </div>
 
-        {/* Content below image */}
         <div className="relative flex flex-col justify-end flex-1 bg-white">
-          <div className="px-4 py-4 md:p-6 w-full text-left flex-1 flex flex-col justify-between">
+          <div className="p-3 md:p-5 lg:p-6 w-full text-left flex-1 flex flex-col justify-between">
             <Link href={`/producto/${product.slug}`} className="block flex-1">
               <h3 className="text-xs md:text-base font-bold text-black mb-0.5 md:mb-1 transition-colors">
                 {product.name}

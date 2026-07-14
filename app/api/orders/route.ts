@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server"
 import { createClient as createAdminClient } from "@supabase/supabase-js"
 import { sanitizeString } from "@/features/studio/lib/sanitizer"
 import { checkPayloadSize } from "@/lib/security-utils"
+import { sendWhatsAppConfirmation } from "@/lib/whatsapp"
 
 export async function POST(req: NextRequest) {
   try {
@@ -154,6 +155,20 @@ export async function POST(req: NextRequest) {
         // Log the error but do not crash the order placement
       }
     }
+
+    // Trigger WhatsApp notification asynchronously (fire-and-forget)
+    sendWhatsAppConfirmation({
+      id: orderId,
+      order_number: finalOrderNumber,
+      shipping_full_name: sanitizedFullName,
+      shipping_phone: sanitizedPhone,
+      total: total,
+    }, itemsPayload.map((i: any) => ({
+      product_name: i.product_name,
+      quantity: i.quantity,
+    }))).catch(err => {
+      console.error("Error triggering WhatsApp confirmation message:", err)
+    })
 
     return NextResponse.json({
       success: true,

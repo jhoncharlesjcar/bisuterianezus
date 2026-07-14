@@ -9,7 +9,18 @@ import { WriteReviewForm } from "@/features/products/write-review-form"
 import { Separator } from "@/components/ui/separator"
 import { Suspense } from "react"
 
-export const revalidate = 3600 // 1 hour
+export const revalidate = 300 // 5 minutes
+
+export async function generateStaticParams() {
+  const supabase = createPublicClient()
+  const { data: products } = await supabase
+    .from("products")
+    .select("slug")
+
+  return (products || []).map((product) => ({
+    slug: product.slug,
+  }))
+}
 
 interface PageProps {
   params: Promise<{ slug: string }>

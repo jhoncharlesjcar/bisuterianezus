@@ -1,0 +1,202 @@
+"use client"
+
+import { useMemo } from "react"
+import { peruLocations } from "@/lib/peru-locations"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+
+interface CheckoutFormProps {
+  fullName: string
+  setFullName: (val: string) => void
+  phone: string
+  setPhone: (val: string) => void
+  address: string
+  setAddress: (val: string) => void
+  notes: string
+  setNotes: (val: string) => void
+  regionKey: string
+  setRegionKey: (val: string) => void
+  provinciaKey: string
+  setProvinciaKey: (val: string) => void
+  distritoKey: string
+  setDistritoKey: (val: string) => void
+}
+
+export function CheckoutForm({
+  fullName,
+  setFullName,
+  phone,
+  setPhone,
+  address,
+  setAddress,
+  notes,
+  setNotes,
+  regionKey,
+  setRegionKey,
+  provinciaKey,
+  setProvinciaKey,
+  distritoKey,
+  setDistritoKey,
+}: CheckoutFormProps) {
+  
+  // Derived location options
+  const regionOptions = useMemo(() => {
+    return Object.entries(peruLocations.regions).map(([key, val]) => ({
+      value: key,
+      label: val.label,
+      code: val.code,
+    }))
+  }, [])
+
+  const provinciaOptions = useMemo(() => {
+    if (!regionKey || !peruLocations.regions[regionKey]) return []
+    return Object.entries(peruLocations.regions[regionKey].provincias).map(([key, val]) => ({
+      value: key,
+      label: val.label,
+      code: val.code,
+    }))
+  }, [regionKey])
+
+  const distritoOptions = useMemo(() => {
+    if (!regionKey || !provinciaKey || !peruLocations.regions[regionKey]?.provincias[provinciaKey]) return []
+    return peruLocations.regions[regionKey].provincias[provinciaKey].distritosWithUbigeo
+  }, [regionKey, provinciaKey])
+
+  return (
+    <div className="space-y-6">
+      <div className="grid md:grid-cols-2 gap-4">
+        {/* Full Name */}
+        <div className="space-y-2 md:col-span-2">
+          <label className="text-[10px] font-bold uppercase tracking-widest text-black/60">
+            Nombre Completo *
+          </label>
+          <input
+            type="text"
+            required
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            placeholder="Ej. María García"
+            className="w-full h-12 px-4 border border-black/10 focus:border-black focus:outline-none transition-colors text-sm rounded-none bg-white"
+          />
+        </div>
+
+        {/* Celular / WhatsApp */}
+        <div className="space-y-2 md:col-span-2">
+          <label className="text-[10px] font-bold uppercase tracking-widest text-black/60">
+            Celular / WhatsApp *
+          </label>
+          <input
+            type="tel"
+            required
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="Ej. 987654321"
+            className="w-full h-12 px-4 border border-black/10 focus:border-black focus:outline-none transition-colors text-sm rounded-none bg-white"
+          />
+        </div>
+
+        {/* Cascading Location Selectors */}
+        <div className="space-y-2 md:col-span-2">
+          <label className="text-[10px] font-bold uppercase tracking-widest text-black/60">
+            Departamento *
+          </label>
+          <Select
+            value={regionKey}
+            onValueChange={(val) => {
+              setRegionKey(val)
+              setProvinciaKey("")
+              setDistritoKey("")
+            }}
+          >
+            <SelectTrigger className="w-full h-12 px-4 border border-black/10 rounded-none bg-white text-sm focus:ring-0 focus:border-black">
+              <SelectValue placeholder="Selecciona tu departamento" />
+            </SelectTrigger>
+            <SelectContent className="rounded-none max-h-60">
+              {regionOptions.map((opt) => (
+                <SelectItem key={opt.value} value={opt.value} className="rounded-none">
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Province Select */}
+        <div className="space-y-2">
+          <label className="text-[10px] font-bold uppercase tracking-widest text-black/60">
+            Provincia *
+          </label>
+          <Select
+            value={provinciaKey}
+            disabled={!regionKey}
+            onValueChange={(val) => {
+              setProvinciaKey(val)
+              setDistritoKey("")
+            }}
+          >
+            <SelectTrigger className="w-full h-12 px-4 border border-black/10 rounded-none bg-white text-sm focus:ring-0 focus:border-black disabled:opacity-50">
+              <SelectValue placeholder="Selecciona tu provincia" />
+            </SelectTrigger>
+            <SelectContent className="rounded-none max-h-60">
+              {provinciaOptions.map((opt) => (
+                <SelectItem key={opt.value} value={opt.value} className="rounded-none">
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* District Select */}
+        <div className="space-y-2">
+          <label className="text-[10px] font-bold uppercase tracking-widest text-black/60">
+            Distrito *
+          </label>
+          <Select
+            value={distritoKey}
+            disabled={!provinciaKey}
+            onValueChange={setDistritoKey}
+          >
+            <SelectTrigger className="w-full h-12 px-4 border border-black/10 rounded-none bg-white text-sm focus:ring-0 focus:border-black disabled:opacity-50">
+              <SelectValue placeholder="Selecciona tu distrito" />
+            </SelectTrigger>
+            <SelectContent className="rounded-none max-h-60">
+              {distritoOptions.map((opt) => (
+                <SelectItem key={opt.code} value={opt.code} className="rounded-none">
+                  {opt.label} (UBIGEO: {opt.code})
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Detailed Address Line */}
+        <div className="space-y-2 md:col-span-2">
+          <label className="text-[10px] font-bold uppercase tracking-widest text-black/60">
+            Dirección Completa *
+          </label>
+          <input
+            type="text"
+            required
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+            placeholder="Ej. Av. Brasil 3500 Dpto 402"
+            className="w-full h-12 px-4 border border-black/10 focus:border-black focus:outline-none transition-colors text-sm rounded-none bg-white"
+          />
+        </div>
+
+        {/* Notes */}
+        <div className="space-y-2 md:col-span-2">
+          <label className="text-[10px] font-bold uppercase tracking-widest text-black/60">
+            Notas del Pedido (Opcional)
+          </label>
+          <textarea
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="Instrucciones especiales para el repartidor o detalles del pedido."
+            className="w-full h-24 p-4 border border-black/10 focus:border-black focus:outline-none transition-colors text-sm rounded-none resize-none bg-white"
+          />
+        </div>
+      </div>
+    </div>
+  )
+}

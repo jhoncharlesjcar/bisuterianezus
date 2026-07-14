@@ -13,6 +13,7 @@ import { generateCSSVariables } from "@/features/studio/lib/css-variables"
 import { StudioPreviewProvider } from "@/features/studio/components/shell/studio-preview-provider"
 import { AnalyticsScripts } from "@/components/layout/analytics-scripts"
 import { checkAndRunScheduledPublishes } from "@/features/studio/actions/publish.actions"
+import { MotionProvider } from "@/lib/motion/motion-context"
 
 export async function generateMetadata(): Promise<Metadata> {
   const config = await getPublishedConfig()
@@ -80,14 +81,16 @@ export default async function RootLayout({
             disableTransitionOnChange
           >
             <Providers>
-              <AnalyticsScripts />
-              <PageTransition>
-                {children}
-              </PageTransition>
-              <Footer />
-              <MarketingPopup />
-              <Toaster position="top-center" richColors />
-              <Analytics />
+              <MotionProvider>
+                <AnalyticsScripts />
+                <PageTransition>
+                  {children}
+                </PageTransition>
+                <Footer />
+                <MarketingPopup />
+                <Toaster position="top-center" richColors />
+                <Analytics />
+              </MotionProvider>
             </Providers>
           </ThemeProvider>
         </StudioPreviewProvider>

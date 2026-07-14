@@ -52,10 +52,10 @@ export function StudioSidebar() {
               key={id}
               onClick={() => setActiveModule(id)}
               className={cn(
-                "w-full flex items-center gap-2.5 px-3 py-2 rounded text-left transition-all duration-150 group text-[11px] font-medium tracking-wide focus-visible:ring-1 focus-visible:ring-[#D4AF37]/50 focus-visible:outline-none active:scale-[0.97] active:translate-y-[0.5px]",
+                "w-full flex items-center gap-2.5 py-2 rounded text-left transition-all duration-150 group text-[11px] font-medium tracking-wide focus-visible:ring-1 focus-visible:ring-[#D4AF37]/50 focus-visible:outline-none active:scale-[0.97] active:translate-y-[0.5px] border-l-2",
                 isActive
-                  ? "bg-white/10 text-white"
-                  : "text-white/60 hover:text-white/90 hover:bg-white/5"
+                  ? "bg-[#D4AF37]/10 text-white border-[#D4AF37] pl-2.5 pr-3"
+                  : "text-white/60 hover:text-white/90 hover:bg-white/5 border-transparent pl-3 pr-3"
               )}
             >
               <Icon className="w-3.5 h-3.5 shrink-0 text-white/60 group-hover:text-white/90 transition-colors" />
