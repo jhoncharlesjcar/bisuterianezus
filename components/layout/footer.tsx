@@ -41,9 +41,6 @@ export function Footer() {
   const pathname = usePathname()
   const supabase = useMemo(() => createClient(), [])
   const { config } = useSiteConfig()
-
-  if (pathname.startsWith("/admin")) return null
-
   const { config: studioConfig } = useStudioConfig()
   const footerConfig = studioConfig.footer
 
@@ -74,6 +71,7 @@ export function Footer() {
   const footerRef = useRef<HTMLElement>(null)
 
   useGSAP(() => {
+    if (pathname.startsWith("/admin")) return
     if (!studioConfig.motion.enabled) {
       gsap.set(".footer-content-gsap", { opacity: 1 })
       return
@@ -93,7 +91,9 @@ export function Footer() {
         } : undefined
       }
     )
-  }, { dependencies: [studioConfig.motion], scope: footerRef })
+  }, { dependencies: [studioConfig.motion, pathname], scope: footerRef })
+
+  if (pathname.startsWith("/admin")) return null
 
   return (
     <>
