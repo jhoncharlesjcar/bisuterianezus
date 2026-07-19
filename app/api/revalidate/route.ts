@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { after } from 'next/server';
+import { timingSafeEqual } from 'crypto';
 
 export async function POST(request: NextRequest) {
     try {
@@ -16,7 +17,14 @@ export async function POST(request: NextRequest) {
             }
             // En desarrollo, permitir sin secret (para testing local)
         } else {
-            if (!signature || signature !== webhookSecret) {
+            if (!signature) {
+                console.warn("[REVALIDATE] Intento de revalidación sin firma");
+                return NextResponse.json({ error: "Firma de webhook inválida" }, { status: 401 });
+            }
+            // Timing-safe comparison to prevent timing attacks
+            const sigBuffer = Buffer.from(signature, "utf-8");
+            const secretBuffer = Buffer.from(webhookSecret, "utf-8");
+            if (sigBuffer.length !== secretBuffer.length || !timingSafeEqual(sigBuffer, secretBuffer)) {
                 console.warn("[REVALIDATE] Intento de revalidación con firma inválida");
                 return NextResponse.json({ error: "Firma de webhook inválida" }, { status: 401 });
             }

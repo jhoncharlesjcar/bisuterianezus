@@ -277,7 +277,7 @@ export function TiendaContent({ initialProducts, initialCategories }: TiendaCont
           clipPath: "inset(0% 0% 0% 0%)",
           duration: motionConfig.defaultDuration,
           stagger: motionConfig.staggerDelay,
-          ease: "power2.out",
+          ease: "power4.out",
           scrollTrigger: motionConfig.scrollTrigger ? {
             trigger: ".products-grid-gsap",
             start: "top 85%",

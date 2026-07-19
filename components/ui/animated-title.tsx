@@ -26,7 +26,7 @@ export function AnimatedTitle({
   text,
   className,
   theme = "light",
-  duration = 0.8,
+  duration = 1.1,
   stagger = 0.03,
   ease = "power3.out",
   delay = 0,

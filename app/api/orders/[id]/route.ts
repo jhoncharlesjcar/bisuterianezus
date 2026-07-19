@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
-import { createClient as createAdminClient } from "@supabase/supabase-js"
+import { createAdminClient } from "@/lib/supabase/admin"
 
 export async function GET(
   req: NextRequest,
@@ -14,11 +14,7 @@ export async function GET(
     const { id } = await params
 
     // A01: Primero verificar ownership
-    const supabaseAdmin = createAdminClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!,
-      { auth: { autoRefreshToken: false, persistSession: false } }
-    )
+    const supabaseAdmin = createAdminClient()
 
     const isOrderNumber = id.startsWith("NZ-")
     const { data: ownership } = await supabaseAdmin

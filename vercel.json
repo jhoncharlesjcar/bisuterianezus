@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/scheduled-publishes",
+      "schedule": "*/5 * * * *"
+    }
+  ]
+}

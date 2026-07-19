@@ -4,35 +4,15 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-sans: 'NovareseStd', 'NOVARESESTD', 'Novarese', "ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", serif;
-  --font-serif: 'NovareseStd', 'NOVARESESTD', 'Novarese', "ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", serif;
+  --font-sans: 'NovareseStd', "ITC Novarese Pro Medium", serif;
+  --font-serif: 'NovareseStd', "ITC Novarese Pro Medium", serif;
+  --z-100: 100;
 }
 
 @font-face {
   font-family: 'NovareseStd';
   src: url('/NovareseStd-Book/NovareseStd-Book.woff2') format('woff2'),
-       url('/NovareseStd-Book/NovareseStd-Book.woff') format('woff'),
-       url('/NovareseStd-Book/NovareseStd-Book.ttf') format('truetype');
-  font-weight: 100 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'NOVARESESTD';
-  src: url('/NovareseStd-Book/NovareseStd-Book.woff2') format('woff2'),
-       url('/NovareseStd-Book/NovareseStd-Book.woff') format('woff'),
-       url('/NovareseStd-Book/NovareseStd-Book.ttf') format('truetype');
-  font-weight: 100 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Novarese';
-  src: url('/NovareseStd-Book/NovareseStd-Book.woff2') format('woff2'),
-       url('/NovareseStd-Book/NovareseStd-Book.woff') format('woff'),
-       url('/NovareseStd-Book/NovareseStd-Book.ttf') format('truetype');
+       url('/NovareseStd-Book/NovareseStd-Book.woff') format('woff');
   font-weight: 100 400;
   font-style: normal;
   font-display: swap;
@@ -41,28 +21,7 @@
 @font-face {
   font-family: 'NovareseStd';
   src: url('/NovareseStd-BookItalic/NovareseStd-BookItalic.woff2') format('woff2'),
-       url('/NovareseStd-BookItalic/NovareseStd-BookItalic.woff') format('woff'),
-       url('/NovareseStd-BookItalic/NovareseStd-BookItalic.ttf') format('truetype');
-  font-weight: 100 400;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'NOVARESESTD';
-  src: url('/NovareseStd-BookItalic/NovareseStd-BookItalic.woff2') format('woff2'),
-       url('/NovareseStd-BookItalic/NovareseStd-BookItalic.woff') format('woff'),
-       url('/NovareseStd-BookItalic/NovareseStd-BookItalic.ttf') format('truetype');
-  font-weight: 100 400;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Novarese';
-  src: url('/NovareseStd-BookItalic/NovareseStd-BookItalic.woff2') format('woff2'),
-       url('/NovareseStd-BookItalic/NovareseStd-BookItalic.woff') format('woff'),
-       url('/NovareseStd-BookItalic/NovareseStd-BookItalic.ttf') format('truetype');
+       url('/NovareseStd-BookItalic/NovareseStd-BookItalic.woff') format('woff');
   font-weight: 100 400;
   font-style: italic;
   font-display: swap;
@@ -71,59 +30,8 @@
 @font-face {
   font-family: 'NovareseStd';
   src: url('/NovareseStd-Medium/NovareseStd-Medium.woff2') format('woff2'),
-       url('/NovareseStd-Medium/NovareseStd-Medium.woff') format('woff'),
-       url('/NovareseStd-Medium/NovareseStd-Medium.ttf') format('truetype');
+       url('/NovareseStd-Medium/NovareseStd-Medium.woff') format('woff');
   font-weight: 500 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'NOVARESESTD';
-  src: url('/NovareseStd-Medium/NovareseStd-Medium.woff2') format('woff2'),
-       url('/NovareseStd-Medium/NovareseStd-Medium.woff') format('woff'),
-       url('/NovareseStd-Medium/NovareseStd-Medium.ttf') format('truetype');
-  font-weight: 500 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Novarese';
-  src: url('/NovareseStd-Medium/NovareseStd-Medium.woff2') format('woff2'),
-       url('/NovareseStd-Medium/NovareseStd-Medium.woff') format('woff'),
-       url('/NovareseStd-Medium/NovareseStd-Medium.ttf') format('truetype');
-  font-weight: 500 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'NovareseStd-Book';
-  src: url('/NovareseStd-Book/NovareseStd-Book.woff2') format('woff2'),
-       url('/NovareseStd-Book/NovareseStd-Book.woff') format('woff'),
-       url('/NovareseStd-Book/NovareseStd-Book.ttf') format('truetype');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'NovareseStd-BookItalic';
-  src: url('/NovareseStd-BookItalic/NovareseStd-BookItalic.woff2') format('woff2'),
-       url('/NovareseStd-BookItalic/NovareseStd-BookItalic.woff') format('woff'),
-       url('/NovareseStd-BookItalic/NovareseStd-BookItalic.ttf') format('truetype');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'NovareseStd-Medium';
-  src: url('/NovareseStd-Medium/NovareseStd-Medium.woff2') format('woff2'),
-       url('/NovareseStd-Medium/NovareseStd-Medium.woff') format('woff'),
-       url('/NovareseStd-Medium/NovareseStd-Medium.ttf') format('truetype');
-  font-weight: normal;
   font-style: normal;
   font-display: swap;
 }
@@ -210,9 +118,9 @@
 }
 
 @theme inline {
-  --font-sans: "NovareseStd", "NOVARESESTD", "Novarese", "Inter", sans-serif;
-  --font-serif: "NovareseStd", "NOVARESESTD", "Novarese", "Playfair Display", serif;
-  --font-swarovski: "NovareseStd", "NOVARESESTD", "ITC Novarese Pro Medium", "system-ui", sans-serif;
+  --font-sans: "NovareseStd", "Inter", sans-serif;
+  --font-serif: "NovareseStd", "Playfair Display", serif;
+  --font-swarovski: "NovareseStd", "ITC Novarese Pro Medium", "system-ui", sans-serif;
   --font-inter: "Inter", "system-ui", sans-serif;
   --font-mono: "Geist Mono", "Geist Mono Fallback";
   --color-background: var(--background);
@@ -297,14 +205,13 @@
 }
 
 @keyframes float {
-
   0%,
   100% {
     transform: translateY(0);
   }
 
   50% {
-    transform: translateY(-10px);
+    transform: translateY(-3px);
   }
 }
 
@@ -317,7 +224,7 @@
 }
 
 .animate-float {
-  animation: float 3s ease-in-out infinite;
+  animation: float 6s ease-in-out infinite;
 }
 
 .glass {
@@ -334,12 +241,11 @@
 }
 
 .hover-lift {
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition: box-shadow 0.4s var(--ease-out);
 }
 
 .hover-lift:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
 }
 
 /* Scroll Snap for immersive section-by-section experience */
@@ -426,15 +332,12 @@ html {
 
 /* 3D card tilt on hover */
 .card-3d {
-  transition: transform 0.6s cubic-bezier(0.25, 0.4, 0, 1),
-    box-shadow 0.6s cubic-bezier(0.25, 0.4, 0, 1);
-  transform-style: preserve-3d;
+  transition: box-shadow 0.6s var(--ease-out), border-color 0.6s var(--ease-out);
 }
 
 .card-3d:hover {
-  transform: perspective(800px) rotateY(-2deg) rotateX(1deg) translateY(-8px);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15),
-    0 0 0 1px rgba(212, 175, 55, 0.1);
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.08),
+    0 0 0 1px rgba(212, 175, 55, 0.08);
 }
 
 /* Elegant fade-blur for section transitions */

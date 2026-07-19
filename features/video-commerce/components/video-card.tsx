@@ -45,8 +45,8 @@ export function VideoCard({ video }: VideoCardProps) {
                             className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover/play:scale-105 transition-transform duration-700"
                             loading="lazy"
                             onError={(e) => {
-                                // Fallback to lookbook placeholder if the image fails to load
-                                e.currentTarget.src = "/images/lookbook/portada.webp"
+                                // Fallback to a valid placeholder image to prevent infinite error loops
+                                e.currentTarget.src = "/placeholder.jpg"
                             }}
                         />
                     ) : (

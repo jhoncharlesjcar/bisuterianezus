@@ -49,6 +49,7 @@ export interface Profile {
   full_name?: string
   phone?: string
   avatar_url?: string
+  role?: "customer" | "admin"
   created_at: string
   updated_at: string
 }

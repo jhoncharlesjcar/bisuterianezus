@@ -27,20 +27,26 @@ CREATE TABLE IF NOT EXISTS products (
     price DECIMAL(10, 2) NOT NULL,
     compare_at_price DECIMAL(10, 2),
     category_id UUID REFERENCES categories(id) ON DELETE SET NULL,
+    collection_id UUID REFERENCES categories(id) ON DELETE SET NULL,
     image_url TEXT,
     image_position VARCHAR(50) DEFAULT 'center',
+    lifestyle_image_url TEXT,
+    video_url TEXT,
     in_stock BOOLEAN DEFAULT true,
-    stock_quantity INTEGER DEFAULT 0,
+    stock_quantity INTEGER DEFAULT 0 CHECK (stock_quantity >= 0),
     low_stock_threshold INTEGER DEFAULT 5,
     sku VARCHAR(100) UNIQUE,
     featured BOOLEAN DEFAULT false,
     short_description TEXT,
+    meta_title VARCHAR(200),
+    meta_description TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
 -- Create index for faster queries
 CREATE INDEX idx_products_category ON products(category_id);
+CREATE INDEX idx_products_collection ON products(collection_id);
 CREATE INDEX idx_products_featured ON products(featured);
 CREATE INDEX idx_products_slug ON products(slug);
 
@@ -237,6 +243,7 @@ CREATE TABLE IF NOT EXISTS profiles (
     full_name VARCHAR(255),
     phone VARCHAR(50),
     avatar_url TEXT,
+    role VARCHAR(20) DEFAULT 'customer' CHECK (role IN ('customer', 'admin')),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
@@ -316,10 +323,23 @@ $$ LANGUAGE plpgsql;
 CREATE TRIGGER order_status_tracking AFTER UPDATE ON orders
     FOR EACH ROW EXECUTE FUNCTION create_order_tracking_on_status_change();
 
--- Function to decrement stock on order
+-- Function to decrement stock on order and validate availability
 CREATE OR REPLACE FUNCTION decrement_stock_on_order()
 RETURNS TRIGGER AS $$
+DECLARE
+    current_stock INTEGER;
 BEGIN
+    SELECT stock_quantity INTO current_stock FROM products WHERE id = NEW.product_id FOR UPDATE;
+
+    IF current_stock IS NULL THEN
+        RAISE EXCEPTION 'Producto con ID % no existe.', NEW.product_id;
+    END IF;
+
+    IF current_stock < NEW.quantity THEN
+        RAISE EXCEPTION 'Stock insuficiente para producto con ID %: disponible=%, solicitado=%',
+            NEW.product_id, current_stock, NEW.quantity;
+    END IF;
+
     UPDATE products
     SET stock_quantity = stock_quantity - NEW.quantity
     WHERE id = NEW.product_id;
@@ -340,6 +360,18 @@ $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER decrement_stock AFTER INSERT ON order_items
     FOR EACH ROW EXECUTE FUNCTION decrement_stock_on_order();
+
+-- Function to automatically calculate order_item total_price
+CREATE OR REPLACE FUNCTION compute_order_item_total()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.total_price := NEW.unit_price * NEW.quantity;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER compute_total_price BEFORE INSERT ON order_items
+    FOR EACH ROW EXECUTE FUNCTION compute_order_item_total();
 
 -- ============================================
 -- ROW LEVEL SECURITY (RLS)

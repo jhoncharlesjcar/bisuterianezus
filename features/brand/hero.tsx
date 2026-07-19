@@ -164,7 +164,7 @@ export function Hero() {
         id="inicio"
         className="relative w-full overflow-hidden flex items-center bg-black"
         style={{
-          height: heroConfig.height || '100vh',
+          height: heroConfig.height === '100vh' ? '100dvh' : (heroConfig.height || '100dvh'),
           minHeight: heroConfig.height || '600px'
         }}
         onMouseEnter={() => setIsAutoPlaying(false)}

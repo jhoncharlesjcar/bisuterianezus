@@ -8,7 +8,10 @@
     "lint": "eslint .",
     "start": "next start",
     "test": "vitest run",
-    "test:ui": "vitest"
+    "test:ui": "vitest",
+    "pnpm": "pnpm",
+    "pnpm:install": "pnpm install",
+    "pnpm:dev": "pnpm dev"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

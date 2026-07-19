@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { isUserAdmin } from "@/lib/admin-utils"
-import { createClient as createSupabaseClient } from "@supabase/supabase-js"
+import { createAdminClient } from "@/lib/supabase/admin"
 
 // GET - Obtener banners (Público/Admin)
 export async function GET() {
@@ -28,10 +28,7 @@ export async function POST(request: Request) {
         }
 
         const body = await request.json()
-        const adminClient = createSupabaseClient(
-            process.env.NEXT_PUBLIC_SUPABASE_URL!,
-            process.env.SUPABASE_SERVICE_ROLE_KEY!
-        )
+        const adminClient = createAdminClient()
 
         const { data, error } = await adminClient
             .from("home_banners")
@@ -59,10 +56,7 @@ export async function DELETE(request: Request) {
 
         if (!id) return NextResponse.json({ error: "ID requerido" }, { status: 400 })
 
-        const adminClient = createSupabaseClient(
-            process.env.NEXT_PUBLIC_SUPABASE_URL!,
-            process.env.SUPABASE_SERVICE_ROLE_KEY!
-        )
+        const adminClient = createAdminClient()
 
         const { error } = await adminClient
             .from("home_banners")

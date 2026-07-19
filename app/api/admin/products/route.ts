@@ -43,6 +43,24 @@ export async function GET() {
     }
 }
 
+// Shared validation schema for product creation and updates
+const productCreateSchema = z.object({
+    name: z.string().min(3, "El nombre debe tener al menos 3 caracteres").max(100, "El nombre no puede exceder 100 caracteres"),
+    description: z.string().optional(),
+    price: z.preprocess((val) => typeof val === 'string' ? parseFloat(val) : val, z.number().positive("El precio debe ser un número positivo").max(100000, "El precio no puede exceder 100000")),
+    category_id: z.string().uuid("ID de categoría inválido").optional().nullable(),
+    collection_id: z.string().uuid("ID de colección inválido").optional().nullable(),
+    image_url: z.string().optional(),
+    lifestyle_image_url: z.string().optional(),
+    stock_quantity: z.preprocess((val) => {
+        if (typeof val === 'string') return parseInt(val, 10)
+        if (typeof val === 'undefined' || val === null) return 10
+        return val
+    }, z.number().int().nonnegative("La cantidad de stock no puede ser negativa").optional().default(10)),
+    in_stock: z.boolean().optional().default(true),
+    featured: z.boolean().optional().default(false),
+})
+
 // POST - Crear nuevo producto
 export async function POST(request: Request) {
     try {
@@ -57,23 +75,6 @@ export async function POST(request: Request) {
         if (!isAdmin) {
             return NextResponse.json({ error: "Acceso denegado" }, { status: 403 })
         }
-
-        const productCreateSchema = z.object({
-            name: z.string().min(3, "El nombre debe tener al menos 3 caracteres").max(100, "El nombre no puede exceder 100 caracteres"),
-            description: z.string().optional(),
-            price: z.preprocess((val) => typeof val === 'string' ? parseFloat(val) : val, z.number().positive("El precio debe ser un número positivo").max(100000, "El precio no puede exceder 100000")),
-            category_id: z.string().uuid("ID de categoría inválido").optional().nullable(),
-            collection_id: z.string().uuid("ID de colección inválido").optional().nullable(),
-            image_url: z.string().optional(),
-            lifestyle_image_url: z.string().optional(),
-            stock_quantity: z.preprocess((val) => {
-                if (typeof val === 'string') return parseInt(val, 10)
-                if (typeof val === 'undefined' || val === null) return 10
-                return val
-            }, z.number().int().nonnegative("La cantidad de stock no puede ser negativa").optional().default(10)),
-            in_stock: z.boolean().optional().default(true),
-            featured: z.boolean().optional().default(false),
-        })
 
         const body = await request.json()
         const result = productCreateSchema.safeParse(body)
@@ -148,31 +149,22 @@ export async function PUT(request: Request) {
             return NextResponse.json({ error: "Acceso denegado" }, { status: 403 })
         }
 
-        const body = await request.json()
-        const { id, ...updates } = body
+        const productUpdateSchema = productCreateSchema.partial().extend({
+            id: z.string().uuid("ID de producto inválido"),
+        })
 
-        if (!id) {
-            return NextResponse.json({ error: "ID requerido" }, { status: 400 })
+        const body = await request.json()
+        const result = productUpdateSchema.safeParse(body)
+        if (!result.success) {
+            const formattedErrors = result.error.errors.map(err => err.message).join(", ")
+            return NextResponse.json({ error: `Datos inválidos: ${formattedErrors}` }, { status: 400 })
         }
 
-        const updateData: Record<string, unknown> = {}
-
-        if (updates.name !== undefined) updateData.name = updates.name
-        if (updates.description !== undefined) updateData.description = updates.description
-        if (updates.price !== undefined) updateData.price = typeof updates.price === 'number' ? updates.price : parseFloat(updates.price)
-        if (updates.category_id !== undefined) updateData.category_id = updates.category_id || null
-        if (updates.collection_id !== undefined) updateData.collection_id = updates.collection_id || null
-        if (updates.image_url !== undefined) updateData.image_url = updates.image_url
-        if (updates.lifestyle_image_url !== undefined) updateData.lifestyle_image_url = updates.lifestyle_image_url
-        if (updates.stock_quantity !== undefined) updateData.stock_quantity = typeof updates.stock_quantity === 'number' ? updates.stock_quantity : parseInt(updates.stock_quantity)
-        if (updates.in_stock !== undefined) updateData.in_stock = updates.in_stock
-        if (updates.featured !== undefined) updateData.featured = updates.featured
-
-        updateData.updated_at = new Date().toISOString()
+        const { id, ...updateData } = result.data
 
         const { data: product, error } = await supabase
             .from("products")
-            .update(updateData)
+            .update({ ...updateData, updated_at: new Date().toISOString() })
             .eq("id", id)
             .select()
             .single()
@@ -188,7 +180,7 @@ export async function PUT(request: Request) {
                 action: 'UPDATE',
                 entity_type: 'PRODUCT',
                 entity_id: id,
-                details: `Producto actualizado: ${updates.name || 'Cambio de parámetros'}`,
+                details: `Producto actualizado: ${updateData.name || 'Cambio de parámetros'}`,
                 user_id: user.id
             })
 

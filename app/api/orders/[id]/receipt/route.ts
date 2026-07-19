@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { createClient as createAdminClient } from "@supabase/supabase-js"
+import { createAdminClient } from "@/lib/supabase/admin"
 
 function generateReceiptPDF(order: any, items: any[]): Buffer {
   const lines: string[] = []
@@ -108,11 +108,7 @@ export async function GET(
   try {
     const { id } = await params
 
-    const supabaseAdmin = createAdminClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!,
-      { auth: { autoRefreshToken: false, persistSession: false } }
-    )
+    const supabaseAdmin = createAdminClient()
 
     const isOrderNumber = id.startsWith("NZ-")
     

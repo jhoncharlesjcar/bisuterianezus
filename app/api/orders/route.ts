@@ -1,12 +1,23 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
-import { createClient as createAdminClient } from "@supabase/supabase-js"
+import { createAdminClient } from "@/lib/supabase/admin"
 import { sanitizeString } from "@/features/studio/lib/sanitizer"
 import { checkPayloadSize } from "@/lib/security-utils"
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
 import { sendWhatsAppConfirmation } from "@/lib/whatsapp"
 
 export async function POST(req: NextRequest) {
   try {
+    // Rate limit: máximo 5 órdenes por minuto por IP
+    const clientIp = getClientIp(req)
+    const rateLimitResult = await checkRateLimit(clientIp, { maxRequests: 5, windowSeconds: 60 })
+    if (!rateLimitResult.success) {
+      return NextResponse.json(
+        { error: "Demasiadas solicitudes. Intenta de nuevo en unos momentos." },
+        { status: 429, headers: { "Retry-After": String(rateLimitResult.resetIn) } }
+      )
+    }
+
     // Check payload size (Max 512KB)
     if (!checkPayloadSize(req, 512 * 1024)) {
       return NextResponse.json(
@@ -64,11 +75,7 @@ export async function POST(req: NextRequest) {
     const orderNumber = `NZ-${dateStr}-${randomSuffix}`
 
     // Use admin client to bypass RLS for guest checkouts
-    const supabaseAdmin = createAdminClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!,
-      { auth: { autoRefreshToken: false, persistSession: false } }
-    )
+    const supabaseAdmin = createAdminClient()
 
     // Prepare transaction payload parameters
     const orderPayload = {

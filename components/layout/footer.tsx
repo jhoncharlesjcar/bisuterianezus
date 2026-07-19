@@ -105,8 +105,8 @@ export function Footer() {
           footerConfig?.background === 'white'
             ? "bg-white text-black border-neutral-200"
             : footerConfig?.background === 'dark'
-            ? "bg-[#111111] text-white border-neutral-900"
-            : "bg-black text-white border-neutral-900",
+              ? "bg-[#111111] text-white border-neutral-900"
+              : "bg-black text-white border-neutral-900",
           footerConfig?.textAlignment === 'center' ? "text-center" : "text-left"
         )}
       >
@@ -494,7 +494,7 @@ export function Footer() {
                   "text-[8px] uppercase tracking-[0.2em] font-light font-swarovski",
                   footerConfig?.background === 'white' ? "text-black/30" : "text-white/30"
                 )}>
-                  Lima, Perú
+                  design and dev by Jcar Labs | Lima, Perú
                 </span>
               </div>
             </div>

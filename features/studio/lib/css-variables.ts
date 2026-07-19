@@ -4,6 +4,17 @@
 import type { StudioConfig } from '../types/studio.types'
 
 /**
+ * Sanitizes a CSS value to prevent CSS injection from Studio-managed content.
+ * Strips characters that could break out of a CSS property value context.
+ */
+function sanitizeCSSValue(value: string | number | undefined): string {
+  if (value === undefined || value === null) return ''
+  const str = String(value)
+  // Strip characters that could break out of a CSS value context or inject rules
+  return str.replace(/[<>"'`;{}()\\]/g, '')
+}
+
+/**
  * Generates a CSS string with all Studio design tokens as CSS variables.
  * Injected into <head> via app/layout.tsx so the entire storefront reads them.
  */
@@ -14,37 +25,37 @@ export function generateCSSVariables(config: StudioConfig): string {
   return `
     :root {
       /* Colors */
-      --studio-color-primary:    ${colors.primary};
-      --studio-color-secondary:  ${colors.secondary};
-      --studio-color-accent:     ${colors.accent};
-      --studio-color-background: ${colors.background};
-      --studio-color-foreground: ${colors.foreground};
-      --studio-color-muted:      ${colors.muted};
-      --studio-color-border:     ${colors.border};
+      --studio-color-primary:    ${sanitizeCSSValue(colors.primary)};
+      --studio-color-secondary:  ${sanitizeCSSValue(colors.secondary)};
+      --studio-color-accent:     ${sanitizeCSSValue(colors.accent)};
+      --studio-color-background: ${sanitizeCSSValue(colors.background)};
+      --studio-color-foreground: ${sanitizeCSSValue(colors.foreground)};
+      --studio-color-muted:      ${sanitizeCSSValue(colors.muted)};
+      --studio-color-border:     ${sanitizeCSSValue(colors.border)};
 
       /* Typography */
-      --studio-font-serif:  '${typography.fontSerif}', Georgia, serif;
-      --studio-font-sans:   '${typography.fontSans}', system-ui, sans-serif;
-      --studio-font-scale:  ${typography.scaleBase}px;
+      --studio-font-serif:  '${sanitizeCSSValue(typography.fontSerif)}', Georgia, serif;
+      --studio-font-sans:   '${sanitizeCSSValue(typography.fontSans)}', system-ui, sans-serif;
+      --studio-font-scale:  ${sanitizeCSSValue(typography.scaleBase)}px;
 
       /* Spacing */
-      --studio-spacing-base:      ${spacing.base}px;
-      --studio-container-max:     ${spacing.containerMax};
-      --studio-section-padding-y: ${spacing.sectionPaddingY};
+      --studio-spacing-base:      ${sanitizeCSSValue(spacing.base)}px;
+      --studio-container-max:     ${sanitizeCSSValue(spacing.containerMax)};
+      --studio-section-padding-y: ${sanitizeCSSValue(spacing.sectionPaddingY)};
 
       /* Border Radius */
-      --studio-radius-sm:   ${radius.sm};
-      --studio-radius-md:   ${radius.md};
-      --studio-radius-lg:   ${radius.lg};
-      --studio-radius-full: ${radius.full};
+      --studio-radius-sm:   ${sanitizeCSSValue(radius.sm)};
+      --studio-radius-md:   ${sanitizeCSSValue(radius.md)};
+      --studio-radius-lg:   ${sanitizeCSSValue(radius.lg)};
+      --studio-radius-full: ${sanitizeCSSValue(radius.full)};
 
       /* Animation */
-      --studio-duration:    ${animation.durationBase};
-      --studio-ease-luxury: ${animation.easeLuxury};
+      --studio-duration:    ${sanitizeCSSValue(animation.durationBase)};
+      --studio-ease-luxury: ${sanitizeCSSValue(animation.easeLuxury)};
 
       /* Header */
-      --studio-header-height: ${header?.height || '72px'};
-      --studio-header-blur:   ${header?.blurAmount || '12px'};
+      --studio-header-height: ${sanitizeCSSValue(header?.height || '72px')};
+      --studio-header-blur:   ${sanitizeCSSValue(header?.blurAmount || '12px')};
     }
   `.trim()
 }

@@ -33,7 +33,7 @@ function SearchResultsContent() {
         <div className="min-h-screen">
             <Header variant="solid" />
 
-            <main className="container mx-auto px-4 py-8">
+            <main className="container mx-auto px-4 pt-24 pb-8 md:pt-32">
                 {/* Search Header */}
                 <div className="mb-8">
                     <h1 className="mb-4 text-3xl font-serif font-light">Resultados de Búsqueda</h1>

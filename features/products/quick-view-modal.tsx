@@ -89,7 +89,7 @@ export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) 
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl p-0 overflow-hidden bg-black border-white/10">
+      <DialogContent className="max-w-2xl p-0 overflow-y-auto md:overflow-hidden bg-black border-white/10 max-h-[90dvh]">
         <motion.div
           initial={{ opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}

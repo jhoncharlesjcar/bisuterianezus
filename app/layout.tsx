@@ -8,11 +8,10 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { Footer } from "@/components/layout/footer"
 import { MarketingPopup } from "@/components/layout/marketing-popup"
 import "./globals.css"
-import { getPublishedConfig } from "@/features/studio/actions/config.actions"
+import { getPublishedConfig } from "@/lib/studio-config-server"
 import { generateCSSVariables } from "@/features/studio/lib/css-variables"
 import { StudioPreviewProvider } from "@/features/studio/components/shell/studio-preview-provider"
 import { AnalyticsScripts } from "@/components/layout/analytics-scripts"
-import { checkAndRunScheduledPublishes } from "@/features/studio/actions/publish.actions"
 import { MotionProvider } from "@/lib/motion/motion-context"
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -63,7 +62,6 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode
 }) {
-  await checkAndRunScheduledPublishes().catch(() => null)
   const config = await getPublishedConfig()
   const cssVariables = generateCSSVariables(config)
 

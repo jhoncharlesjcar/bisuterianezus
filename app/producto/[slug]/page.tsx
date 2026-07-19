@@ -96,7 +96,7 @@ export default async function ProductPage({ params }: PageProps) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col pt-[140px] md:pt-[200px] lg:pt-[260px] bg-[#f2efe9]">
+    <div className="min-h-screen flex flex-col pt-20 md:pt-28 bg-[#f2efe9]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}

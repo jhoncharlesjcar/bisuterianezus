@@ -54,7 +54,7 @@ export default function CheckoutPage() {
     }
   }, [items, router, loading])
 
-  const shippingCost = total >= 150 ? 0 : 10
+  const shippingCost = total >= 100 ? 0 : 10
   const orderTotal = Math.max(0, total - discountAmount + shippingCost)
 
   const handleCouponApplied = (code: string, amount: number) => {
@@ -314,7 +314,7 @@ export default function CheckoutPage() {
                 </div>
                 {shippingCost > 0 && (
                   <p className="text-[10px] text-black/40 text-right leading-none font-light">
-                    * Envío gratis a todo el Perú en compras mayores a S/150
+                    * Envío gratis a todo el Perú en compras mayores a S/100
                   </p>
                 )}
                 <div className="flex justify-between items-end border-t border-black/5 pt-4">

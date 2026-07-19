@@ -1,7 +1,7 @@
 import { NextResponse, after } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { isUserAdmin } from "@/lib/admin-utils"
-import { createClient as createSupabaseClient } from "@supabase/supabase-js"
+import { createAdminClient } from "@/lib/supabase/admin"
 import { serverCache, CACHE_KEYS } from "@/lib/cache"
 
 // GET - Obtener todas las categorías para el selector
@@ -39,10 +39,7 @@ export async function PUT(request: Request) {
             return NextResponse.json({ error: "featuredIds debe ser un arreglo de IDs" }, { status: 400 })
         }
 
-        const adminClient = createSupabaseClient(
-            process.env.NEXT_PUBLIC_SUPABASE_URL!,
-            process.env.SUPABASE_SERVICE_ROLE_KEY!
-        )
+        const adminClient = createAdminClient()
 
         // Primero, removemos el estado destacado de todas las categorías
         const { error: resetError } = await adminClient

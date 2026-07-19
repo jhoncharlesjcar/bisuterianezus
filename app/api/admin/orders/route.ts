@@ -1,7 +1,7 @@
 import { NextResponse, after } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { isUserAdmin, getCurrentUser } from "@/lib/admin-utils"
-import { createClient as createSupabaseClient } from "@supabase/supabase-js"
+import { createAdminClient } from "@/lib/supabase/admin"
 import { serverCache, CACHE_KEYS } from "@/lib/cache"
 
 // GET - Listar todos los pedidos
@@ -87,25 +87,8 @@ export async function PUT(request: Request) {
             return NextResponse.json({ error: "ID requerido" }, { status: 400 })
         }
 
-        // 3. Validar variables de entorno críticas
-        const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-        const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
-
-        if (!supabaseUrl || !serviceRoleKey) {
-            console.error("Missing critical Supabase environment variables")
-            return NextResponse.json({ 
-                error: "Error de configuración del servidor", 
-                details: "Faltan las credenciales administrativas de Supabase." 
-            }, { status: 500 })
-        }
-
         // 4. Cliente administrativo (Bypass RLS)
-        const adminClient = createSupabaseClient(supabaseUrl, serviceRoleKey, {
-            auth: {
-                autoRefreshToken: false,
-                persistSession: false
-            }
-        })
+        const adminClient = createAdminClient()
 
         const updateData: any = {}
         if (status) updateData.status = status
@@ -162,14 +145,7 @@ export async function DELETE(request: Request) {
             return NextResponse.json({ error: "ID requerido" }, { status: 400 })
         }
 
-        const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-        const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
-
-        if (!supabaseUrl || !serviceRoleKey) {
-            return NextResponse.json({ error: "Configuración incompleta" }, { status: 500 })
-        }
-
-        const adminClient = createSupabaseClient(supabaseUrl, serviceRoleKey)
+        const adminClient = createAdminClient()
 
         const { error } = await adminClient
             .from("orders")

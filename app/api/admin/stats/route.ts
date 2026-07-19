@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { createClient as createSupabaseServiceClient } from "@supabase/supabase-js"
+import { createAdminClient } from "@/lib/supabase/admin"
 import { serverCache, CACHE_KEYS, CACHE_TTL } from "@/lib/cache"
 import { createClient } from "@/lib/supabase/server"
 import { requireAdmin } from "@/lib/admin-utils"
@@ -18,11 +18,7 @@ export async function GET() {
     return NextResponse.json({ stats: cached })
   }
 
-  const supabaseService = createSupabaseServiceClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { autoRefreshToken: false, persistSession: false } }
-  )
+  const supabaseService = createAdminClient()
 
   try {
     // 1. Ventas Totales, Ticket Promedio y Conteos — vía agregación SQL
