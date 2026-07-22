@@ -36,6 +36,7 @@ export function CategoryBanner({
     title.toLowerCase().includes("colgante");
   const isPulseras = title.toLowerCase().includes("pulsera");
   const isAretes = title.toLowerCase().includes("arete");
+  const isCarteras = title.toLowerCase().includes("cartera") || title.toLowerCase().includes("bolso");
 
   // Bright vibrant yellow background matching the Swarovski reference for ALL categories
   const bgColor = "bg-gradient-to-br from-[#FFF4A3] via-[#FFE81E] to-[#FFCC00]";
@@ -124,6 +125,15 @@ export function CategoryBanner({
               fill
               className="object-cover object-center mix-blend-multiply opacity-100"
               alt="Pulseras"
+              priority
+            />
+          )}
+          {isCarteras && (
+            <Image
+              src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=1200&auto=format&fit=crop"
+              fill
+              className="object-cover object-center mix-blend-multiply opacity-80"
+              alt="Carteras y Bolsos"
               priority
             />
           )}

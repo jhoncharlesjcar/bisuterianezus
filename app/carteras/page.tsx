@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { CategoryBanner } from "@/features/brand/category-banner";
+import ProductCard from "@/features/products/product-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
@@ -15,96 +15,150 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { Sparkles, Bell, ArrowRight, ShieldCheck, Heart, Lock, Check } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Search, Sparkles, Bell, Check, ArrowDownUp } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import type { Product } from "@/lib/types";
 
-interface UpcomingBag {
-  id: string;
-  name: string;
-  subtitle: string;
-  description: string;
-  estimatedPrice: string;
-  image: string;
-  tag: string;
-  releaseDate: string;
-}
-
-const upcomingBags: UpcomingBag[] = [
+// Upcoming Handbag Mock Products matching Nezus Product schema
+const upcomingCarterasProducts: (Product & { releaseDate: string })[] = [
   {
-    id: "bag-1",
+    id: "cartera-1",
     name: "Cartera Tote Monograma Nezus",
-    subtitle: "Piel Vacuna & Herrajes Bañados en Oro 18K",
+    slug: "cartera-tote-monograma-nezus",
+    short_description: "Piel Vacuna & Herrajes Bañados en Oro 18K",
     description: "Espaciosa, elegante y confeccionada a mano por nuestros maestros artesanos. Perfecta para llevar el lujo cotidiano.",
-    estimatedPrice: "S/480.00",
-    image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=1000&auto=format&fit=crop",
-    tag: "Edición Limitada",
+    price: 480,
+    compare_at_price: 550,
+    image_url: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=1000&auto=format&fit=crop",
+    lifestyle_image_url: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?q=80&w=1000&auto=format&fit=crop",
+    in_stock: true,
+    stock_quantity: 10,
+    low_stock_threshold: 2,
+    featured: true,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
     releaseDate: "Septiembre 2026",
   },
   {
-    id: "bag-2",
+    id: "cartera-2",
     name: "Mini Clutch Cristal Octagon",
-    subtitle: "Seda Rígida & Incrustaciones de Cristal Fino",
+    slug: "mini-clutch-cristal-octagon",
+    short_description: "Seda Rígida & Incrustaciones de Cristal Fino",
     description: "Inspirada en la geometría sagrada del octágono. Diseñada para eventos nocturnos de alta costura.",
-    estimatedPrice: "S/350.00",
-    image: "https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?q=80&w=1000&auto=format&fit=crop",
-    tag: "Colección Gala",
+    price: 350,
+    image_url: "https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?q=80&w=1000&auto=format&fit=crop",
+    lifestyle_image_url: "https://images.unsplash.com/photo-1598532163257-ae3c6b2524b6?q=80&w=1000&auto=format&fit=crop",
+    in_stock: true,
+    stock_quantity: 10,
+    low_stock_threshold: 2,
+    featured: true,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
     releaseDate: "Septiembre 2026",
   },
   {
-    id: "bag-3",
+    id: "cartera-3",
     name: "Crossbody Cuero Artesanal",
-    subtitle: "Piel Grabada con Textura Atelier",
+    slug: "crossbody-cuero-artesanal",
+    short_description: "Piel Grabada con Textura Atelier",
     description: "Bandolera versátil con correa ajustable y compartimentos optimizados. La síntesis perfecta de practicidad y distinción.",
-    estimatedPrice: "S/390.00",
-    image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?q=80&w=1000&auto=format&fit=crop",
-    tag: "Atelier Classic",
+    price: 390,
+    compare_at_price: 420,
+    image_url: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?q=80&w=1000&auto=format&fit=crop",
+    lifestyle_image_url: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=1000&auto=format&fit=crop",
+    in_stock: true,
+    stock_quantity: 10,
+    low_stock_threshold: 2,
+    featured: false,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
     releaseDate: "Octubre 2026",
   },
   {
-    id: "bag-4",
+    id: "cartera-4",
     name: "Bolso Satchel Lujo Silencioso",
-    subtitle: "Piel Lisa Italiana & Cierre Magnético",
+    slug: "bolso-satchel-lujo-silencioso",
+    short_description: "Piel Lisa Italiana & Cierre Magnético",
     description: "Líneas puras, estructurada y sin estridencias. Transmite una elegancia atemporal y táctil.",
-    estimatedPrice: "S/520.00",
-    image: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?q=80&w=1000&auto=format&fit=crop",
-    tag: "Exclusivo Atelier",
+    price: 520,
+    image_url: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?q=80&w=1000&auto=format&fit=crop",
+    lifestyle_image_url: "https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?q=80&w=1000&auto=format&fit=crop",
+    in_stock: true,
+    stock_quantity: 10,
+    low_stock_threshold: 2,
+    featured: false,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
     releaseDate: "Octubre 2026",
   },
   {
-    id: "bag-5",
+    id: "cartera-5",
     name: "Cartera de Mano Perlas & Seda",
-    subtitle: "Asa Trenzada con Perlas Cultivadas",
+    slug: "cartera-de-mano-perlas-seda",
+    short_description: "Asa Trenzada con Perlas Cultivadas",
     description: "Una joya en forma de bolso. Cada asa es engarzada individualmente combinando la joyería con la marroquinería de lujo.",
-    estimatedPrice: "S/420.00",
-    image: "https://images.unsplash.com/photo-1598532163257-ae3c6b2524b6?q=80&w=1000&auto=format&fit=crop",
-    tag: "Edición Joya",
+    price: 420,
+    image_url: "https://images.unsplash.com/photo-1598532163257-ae3c6b2524b6?q=80&w=1000&auto=format&fit=crop",
+    lifestyle_image_url: "https://images.unsplash.com/photo-1575032617751-6dface0060fe?q=80&w=1000&auto=format&fit=crop",
+    in_stock: true,
+    stock_quantity: 10,
+    low_stock_threshold: 2,
+    featured: true,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
     releaseDate: "Noviembre 2026",
   },
   {
-    id: "bag-6",
+    id: "cartera-6",
     name: "Bolsito Baguette Elegancia Dorada",
-    subtitle: "Diseño Estilo 90s & Cadena Bañada en Oro",
+    slug: "bolsito-baguette-elegancia-dorada",
+    short_description: "Diseño Estilo 90s & Cadena Bañada en Oro",
     description: "Compacto y sofisticado para llevar al hombro. Diseñado para acompañar tus siluetas más elegantes.",
-    estimatedPrice: "S/310.00",
-    image: "https://images.unsplash.com/photo-1575032617751-6dface0060fe?q=80&w=1000&auto=format&fit=crop",
-    tag: "Lanzamiento Otoño",
+    price: 310,
+    image_url: "https://images.unsplash.com/photo-1575032617751-6dface0060fe?q=80&w=1000&auto=format&fit=crop",
+    lifestyle_image_url: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?q=80&w=1000&auto=format&fit=crop",
+    in_stock: true,
+    stock_quantity: 10,
+    low_stock_threshold: 2,
+    featured: false,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
     releaseDate: "Noviembre 2026",
   },
 ];
 
 export default function CarterasPage() {
   const { toast } = useToast();
-  const [selectedBag, setSelectedBag] = useState<UpcomingBag | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [subscribedIds, setSubscribedIds] = useState<string[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortOrder, setSortOrder] = useState("featured");
+
+  const filteredProducts = upcomingCarterasProducts.filter((p) =>
+    p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (p.short_description && p.short_description.toLowerCase().includes(searchTerm.toLowerCase()))
+  ).sort((a, b) => {
+    if (sortOrder === "price-asc") return a.price - b.price;
+    if (sortOrder === "price-desc") return b.price - a.price;
+    if (sortOrder === "name-asc") return a.name.localeCompare(b.name);
+    return 0;
+  });
 
   const handleNotifySubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !email.includes("@")) {
       toast({
         title: "Correo no válido",
-        description: "Por favor ingresa un correo electrónico válido para recibir el aviso.",
+        description: "Ingresa una dirección de correo válida.",
         variant: "destructive",
       });
       return;
@@ -112,233 +166,143 @@ export default function CarterasPage() {
 
     setIsSubmitting(true);
     setTimeout(() => {
-      if (selectedBag) {
-        setSubscribedIds((prev) => [...prev, selectedBag.id]);
+      if (selectedProduct) {
+        setSubscribedIds((prev) => [...prev, selectedProduct.id]);
       }
       setIsSubmitting(false);
-      setSelectedBag(null);
+      setSelectedProduct(null);
       setEmail("");
       toast({
-        title: "¡Suscripción confirmada!",
-        description: "Te notificaremos por correo y WhatsApp con acceso prioritario 24 horas antes del lanzamiento público.",
+        title: "¡Lista VIP Confirmada!",
+        description: "Te notificaremos en exclusiva 24 horas antes del lanzamiento público.",
       });
     }, 800);
   };
 
   return (
-    <main className="min-h-screen bg-[#FAFAFA] selection:bg-[#B59D7C]/20 text-black">
+    <main className="min-h-screen bg-[#faf8f5] selection:bg-[#B59D7C]/20 text-black">
       <Header variant="solid" />
 
-      {/* Hero Section con Padding-top para respetar el Header Fijo */}
-      <div className="pt-52 lg:pt-[240px] pb-16 border-b border-black/5 bg-white">
-        <div className="container mx-auto px-4 max-w-7xl">
-          {/* Breadcrumb */}
-          <nav className="mb-6 text-[10px] tracking-widest uppercase text-black/50 flex items-center gap-2">
-            <Link href="/" className="hover:text-black transition-colors">Inicio</Link>
-            <span>/</span>
-            <Link href="/tienda" className="hover:text-black transition-colors">Tienda</Link>
-            <span>/</span>
-            <span className="text-black font-medium">Carteras</span>
-          </nav>
+      {/* Category Banner identical to Aretes, Collares, Pulseras */}
+      <CategoryBanner
+        title="Carteras"
+        description="Descubre nuestra primera edición de carteras y bolsos de mano de autor. Confección artesanal en piel, líneas arquitectónicas y acabados de alta joyería."
+        breadcrumbCategory="Tienda"
+      />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 bg-[#FFF4F5] border border-[#FCE4E7] px-3.5 py-1.5 rounded-full text-black">
-                <Sparkles className="w-3.5 h-3.5 text-[#B59D7C]" />
-                <span className="text-[11px] font-medium tracking-[0.2em] uppercase">
-                  Próximamente — Colección de Autor
-                </span>
-              </div>
+      {/* Storefront Layout Container identical to Tienda / Store pages */}
+      <section className="py-12 md:py-16">
+        <div className="container mx-auto px-4 max-w-365px w-full">
 
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-light leading-[1.15] text-black tracking-tight">
-                Carteras & Atelier <br />
-                <span className="italic font-normal">Lujo Silencioso en Piel</span>
-              </h1>
-
-              <p className="text-black/70 text-base md:text-lg font-light leading-relaxed max-w-2xl">
-                Estamos perfeccionando nuestra primera línea exclusiva de carteras artesanales. 
-                Cada pieza es concebida con pieles seleccionadas, herrajes de joyería y acabados hechos 100% a mano.
-              </p>
-
-              <div className="pt-2 flex flex-wrap items-center gap-6 text-xs text-black/60 font-light">
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-black/40" />
-                  <span>Producción Limitada</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Lock className="w-4 h-4 text-black/40" />
-                  <span>Acceso Anticipado VIP</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5 relative">
-              <div className="relative aspect-4/5 w-full bg-[#EAEAEA] overflow-hidden border border-black/10 shadow-2xl">
-                <Image
-                  src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=1000&auto=format&fit=crop"
-                  alt="Cartera Nezus Preview"
-                  fill
-                  className="object-cover"
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 40vw"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end p-8">
-                  <div className="text-white space-y-1">
-                    <span className="text-[9px] tracking-[0.25em] uppercase text-white/80 font-medium block">
-                      Avance exclusivo
-                    </span>
-                    <p className="font-serif italic text-xl">Lanzamiento Privado 2026</p>
-                  </div>
-                </div>
-              </div>
-            </div>
+          {/* Category Filter Pills identical to TiendaContent */}
+          <div className="mb-10 flex items-center justify-start gap-4 overflow-x-auto pb-4 border-b border-black/10 scrollbar-none">
+            <Link
+              href="/tienda"
+              className="px-6 py-2.5 text-xs uppercase tracking-widest font-bold border border-black/10 text-black/60 hover:text-black hover:border-black transition-all whitespace-nowrap"
+            >
+              Todos
+            </Link>
+            <Link
+              href="/tienda?category=aretes"
+              className="px-6 py-2.5 text-xs uppercase tracking-widest font-bold border border-black/10 text-black/60 hover:text-black hover:border-black transition-all whitespace-nowrap"
+            >
+              Aretes
+            </Link>
+            <Link
+              href="/tienda?category=collares"
+              className="px-6 py-2.5 text-xs uppercase tracking-widest font-bold border border-black/10 text-black/60 hover:text-black hover:border-black transition-all whitespace-nowrap"
+            >
+              Collares
+            </Link>
+            <Link
+              href="/tienda?category=pulseras"
+              className="px-6 py-2.5 text-xs uppercase tracking-widest font-bold border border-black/10 text-black/60 hover:text-black hover:border-black transition-all whitespace-nowrap"
+            >
+              Pulseras
+            </Link>
+            <span className="px-6 py-2.5 text-xs uppercase tracking-widest font-bold bg-black text-white whitespace-nowrap">
+              Carteras (Próximamente)
+            </span>
           </div>
-        </div>
-      </div>
 
-      {/* Grid de Productos Próximamente */}
-      <section className="py-20">
-        <div className="container mx-auto px-4 max-w-7xl">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 border-b border-black/10 pb-6 gap-4">
-            <div>
-              <span className="text-[11px] font-medium tracking-[0.25em] uppercase text-black/50 block mb-2">
-                Catálogo en Preparación
+          {/* Filter & Search Bar identical to TiendaContent */}
+          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-8">
+            <div className="relative flex-1 max-w-md">
+              <Input
+                type="text"
+                placeholder="Buscar en carteras..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10 h-11 bg-white border-black/10 rounded-none text-xs tracking-wider uppercase font-medium focus-visible:ring-0 focus-visible:border-black"
+              />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-black/40" />
+            </div>
+
+            <div className="flex items-center gap-4">
+              <span className="text-xs uppercase tracking-widest font-bold text-black/60">
+                {filteredProducts.length} Piezas Próximamente
               </span>
-              <h2 className="text-2xl md:text-3xl font-serif font-light text-black">
-                Diseños en Proceso de Confección
-              </h2>
+
+              <Select value={sortOrder} onValueChange={setSortOrder}>
+                <SelectTrigger className="w-[180px] h-11 bg-white border-black/10 rounded-none text-xs uppercase tracking-widest font-bold focus:ring-0 focus:border-black">
+                  <div className="flex items-center gap-2">
+                    <ArrowDownUp className="w-3.5 h-3.5 text-black/50" />
+                    <SelectValue placeholder="Ordenar por" />
+                  </div>
+                </SelectTrigger>
+                <SelectContent className="bg-white border-black/10 rounded-none text-xs uppercase tracking-widest">
+                  <SelectItem value="featured">Destacados</SelectItem>
+                  <SelectItem value="price-asc">Precio: Menor a Mayor</SelectItem>
+                  <SelectItem value="price-desc">Precio: Mayor a Menor</SelectItem>
+                  <SelectItem value="name-asc">Nombre: A - Z</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
-            <p className="text-xs text-black/60 max-w-md font-light">
-              Explora las siluetas que formarán parte de nuestra primera edición. Haz clic en <strong>"Avísame al lanzar"</strong> para unirte a la lista de espera exclusiva.
-            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
-            {upcomingBags.map((bag) => {
-              const isSubscribed = subscribedIds.includes(bag.id);
+          {/* Grid of Product Cards identical to Store Grid */}
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6 lg:gap-8">
+            {filteredProducts.map((product, index) => {
+              const isSubscribed = subscribedIds.includes(product.id);
 
               return (
-                <div
-                  key={bag.id}
-                  className="group bg-white border border-black/5 overflow-hidden flex flex-col justify-between transition-all duration-500 hover:border-black/20 hover:shadow-lg"
-                >
-                  <div className="relative aspect-4/5 w-full bg-[#F5F5F5] overflow-hidden">
-                    <Image
-                      src={bag.image}
-                      alt={bag.name}
-                      fill
-                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-103"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    />
-
-                    {/* Insignia PRÓXIMAMENTE Prominente */}
-                    <div className="absolute top-4 left-4 z-10 flex flex-col gap-1.5 items-start">
-                      <span className="bg-black text-white text-[10px] font-bold tracking-[0.2em] uppercase px-3 py-1 shadow-md">
-                        PRÓXIMAMENTE
-                      </span>
-                      <span className="bg-white/90 backdrop-blur-sm text-black text-[9px] font-medium tracking-widest uppercase px-2.5 py-0.5 border border-black/10">
-                        {bag.tag}
-                      </span>
-                    </div>
-
-                    {/* Badge Fecha */}
-                    <div className="absolute bottom-4 right-4 z-10">
-                      <span className="bg-white/95 backdrop-blur-md text-black/80 text-[10px] font-medium tracking-wider px-2.5 py-1 border border-black/10">
-                        {bag.releaseDate}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="p-6 flex flex-col flex-1 justify-between space-y-4">
-                    <div>
-                      <h3 className="text-lg font-serif font-medium text-black mb-1">
-                        {bag.name}
-                      </h3>
-                      <p className="text-xs text-[#B59D7C] font-medium uppercase tracking-wider mb-2">
-                        {bag.subtitle}
-                      </p>
-                      <p className="text-xs text-black/65 font-light leading-relaxed line-clamp-2">
-                        {bag.description}
-                      </p>
-                    </div>
-
-                    <div className="pt-4 border-t border-black/5 flex items-center justify-between">
-                      <div className="flex flex-col">
-                        <span className="text-[9px] uppercase tracking-widest text-black/40">Precio Estimado</span>
-                        <span className="text-sm font-medium text-black">{bag.estimatedPrice}</span>
-                      </div>
-
-                      <Button
-                        variant={isSubscribed ? "outline" : "default"}
-                        size="sm"
-                        onClick={() => setSelectedBag(bag)}
-                        className={`rounded-none text-[10px] uppercase tracking-widest h-9 px-4 transition-all ${
-                          isSubscribed
-                            ? "border-green-600 text-green-700 bg-green-50"
-                            : "bg-black text-white hover:bg-black/80"
-                        }`}
-                      >
-                        {isSubscribed ? (
-                          <span className="flex items-center gap-1.5">
-                            <Check className="w-3.5 h-3.5 text-green-600" />
-                            Avisado
-                          </span>
-                        ) : (
-                          <span className="flex items-center gap-1.5">
-                            <Bell className="w-3.5 h-3.5" />
-                            Avísame al Lanzar
-                          </span>
-                        )}
-                      </Button>
-                    </div>
-                  </div>
-                </div>
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  index={index}
+                  badge="Próximamente"
+                  customButtonText={isSubscribed ? "Avisado" : "AVÍSAME AL LANZAR"}
+                  onCustomClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setSelectedProduct(product);
+                  }}
+                />
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* Banner de Suscripción Privada */}
-      <section className="py-16 bg-black text-white">
-        <div className="container mx-auto px-4 max-w-4xl text-center space-y-6">
-          <Sparkles className="w-6 h-6 text-[#B59D7C] mx-auto" />
-          <h2 className="text-3xl md:text-4xl font-serif font-light">
-            Sé parte del lanzamiento de Carteras Nezus
-          </h2>
-          <p className="text-white/70 text-sm font-light leading-relaxed max-w-xl mx-auto">
-            La producción de nuestras piezas de marroquinería será limitada por lote. Únete para asegurar tu lugar en la venta privada.
-          </p>
-          <div className="pt-2">
-            <Link
-              href="/club-nezus"
-              className="inline-flex items-center gap-2 bg-white text-black text-xs uppercase tracking-widest font-medium px-8 py-3.5 hover:bg-white/90 transition-all"
-            >
-              Unirse al Club Nezus <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Modal Interactivo: Lista de Espera */}
-      <Dialog open={!!selectedBag} onOpenChange={(open) => !open && setSelectedBag(null)}>
+      {/* Waitlist Modal */}
+      <Dialog open={!!selectedProduct} onOpenChange={(open) => !open && setSelectedProduct(null)}>
         <DialogContent className="sm:max-w-md bg-white border border-black/10 rounded-none p-6 md:p-8 text-black">
           <DialogHeader className="text-left space-y-2">
-            <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest font-medium text-[#B59D7C]">
+            <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold text-[#B59D7C]">
               <Sparkles className="w-3.5 h-3.5" />
-              Lista de Espera Prioritaria
+              Lanzamiento Exclusivo Carteras
             </div>
             <DialogTitle className="text-xl font-serif font-light text-black">
-              {selectedBag?.name}
+              {selectedProduct?.name}
             </DialogTitle>
             <DialogDescription className="text-xs text-black/60 font-light">
-              Ingresa tu correo para recibir una notificación directa cuando esta pieza esté disponible para compra.
+              Regístrate para recibir acceso prioritario y aviso directo cuando esta pieza esté disponible.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleNotifySubmit} className="space-y-4 pt-4">
             <div>
-              <label className="text-[10px] uppercase tracking-widest font-medium text-black/60 block mb-2">
+              <label className="text-[10px] uppercase tracking-widest font-bold text-black/60 block mb-2">
                 Correo Electrónico
               </label>
               <Input
@@ -355,7 +319,7 @@ export default function CarterasPage() {
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => setSelectedBag(null)}
+                onClick={() => setSelectedProduct(null)}
                 className="rounded-none border-black/20 text-xs uppercase tracking-widest h-10 px-4"
               >
                 Cancelar

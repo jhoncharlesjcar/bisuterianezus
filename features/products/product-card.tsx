@@ -18,9 +18,18 @@ import { cn } from "@/lib/utils"
 interface ProductCardProps {
   product: Product
   index?: number
+  badge?: string
+  customButtonText?: string
+  onCustomClick?: (e: React.MouseEvent) => void
 }
 
-export default function ProductCard({ product, index = 0 }: ProductCardProps) {
+export default function ProductCard({
+  product,
+  index = 0,
+  badge,
+  customButtonText,
+  onCustomClick,
+}: ProductCardProps) {
   const { addToCart } = useCart()
   const { user } = useAuth()
   const { isInWishlist, addToWishlist, removeFromWishlist } = useWishlist()
@@ -228,7 +237,13 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
             </button>
           </div>
 
-          {!product.in_stock && (
+          {badge ? (
+            <div className="absolute top-4 left-4 z-20">
+              <span className="bg-black text-white px-3 py-1 text-[10px] font-bold tracking-[0.2em] uppercase rounded-none shadow-sm">
+                {badge}
+              </span>
+            </div>
+          ) : !product.in_stock && (
             <div className="absolute top-4 left-4 z-20">
               <span className="bg-black/80 backdrop-blur-sm text-white px-3 py-1 text-[10px] font-medium tracking-widest uppercase rounded-sm">
                 Agotado
@@ -261,8 +276,15 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
               </div>
             </Link>
 
-            {/* Add to Cart */}
-            {product.in_stock && (
+            {/* Action Button */}
+            {customButtonText ? (
+              <button
+                className="block mt-3 bg-transparent text-black text-xs font-bold tracking-widest uppercase underline underline-offset-[5px] hover:text-black/70 active:opacity-80 transition-all duration-300 text-left w-fit opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1 focus-visible:relative focus-visible:z-40"
+                onClick={onCustomClick}
+              >
+                {customButtonText}
+              </button>
+            ) : product.in_stock && (
               <button
                 className="block mt-3 bg-transparent text-black text-xs font-bold tracking-widest uppercase underline underline-offset-[5px] hover:text-black/70 active:opacity-80 transition-all duration-300 text-left w-fit opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1 focus-visible:relative focus-visible:z-40"
                 onClick={handleAddToCart}
