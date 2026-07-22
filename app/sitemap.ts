@@ -9,6 +9,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const routes = [
     '',
     '/tienda',
+    '/aretes',
+    '/collares',
+    '/pulseras',
     '/carteras',
     '/nosotros',
     '/club-nezus',
