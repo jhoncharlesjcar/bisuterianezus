@@ -113,6 +113,7 @@ export function StudioCanvas() {
   return (
     <div
       ref={containerRef}
+      data-lenis-prevent
       className="flex-1 bg-[#0d0d0d] flex flex-col items-center justify-start overflow-auto p-6 relative select-none studio-canvas-container"
     >
       {/* ── Floating controls ── */}

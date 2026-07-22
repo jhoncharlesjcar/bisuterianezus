@@ -66,7 +66,7 @@ export function StudioPanel() {
       </div>
 
       {/* Panel body */}
-      <div className="flex-1 h-0 overflow-y-auto scrollbar-thin">
+      <div className="flex-1 h-0 overflow-y-auto scrollbar-thin" data-lenis-prevent>
         {activeModule === 'theme'      && <ThemeBuilder />}
         {activeModule === 'sections'   && <SectionBuilder />}
         {activeModule === 'layout'     && <LayoutBuilder />}

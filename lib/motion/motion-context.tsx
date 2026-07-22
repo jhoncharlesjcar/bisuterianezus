@@ -85,7 +85,8 @@ export const MotionProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   // Recalibrate layouts and trigger recalculations on route transitions
   useEffect(() => {
-    if (pathname?.startsWith("/admin")) {
+    const isStudioPreview = typeof window !== "undefined" && window.location.search.includes("studio_preview=true");
+    if (pathname?.startsWith("/admin") || isStudioPreview) {
       engine.scroll?.stop();
     } else {
       engine.scroll?.start();
