@@ -150,7 +150,7 @@ export function HeaderMobile({
                     {categories.filter(c => c && c.slug && ["aretes", "collares", "pulseras", "carteras"].includes(c.slug)).map((category) => (
                       <Link
                         key={category.id}
-                        href={`/tienda?category=${category.slug}`}
+                        href={category.slug === "carteras" ? "/carteras" : `/tienda?category=${category.slug}`}
                         onClick={() => setMobileMenuOpen(false)}
                         className="block py-2 text-sm sm:text-base font-bold uppercase tracking-[0.2em] text-black hover:text-black/70 transition-colors"
                       >

@@ -284,6 +284,8 @@ export function HeaderDesktop({
               href={
                 item === "Inicio"
                   ? "/"
+                  : item === "Carteras"
+                  ? "/carteras"
                   : `/tienda?category=${item.toLowerCase()}`
               }
               className={cn(

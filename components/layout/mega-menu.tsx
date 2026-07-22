@@ -32,7 +32,7 @@ export function MegaMenu({ isOpen, categories, onLinkClick }: MegaMenuProps) {
                 {categories.filter(c => ["aretes", "collares", "pulseras", "carteras"].includes(c.slug)).map((category) => (
                   <li key={category.id}>
                     <Link
-                      href={`/tienda?category=${category.slug}`}
+                      href={category.slug === "carteras" ? "/carteras" : `/tienda?category=${category.slug}`}
                       className="text-black hover:text-black/80 transition-all flex items-center gap-3 group/item text-sm font-bold uppercase tracking-widest"
                       onClick={onLinkClick}
                     >
