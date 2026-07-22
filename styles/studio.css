@@ -8,18 +8,18 @@
 
 /* Thin scrollbars for Studio panels */
 .studio-shell ::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+  width: 8px;
+  height: 8px;
 }
 .studio-shell ::-webkit-scrollbar-track {
   background: transparent;
 }
 .studio-shell ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
 }
 .studio-shell ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.45);
 }
 
 /* Range input thumb styling */

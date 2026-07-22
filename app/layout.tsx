@@ -66,7 +66,7 @@ export default async function RootLayout({
   const cssVariables = generateCSSVariables(config)
 
   return (
-    <html lang="es" className="scroll-smooth" suppressHydrationWarning>
+    <html lang="es" suppressHydrationWarning>
       <head>
         <style id="nezus-studio-tokens" dangerouslySetInnerHTML={{ __html: cssVariables }} />
       </head>

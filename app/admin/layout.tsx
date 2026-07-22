@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useCallback } from "react"
 import { useRouter, usePathname } from "next/navigation"
 import Link from "next/link"
 import { 
@@ -41,10 +41,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     const { isAdmin, loading } = useAdmin()
     const { signOut, profile } = useAuth()
     const [mounted, setMounted] = useState(false)
+    const [mobileOpen, setMobileOpen] = useState(false)
 
     useEffect(() => {
         setMounted(true)
     }, [])
+
+    // AD-02: Auto-close mobile sheet on route change
+    useEffect(() => {
+        setMobileOpen(false)
+    }, [pathname])
 
     if (!mounted || loading) {
         return (
@@ -88,10 +94,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         router.push("/")
     }
 
+    if (pathname.startsWith("/admin/studio")) {
+        return <>{children}</>
+    }
+
     return (
-        <div className="flex h-screen bg-white text-black admin-panel overflow-hidden font-sans">
+        <div className="flex h-screen bg-white text-black admin-panel font-sans overflow-hidden">
             {/* Desktop Sidebar */}
-            <aside className="hidden w-72 border-r border-black/5 bg-white md:flex flex-col z-40 shadow-sm">
+            <aside className="hidden w-72 border-r border-black/5 bg-white md:flex flex-col z-40 shadow-sm sticky top-0 h-screen shrink-0">
                 <div className="p-10">
                     <Link href="/admin" className="flex flex-col gap-1 group">
                         <span className="font-serif text-3xl tracking-tight text-black transition-opacity group-hover:opacity-60">NEZUS</span>
@@ -101,7 +111,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
                 <div className="flex-1 px-4 space-y-10 overflow-y-auto">
                     <div className="space-y-1">
-                        <p className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-black/30 mb-6">Menú Principal</p>
+                        <p className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-black/55 mb-6">Menú Principal</p>
                         {navigation.map((item) => {
                             const isActive = pathname === item.href
                             return (
@@ -119,7 +129,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                             )
                         })}
                     </div>                    <div className="space-y-1 pt-8 border-t border-black/5">
-                        <p className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-black/30 mb-6">Soporte y Ajustes</p>
+                        <p className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-black/55 mb-6">Soporte y Ajustes</p>
                         <Link href="/admin/config" className="admin-nav-link">
                             <Settings className="h-4 w-4" />
                             Configuración
@@ -138,7 +148,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                         </div>
                         <div className="flex flex-col min-w-0">
                             <p className="text-xs font-bold truncate tracking-tight">{profile?.full_name || "Admin"}</p>
-                            <p className="text-[9px] text-black/40 uppercase tracking-[0.2em] font-bold">Super Admin</p>
+                            <p className="text-[9px] text-black/60 uppercase tracking-[0.2em] font-bold">Super Admin</p>
                         </div>
                     </div>
                     <button 
@@ -156,7 +166,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <Link href="/admin">
                     <span className="font-serif text-xl tracking-tight text-black">Nezus Admin</span>
                 </Link>
-                <Sheet>
+                <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
                     <SheetTrigger asChild>
                         <Button variant="ghost" size="icon" className="text-black hover:bg-black/5">
                             <Menu className="h-6 w-6" strokeWidth={1.5} />
@@ -200,7 +210,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </div>
 
             {/* Main Content Area */}
-            <main className="flex-1 overflow-y-auto md:mt-0 mt-16 relative bg-white">
+            <main className="flex-1 md:mt-0 mt-16 relative bg-white overflow-y-auto">
                 <div className="container mx-auto p-6 lg:p-12 max-w-7xl relative">
                     {/* Header Bar */}
                     <div className="hidden md:flex items-center justify-between mb-12">
@@ -208,20 +218,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                             <div className="h-10 w-10 bg-black flex items-center justify-center">
                                 <LayoutDashboard className="h-5 w-5 text-white" />
                             </div>
-                            <h2 className="text-[10px] font-bold uppercase tracking-[0.3em] text-black/30">
-                                Panel / <span className="text-black">{navigation.find(n => n.href === pathname)?.name || "Dashboard"}</span>
+                            <h2 className="text-[10px] font-bold uppercase tracking-[0.3em] text-black/55">
+                                <Link href="/admin" className="hover:text-black transition-colors">Panel</Link> / <span className="text-black">{navigation.find(n => n.href === pathname)?.name || "Dashboard"}</span>
                             </h2>
                         </div>
                         <div className="flex items-center gap-6">
-                            <button className="relative text-black/40 hover:text-black transition-colors">
+                            <button className="relative text-black/60 hover:text-black transition-colors" aria-label="Notificaciones (próximamente)" title="Próximamente">
                                 <Bell className="h-5 w-5" strokeWidth={1.5} />
-                                <span className="absolute -top-1 -right-1 h-2 w-2 bg-black rounded-full border-2 border-white" />
                             </button>
                             <div className="h-6 w-px bg-black/10" />
                             <div className="flex items-center gap-3">
                                 <div className="text-right hidden lg:block">
                                     <p className="text-[11px] font-bold uppercase tracking-widest">{profile?.full_name || "Administrador"}</p>
-                                    <p className="text-[9px] text-black/40 uppercase tracking-[0.2em] font-bold">Online</p>
+                                    <p className="text-[9px] text-black/60 uppercase tracking-[0.2em] font-bold">Online</p>
                                 </div>
                             </div>
                         </div>

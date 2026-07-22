@@ -123,7 +123,7 @@ export function Header({
       )}
       <div
         className={cn(
-          "container mx-auto px-4 max-w-[1480px] transition-all duration-500",
+          "container mx-auto px-4 max-w-370px transition-all duration-500",
           isWhiteText ? "py-2 lg:py-3" : "py-1 lg:py-2",
         )}
       >

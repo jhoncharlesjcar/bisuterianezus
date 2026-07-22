@@ -94,7 +94,7 @@ export function Testimonials() {
             <span className="text-xs font-medium tracking-[0.2em] uppercase text-black/80">Experiencias</span>
             <AnimatedLine className="w-12 text-black/30" direction="left" />
           </motion.div>
-          
+
           <AnimatedTitle
             text="Nuestros Clientes"
             theme="light"
@@ -103,7 +103,7 @@ export function Testimonials() {
             stagger={0.03}
             ease="power3.out"
           />
-          
+
           <motion.p
             initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -163,7 +163,7 @@ export function Testimonials() {
                       {/* Product purchased */}
                       <div className="mb-4 sm:mb-6 inline-flex items-center gap-1.5 sm:gap-2 self-start border-b border-black/10 pb-1.5 sm:pb-2">
                         <Sparkles className="w-3 h-3 text-black/80" strokeWidth={1.5} />
-                        <span className="text-[9px] sm:text-[10px] font-medium tracking-[0.2em] text-black/80 uppercase truncate max-w-[120px] sm:max-w-none">
+                        <span className="text-[9px] sm:text-[10px] font-medium tracking-[0.2em] text-black/80 uppercase truncate max-w-30px sm:max-w-none">
                           {testimonial.product}
                         </span>
                       </div>

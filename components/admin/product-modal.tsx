@@ -179,7 +179,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
         setGeneratingSeo(true);
         try {
             const categoryName = categories.find(c => c.id === formData.category_id)?.name || "Bisutería";
-            
+
             const res = await fetch("/api/admin/generate-seo", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -217,7 +217,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
     return (
         <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
             <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
-            
+
             <div className="relative w-full max-w-2xl bg-white border border-black/5 rounded-none shadow-2xl overflow-hidden admin-animate-in max-h-[95vh] flex flex-col">
                 {/* Modal Header */}
                 <div className="p-8 border-b border-black/5 flex items-center justify-between bg-[#F9FAFB]">
@@ -259,7 +259,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                                 value={formData.description}
                                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                                 rows={4}
-                                className="admin-input min-h-[120px] py-4 resize-none"
+                                className="admin-input min-h-30px py-4 resize-none"
                                 placeholder="Describe las características únicas..."
                             />
                         </div>
@@ -383,7 +383,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                                 </Label>
                                 <div
                                     className={cn(
-                                        "relative border-2 border-dashed transition-all duration-300 cursor-pointer min-h-[220px] flex items-center justify-center",
+                                        "relative border-2 border-dashed transition-all duration-300 cursor-pointer min-h-55px flex items-center justify-center",
                                         isDraggingMain ? "border-black bg-black/5 scale-[1.01]" : "border-black/15 hover:border-black/30",
                                         hasValidImage(formData.image_url) ? "p-2 border-solid border-black/10 bg-black/2" : "p-6"
                                     )}
@@ -439,7 +439,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                                 </Label>
                                 <div
                                     className={cn(
-                                        "relative border-2 border-dashed transition-all duration-300 cursor-pointer min-h-[220px] flex items-center justify-center",
+                                        "relative border-2 border-dashed transition-all duration-300 cursor-pointer min-h-55px flex items-center justify-center",
                                         isDraggingHover ? "border-black bg-black/5 scale-[1.01]" : "border-black/15 hover:border-black/30",
                                         hasValidImage(formData.lifestyle_image_url) ? "p-2 border-solid border-black/10 bg-black/2" : "p-6"
                                     )}
@@ -495,10 +495,10 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                     <div className="space-y-6 pt-6 border-t border-black/5">
                         <div className="flex items-center justify-between">
                             <p className="text-[9px] uppercase tracking-[0.3em] text-black/40 font-bold">Optimización SEO</p>
-                            <Button 
-                                type="button" 
-                                variant="outline" 
-                                size="sm" 
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
                                 onClick={handleGenerateSEO}
                                 disabled={generatingSeo}
                                 className="h-8 text-[9px] uppercase tracking-widest font-bold border-black/20 hover:bg-black hover:text-white transition-colors"
@@ -526,7 +526,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                                     value={formData.meta_description}
                                     onChange={(e) => setFormData({ ...formData, meta_description: e.target.value })}
                                     rows={2}
-                                    className="admin-input min-h-[80px] py-3 resize-none text-xs"
+                                    className="admin-input min-h-20px py-3 resize-none text-xs"
                                     placeholder="Breve resumen para los resultados de búsqueda..."
                                 />
                                 <p className="text-[9px] text-black/20 italic font-bold">Recomendado: Máximo 160 caracteres.</p>
@@ -540,14 +540,14 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                     <Button type="button" variant="ghost" onClick={onClose} className="flex-1 h-12 uppercase tracking-[0.3em] text-[10px] font-bold text-black/40 hover:text-black hover:bg-black/5 transition-all">
                         Cancelar
                     </Button>
-                    <Button 
+                    <Button
                         onClick={handleSubmit}
-                        disabled={loading} 
+                        disabled={loading}
                         className="admin-btn-primary flex-1 h-12 gap-3"
                     >
                         {loading ? "Procesando..." : (
                             <>
-                                <Save className="h-4 w-4" /> 
+                                <Save className="h-4 w-4" />
                                 {product ? "Actualizar" : "Publicar"} Producto
                             </>
                         )}

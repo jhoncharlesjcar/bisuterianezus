@@ -206,8 +206,8 @@ export function Contact() {
         <div className="container mx-auto px-4 relative z-10 w-full flex flex-col items-center">
           <div className="w-full max-w-2xl flex flex-col items-center">
             <h3
-              className="text-black mb-6 md:mb-8 text-center tracking-wide font-medium newsletter-title opacity-0"
-              style={{ fontSize: "1.6rem", fontFamily: '"novarese pro"' }}
+              className="text-black mb-6 md:mb-8 text-center tracking-wide font-medium font-serif newsletter-title opacity-0"
+              style={{ fontSize: "1.6rem" }}
             >
               Regístrate y consigue un 10 % de descuento
             </h3>
@@ -221,7 +221,7 @@ export function Contact() {
 
             <Button
               onClick={() => { setIsModalOpen(true); setModalStep(1); }}
-              className="h-5 md:h-10 px-10 md:px-15 bg-black text-white hover:bg-black/90 hover:text-white border border-transparent rounded-none text-xs font-bold normal tracking-[0.2em] transition-all duration-300 shadow-none newsletter-btn opacity-0"
+              className="h-12 md:h-12 px-10 md:px-15 bg-black text-white hover:bg-black/90 hover:text-white border border-transparent rounded-none text-xs font-bold normal tracking-[0.2em] transition-all duration-300 shadow-none newsletter-btn opacity-0"
             >
               Únete al club
             </Button>

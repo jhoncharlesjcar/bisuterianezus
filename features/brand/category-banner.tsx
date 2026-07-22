@@ -90,7 +90,7 @@ export function CategoryBanner({
   return (
     <div
       ref={bannerRef}
-      className={`relative w-full min-h-[400px] md:min-h-[500px] lg:min-h-[600px] flex items-end pb-12 md:pb-16 overflow-hidden ${bgColor}`}
+      className={`relative w-full min-h-100px md:min-h-125px lg:min-h-37.5px flex items-end pb-12 md:pb-16 overflow-hidden ${bgColor}`}
     >
       {/* Background Graphic / Image */}
       <div
@@ -133,7 +133,7 @@ export function CategoryBanner({
       </div>
 
       {/* Content overlay */}
-      <div className="relative z-10 container mx-auto px-4 max-w-[1460px] w-full mt-24">
+      <div className="relative z-10 container mx-auto px-4 max-w-365px w-full mt-24">
         <div className="max-w-2xl">
           {/* Breadcrumbs */}
           <motion.div

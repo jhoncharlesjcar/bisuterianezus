@@ -4,7 +4,7 @@
 import { useCallback, useEffect } from 'react'
 import {
   Monitor, Tablet, Smartphone, Undo2, Redo2, Eye,
-  Upload, Save, Loader2, RotateCcw,
+  Upload, Save, Loader2, RotateCcw, ArrowLeft,
 } from 'lucide-react'
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import { publishConfig, resetConfigToDefaults } from '@/features/studio/actions/config.actions'
@@ -143,8 +143,15 @@ export function StudioTopbar() {
   return (
     <header className="h-12 bg-[#0a0a0a] border-b border-white/6 flex items-center justify-between px-4 z-50 shrink-0">
       {/* Left: Brand + Nav */}
-      <div className="flex items-center gap-6">
-        <Link href="/admin" className="flex items-center gap-2.5 group">
+      <div className="flex items-center gap-5">
+        <Link href="/admin" className="flex items-center gap-1.5 text-white/40 hover:text-white transition-colors group mr-1">
+          <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5" />
+          <span className="text-[10px] uppercase tracking-widest font-semibold hidden md:inline">Volver</span>
+        </Link>
+
+        <div className="h-4 w-px bg-white/10" />
+
+        <Link href="/admin" className="flex items-center gap-2 group">
           <span className="font-serif text-white text-sm tracking-widest uppercase">Nezus</span>
           <span className="text-[9px] tracking-[0.3em] text-white/30 uppercase font-semibold group-hover:text-white/50 transition-colors">Studio</span>
         </Link>

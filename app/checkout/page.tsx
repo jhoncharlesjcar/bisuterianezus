@@ -1,7 +1,7 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
+import { useState, useEffect, Suspense } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
 import { motion, AnimatePresence } from "framer-motion"
@@ -15,20 +15,37 @@ import { CheckoutForm } from "./checkout-form"
 import { CouponSection } from "./coupon-section"
 import { peruLocations } from "@/lib/peru-locations"
 
-export default function CheckoutPage() {
+function CheckoutContent() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const methodParam = searchParams ? searchParams.get("method") : null
+
   const { items, total, itemCount, clearCart } = useCart()
   const { user, profile } = useAuth()
-  
+
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   // Form states
   const [fullName, setFullName] = useState("")
+  const [email, setEmail] = useState("")
   const [phone, setPhone] = useState("")
   const [address, setAddress] = useState("")
   const [notes, setNotes] = useState("")
-  const [paymentMethod, setPaymentMethod] = useState("yape_plin")
+  const [paymentMethod, setPaymentMethod] = useState("izypay")
+
+  // Set initial payment method from query param if available
+  useEffect(() => {
+    if (methodParam === "whatsapp") {
+      setPaymentMethod("whatsapp")
+    }
+  }, [methodParam])
+
+  // Izypay states
+  const [showIzypayModal, setShowIzypayModal] = useState(false)
+  const [formToken, setFormToken] = useState("")
+  const [publicKey, setPublicKey] = useState("")
+  const [izyOrderNumber, setIzyOrderNumber] = useState("")
 
   // Cascading location states
   const [regionKey, setRegionKey] = useState("")
@@ -45,7 +62,36 @@ export default function CheckoutPage() {
       setFullName(profile.full_name || "")
       setPhone(profile.phone || "")
     }
-  }, [profile])
+    if (user?.email) {
+      setEmail(user.email)
+    }
+  }, [profile, user])
+
+  // Load Izypay krypton SDK script dynamically when modal is opened
+  useEffect(() => {
+    if (showIzypayModal && publicKey) {
+      // 1. Load stylesheet for the payment gateway
+      let link = document.querySelector('link[href*="kr-payment-form"]') as HTMLLinkElement
+      if (!link) {
+        link = document.createElement("link")
+        link.rel = "stylesheet"
+        link.href = "https://api.micuentaweb.pe/static/js/krypton-client/V4.0/stable/kr-payment-form.css"
+        document.head.appendChild(link)
+      }
+
+      // 2. Load script
+      let script = document.querySelector('script[src*="kr-payment-form"]')
+      if (script) {
+        script.remove() // Re-load to ensure correct keys/formToken
+      }
+
+      script = document.createElement("script")
+      script.setAttribute("src", "https://api.micuentaweb.pe/static/js/krypton-client/V4.0/stable/kr-payment-form.min.js")
+      script.setAttribute("kr-public-key", publicKey)
+      script.setAttribute("kr-post-url-success", "/api/payments/izypay/verify")
+      document.body.appendChild(script)
+    }
+  }, [showIzypayModal, publicKey])
 
   // Redirect if cart is empty and not loading
   useEffect(() => {
@@ -72,7 +118,7 @@ export default function CheckoutPage() {
     setLoading(true)
     setError(null)
 
-    if (!fullName || !phone || !address || !regionKey || !provinciaKey || !distritoKey) {
+    if (!fullName || !phone || !email || !address || !regionKey || !provinciaKey || !distritoKey) {
       setError("Por favor, completa todos los campos obligatorios del envío.")
       setLoading(false)
       return
@@ -81,13 +127,13 @@ export default function CheckoutPage() {
     try {
       // Build shipping location labels from keys
       const regionLabel = peruLocations.regions[regionKey]?.label || ""
-      const provinciaLabel = regionKey && provinciaKey && peruLocations.regions[regionKey]?.provincias[provinciaKey] 
-        ? peruLocations.regions[regionKey].provincias[provinciaKey].label 
+      const provinciaLabel = regionKey && provinciaKey && peruLocations.regions[regionKey]?.provincias[provinciaKey]
+        ? peruLocations.regions[regionKey].provincias[provinciaKey].label
         : ""
       const distritosWithUbigeo = regionKey && provinciaKey && peruLocations.regions[regionKey]?.provincias[provinciaKey]
         ? peruLocations.regions[regionKey].provincias[provinciaKey].distritosWithUbigeo
         : []
-      const distritoLabel = distritoKey 
+      const distritoLabel = distritoKey
         ? distritosWithUbigeo.find(d => d.code === distritoKey)?.label || ""
         : ""
 
@@ -106,6 +152,7 @@ export default function CheckoutPage() {
           total: orderTotal,
           shipping_full_name: fullName,
           shipping_phone: phone,
+          shipping_email: email,
           shipping_address_line1: address,
           shipping_city: shippingCity,
           shipping_state: regionLabel,
@@ -122,13 +169,67 @@ export default function CheckoutPage() {
         throw new Error(data.error || "Algo salió mal al procesar tu pedido.")
       }
 
-      // Clear local cart context on success
-      clearCart()
+      if (paymentMethod === "izypay") {
+        // Inicializar pasarela de pagos Izypay solicitando sesión
+        const sessionResponse = await fetch("/api/payments/izypay/session", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            orderId: data.orderId,
+          }),
+        })
 
-      // Redirect to confirmation page with the order number
-      router.push(`/pedido-confirmado?order=${data.orderNumber}`)
+        const sessionData = await sessionResponse.json()
+
+        if (!sessionResponse.ok) {
+          throw new Error(sessionData.error || "Error al inicializar la pasarela de pagos.")
+        }
+
+        // Configurar tokens y abrir el Modal de Pago
+        setFormToken(sessionData.formToken)
+        setPublicKey(sessionData.publicKey)
+        setIzyOrderNumber(sessionData.orderNumber)
+        setShowIzypayModal(true)
+        setLoading(false)
+      } else if (paymentMethod === "whatsapp") {
+        // Redirigir a WhatsApp con todos los detalles ingresados
+        const message = `¡Hola Nezus! ✨ He realizado un pedido en la web.\n\n` +
+          `📝 *Detalles del Pedido:*\n` +
+          `• *Orden:* ${data.orderNumber}\n` +
+          `• *Cliente:* ${fullName}\n` +
+          `• *Teléfono:* ${phone}\n` +
+          `• *Correo:* ${email}\n` +
+          `• *Dirección:* ${address}\n` +
+          `• *Ciudad/Distrito:* ${shippingCity}, ${regionLabel}\n` +
+          `• *Notas/Referencia:* ${notes || "Ninguna"}\n` +
+          `• *Total:* ${formatPrice(orderTotal)}\n\n` +
+          `🛍️ *Productos:*\n` +
+          items.map(item => `* ${item.product.name} (x${item.quantity}) - ${formatPrice(item.product.price * item.quantity)}`).join("\n") +
+          `\n\nDeseo coordinar el pago por este medio.`
+
+        const cleanPhone = "51935128673"
+        const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`
+
+        clearCart()
+        window.open(whatsappUrl, "_blank", "noopener,noreferrer")
+        router.push(`/pedido-confirmado?order=${data.orderNumber}`)
+      } else {
+        // Método offline tradicional (Yape, Transferencia, Contraentrega)
+        clearCart()
+        router.push(`/pedido-confirmado?order=${data.orderNumber}`)
+      }
     } catch (err: any) {
-      setError(err.message)
+      const msg = err.message || ""
+      // CK-01: Differentiated error messages
+      if (msg.toLowerCase().includes("stock") || msg.includes("409")) {
+        setError("Uno o más productos se agotaron mientras completabas tu compra. Revisa tu carrito e intenta de nuevo.")
+      } else if (msg.includes("429")) {
+        setError("Demasiados intentos. Espera unos segundos y vuelve a intentarlo.")
+      } else {
+        setError(msg || "Ocurrió un error al procesar tu pedido. Por favor intenta de nuevo o contáctanos por WhatsApp.")
+      }
       setLoading(false)
     }
   }
@@ -158,7 +259,7 @@ export default function CheckoutPage() {
 
         <div className="grid lg:grid-cols-12 gap-12 items-start">
           {/* Form Column */}
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-7 order-2 lg:order-1">
             <form onSubmit={handleSubmit} className="space-y-8 bg-white p-6 md:p-8 border border-black/5 shadow-xs">
               {/* Shipping Information Section */}
               <div>
@@ -168,6 +269,9 @@ export default function CheckoutPage() {
                 <CheckoutForm
                   fullName={fullName}
                   setFullName={setFullName}
+                  email={email}
+                  setEmail={setEmail}
+                  isGuest={!user}
                   phone={phone}
                   setPhone={setPhone}
                   address={address}
@@ -188,19 +292,20 @@ export default function CheckoutPage() {
                 <h2 className="text-sm font-bold uppercase tracking-widest text-black/80 border-b border-black/5 pb-3 mb-6">
                   2. Método de Pago
                 </h2>
-                <div className="grid md:grid-cols-3 gap-4">
+                <div className="grid md:grid-cols-2 gap-4">
                   {[
+                    { id: "whatsapp", label: "Pedido por WhatsApp", desc: "Completa tus datos y coordina el pago por WhatsApp" },
+                    { id: "izypay", label: "Tarjeta de Crédito / Débito", desc: "Pago en línea con Visa, Mastercard, AMEX" },
                     { id: "yape_plin", label: "Yape / Plin", desc: "Pago rápido vía QR o número" },
                     { id: "transferencia", label: "Transferencia", desc: "BCP, BBVA, Interbank" },
                     { id: "contraentrega", label: "Contra Entrega", desc: "Solo Lima Metropolitana" }
                   ].map((method) => (
                     <label
                       key={method.id}
-                      className={`relative border p-4 flex flex-col justify-between cursor-pointer transition-all duration-300 select-none rounded-none ${
-                        paymentMethod === method.id
-                          ? "border-black bg-black/5"
-                          : "border-black/10 hover:border-black/30"
-                      }`}
+                      className={`relative border p-4 flex flex-col justify-between cursor-pointer transition-all duration-300 select-none rounded-none ${paymentMethod === method.id
+                        ? "border-black bg-black/5"
+                        : "border-black/10 hover:border-black/30"
+                        }`}
                     >
                       <input
                         type="radio"
@@ -221,8 +326,25 @@ export default function CheckoutPage() {
               </div>
 
               {error && (
-                <div className="p-4 bg-red-50 border border-red-200 text-red-600 text-xs font-medium uppercase tracking-wider">
-                  {error}
+                <div className="p-4 bg-red-50 border border-red-200 text-red-600 text-xs font-medium space-y-3">
+                  <p className="uppercase tracking-wider">{error}</p>
+                  <div className="flex flex-wrap gap-3">
+                    <button
+                      type="button"
+                      onClick={() => { setError(null); setLoading(false) }}
+                      className="text-[10px] uppercase tracking-widest font-bold text-red-700 hover:text-red-900 underline underline-offset-2 transition-colors"
+                    >
+                      Reintentar
+                    </button>
+                    <a
+                      href="https://wa.me/51935128673?text=Hola%2C%20tuve%20un%20problema%20al%20hacer%20mi%20pedido%20en%20la%20web."
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[10px] uppercase tracking-widest font-bold text-black/60 hover:text-black underline underline-offset-2 transition-colors"
+                    >
+                      Contactar soporte
+                    </a>
+                  </div>
                 </div>
               )}
 
@@ -244,8 +366,8 @@ export default function CheckoutPage() {
             </form>
           </div>
 
-          {/* Summary Column */}
-          <div className="lg:col-span-5 lg:sticky lg:top-28">
+          {/* Summary Column — shows first on mobile (SC-05) */}
+          <div className="lg:col-span-5 lg:sticky lg:top-28 order-1 lg:order-2">
             <div className="bg-white p-6 border border-black/5 shadow-xs space-y-6">
               <h2 className="text-sm font-bold uppercase tracking-widest text-black/80 border-b border-black/5 pb-3">
                 Resumen del Pedido
@@ -261,6 +383,7 @@ export default function CheckoutPage() {
                         alt={item.product.name}
                         fill
                         className="object-cover"
+                        sizes="64px"
                       />
                     </div>
                     <div className="flex-1 flex flex-col justify-between py-1 text-xs">
@@ -289,7 +412,7 @@ export default function CheckoutPage() {
                   <span className="uppercase tracking-wider">Subtotal</span>
                   <span className="font-medium">{formatPrice(total)}</span>
                 </div>
-                
+
                 {/* Coupon discount line */}
                 <AnimatePresence>
                   {discountAmount > 0 && (
@@ -326,6 +449,63 @@ export default function CheckoutPage() {
           </div>
         </div>
       </div>
+
+      {/* Izypay Modal Overlay */}
+      {showIzypayModal && (
+        <div className="fixed inset-0 z-100] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-300">
+          <div className="bg-white p-6 md:p-8 max-w-md w-full border border-black/5 shadow-2xl relative animate-in zoom-in-95 duration-300">
+            <button
+              onClick={() => {
+                setShowIzypayModal(false)
+                clearCart() // El pedido ya fue creado en pending, limpiar el carrito y redirigir
+                router.push("/tienda")
+              }}
+              className="absolute top-4 right-4 text-black/40 hover:text-black transition-colors"
+            >
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+
+            <h3 className="text-sm 'font-medium'  uppercase tracking-widest text-black/80 border-b border-black/5 pb-3 mb-6 font-medium">
+              Pago Seguro con Izypay
+            </h3>
+
+            <p className="text-[10px] text-black/60 mb-6 font-light uppercase tracking-widest">
+              Pedido: <span className="font-bold text-black">{izyOrderNumber}</span>
+            </p>
+
+            {/* Izypay Embedded Payment Form Container */}
+            <div className="min-h-250px flex items-center justify-center">
+              <div
+                className="kr-embedded w-full"
+                kr-form-token={formToken}
+                kr-post-url-success="/api/payments/izypay/verify"
+                kr-post-url-client={`/pedido-confirmado?order=${izyOrderNumber}`}
+              >
+                {/* Los campos se inyectarán de forma segura por krypton-client */}
+                <div className="kr-pan"></div>
+                <div className="kr-expiry"></div>
+                <div className="kr-security-code"></div>
+                <button className="kr-payment-button">Pagar Ahora</button>
+                <div className="kr-form-error"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
+  )
+}
+
+export default function CheckoutPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center bg-[#FAFAFA]">
+        <Loader2 className="h-8 w-8 animate-spin text-black/50" strokeWidth={1} />
+      </div>
+    }>
+      <CheckoutContent />
+    </Suspense>
   )
 }

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react"
 import Image from "next/image"
+import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
 import type { Product } from "@/lib/types"
 import { Button } from "@/components/ui/button"
@@ -100,9 +101,9 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
 
           {/* Breadcrumb pseudo-element */}
           <nav className="mb-8 text-[10px] tracking-widest uppercase text-black/60 flex items-center gap-2">
-            <a href="/" className="hover:text-black transition-colors">Inicio</a>
+            <Link href="/" className="hover:text-black transition-colors">Inicio</Link>
             <span>/</span>
-            <a href="/tienda" className="hover:text-black transition-colors">Tienda</a>
+            <Link href="/tienda" className="hover:text-black transition-colors">Tienda</Link>
             {product.category && (
               <>
                 <span>/</span>
@@ -262,12 +263,11 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
                       className="block w-full"
                     >
                       <Button
-                        className="w-full h-14 bg-black text-white hover:bg-black/90 rounded-none uppercase tracking-widest text-xs font-medium transition-all duration-700 group"
+                        className="w-full h-14 bg-transparent text-black border border-black/10 hover:border-black/35 hover:bg-black/5 rounded-none uppercase tracking-widest text-xs font-medium transition-all duration-300 group flex items-center justify-center gap-3"
                         disabled={!product.in_stock}
                       >
-                        <SiWhatsapp className="mr-3 h-4 w-4" />
+                        <SiWhatsapp className="h-4 w-4 text-black/60 group-hover:text-black transition-colors" />
                         Comprar por WhatsApp
-                        <ArrowRight className="ml-3 h-4 w-4 transition-transform group-hover:translate-x-1" strokeWidth={1.5} />
                       </Button>
                     </a>
                   </div>

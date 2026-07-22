@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { X } from "lucide-react"
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { motion, AnimatePresence } from "framer-motion"
 
@@ -50,11 +51,11 @@ export function CookieBanner() {
                 <div className="flex-1 max-w-2xl">
                   <p className="text-xs text-black/70 font-light leading-relaxed">
                     Utilizamos cookies para personalizar tu experiencia, recordar preferencias
-                    y mostrarte piezas de interés. Puedes leer nuestra <a href="/politica-privacidad" className="underline hover:text-black">Política de Privacidad</a>.
+                    y mostrarte piezas de interés. Puedes leer nuestra <Link href="/politica-privacidad" className="underline hover:text-black">Política de Privacidad</Link>.
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3 w-full md:w-auto flex-shrink-0">
+                <div className="flex items-center gap-3 w-full md:w-auto shrink-0">
                   <Button
                     variant="outline"
                     onClick={handleDecline}

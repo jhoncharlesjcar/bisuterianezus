@@ -16,9 +16,9 @@ export async function GET(request: Request) {
 
     const result = await checkAndRunScheduledPublishes()
     return NextResponse.json({ 
-      success: true, 
+      success: result.success, 
       message: `Ejecución de publicaciones programadas finalizada.`,
-      ...result 
+      executedCount: result.executedCount
     })
   } catch (error: any) {
     console.error("Error running scheduled publishes cron:", error?.message)

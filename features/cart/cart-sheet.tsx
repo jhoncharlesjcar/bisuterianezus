@@ -4,13 +4,15 @@ import { useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button"
 import { ShoppingBag, Minus, Plus, Trash2, X, ChevronRight, Truck } from "lucide-react"
 import { useCart } from "@/lib/cart-context"
 import { formatPrice, cn } from "@/lib/utils"
 import { SiWhatsapp } from "@icons-pack/react-simple-icons"
 import { getBusinessWhatsAppLink } from "@/lib/whatsapp"
+
+import { useRouter } from "next/navigation"
 
 interface CartSheetProps {
     scrolled?: boolean
@@ -19,16 +21,12 @@ interface CartSheetProps {
 export function CartSheet({ scrolled = true }: CartSheetProps) {
     const { items, removeFromCart, updateQuantity, clearCart, itemCount, total } = useCart()
     const [isOpen, setIsOpen] = useState(false)
+    const router = useRouter()
 
     const handleWhatsAppCheckout = () => {
         if (items.length === 0) return
-
-        const message = `¡Hola! Me gustaría hacer un pedido:\n\n${items
-            .map((item) => `• ${item.product.name} - Cantidad: ${item.quantity} - ${formatPrice(item.product.price * item.quantity)}`)
-            .join("\n")}\n\n*Total: ${formatPrice(total)}*`
-
-        const whatsappUrl = getBusinessWhatsAppLink(message)
-        window.open(whatsappUrl, "_blank", "noopener,noreferrer")
+        setIsOpen(false)
+        router.push("/checkout?method=whatsapp")
     }
 
     return (
@@ -56,24 +54,29 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
                             </button>
                         )}
                     </SheetTitle>
+                    <SheetDescription className="sr-only">
+                        Visualiza y gestiona las joyas agregadas a tu bolsa.
+                    </SheetDescription>
                 </SheetHeader>
 
                 {items.length === 0 ? (
-                    <div className="flex-1 flex flex-col items-center justify-center text-center p-12">
-                        <ShoppingBag className="h-12 w-12 text-black/40 mb-6" strokeWidth={1} />
-                        <h3 className="text-xl font-serif font-light text-black mb-2">Tu bolsa está vacía</h3>
-                        <p className="text-sm text-black/70 mb-8 font-light tracking-wide">Descubre nuestras colecciones y encuentra tu próxima pieza favorita.</p>
+                    <div className="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-6">
+                        <ShoppingBag className="h-10 w-10 text-black/20" strokeWidth={1} />
+                        <div className="space-y-1">
+                            <h3 className="font-serif text-xl font-light text-black">Tu bolsa está vacía</h3>
+                            <p className="text-xs text-black/45 uppercase tracking-widest">Descubre nuestras piezas de bisutería artesanal</p>
+                        </div>
                         <Button
-                            asChild
                             onClick={() => setIsOpen(false)}
-                            className="bg-black text-white border border-black hover:bg-white hover:text-black transition-all duration-300 rounded-none h-12 px-8 uppercase tracking-widest text-xs font-medium"
+                            asChild
+                            className="bg-black text-white hover:bg-black/90 rounded-none h-12 px-8 uppercase tracking-widest text-[10px] font-medium transition-all"
                         >
-                            <Link href="/tienda">Explorar Tienda</Link>
+                            <Link href="/tienda">Ver Tienda</Link>
                         </Button>
                     </div>
                 ) : (
                     <>
-                        <div className="flex-1 overflow-y-auto px-6 py-4">
+                        <div className="flex-1 overflow-y-auto p-6 scrollbar-thin">
                             <div className="space-y-6">
                                 <AnimatePresence initial={false}>
                                     {items.map((item) => (
@@ -91,6 +94,7 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
                                                     alt={item.product.name}
                                                     fill
                                                     className="object-cover transition-transform duration-700 group-hover:scale-105"
+                                                    sizes="96px"
                                                 />
                                             </div>
                                             <div className="flex-1 flex flex-col justify-between py-1">
@@ -171,6 +175,15 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
                                         <span className="uppercase tracking-widest text-xs font-medium">Iniciar Compra</span>
                                         <ChevronRight className="ml-3 h-4 w-4 transition-transform group-hover:translate-x-1" strokeWidth={1.5} />
                                     </Link>
+                                </Button>
+
+                                <Button
+                                    variant="outline"
+                                    onClick={handleWhatsAppCheckout}
+                                    className="w-full border-black/10 text-black hover:border-black/35 hover:bg-black/5 transition-all duration-300 rounded-none h-14 flex items-center justify-center gap-3 group"
+                                >
+                                    <SiWhatsapp className="w-4 h-4 text-black/60 group-hover:text-black transition-colors" />
+                                    <span className="uppercase tracking-widest text-xs font-medium">Pedir por WhatsApp</span>
                                 </Button>
                             </div>
                             <p className="text-[10px] text-center text-black/60 uppercase tracking-widest">

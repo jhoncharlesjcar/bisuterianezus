@@ -24,24 +24,56 @@ function SectionReveal({ children, sectionId }: { children: React.ReactNode; sec
   useEffect(() => {
     if (!ref.current || excludedSections.includes(sectionId)) return
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ref.current,
-        { clipPath: 'inset(100% 0% 0% 0%)' },
-        {
-          clipPath: 'inset(0% 0% 0% 0%)',
-          duration: 1.4,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: ref.current,
-            start: 'top 90%',
-            toggleActions: 'play none none none',
-          },
-        }
-      )
-    }, ref)
+    // Verify if the user prefers reduced motion for accessibility
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (mediaQuery.matches) {
+      ref.current.style.clipPath = 'none'
+      return
+    }
 
-    return () => ctx.revert()
+    // Initialize clip-path via JS on mount. This ensures the section remains
+    // fully visible by default if JS is disabled or fails to load (Progressive Enhancement).
+    ref.current.style.clipPath = 'inset(100% 0% 0% 0%)'
+
+    // ST-01: Safety timeout — force reveal if GSAP fails to animate within 3s
+    let revealed = false
+    const safetyTimer = setTimeout(() => {
+      if (!revealed && ref.current) {
+        ref.current.style.clipPath = 'inset(0% 0% 0% 0%)'
+      }
+    }, 3000)
+
+    let ctx: gsap.Context | undefined
+    try {
+      ctx = gsap.context(() => {
+        gsap.fromTo(
+          ref.current,
+          { clipPath: 'inset(100% 0% 0% 0%)' },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            duration: 1.4,
+            ease: 'power3.out',
+            onComplete: () => { revealed = true },
+            scrollTrigger: {
+              trigger: ref.current,
+              start: 'top 90%',
+              toggleActions: 'play none none none',
+            },
+          }
+        )
+      }, ref)
+    } catch (err) {
+      console.warn('SectionReveal: GSAP animation failed, forcing reveal', err)
+      if (ref.current) {
+        ref.current.style.clipPath = 'inset(0% 0% 0% 0%)'
+      }
+      revealed = true
+    }
+
+    return () => {
+      clearTimeout(safetyTimer)
+      ctx?.revert()
+    }
   }, [sectionId])
 
   if (excludedSections.includes(sectionId)) {
@@ -49,7 +81,7 @@ function SectionReveal({ children, sectionId }: { children: React.ReactNode; sec
   }
 
   return (
-    <div ref={ref} style={{ clipPath: 'inset(100% 0% 0% 0%)' }}>
+    <div ref={ref}>
       {children}
     </div>
   )

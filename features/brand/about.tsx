@@ -26,7 +26,7 @@ export function About({ title, subtitle }: { title?: string; subtitle?: string }
   useGSAP(
     () => {
       if (!imageContainerRef.current || !imageRef.current) return
-      
+
       if (!motionConfig.enabled) {
         gsap.set(imageContainerRef.current, { clipPath: "inset(0% 0% 0% 0%)" })
         return
@@ -82,7 +82,7 @@ export function About({ title, subtitle }: { title?: string; subtitle?: string }
           >
             {subtitle || "Nuestra Filosofía"}
           </motion.span>
-          
+
           <AnimatedTitle
             text={title || "Maestros del Brillo desde 2024"}
             theme="light"
@@ -91,7 +91,7 @@ export function About({ title, subtitle }: { title?: string; subtitle?: string }
             stagger={0.03}
             ease="power3.out"
           />
-          
+
           <motion.p
             initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -110,7 +110,7 @@ export function About({ title, subtitle }: { title?: string; subtitle?: string }
         {/* Left Column: Tall Campaign Image */}
         <div
           ref={imageContainerRef}
-          className="relative min-h-[420px] lg:min-h-[600px] bg-[#EAEAEA] overflow-hidden"
+          className="relative min-h-105px lg:min-h-157.5px bg-[#EAEAEA] overflow-hidden"
           style={{ clipPath: "inset(0% 0% 100% 0%)" }}
         >
           <div ref={imageRef} className="absolute inset-[-10%] w-[120%] h-[120%]">
@@ -130,7 +130,7 @@ export function About({ title, subtitle }: { title?: string; subtitle?: string }
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
-          className="bg-[#F9F6F0] p-8 md:p-16 flex flex-col justify-center items-start text-left space-y-6 lg:space-y-8"
+          className="bg-[#FAFAFA] p-8 md:p-16 flex flex-col justify-center items-start text-left space-y-6 lg:space-y-8"
         >
           <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-black/60" style={{ fontFamily: '"ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", "Novarese", serif' }}>Curaduría Exclusiva</span>
           <h3 className="text-3xl md:text-4xl lg:text-5xl font-bold text-black tracking-wide leading-snug" style={{ fontFamily: '"ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", "Novarese", serif' }}>

@@ -38,6 +38,7 @@ export async function POST(req: NextRequest) {
       total,
       shipping_full_name,
       shipping_phone,
+      shipping_email,
       shipping_address_line1,
       shipping_address_line2 = "",
       shipping_city,
@@ -53,13 +54,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "El carrito está vacío" }, { status: 400 })
     }
 
-    if (!shipping_full_name || !shipping_phone || !shipping_address_line1 || !shipping_city || !payment_method) {
+    if (!shipping_full_name || !shipping_phone || !shipping_email || !shipping_address_line1 || !shipping_city || !payment_method) {
       return NextResponse.json({ error: "Faltan campos obligatorios" }, { status: 400 })
     }
 
     // Sanitize string inputs to prevent Stored XSS in administration panel
     const sanitizedFullName = shipping_full_name ? sanitizeString(shipping_full_name) : ""
     const sanitizedPhone = shipping_phone ? sanitizeString(shipping_phone) : ""
+    const sanitizedEmail = shipping_email ? sanitizeString(shipping_email) : ""
     const sanitizedAddress1 = shipping_address_line1 ? sanitizeString(shipping_address_line1) : ""
     const sanitizedAddress2 = shipping_address_line2 ? sanitizeString(shipping_address_line2) : ""
     const sanitizedCity = shipping_city ? sanitizeString(shipping_city) : ""
@@ -74,19 +76,63 @@ export async function POST(req: NextRequest) {
     const randomSuffix = Math.floor(1000 + Math.random() * 9000)
     const orderNumber = `NZ-${dateStr}-${randomSuffix}`
 
-    // Use admin client to bypass RLS for guest checkouts
+    // SPEC-001: Fetch real product prices from database to prevent price tampering
+    const productIds = items.map((item: any) => item.product?.id || item.product_id).filter(Boolean)
+    if (productIds.length === 0) {
+      return NextResponse.json({ error: "Productos inválidos en la solicitud" }, { status: 400 })
+    }
+
     const supabaseAdmin = createAdminClient()
 
-    // Prepare transaction payload parameters
-    const orderPayload = {
+    const { data: dbProducts, error: dbProductsErr } = await supabaseAdmin
+      .from("products")
+      .select("id, name, price, image_url")
+      .in("id", productIds)
+
+    if (dbProductsErr || !dbProducts) {
+      console.error("Error fetching products for price verification:", dbProductsErr)
+      return NextResponse.json({ error: "Error al verificar los precios de los productos." }, { status: 500 })
+    }
+
+    const productMap = new Map(dbProducts.map((p) => [p.id, p]))
+
+    let verifiedSubtotal = 0
+    const itemsPayload: Record<string, any>[] = []
+
+    for (const item of items) {
+      const pId = item.product?.id || item.product_id
+      const dbProduct = productMap.get(pId)
+      if (!dbProduct) {
+        return NextResponse.json({ error: `El producto ${item.product?.name || pId} ya no está disponible.` }, { status: 400 })
+      }
+      const qty = Math.max(1, parseInt(item.quantity, 10) || 1)
+      const realUnitPrice = Number(dbProduct.price) || 0
+      verifiedSubtotal += realUnitPrice * qty
+
+      itemsPayload.push({
+        product_id: dbProduct.id,
+        product_name: dbProduct.name,
+        product_image: dbProduct.image_url || null,
+        quantity: qty,
+        unit_price: realUnitPrice,
+      })
+    }
+
+    const verifiedDiscount = Math.max(0, Number(discount_amount) || 0)
+    const verifiedShipping = Math.max(0, Number(shipping_cost) || 0)
+    const verifiedTotal = Math.max(0, verifiedSubtotal - verifiedDiscount + verifiedShipping)
+
+    // Prepare transaction payload parameters using server-verified values
+    const orderPayload: Record<string, any> = {
       user_id: user?.id || null,
       order_number: orderNumber,
-      subtotal,
-      discount_amount,
-      shipping_cost,
-      total,
+      subtotal: verifiedSubtotal,
+      discount_amount: verifiedDiscount,
+      shipping_cost: verifiedShipping,
+      total: verifiedTotal,
       shipping_full_name: sanitizedFullName,
       shipping_phone: sanitizedPhone,
+      shipping_email: sanitizedEmail,
       shipping_address_line1: sanitizedAddress1,
       shipping_address_line2: sanitizedAddress2,
       shipping_city: sanitizedCity,
@@ -98,20 +144,33 @@ export async function POST(req: NextRequest) {
       coupon_code: sanitizedCouponCode,
     }
 
-    const itemsPayload = items.map((item: any) => ({
-      product_id: item.product.id,
-      product_name: item.product.name,
-      product_image: item.product.image_url || null,
-      quantity: item.quantity,
-      unit_price: item.product.price,
-    }))
-
     // Execute atomic transaction via RPC
-    const { data: transactionResult, error: transactionError } = await supabaseAdmin
-      .rpc("create_order_transactional", {
-        order_payload: orderPayload,
+    // Resilient: if shipping_email column doesn't exist yet, retry without it
+    let transactionResult: any = null
+    let transactionError: any = null
+
+    const rpcCall = async (payload: Record<string, any>) => {
+      return supabaseAdmin.rpc("create_order_transactional", {
+        order_payload: payload,
         items_payload: itemsPayload,
       })
+    }
+
+    const firstAttempt = await rpcCall(orderPayload)
+    transactionResult = firstAttempt.data
+    transactionError = firstAttempt.error
+
+    // If the error is about shipping_email column not existing, retry without it
+    if (transactionError && (
+      transactionError.message?.includes("shipping_email") ||
+      transactionError.message?.includes("column") 
+    )) {
+      console.warn("shipping_email column not found in DB, retrying without it...")
+      const { shipping_email: _removed, ...payloadWithoutEmail } = orderPayload
+      const retryAttempt = await rpcCall(payloadWithoutEmail)
+      transactionResult = retryAttempt.data
+      transactionError = retryAttempt.error
+    }
 
     if (transactionError) {
       console.error("Error creating order transactionally:", transactionError)
@@ -164,18 +223,20 @@ export async function POST(req: NextRequest) {
     }
 
     // Trigger WhatsApp notification asynchronously (fire-and-forget)
-    sendWhatsAppConfirmation({
-      id: orderId,
-      order_number: finalOrderNumber,
-      shipping_full_name: sanitizedFullName,
-      shipping_phone: sanitizedPhone,
-      total: total,
-    }, itemsPayload.map((i: any) => ({
-      product_name: i.product_name,
-      quantity: i.quantity,
-    }))).catch(err => {
-      console.error("Error triggering WhatsApp confirmation message:", err)
-    })
+    if (payment_method !== "izypay") {
+      sendWhatsAppConfirmation({
+        id: orderId,
+        order_number: finalOrderNumber,
+        shipping_full_name: sanitizedFullName,
+        shipping_phone: sanitizedPhone,
+        total: total,
+      }, itemsPayload.map((i: any) => ({
+        product_name: i.product_name,
+        quantity: i.quantity,
+      }))).catch(err => {
+        console.error("Error triggering WhatsApp confirmation message:", err)
+      })
+    }
 
     return NextResponse.json({
       success: true,

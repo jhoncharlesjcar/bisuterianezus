@@ -12,8 +12,9 @@ import { CookieBanner } from "@/components/layout/cookie-banner"
 import { createClient, createPublicClient } from "@/lib/supabase/server"
 import { VideoGallery } from "@/features/video-commerce/components/video-gallery"
 import { getFallbackVideos } from "@/lib/fallback-videos"
+import { HomepageSnap } from "@/components/layout/homepage-snap"
 
-export const revalidate = 3600 // 1 hour
+export const revalidate = 300 // 5 minutes — faster Studio content propagation (PF-02)
 
 export default async function Home() {
   const jsonLd = {
@@ -87,21 +88,8 @@ export default async function Home() {
     }
   } catch (err) {
     console.error("Error loading Video Commerce on homepage:", err)
-    
-    // Safety fallback in case of connection exceptions
-    try {
-      const supabase = createPublicClient()
-      const { data: dbProducts } = await supabase
-        .from("products")
-        .select("*")
-        .eq("in_stock", true)
-        .limit(3)
-
-      const fallbackProducts = dbProducts || []
-      formattedVideos = getFallbackVideos(fallbackProducts)
-    } catch (innerErr) {
-      console.error("Critical inner error setting fallback videos:", innerErr)
-    }
+    // Single fallback — avoid retrying Supabase if it already failed (ST-04)
+    formattedVideos = getFallbackVideos([])
   }
 
   return (
@@ -110,6 +98,7 @@ export default async function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      <HomepageSnap />
       <Header />
       <StorefrontLayoutWrapper
         hero={<Hero />}

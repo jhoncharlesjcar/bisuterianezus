@@ -4,17 +4,17 @@
 
 /* Custom scrollbar */
 .admin-panel ::-webkit-scrollbar {
-  width: 6px;
+  width: 8px;
 }
 .admin-panel ::-webkit-scrollbar-track {
   background: transparent;
 }
 .admin-panel ::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.1);
+  background: rgba(0, 0, 0, 0.2);
   border-radius: 999px;
 }
 .admin-panel ::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.2);
+  background: rgba(0, 0, 0, 0.4);
 }
 
 /* Base admin tokens — Light Mode Monochromatic */

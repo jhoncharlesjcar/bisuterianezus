@@ -7,9 +7,15 @@ import { type ReactNode } from "react"
 /**
  * D9: Page transition wrapper with Framer Motion.
  * Provides a smooth fade-in/out between route changes.
+ * Excluded for admin routes to avoid generic repetitive transitions (ST-03).
  */
 export function PageTransition({ children }: { children: ReactNode }) {
     const pathname = usePathname()
+
+    // ST-03: Skip animation for admin routes
+    if (pathname.startsWith("/admin")) {
+        return <>{children}</>
+    }
 
     return (
         <motion.div

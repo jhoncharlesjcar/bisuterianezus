@@ -21,6 +21,7 @@ import { formatPrice, cn } from "@/lib/utils"
 import type { Order, WishlistItem } from "@/lib/types"
 import Image from "next/image"
 import Link from "next/link"
+import { SiWhatsapp } from "@icons-pack/react-simple-icons"
 
 const profileSchema = z.object({
   full_name: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
@@ -147,6 +148,26 @@ function ProfileContent() {
       title: "Eliminado",
       description: "Producto eliminado de favoritos",
     })
+  }
+
+  const handleBuyWishlistViaWhatsApp = () => {
+    if (wishlist.length === 0) return
+
+    const message = `¡Hola Nezus! ✨ Me gustaría comprar estos productos de mi lista de favoritos:\n\n${wishlist
+      .map((item) => `• ${item.product ? item.product.name : "Producto"} - ${item.product ? formatPrice(item.product.price) : ""}`)
+      .join("\n")}\n\n¿Me ayudan a coordinar el pedido?`
+
+    const cleanPhone = "51935128673"
+    const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer")
+  }
+
+  const handleBuySingleViaWhatsApp = (product: any) => {
+    if (!product) return
+    const message = `¡Hola Nezus! ✨ Me gustaría comprar este producto de mis favoritos:\n\n• ${product.name} - ${formatPrice(product.price)}\n\n¿Me ayudan a coordinar el pago?`
+    const cleanPhone = "51935128673"
+    const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer")
   }
 
   const getStatusBadge = (status: string) => {
@@ -370,7 +391,18 @@ function ProfileContent() {
                       </Button>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div className="space-y-6">
+                      <div className="flex justify-end">
+                        <Button
+                          onClick={handleBuyWishlistViaWhatsApp}
+                          className="bg-black hover:bg-black/90 text-white rounded-none h-11 px-6 uppercase tracking-widest text-[10px] font-medium transition-all duration-300 flex items-center gap-3"
+                        >
+                          <SiWhatsapp className="w-4 h-4" />
+                          Comprar Favoritos por WhatsApp
+                        </Button>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                       <AnimatePresence>
                         {wishlist.map((item, index) => (
                           <motion.div
@@ -405,18 +437,29 @@ function ProfileContent() {
                                     <p className="text-sm font-medium text-black">{formatPrice(item.product.price)}</p>
                                   </div>
                                 </div>
-                                <Button
-                                  asChild
-                                  className="w-full mt-4 rounded-none bg-black text-white border border-black hover:bg-white hover:text-black transition-all duration-300 h-10 text-[10px] uppercase tracking-widest font-medium"
-                                >
-                                  <Link href={`/producto/${item.product.slug ? item.product.slug : item.product.name.toLowerCase().replace(/ /g, "-")}`}>Ver Producto</Link>
-                                </Button>
+                                <div className="flex gap-2 mt-4">
+                                  <Button
+                                    asChild
+                                    className="flex-1 rounded-none bg-black text-white border border-black hover:bg-white hover:text-black transition-all duration-300 h-10 text-[10px] uppercase tracking-widest font-medium"
+                                  >
+                                    <Link href={`/producto/${item.product.slug ? item.product.slug : item.product.name.toLowerCase().replace(/ /g, "-")}`}>Ver Producto</Link>
+                                  </Button>
+                                  <Button
+                                    onClick={() => handleBuySingleViaWhatsApp(item.product)}
+                                    variant="outline"
+                                    className="border-black/10 text-black hover:border-black/35 hover:bg-black/5 rounded-none h-10 w-10 flex items-center justify-center p-0 shrink-0"
+                                    aria-label="Comprar por WhatsApp"
+                                  >
+                                    <SiWhatsapp className="h-4 w-4 text-black/60 hover:text-black transition-colors" />
+                                  </Button>
+                                </div>
                               </>
                             )}
                           </motion.div>
                         ))}
                       </AnimatePresence>
                     </div>
+                  </div>
                   )}
                 </CardContent>
               </Card>

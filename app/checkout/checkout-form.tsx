@@ -7,6 +7,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 interface CheckoutFormProps {
   fullName: string
   setFullName: (val: string) => void
+  email: string
+  setEmail: (val: string) => void
+  isGuest: boolean
   phone: string
   setPhone: (val: string) => void
   address: string
@@ -24,6 +27,9 @@ interface CheckoutFormProps {
 export function CheckoutForm({
   fullName,
   setFullName,
+  email,
+  setEmail,
+  isGuest,
   phone,
   setPhone,
   address,
@@ -64,6 +70,27 @@ export function CheckoutForm({
   return (
     <div className="space-y-6">
       <div className="grid md:grid-cols-2 gap-4">
+        {/* Email */}
+        <div className="space-y-2 md:col-span-2">
+          <label className="text-[10px] font-bold uppercase tracking-widest text-black/60">
+            Correo Electrónico *
+          </label>
+          <input
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            disabled={!isGuest}
+            placeholder="Ej. maria@example.com"
+            className="w-full h-12 px-4 border border-black/10 focus:border-black focus:outline-none disabled:bg-black/5 disabled:text-black/55 transition-colors text-sm rounded-none bg-white"
+          />
+          {!isGuest && (
+            <p className="text-[10px] text-black/45 italic leading-none">
+              Conectado como {email}
+            </p>
+          )}
+        </div>
+
         {/* Full Name */}
         <div className="space-y-2 md:col-span-2">
           <label className="text-[10px] font-bold uppercase tracking-widest text-black/60">

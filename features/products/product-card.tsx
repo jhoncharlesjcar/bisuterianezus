@@ -210,7 +210,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
           </div>
 
           {/* Quick Actions overlay */}
-          <div className="absolute top-2 right-2 md:top-4 md:right-4 flex flex-col gap-3 z-30 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-700">
+          <div className="absolute top-2 right-2 md:top-4 md:right-4 flex flex-col gap-3 z-30 opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-700">
             {/* U04: focus-visible ring for keyboard accessibility */}
             <button
               onClick={handleWishlist}
@@ -264,7 +264,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
             {/* Add to Cart */}
             {product.in_stock && (
               <button
-                className="block mt-3 bg-transparent text-black text-xs font-bold tracking-widest uppercase underline underline-offset-[5px] hover:text-black/70 active:opacity-80 transition-all duration-300 focus-visible:outline-none text-left w-fit opacity-100 md:opacity-0 md:group-hover:opacity-100"
+                className="block mt-3 bg-transparent text-black text-xs font-bold tracking-widest uppercase underline underline-offset-[5px] hover:text-black/70 active:opacity-80 transition-all duration-300 text-left w-fit opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1 focus-visible:relative focus-visible:z-40"
                 onClick={handleAddToCart}
                 disabled={isAdding}
               >

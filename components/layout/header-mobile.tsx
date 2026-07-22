@@ -13,6 +13,7 @@ import {
   SheetContent,
   SheetTrigger,
   SheetTitle,
+  SheetDescription,
 } from "@/components/ui/sheet";
 import {
   DropdownMenu,
@@ -94,6 +95,7 @@ export function HeaderMobile({
             className="w-full h-dvh bg-white border-none p-0 overflow-hidden flex flex-col"
           >
             <SheetTitle className="sr-only">Menú de Navegación</SheetTitle>
+            <SheetDescription className="sr-only">Menú de navegación principal del sitio</SheetDescription>
             <div className="flex flex-col h-full bg-white text-black overflow-y-auto">
               <div className="p-6 md:p-8 flex items-center justify-between">
                 <div className="flex flex-col">

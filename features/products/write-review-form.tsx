@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
@@ -101,7 +102,7 @@ export function WriteReviewForm({ productId, onSuccess }: WriteReviewFormProps) 
         return (
             <div className="bg-[#FAFAFA] p-8 border border-black/5 text-center">
                 <p className="text-sm font-light text-black/60">
-                    Por favor <a href="/login" className="text-black font-medium hover:underline underline-offset-4 decoration-black/20">inicia sesión</a> para compartir tu experiencia con esta pieza.
+                    Por favor <Link href="/login" className="text-black font-medium hover:underline underline-offset-4 decoration-black/20">inicia sesión</Link> para compartir tu experiencia con esta pieza.
                 </p>
             </div>
         )
@@ -160,7 +161,7 @@ export function WriteReviewForm({ productId, onSuccess }: WriteReviewFormProps) 
                                 <FormControl>
                                     <Textarea
                                         placeholder="Cuéntanos qué te pareció el diseño, la calidad de los materiales y el acabado..."
-                                        className="min-h-[160px] bg-white border-black/10 rounded-none focus-visible:ring-0 focus-visible:border-black font-light resize-none py-4"
+                                        className="min-h-40 bg-white border-black/10 rounded-none focus-visible:ring-0 focus-visible:border-black font-light resize-none py-4"
                                         {...field}
                                     />
                                 </FormControl>

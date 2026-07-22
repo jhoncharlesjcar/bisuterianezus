@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect } from "react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
@@ -8,15 +8,8 @@ import { SiTiktok, SiWhatsapp, SiInstagram, SiFacebook } from "@icons-pack/react
 import { MapPin, Phone, Mail, ChevronRight, CreditCard, Truck, Shield, Clock, Instagram, Facebook, ArrowRight, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
-import { motion, AnimatePresence } from "framer-motion"
+import { motion, AnimatePresence, useInView } from "framer-motion"
 import { useRef } from "react"
-import { useGSAP } from "@gsap/react"
-import gsap from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
-
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger, useGSAP)
-}
 import { createClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
 import { useSiteConfig } from "@/hooks/use-site-config"
@@ -37,9 +30,10 @@ const DEFAULT_CONFIG = {
   address: "Jr. José Gálvez 444 stand N°25 Magdalena del Mar, Lima, Perú"
 }
 
+// TODO: Refactor — split into FooterNewsletter, FooterLinks, FooterContact, FooterSocial (ST-02)
 export function Footer() {
   const pathname = usePathname()
-  const supabase = useMemo(() => createClient(), [])
+  const supabase = createClient()
   const { config } = useSiteConfig()
   const { config: studioConfig } = useStudioConfig()
   const footerConfig = studioConfig.footer
@@ -69,29 +63,7 @@ export function Footer() {
   ]
 
   const footerRef = useRef<HTMLElement>(null)
-
-  useGSAP(() => {
-    if (pathname.startsWith("/admin")) return
-    if (!studioConfig.motion.enabled) {
-      gsap.set(".footer-content-gsap", { opacity: 1 })
-      return
-    }
-
-    gsap.fromTo(
-      ".footer-content-gsap",
-      { opacity: 0 },
-      {
-        opacity: 1,
-        duration: studioConfig.motion.defaultDuration * 1.5,
-        ease: studioConfig.motion.defaultEase === 'luxury' ? "power3.out" : "power2.out",
-        scrollTrigger: studioConfig.motion.scrollTrigger ? {
-          trigger: footerRef.current,
-          start: "top 95%",
-          once: true,
-        } : undefined
-      }
-    )
-  }, { dependencies: [studioConfig.motion, pathname], scope: footerRef })
+  const isInView = useInView(footerRef, { once: true, margin: "-5% 0px" })
 
   if (pathname.startsWith("/admin")) return null
 
@@ -110,7 +82,12 @@ export function Footer() {
           footerConfig?.textAlignment === 'center' ? "text-center" : "text-left"
         )}
       >
-        <div className="container mx-auto px-4 md:px-8 lg:px-16 py-16 md:py-20 max-w-[1400px] footer-content-gsap opacity-0">
+        <motion.div
+          className="container mx-auto px-4 md:px-8 lg:px-16 py-16 md:py-20 max-w-[1400px]"
+          initial={{ opacity: 0 }}
+          animate={isInView || !studioConfig.motion.enabled ? { opacity: 1 } : { opacity: 0 }}
+          transition={{ duration: (studioConfig.motion.defaultDuration || 0.8) * 1.5, ease: "easeOut" }}
+        >
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8">
 
             {/* Column 1: Brand Info */}
@@ -477,9 +454,9 @@ export function Footer() {
             </div>
 
           </div>
-        </div>
+        </motion.div>
 
-        <div className="border-t border-white/5 footer-content-gsap opacity-0">
+        <div className="border-t border-white/5">
           <div className="container mx-auto px-4 md:px-8 lg:px-16 py-8 max-w-[1400px]">
             <div className="flex flex-col md:flex-row justify-between items-center gap-8">
               <p className={cn(

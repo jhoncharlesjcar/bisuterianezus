@@ -53,7 +53,7 @@ export default function StudioLayout({ children }: { children: React.ReactNode }
   return (
     <div className="flex flex-col h-screen bg-[#0a0a0a] overflow-hidden studio-shell">
       <StudioTopbar />
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-1 overflow-hidden h-0">
         <StudioSidebar />
 
         {/* Main content area — canvas + right panel */}
