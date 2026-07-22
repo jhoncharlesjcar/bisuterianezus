@@ -37,6 +37,7 @@ export default async function CollaresPage() {
       <TiendaContent
         initialProducts={collaresProducts.length > 0 ? collaresProducts : initialProducts || []}
         initialCategories={initialCategories || []}
+        defaultCategory="collares"
       />
     </Suspense>
   );

@@ -37,6 +37,7 @@ export default async function PulserasPage() {
       <TiendaContent
         initialProducts={pulserasProducts.length > 0 ? pulserasProducts : initialProducts || []}
         initialCategories={initialCategories || []}
+        defaultCategory="pulseras"
       />
     </Suspense>
   );

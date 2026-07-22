@@ -37,6 +37,7 @@ export default async function AretesPage() {
       <TiendaContent
         initialProducts={aretesProducts.length > 0 ? aretesProducts : initialProducts || []}
         initialCategories={initialCategories || []}
+        defaultCategory="aretes"
       />
     </Suspense>
   );

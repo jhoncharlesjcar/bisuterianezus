@@ -48,9 +48,14 @@ import { useStudioConfig } from "@/features/studio/components/shell/studio-previ
 interface TiendaContentProps {
   initialProducts: Product[]
   initialCategories: Category[]
+  defaultCategory?: string
 }
 
-export function TiendaContent({ initialProducts, initialCategories }: TiendaContentProps) {
+export function TiendaContent({
+  initialProducts,
+  initialCategories,
+  defaultCategory,
+}: TiendaContentProps) {
   const searchParams = useSearchParams();
   
   const [products, setProducts] = useState<Product[]>(initialProducts);
@@ -59,13 +64,13 @@ export function TiendaContent({ initialProducts, initialCategories }: TiendaCont
   const [totalCount, setTotalCount] = useState(initialProducts.length);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Initialize state from URL params
+  // Initialize state from URL params or defaultCategory
   const [searchTerm, setSearchTerm] = useState(
     searchParams.get("search") || "",
   );
   const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm);
   const [category, setCategory] = useState(
-    searchParams.get("category") || "todos",
+    searchParams.get("category") || defaultCategory || "todos",
   );
 
   // Calculate max price from initial products
@@ -254,7 +259,11 @@ export function TiendaContent({ initialProducts, initialCategories }: TiendaCont
     return categories.find((c) => c.slug === category || c.id === category);
   }, [category, categories]);
 
-  const pageTitle = activeCategory ? activeCategory.name : "Tienda";
+  const pageTitle = activeCategory
+    ? activeCategory.name
+    : category !== "todos"
+    ? category.charAt(0).toUpperCase() + category.slice(1)
+    : "Tienda";
   const pageDescription =
     activeCategory?.description ||
     "Explora nuestra cuidada selección de joyería artesanal. Cada pieza es diseñada para realzar tu estilo con elegancia discreta.";
