@@ -22,8 +22,8 @@ export function StudioCanvas() {
   const handleReload = useCallback(() => {
     setIframeLoading(true)
     if (iframeRef.current) {
-      // eslint-disable-next-line no-self-assign
-      iframeRef.current.src = iframeRef.current.src
+      const src = iframeRef.current.src
+      iframeRef.current.src = src
     }
   }, [])
 
@@ -190,7 +190,7 @@ export function StudioCanvas() {
         <div
           className={cn(
             'relative bg-[#111111] shadow-2xl shadow-black/80 shrink-0 origin-top transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]',
-            viewport === 'mobile' && 'rounded-[32px] ring-4 ring-white/10 overflow-hidden'
+            viewport === 'mobile' && 'rounded-4xl ring-4 ring-white/10 overflow-hidden'
           )}
           style={{ width: `${width}px`, height: `${targetHeight}px`, transform: `scale(${scale})` }}
         >

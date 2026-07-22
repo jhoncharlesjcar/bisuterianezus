@@ -299,7 +299,7 @@ export function TiendaContent({
       loadProducts();
     }, 300);
     return () => clearTimeout(timer);
-  }, [priceRange]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [priceRange]);
 
   const activeCategory = useMemo(() => {
     if (category === "todos") return null;

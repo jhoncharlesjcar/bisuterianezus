@@ -39,7 +39,7 @@ export function StudioSidebar() {
   const { activeModule, setActiveModule, isDirty } = useStudioStore()
 
   return (
-    <aside className="w-[200px] shrink-0 bg-[#111111] border-r border-white/6 flex flex-col overflow-hidden">
+    <aside className="w-50 shrink-0 bg-[#111111] border-r border-white/6 flex flex-col overflow-hidden">
       {/* Module nav */}
       <nav className="flex-1 h-0 p-2 space-y-0.5 overflow-y-auto scrollbar-thin" data-lenis-prevent>
         <p className="px-3 py-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/45">
