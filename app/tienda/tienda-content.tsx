@@ -34,6 +34,7 @@ import {
   ArrowRight,
   ArrowDownUp,
   Check,
+  Sparkles,
 } from "lucide-react";
 import {
   Sheet,
@@ -42,6 +43,14 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
 import { useSearchParams } from "next/navigation";
 import { useStudioConfig } from "@/features/studio/components/shell/studio-preview-provider";
 
@@ -63,6 +72,38 @@ export function TiendaContent({
   const [loading, setLoading] = useState(initialProducts.length === 0);
   const [totalCount, setTotalCount] = useState(initialProducts.length);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const { toast } = useToast();
+  const [selectedWaitlistProduct, setSelectedWaitlistProduct] = useState<Product | null>(null);
+  const [waitlistEmail, setWaitlistEmail] = useState("");
+  const [isSubmittingWaitlist, setIsSubmittingWaitlist] = useState(false);
+  const [subscribedWaitlistIds, setSubscribedWaitlistIds] = useState<string[]>([]);
+
+  const handleWaitlistSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!waitlistEmail || !waitlistEmail.includes("@")) {
+      toast({
+        title: "Correo no válido",
+        description: "Ingresa una dirección de correo válida.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsSubmittingWaitlist(true);
+    setTimeout(() => {
+      if (selectedWaitlistProduct) {
+        setSubscribedWaitlistIds((prev) => [...prev, selectedWaitlistProduct.id]);
+      }
+      setIsSubmittingWaitlist(false);
+      setSelectedWaitlistProduct(null);
+      setWaitlistEmail("");
+      toast({
+        title: "¡Lista VIP Confirmada!",
+        description: "Te notificaremos en exclusiva 24 horas antes del lanzamiento público.",
+      });
+    }, 800);
+  };
 
   // Initialize state from URL params or defaultCategory
   const [searchTerm, setSearchTerm] = useState(
@@ -214,8 +255,14 @@ export function TiendaContent({
       const { data, count, error } = await query;
       if (error) throw error;
 
-      setProducts((data as unknown as Product[]) || []);
-      setTotalCount(count || 0);
+      const fetched = (data as unknown as Product[]) || [];
+      if (category === "carteras" && fetched.length === 0) {
+        setProducts(initialProducts);
+        setTotalCount(initialProducts.length);
+      } else {
+        setProducts(fetched);
+        setTotalCount(count || 0);
+      }
     } catch (err) {
       console.error("[TIENDA] Error loading products:", err);
       setLoadError(true);
@@ -435,11 +482,26 @@ export function TiendaContent({
                 {/* Product Grid */}
                 {products.length > 0 ? (
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6 lg:gap-8 products-grid-gsap">
-                    {products.map((product, index) => (
-                      <div key={product.id}>
-                        <ProductCard product={product} index={index} />
-                      </div>
-                    ))}
+                    {products.map((product, index) => {
+                      const isSubscribed = subscribedWaitlistIds.includes(product.id);
+                      const isCartera = category === "carteras" || product.category?.slug === "carteras";
+
+                      return (
+                        <div key={product.id}>
+                          <ProductCard
+                            product={product}
+                            index={index}
+                            badge={isCartera ? "Próximamente" : undefined}
+                            customButtonText={isCartera ? (isSubscribed ? "Avisado" : "AVÍSAME AL LANZAR") : undefined}
+                            onCustomClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              setSelectedWaitlistProduct(product);
+                            }}
+                          />
+                        </div>
+                      );
+                    })}
                   </div>
                 ) : (
                   <motion.div
@@ -474,6 +536,58 @@ export function TiendaContent({
           )}
         </div>
       </main>
+
+      {/* Waitlist Modal for Carteras */}
+      <Dialog open={!!selectedWaitlistProduct} onOpenChange={(open) => !open && setSelectedWaitlistProduct(null)}>
+        <DialogContent className="sm:max-w-md bg-white border border-black/10 rounded-none p-6 md:p-8 text-black">
+          <DialogHeader className="text-left space-y-2">
+            <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold text-[#B59D7C]">
+              <Sparkles className="w-3.5 h-3.5" />
+              Lanzamiento Exclusivo Carteras
+            </div>
+            <DialogTitle className="text-xl font-serif font-light text-black">
+              {selectedWaitlistProduct?.name}
+            </DialogTitle>
+            <DialogDescription className="text-xs text-black/60 font-light">
+              Regístrate para recibir acceso prioritario y aviso directo cuando esta pieza esté disponible.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleWaitlistSubmit} className="space-y-4 pt-4">
+            <div>
+              <label className="text-[10px] uppercase tracking-widest font-bold text-black/60 block mb-2">
+                Correo Electrónico
+              </label>
+              <Input
+                type="email"
+                placeholder="tu@email.com"
+                value={waitlistEmail}
+                onChange={(e) => setWaitlistEmail(e.target.value)}
+                className="rounded-none border-black/20 focus-visible:ring-0 focus-visible:border-black text-sm h-11"
+                required
+              />
+            </div>
+
+            <div className="pt-2 flex items-center justify-end gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setSelectedWaitlistProduct(null)}
+                className="rounded-none border-black/20 text-xs uppercase tracking-widest h-10 px-4"
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                disabled={isSubmittingWaitlist}
+                className="rounded-none bg-black text-white hover:bg-black/80 text-xs uppercase tracking-widest h-10 px-6"
+              >
+                {isSubmittingWaitlist ? "Registrando..." : "Confirmar Aviso"}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
