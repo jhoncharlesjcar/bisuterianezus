@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select"
 import type { Product, Category } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { fallbackCategories } from "@/lib/constants"
 
 interface ProductModalProps {
     product?: Product | null
@@ -209,8 +210,12 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
         }
     };
 
-    const baseCategories = categories.filter(c => ["aretes", "collares", "pulseras", "carteras"].includes(c.slug || ""));
-    const collections = categories.filter(c => !["aretes", "collares", "pulseras", "carteras"].includes(c.slug || ""));
+    const allAvailableCategories = categories.length > 0
+        ? [...categories, ...fallbackCategories.filter(f => !categories.some(c => c.slug === f.slug))]
+        : fallbackCategories;
+
+    const baseCategories = allAvailableCategories.filter(c => ["aretes", "collares", "pulseras", "carteras"].includes(c.slug || ""));
+    const collections = allAvailableCategories.filter(c => !["aretes", "collares", "pulseras", "carteras"].includes(c.slug || ""));
 
     if (!isOpen) return null
 

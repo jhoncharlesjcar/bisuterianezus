@@ -16,7 +16,7 @@ export async function GET() {
         const { data: categories, error } = await supabase
             .from("categories")
             .select("id, name, slug, image_url")
-            .in("slug", ["aretes", "collares", "pulseras", "resplandor-estival", "elegancia-nocturna", "geometria-del-lujo", "coleccion-estelar", "edicion-limitada"])
+            .in("slug", ["aretes", "collares", "pulseras", "carteras", "resplandor-estival", "elegancia-nocturna", "geometria-del-lujo", "coleccion-estelar", "edicion-limitada"])
             .order("name")
 
         if (error) {
