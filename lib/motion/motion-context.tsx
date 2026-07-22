@@ -85,6 +85,12 @@ export const MotionProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   // Recalibrate layouts and trigger recalculations on route transitions
   useEffect(() => {
+    if (pathname?.startsWith("/admin")) {
+      engine.scroll?.stop();
+    } else {
+      engine.scroll?.start();
+    }
+
     const timer = setTimeout(() => {
       engine.refresh();
       import("gsap/ScrollTrigger").then(({ ScrollTrigger }) => {

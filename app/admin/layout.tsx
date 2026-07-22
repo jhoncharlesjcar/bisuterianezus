@@ -109,7 +109,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     </Link>
                 </div>
 
-                <div className="flex-1 px-4 space-y-10 overflow-y-auto">
+                <div className="flex-1 px-4 space-y-10 overflow-y-auto" data-lenis-prevent>
                     <div className="space-y-1">
                         <p className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-black/55 mb-6">Menú Principal</p>
                         {navigation.map((item) => {
@@ -210,7 +210,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </div>
 
             {/* Main Content Area */}
-            <main className="flex-1 md:mt-0 mt-16 relative bg-white overflow-y-auto">
+            <main className="flex-1 md:mt-0 mt-16 relative bg-white overflow-y-auto" data-lenis-prevent>
                 <div className="container mx-auto p-6 lg:p-12 max-w-7xl relative">
                     {/* Header Bar */}
                     <div className="hidden md:flex items-center justify-between mb-12">
