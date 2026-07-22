@@ -32,7 +32,7 @@ export default function Nosotros() {
             <Header variant="solid" />
 
             {/* Mantener el padding top adecuado para respetar el Header fijo en Desktop */}
-            <div className="pt-52 lg:pt-[240px] pb-32">
+            <div className="pt-52 lg:pt-60 pb-32">
                 <div className="container mx-auto px-4 max-w-7xl">
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-start">
@@ -119,7 +119,7 @@ export default function Nosotros() {
                             </motion.div>
 
                             {/* Caja de Misión (Pink Box) */}
-                            <motion.div variants={fadeUp} className="bg-gradient-to-br from-[#FFF4F5] to-[#FCE4E7] p-5 md:p-6 flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-5 rounded-sm">
+                            <motion.div variants={fadeUp} className="bg-linear-to-br from-[#FFF4F5] to-[#FCE4E7] p-5 md:p-6 flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-5 rounded-sm">
                                 {/* Sello / Logo en el bloque */}
                                 <div className="w-16 h-16 shrink-0 relative">
                                     <Image

@@ -354,7 +354,7 @@ export function TiendaContent({
                       <SheetTrigger asChild>
                         <Button
                           variant="outline"
-                          className="h-12 md:h-[52px] px-6 md:px-10 rounded-full border border-black/20 hover:bg-[#f2efe9] bg-white text-black font-medium gap-2 md:gap-3 text-sm md:text-[17px] shadow-none transition-all duration-300"
+                          className="h-12 md:h-13 px-6 md:px-10 rounded-full border border-black/20 hover:bg-[#f2efe9] bg-white text-black font-medium gap-2 md:gap-3 text-sm md:text-[17px] shadow-none transition-all duration-300"
                         >
                           <Settings2
                             className="h-4.5 w-4.5 md:h-5 md:w-5"
@@ -365,7 +365,7 @@ export function TiendaContent({
                       </SheetTrigger>
                       <SheetContent
                         side="left"
-                        className="w-[300px] sm:w-[400px] border-r-0 bg-white p-8"
+                        className="w-75 sm:w-100 border-r-0 bg-white p-8"
                       >
                         <SheetHeader className="mb-8 text-left">
                           <SheetTitle className="font-serif text-3xl font-light">
@@ -390,7 +390,7 @@ export function TiendaContent({
                       <SheetTrigger asChild>
                         <Button
                           variant="outline"
-                          className="h-12 md:h-[52px] px-8 md:px-10 rounded-full border border-black/20 hover:bg-[#f2efe9] bg-white text-black font-medium gap-2 md:gap-3 text-sm md:text-[17px] shadow-none transition-all duration-300"
+                          className="h-12 md:h-13 px-8 md:px-10 rounded-full border border-black/20 hover:bg-[#f2efe9] bg-white text-black font-medium gap-2 md:gap-3 text-sm md:text-[17px] shadow-none transition-all duration-300"
                         >
                           <ArrowDownUp className="h-4.5 w-4.5 md:h-5 md:w-5" strokeWidth={1.5} />
                           Ordenar
@@ -398,7 +398,7 @@ export function TiendaContent({
                       </SheetTrigger>
                       <SheetContent
                         side="right"
-                        className="w-[300px] sm:w-[400px] border-l-0 bg-white p-8"
+                        className="w-75 sm:w-100 border-l-0 bg-white p-8"
                       >
                         <SheetHeader className="mb-8 text-left">
                           <SheetTitle className="font-serif text-3xl font-light">

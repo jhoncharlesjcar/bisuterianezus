@@ -226,7 +226,7 @@ export function HeaderDesktop({
           "flex justify-center items-center w-full relative z-10 transition-all duration-700 ease-in-out",
           scrolled
             ? "h-0 pointer-events-none py-0"
-            : "h-[80px] md:h-[120px] py-4 md:py-6",
+            : "h-20 md:h-30 py-4 md:py-6",
         )}
       >
         <Link
@@ -293,7 +293,7 @@ export function HeaderDesktop({
               style={{ fontFamily: '"ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", "Novarese", serif' }}
             >
               {item}
-              <span className="absolute bottom-0 left-0 w-full h-[3px] bg-current scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out" />
+              <span className="absolute bottom-0 left-0 w-full h-0.75 bg-current scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out" />
             </Link>
           ))}
 
@@ -317,7 +317,7 @@ export function HeaderDesktop({
                   showMegaMenu && "rotate-180",
                 )}
               />
-              <span className="absolute bottom-1 left-0 w-full h-[3px] bg-current scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out" />
+              <span className="absolute bottom-1 left-0 w-full h-0.75 bg-current scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out" />
             </button>
 
             <MegaMenu
@@ -336,7 +336,7 @@ export function HeaderDesktop({
             style={{ fontFamily: '"ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", "Novarese", serif' }}
           >
             Nosotros
-            <span className="absolute bottom-0 left-0 w-full h-[3px] bg-current scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out" />
+            <span className="absolute bottom-0 left-0 w-full h-0.75 bg-current scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out" />
           </Link>
           <Link
             href="/#contacto"
@@ -347,7 +347,7 @@ export function HeaderDesktop({
             style={{ fontFamily: '"ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", "Novarese", serif' }}
           >
             Contacto
-            <span className="absolute bottom-0 left-0 w-full h-[3px] bg-current scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out" />
+            <span className="absolute bottom-0 left-0 w-full h-0.75 bg-current scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out" />
           </Link>
         </nav>
 

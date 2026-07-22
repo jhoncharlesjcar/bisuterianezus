@@ -21,7 +21,7 @@ export function MegaMenu({ isOpen, categories, onLinkClick }: MegaMenuProps) {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 4, scale: 0.98 }}
           transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-          className="absolute top-full left-1/2 -translate-x-1/2 w-[900px] bg-white border border-black/5 shadow-2xl p-10 overflow-hidden origin-top text-black"
+          className="absolute top-full left-1/2 -translate-x-1/2 w-225 bg-white border border-black/5 shadow-2xl p-10 overflow-hidden origin-top text-black"
         >
           <div className="grid grid-cols-12 gap-12 relative z-10 text-left">
             <div className="col-span-3 space-y-6">

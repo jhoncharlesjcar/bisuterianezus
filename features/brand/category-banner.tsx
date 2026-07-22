@@ -91,7 +91,7 @@ export function CategoryBanner({
   return (
     <div
       ref={bannerRef}
-      className={`relative w-full pt-52 md:pt-60 lg:pt-[260px] min-h-[340px] md:min-h-[420px] flex items-end pb-12 md:pb-16 overflow-hidden ${bgColor}`}
+      className={`relative w-full pt-52 md:pt-60 lg:pt-65 min-h-85 md:min-h-105 flex items-end pb-12 md:pb-16 overflow-hidden ${bgColor}`}
     >
       {/* Background Graphic / Image */}
       <div

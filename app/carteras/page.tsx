@@ -244,7 +244,7 @@ export default function CarterasPage() {
               </span>
 
               <Select value={sortOrder} onValueChange={setSortOrder}>
-                <SelectTrigger className="w-[180px] h-11 bg-white border-black/10 rounded-none text-xs uppercase tracking-widest font-bold focus:ring-0 focus:border-black">
+                <SelectTrigger className="w-45 h-11 bg-white border-black/10 rounded-none text-xs uppercase tracking-widest font-bold focus:ring-0 focus:border-black">
                   <div className="flex items-center gap-2">
                     <ArrowDownUp className="w-3.5 h-3.5 text-black/50" />
                     <SelectValue placeholder="Ordenar por" />
