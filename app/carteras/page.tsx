@@ -192,7 +192,7 @@ export default function CarterasPage() {
 
       {/* Storefront Layout Container identical to Tienda / Store pages */}
       <section className="py-12 md:py-16">
-        <div className="container mx-auto px-4 max-w-365px w-full">
+        <div className="container mx-auto px-4 max-w-7xl w-full">
 
           {/* Category Filter Pills identical to TiendaContent */}
           <div className="mb-10 flex items-center justify-start gap-4 overflow-x-auto pb-4 border-b border-black/10 scrollbar-none">
