@@ -11,7 +11,7 @@ if (typeof window !== "undefined") {
 }
 import { createClient } from "@/lib/supabase/client";
 import type { Product, Category } from "@/lib/types";
-import { fallbackCategories } from "@/lib/constants";
+import { fallbackCategories, upcomingCarterasProducts } from "@/lib/constants";
 import ProductCard from "@/features/products/product-card";
 import { CategoryBanner } from "@/features/brand/category-banner";
 import { Header } from "@/components/layout/header";
@@ -169,10 +169,12 @@ export function TiendaContent({
 
       if (error) throw error;
 
-      const dbCategories: Category[] = (data as unknown as Category[]) || [];
-      if (dbCategories.length > 0) {
-        setCategories(dbCategories);
-      }
+      const dbCategories: Category[] = ((data as unknown as Category[]) || []).filter(Boolean);
+      const mergedCategories = [
+        ...dbCategories,
+        ...fallbackCategories.filter(f => Boolean(f) && !dbCategories.some(c => c && (c.slug || "").toLowerCase() === (f.slug || "").toLowerCase()))
+      ];
+      setCategories(mergedCategories);
 
       // Load max price for the slider (one-time)
       if (!maxPriceLoaded) {
@@ -257,8 +259,9 @@ export function TiendaContent({
 
       const fetched = (data as unknown as Product[]) || [];
       if (category === "carteras" && fetched.length === 0) {
-        setProducts(initialProducts);
-        setTotalCount(initialProducts.length);
+        const fallbackCarteras = initialProducts.length > 0 ? initialProducts : upcomingCarterasProducts;
+        setProducts(fallbackCarteras as Product[]);
+        setTotalCount(fallbackCarteras.length);
       } else {
         setProducts(fetched);
         setTotalCount(count || 0);

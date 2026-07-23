@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
+import NextImage from "next/image"
 import { X, Upload, Save, AlertCircle, Wand2, Image as ImageIcon, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -210,12 +211,21 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
         }
     };
 
-    const allAvailableCategories = categories.length > 0
-        ? [...categories, ...fallbackCategories.filter(f => !categories.some(c => c.slug === f.slug))]
+    const isBaseCategory = (c?: Category) => {
+        if (!c) return false;
+        const slug = (c.slug || "").toLowerCase();
+        const name = (c.name || "").toLowerCase();
+        return ["aretes", "collares", "pulseras", "carteras"].includes(slug) ||
+               ["aretes", "collares", "pulseras", "carteras"].some(b => name.includes(b));
+    };
+
+    const safeCategories = (categories || []).filter((c): c is Category => Boolean(c));
+    const allAvailableCategories = safeCategories.length > 0
+        ? [...safeCategories, ...fallbackCategories.filter(f => Boolean(f) && !safeCategories.some(c => c && (c.slug || "").toLowerCase() === (f.slug || "").toLowerCase()))]
         : fallbackCategories;
 
-    const baseCategories = allAvailableCategories.filter(c => ["aretes", "collares", "pulseras", "carteras"].includes(c.slug || ""));
-    const collections = allAvailableCategories.filter(c => !["aretes", "collares", "pulseras", "carteras"].includes(c.slug || ""));
+    const baseCategories = allAvailableCategories.filter(isBaseCategory);
+    const collections = allAvailableCategories.filter(c => !isBaseCategory(c));
 
     if (!isOpen) return null
 
@@ -404,7 +414,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                                         </div>
                                     ) : hasValidImage(formData.image_url) ? (
                                         <div className="relative group w-full">
-                                            <img src={formData.image_url} alt="Principal" className="w-full h-48 object-contain mx-auto" />
+                                            <NextImage src={formData.image_url} alt="Principal" width={300} height={300} className="w-full h-48 object-contain mx-auto" />
                                             <button
                                                 type="button"
                                                 onClick={(e) => { e.stopPropagation(); setFormData(prev => ({ ...prev, image_url: '' })); }}
@@ -460,7 +470,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                                         </div>
                                     ) : hasValidImage(formData.lifestyle_image_url) ? (
                                         <div className="relative group w-full">
-                                            <img src={formData.lifestyle_image_url} alt="Hover" className="w-full h-48 object-contain mx-auto" />
+                                            <NextImage src={formData.lifestyle_image_url} alt="Hover" width={300} height={300} className="w-full h-48 object-contain mx-auto" />
                                             <button
                                                 type="button"
                                                 onClick={(e) => { e.stopPropagation(); setFormData(prev => ({ ...prev, lifestyle_image_url: '' })); }}

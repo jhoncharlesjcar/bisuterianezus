@@ -1,4 +1,4 @@
-﻿import Link from "next/link"
+import Link from "next/link"
 import { Header } from "@/components/layout/header"
 import { Button } from "@/components/ui/button"
 
@@ -22,10 +22,10 @@ export default function NotFound() {
           <div className="w-16 h-px bg-black/20 mx-auto mb-8 -mt-8 md:-mt-12" />
 
           <h1 className="text-3xl md:text-4xl font-serif font-light mb-4 tracking-tight">
-            Pagina no encontrada
+            Página no encontrada
           </h1>
           <p className="text-black/50 font-light mb-10 leading-relaxed text-sm md:text-base max-w-sm mx-auto">
-            La pagina que buscas no existe o fue movida. Explora nuestra coleccion y encuentra tu proxima pieza favorita.
+            La página que buscas no existe o fue movida. Explora nuestra colección y encuentra tu próxima pieza favorita.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">

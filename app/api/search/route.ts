@@ -2,9 +2,15 @@ import { NextRequest, NextResponse } from "next/server"
 import { createPublicClient } from "@/lib/supabase/server"
 import type { SearchFilters } from "@/lib/types"
 import { sanitizeSearchQuery } from "@/lib/security-utils"
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
 
 export async function GET(request: NextRequest) {
     try {
+        const ip = getClientIp(request)
+        const rateLimit = await checkRateLimit(`search:${ip}`, { maxRequests: 30, windowSeconds: 60 })
+        if (!rateLimit.success) {
+            return NextResponse.json({ error: "Demasiadas peticiones. Intenta de nuevo en unos segundos." }, { status: 429 })
+        }
         const searchParams = request.nextUrl.searchParams
         const supabase = createPublicClient()
 

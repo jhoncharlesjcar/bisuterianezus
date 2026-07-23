@@ -7,12 +7,21 @@ import { PageTransition } from "@/components/animations/page-transition"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Footer } from "@/components/layout/footer"
 import { MarketingPopup } from "@/components/layout/marketing-popup"
+import { DomGuard } from "@/components/layout/dom-guard"
 import "./globals.css"
 import { getPublishedConfig } from "@/lib/studio-config-server"
 import { generateCSSVariables } from "@/features/studio/lib/css-variables"
 import { StudioPreviewProvider } from "@/features/studio/components/shell/studio-preview-provider"
 import { AnalyticsScripts } from "@/components/layout/analytics-scripts"
 import { MotionProvider } from "@/lib/motion/motion-context"
+import type { Viewport } from "next"
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: "cover",
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const config = await getPublishedConfig()
@@ -71,6 +80,7 @@ export default async function RootLayout({
         <style id="nezus-studio-tokens" dangerouslySetInnerHTML={{ __html: cssVariables }} />
       </head>
       <body suppressHydrationWarning className="bg-white text-black selection:bg-pink-200 selection:text-pink-900 font-(family-name:--studio-font-sans)">
+        <DomGuard />
         <StudioPreviewProvider initialConfig={config}>
           <ThemeProvider
             attribute="class"

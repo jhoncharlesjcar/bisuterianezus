@@ -175,7 +175,7 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
               className="flex flex-col pt-4 lg:pt-12"
             >
 
-              <h1 className="text-4xl lg:text-6xl font-serif font-thin tracking-normal leading-tight mb-4 text-black">{product.name}</h1>
+              <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl font-serif font-thin tracking-normal leading-tight mb-4 text-black">{product.name}</h1>
 
               <div className="flex items-end gap-3 mb-8">
                 <span className="text-2xl font-light tracking-wide text-black">
@@ -332,7 +332,7 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-12 md:gap-x-8">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-12 md:gap-x-8">
                 {relatedProducts.map((p, i) => (
                   <ProductCard key={p.id} product={p} index={i} />
                 ))}
@@ -349,7 +349,7 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
-            transition={{ type: "tween", duration: 0.3, ease: "easeInOut" }}
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-black/10 px-4 py-4 lg:hidden pb-safe"
           >
             <div className="flex items-center gap-4 max-w-lg mx-auto">

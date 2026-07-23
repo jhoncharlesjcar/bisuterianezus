@@ -201,14 +201,14 @@ export default function ProductCard({
                 <>
                   <button
                     onClick={handlePrevImage}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 z-30 w-9 h-9 bg-white/20 backdrop-blur-md border border-white/30 text-black flex items-center justify-center rounded-none shadow-xs transition-all duration-300 opacity-0 group-hover/image:opacity-100 hover:bg-white/35 hover:border-white/50 focus-visible:outline-none"
+                    className="absolute left-2 top-1/2 -translate-y-1/2 z-30 w-11 h-11 bg-white/20 backdrop-blur-md border border-white/30 text-black flex items-center justify-center rounded-none shadow-xs transition-all duration-300 opacity-0 group-hover/image:opacity-100 hover:bg-white/35 hover:border-white/50 focus-visible:outline-none"
                     aria-label="Imagen anterior"
                   >
                     <ChevronLeft className="h-5.5 w-5.5" strokeWidth={1.2} />
                   </button>
                   <button
                     onClick={handleNextImage}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 z-30 w-9 h-9 bg-white/20 backdrop-blur-md border border-white/30 text-black flex items-center justify-center rounded-none shadow-xs transition-all duration-300 opacity-0 group-hover/image:opacity-100 hover:bg-white/35 hover:border-white/50 focus-visible:outline-none"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 z-30 w-11 h-11 bg-white/20 backdrop-blur-md border border-white/30 text-black flex items-center justify-center rounded-none shadow-xs transition-all duration-300 opacity-0 group-hover/image:opacity-100 hover:bg-white/35 hover:border-white/50 focus-visible:outline-none"
                     aria-label="Imagen siguiente"
                   >
                     <ChevronRight className="h-5.5 w-5.5" strokeWidth={1.2} />
@@ -223,7 +223,7 @@ export default function ProductCard({
             {/* U04: focus-visible ring for keyboard accessibility */}
             <button
               onClick={handleWishlist}
-              className="w-10 h-10 md:w-10 md:h-10 bg-transparent md:bg-white/90 backdrop-blur-none md:backdrop-blur-sm rounded-full flex items-center justify-center transition-colors shadow-none md:shadow-sm text-black md:hover:bg-black md:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1"
+              className="w-11 h-11 md:w-10 md:h-10 bg-transparent md:bg-white/90 backdrop-blur-none md:backdrop-blur-sm rounded-full flex items-center justify-center transition-colors shadow-none md:shadow-sm text-black md:hover:bg-black md:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1"
               aria-label="Añadir a favoritos"
             >
               <Heart className={cn("h-4 w-4 md:h-4 md:w-4", inWishlist && "fill-current text-red-500")} strokeWidth={inWishlist ? 2 : 1.5} />

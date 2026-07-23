@@ -86,17 +86,17 @@ function Countdown({ targetDate }: { targetDate: string }) {
         <span className="text-2xl md:text-3xl font-serif font-light">{String(timeLeft.days).padStart(2, '0')}</span>
         <span className="text-[8px] uppercase tracking-widest text-white/50 mt-1">Días</span>
       </div>
-      <span className="text-white/30 text-2xl font-light translate-y-[-4px]">:</span>
+      <span className="text-white/30 text-2xl font-light -translate-y-1">:</span>
       <div className="flex flex-col items-center">
         <span className="text-2xl md:text-3xl font-serif font-light">{String(timeLeft.hours).padStart(2, '0')}</span>
         <span className="text-[8px] uppercase tracking-widest text-white/50 mt-1">Horas</span>
       </div>
-      <span className="text-white/30 text-2xl font-light translate-y-[-4px]">:</span>
+      <span className="text-white/30 text-2xl font-light -translate-y-1">:</span>
       <div className="flex flex-col items-center">
         <span className="text-2xl md:text-3xl font-serif font-light">{String(timeLeft.minutes).padStart(2, '0')}</span>
         <span className="text-[8px] uppercase tracking-widest text-white/50 mt-1">Min</span>
       </div>
-      <span className="text-white/30 text-2xl font-light translate-y-[-4px]">:</span>
+      <span className="text-white/30 text-2xl font-light -translate-y-1">:</span>
       <div className="flex flex-col items-center">
         <span className="text-2xl md:text-3xl font-serif font-light">{String(timeLeft.seconds).padStart(2, '0')}</span>
         <span className="text-[8px] uppercase tracking-widest text-white/50 mt-1">Seg</span>
@@ -140,7 +140,7 @@ export function Promotions() {
 
   return (
     <section id="promociones" className="py-20 lg:py-28 bg-[#faf8f5] relative overflow-hidden">
-      <div className="container mx-auto px-4 md:px-8 lg:px-16 max-w-[1400px]">
+      <div className="container mx-auto px-4 md:px-8 lg:px-16 max-w-350">
         <div className="text-center mb-16 space-y-4">
           <motion.span
             initial={{ opacity: 0, y: 10 }}
@@ -151,7 +151,7 @@ export function Promotions() {
           >
             OFERTAS EXCLUSIVAS
           </motion.span>
-          
+
           <AnimatedTitle
             text="Atenciones de Temporada"
             theme="light"
@@ -160,7 +160,7 @@ export function Promotions() {
             stagger={0.03}
             ease="power3.out"
           />
-          
+
           <motion.p
             initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -179,7 +179,7 @@ export function Promotions() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, ease: "easeOut" }}
-            className="lg:col-span-8 group relative overflow-hidden h-[500px] md:h-[600px] bg-white border border-black/5"
+            className="lg:col-span-8 group relative overflow-hidden h-125 md:h-150 bg-white border border-black/5"
           >
             <Link href={mainPromo.link} className="block h-full relative">
               <Image
@@ -190,7 +190,7 @@ export function Promotions() {
                 className="object-cover transition-transform duration-[2s] ease-out group-hover:scale-103"
               />
               <div className="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-black/90 via-black/40 to-transparent" />
-              
+
               <div className="absolute bottom-0 left-0 right-0 p-8 md:p-12 z-10 space-y-6">
                 {/* Countdown */}
                 {mainPromo.show_countdown && mainPromo.countdown_date && (
@@ -230,7 +230,7 @@ export function Promotions() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.2, duration: 0.8 }}
-              className="group relative overflow-hidden h-[240px] md:h-[285px] bg-white border border-black/5 w-full lg:flex-1"
+              className="group relative overflow-hidden h-60 md:h-71.25 bg-white border border-black/5 w-full lg:flex-1"
             >
               <Link href={promo2.link} className="block h-full relative">
                 <Image
@@ -241,7 +241,7 @@ export function Promotions() {
                   className="object-cover transition-transform duration-[2s] ease-out group-hover:scale-103"
                 />
                 <div className="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-colors duration-500" />
-                
+
                 <div className="absolute inset-0 p-6 flex flex-col justify-end z-10 text-white space-y-2">
                   <span className="text-[9px] font-bold uppercase tracking-[0.25em] text-[#D4AF37]">
                     {promo2.subtitle}
@@ -262,7 +262,7 @@ export function Promotions() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.4, duration: 0.8 }}
-              className="group relative overflow-hidden h-[240px] md:h-[285px] bg-white border border-black/5 w-full lg:flex-1"
+              className="group relative overflow-hidden h-60 md:h-71.25 bg-white border border-black/5 w-full lg:flex-1"
             >
               <Link href={promo3.link} className="block h-full relative">
                 <Image
@@ -273,7 +273,7 @@ export function Promotions() {
                   className="object-cover transition-transform duration-[2s] ease-out group-hover:scale-103"
                 />
                 <div className="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-colors duration-500" />
-                
+
                 <div className="absolute inset-0 p-6 flex flex-col justify-end z-10 text-white space-y-2">
                   <span className="text-[9px] font-bold uppercase tracking-[0.25em] text-[#D4AF37]">
                     {promo3.subtitle}

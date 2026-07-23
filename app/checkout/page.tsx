@@ -452,7 +452,7 @@ function CheckoutContent() {
 
       {/* Izypay Modal Overlay */}
       {showIzypayModal && (
-        <div className="fixed inset-0 z-100] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-300">
+        <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-300">
           <div className="bg-white p-6 md:p-8 max-w-md w-full border border-black/5 shadow-2xl relative animate-in zoom-in-95 duration-300">
             <button
               onClick={() => {
@@ -467,7 +467,7 @@ function CheckoutContent() {
               </svg>
             </button>
 
-            <h3 className="text-sm 'font-medium'  uppercase tracking-widest text-black/80 border-b border-black/5 pb-3 mb-6 font-medium">
+            <h3 className="text-sm font-medium uppercase tracking-widest text-black/80 border-b border-black/5 pb-3 mb-6">
               Pago Seguro con Izypay
             </h3>
 

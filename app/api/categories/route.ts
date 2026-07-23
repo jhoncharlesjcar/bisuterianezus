@@ -1,15 +1,26 @@
 import { NextResponse } from "next/server"
 import { createPublicClient } from "@/lib/supabase/server"
 import { serverCache, CACHE_KEYS, CACHE_TTL } from "@/lib/cache"
+import { fallbackCategories } from "@/lib/constants"
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
 
 export const fetchCache = 'force-cache';
 
-export async function GET() {
+export async function GET(request: Request) {
     try {
+        const ip = getClientIp(request)
+        const rateLimit = await checkRateLimit(`categories:${ip}`, { maxRequests: 60, windowSeconds: 60 })
+        if (!rateLimit.success) {
+            return NextResponse.json({ categories: fallbackCategories })
+        }
         // Check server-side cache first
         const cached = serverCache.get(CACHE_KEYS.CATEGORIES)
-        if (cached) {
-            return NextResponse.json({ categories: cached })
+        if (cached && Array.isArray(cached) && cached.length > 0) {
+            const cachedMerged = [
+                ...cached,
+                ...fallbackCategories.filter(f => !cached.some((c: { slug?: string }) => (c.slug || "").toLowerCase() === (f.slug || "").toLowerCase()))
+            ]
+            return NextResponse.json({ categories: cachedMerged })
         }
 
         const supabase = createPublicClient()
@@ -19,19 +30,19 @@ export async function GET() {
             .in("slug", ["aretes", "collares", "pulseras", "carteras", "resplandor-estival", "elegancia-nocturna", "geometria-del-lujo", "coleccion-estelar", "edicion-limitada"])
             .order("name")
 
-        if (error) {
-            console.error("Categories fetch error:", error)
-            return NextResponse.json({ categories: [] })
-        }
+        const dbCategories = (categories || []).filter(Boolean)
+        const mergedCategories = [
+            ...dbCategories,
+            ...fallbackCategories.filter(f => Boolean(f) && !dbCategories.some((c: { slug?: string }) => c && (c.slug || "").toLowerCase() === (f.slug || "").toLowerCase()))
+        ]
 
         // Cache the result
-        const result = categories || []
-        serverCache.set(CACHE_KEYS.CATEGORIES, result, CACHE_TTL.CATEGORIES)
+        serverCache.set(CACHE_KEYS.CATEGORIES, mergedCategories, CACHE_TTL.CATEGORIES)
 
-        return NextResponse.json({ categories: result })
+        return NextResponse.json({ categories: mergedCategories })
     } catch (error) {
         console.error("Categories error:", error)
-        return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+        return NextResponse.json({ categories: fallbackCategories })
     }
 }
 

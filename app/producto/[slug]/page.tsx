@@ -43,12 +43,22 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   return {
-    title: product.name,
-    description: product.description || `${product.name} - Bisutería artesanal de alta calidad`,
+    title: `${product.name} | S/ ${Number(product.price).toFixed(2)}`,
+    description: product.description || `${product.name} - Bisutería artesanal de alta calidad Nezus. Compara y compra online en Perú.`,
     openGraph: {
-      title: product.name,
-      description: product.description || `${product.name} - Bisutería artesanal`,
-      images: product.image_url ? [{ url: product.image_url }] : [],
+      type: "website",
+      locale: "es_PE",
+      url: `https://nezusbisuteria.com/producto/${product.slug}`,
+      siteName: "Nezus Bisutería",
+      title: `${product.name} — S/ ${Number(product.price).toFixed(2)}`,
+      description: product.description || `${product.name} - Bisutería artesanal de alta calidad`,
+      images: product.image_url ? [{ url: product.image_url, width: 800, height: 1000, alt: product.name }] : [],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${product.name} — S/ ${Number(product.price).toFixed(2)}`,
+      description: product.description || `${product.name} - Bisutería artesanal de alta calidad`,
+      images: product.image_url ? [product.image_url] : [],
     },
   }
 }

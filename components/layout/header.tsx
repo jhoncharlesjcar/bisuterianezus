@@ -70,11 +70,12 @@ export function Header({
       const res = await fetch("/api/categories");
       if (res.ok) {
         const data = await res.json();
-        if (data.categories && data.categories.length > 0) {
-          setCategories(data.categories);
-        } else {
-          setCategories(fallbackCategories);
-        }
+        const apiCats: Category[] = (data.categories || []).filter(Boolean);
+        const merged = [
+          ...apiCats,
+          ...fallbackCategories.filter(f => Boolean(f) && !apiCats.some(c => c && (c.slug || "").toLowerCase() === (f.slug || "").toLowerCase()))
+        ];
+        setCategories(merged);
       } else {
         setCategories(fallbackCategories);
       }

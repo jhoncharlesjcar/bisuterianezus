@@ -213,8 +213,8 @@ export async function DELETE(request: Request) {
         const { searchParams } = new URL(request.url)
         const id = searchParams.get("id")
 
-        if (!id) {
-            return NextResponse.json({ error: "ID requerido" }, { status: 400 })
+        if (!id || !z.string().uuid().safeParse(id).success) {
+            return NextResponse.json({ error: "ID de producto inválido" }, { status: 400 })
         }
 
         const { error } = await supabase

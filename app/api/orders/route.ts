@@ -54,8 +54,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "El carrito está vacío" }, { status: 400 })
     }
 
+    const ALLOWED_PAYMENT_METHODS = ["izypay", "whatsapp", "yape_plin", "transferencia", "contraentrega"]
     if (!shipping_full_name || !shipping_phone || !shipping_email || !shipping_address_line1 || !shipping_city || !payment_method) {
       return NextResponse.json({ error: "Faltan campos obligatorios" }, { status: 400 })
+    }
+
+    if (!ALLOWED_PAYMENT_METHODS.includes(payment_method)) {
+      return NextResponse.json({ error: "Método de pago inválido" }, { status: 400 })
     }
 
     // Sanitize string inputs to prevent Stored XSS in administration panel
@@ -76,8 +81,14 @@ export async function POST(req: NextRequest) {
     const randomSuffix = Math.floor(1000 + Math.random() * 9000)
     const orderNumber = `NZ-${dateStr}-${randomSuffix}`
 
+interface InputCartItem {
+  product_id?: string
+  product?: { id?: string; name?: string }
+  quantity: number | string
+}
+
     // SPEC-001: Fetch real product prices from database to prevent price tampering
-    const productIds = items.map((item: any) => item.product?.id || item.product_id).filter(Boolean)
+    const productIds = items.map((item: InputCartItem) => item.product?.id || item.product_id).filter(Boolean) as string[]
     if (productIds.length === 0) {
       return NextResponse.json({ error: "Productos inválidos en la solicitud" }, { status: 400 })
     }

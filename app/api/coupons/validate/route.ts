@@ -1,8 +1,14 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
 
 export async function GET(request: NextRequest) {
     try {
+        const ip = getClientIp(request)
+        const rateLimit = await checkRateLimit(`coupons:${ip}`, { maxRequests: 10, windowSeconds: 60 })
+        if (!rateLimit.success) {
+            return NextResponse.json({ valid: false, error: "Demasiados intentos. Intenta de nuevo en un minuto." }, { status: 429 })
+        }
         const searchParams = request.nextUrl.searchParams
         const code = searchParams.get("code")
         const subtotal = Number.parseFloat(searchParams.get("subtotal") || "0")

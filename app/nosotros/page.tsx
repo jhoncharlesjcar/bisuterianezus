@@ -5,6 +5,7 @@ import Image from "next/image"
 import { motion } from "framer-motion"
 import { Star, Gem, Heart, Sparkles, UserCheck } from "lucide-react"
 import { AnimatedTitle } from "@/components/ui/animated-title"
+import { StoreMap } from "@/components/brand/store-map"
 
 // Animation variants
 const fadeUp = {
@@ -174,6 +175,11 @@ export default function Nosotros() {
                             </div>
                         </motion.div>
 
+                    </div>
+
+                    {/* Store Map Section */}
+                    <div className="mt-20">
+                        <StoreMap />
                     </div>
 
                 </div>

@@ -121,7 +121,7 @@ export async function POST(request: NextRequest) {
                 title: sanitizedTitle,
                 comment: sanitizedComment,
                 images,
-                status: "approved", // Auto-approve for now, can change to "pending"
+                status: "pending",
             })
             .select()
             .single()
