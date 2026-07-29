@@ -58,3 +58,24 @@
 
 ## 🔬 Verificación
 - **Compilación de TypeScript**: `pnpm exec tsc --noEmit` completado con **0 errores**.
+
+---
+
+## 📌 Actualización de Cambios Recientes (Julio 2026)
+
+### 1. ⚡ Despliegue en Vercel & Cron Jobs (`vercel.json`)
+- **Límite de Vercel Hobby**: Se ajustó `vercel.json` para ejecutar `/api/cron/scheduled-publishes` a la medianoche `0 0 * * *`, solucionando el rechazo de build provocado por cron jobs de frecuencia menor a 24 horas en cuentas gratuitas Hobby.
+
+### 2. 📜 Desactivación de Lenis Scroll en Admin & Experience Studio
+- **Rutas Admin**: Se evitó la inicialización de Lenis Smooth Scroll en `/admin` y subrutas.
+- **Paneles de Editor**: Se incluyó el atributo `data-lenis-prevent` en los paneles de herramientas y previsualización para impedir bloqueos del scroll vertical en laptops y monitores táctiles.
+
+### 3. 👜 Rutas Dedicadas & Categoría Carteras
+- **Páginas Dedicadas**: Creación de las rutas estáticas `/aretes`, `/collares`, `/pulseras` y `/carteras` con SSG/SSR y SEO optimizado.
+- **Categoría Carteras**: Inclusión de `CARTERAS` en los endpoints de la API de productos y panel administrativo.
+- **Diseño Unificado**: Adaptación de la vista de Carteras al catálogo con badge de "Próximamente" e integración del modal de lista de espera.
+
+### 4. 🧹 Formateo Canónico de Tailwind v4 y ESLint 9
+- **Clases Canónicas**: Actualización de selectores utilitarios obsoletos a la sintaxis nativa de Tailwind CSS v4.
+- **Linting**: Corrección de advertencias ESLint en `app/tienda/tienda-content.tsx` y `features/studio/components/categories/categories-builder.tsx`.
+

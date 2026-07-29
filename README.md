@@ -44,9 +44,31 @@
    npm run dev
    ```
 
+## ⚡ Nuevas Páginas Dedicadas, Fixes de Admin y Ajustes Vercel (v1.7 / v2.2) - *Últimas Actualizaciones*
+
+Se han añadido nuevas capacidades de catálogo, optimizaciones administrativas y compatibilidad de despliegue:
+
+### 1. 🛍️ Páginas Dedicadas de Categorías (`/aretes`, `/collares`, `/pulseras`, `/carteras`)
+- **Ruteo SEO & Directo**: Creación de rutas dedicadas para cada categoría del catálogo con metadatos OpenGraph y JSON-LD optimizados.
+- **TiendaContent Dinámico**: Prop `defaultCategory` en `TiendaContent` para seleccionar automáticamente los filtros y títulos según la sección navegada.
+- **Rediseño Unificado de Carteras**: Alineación de `/carteras` al sistema de diseño premium (Header transparente + Banner full-bleed + Filtros redondos pill-shaped) conservando el distintivo "Próximamente" e integración con el modal de lista de espera.
+- **Header, MegaMenu y Sitemap**: Actualización del Header principal, menú extendido y `sitemap.ts` para apuntar a las nuevas rutas estáticas.
+
+### 2. 🛠️ Solución a Bloqueos de Scroll en Panel Admin & Experience Studio (`/admin`)
+- **Desactivación de Lenis en Admin**: Inactivación de la librería de scroll suave Lenis en todas las rutas administrativas para garantizar desplazamiento fluido y natural.
+- **Atributos `data-lenis-prevent`**: Inserción de la directiva en los 3 paneles principales de Experience Studio (`studio-canvas`, `studio-sidebar`, etc.) y pausa automática del scroll Lenis dentro del `iframe` de previsualización `studio_preview`.
+
+### 3. ☁️ Despliegues en Vercel Hobby & Cron Jobs (`vercel.json`)
+- **Ajuste de Frecuencia Cron Job**: Modificación del cron job `/api/cron/scheduled-publishes` en `vercel.json` de `*/5 * * * *` a `0 0 * * *` (ejecución diaria a las 00:00 UTC) para cumplir con el límite estricto de Vercel Hobby Plan (máximo 1 cron diario).
+
+### 4. 🎨 Limpieza de Código y Compatibilidad Tailwind CSS v4
+- **Refactorización de Clases Canónicas**: Actualización de selectores y utilidades a la sintaxis nativa de Tailwind CSS v4.
+- **Corrección de Advertencias ESLint**: Eliminación de avisos de linting en componentes críticos (`tienda-content`, `categories-builder`, `categories/route.ts`).
+- **Integración de Categoría Carteras en API**: Extensión de la categoría `CARTERAS` en el selector del panel administrativo `/admin` y endpoints `/api/categories` y `/api/admin/products`.
+
 ---
 
-## 🎭 GSAP Motion Design System (v1.6) - *Nuevas Animaciones de Lujo*
+## 🎭 GSAP Motion Design System (v1.6) - *Animaciones de Lujo*
 
 Se implementó una coreografía de animaciones uniforme y optimizada basada enteramente en **GSAP** (GreenSock) para garantizar una experiencia de "Lujo Silencioso" y 60 FPS:
 - **Reveal por Máscaras (Clip-path)**: Todas las imágenes de campaña y productos en la tienda se revelan simulando el efecto de "levantar un velo", eliminando los fade-ins desincronizados.
