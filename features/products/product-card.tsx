@@ -122,7 +122,7 @@ export default function ProductCard({
                   fill
                   className="object-cover object-center"
                   style={product.image_position ? { objectPosition: product.image_position } : undefined}
-                  sizes="(max-width: 768px) 100vw"
+                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                 />
               </Link>
 
@@ -135,7 +135,7 @@ export default function ProductCard({
                     fill
                     loading="lazy"
                     className="object-cover object-center"
-                    sizes="(max-width: 768px) 100vw"
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                   />
                 </Link>
               )}

@@ -484,7 +484,7 @@ export function TiendaContent({
 
                 {/* Product Grid */}
                 {products.length > 0 ? (
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6 lg:gap-8 products-grid-gsap">
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 md:gap-6 lg:gap-8 products-grid-gsap">
                     {products.map((product, index) => {
                       const isSubscribed = subscribedWaitlistIds.includes(product.id);
                       const isCartera = category === "carteras" || product.category?.slug === "carteras";
