@@ -2,7 +2,7 @@
   "crons": [
     {
       "path": "/api/cron/scheduled-publishes",
-      "schedule": "*/5 * * * *"
+      "schedule": "0 0 * * *"
     }
   ]
 }
