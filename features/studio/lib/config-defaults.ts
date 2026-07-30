@@ -132,14 +132,14 @@ export const DEFAULT_STUDIO_CONFIG: StudioConfig = {
 
   seo: {
     siteName:        'Nezus Bisutería',
-    siteDescription: 'Accesorios de bisutería fina artesanal. Diseños exclusivos que expresan tu estilo único.',
-    defaultOgImage:  '/og-image.jpg',
+    siteDescription: 'Accesorios de bisutería fina artesanal. Diseños exclusivos que expresan tu estilo único y la sofisticación de la joyería peruana.',
+    defaultOgImage:  'https://res.cloudinary.com/dn36m0jer/image/upload/v1771386096/nezus/products/img-20251121-wa0240.jpg',
     twitterHandle:   '@nezusbisuteria',
-    canonicalDomain: 'https://nezus.pe',
-    keywords:        'bisutería, joyas artesanales, accesorios mujer, nezus, joyería peruana',
+    canonicalDomain: 'https://nezusbisuteria.com',
+    keywords:        'bisutería, joyas artesanales, accesorios mujer, nezus, joyería peruana, collares, aretes, pulseras, bisutería fina',
     jsonLdOrganization: true,
     jsonLdProduct:   true,
-    robotsTxt:       'User-agent: *\nAllow: /\nSitemap: https://nezus.pe/sitemap.xml',
+    robotsTxt:       'User-agent: *\nAllow: /\nSitemap: https://nezusbisuteria.com/sitemap.xml',
     pages:           [],
   },
 

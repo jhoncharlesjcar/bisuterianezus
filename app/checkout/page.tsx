@@ -476,7 +476,7 @@ function CheckoutContent() {
             </p>
 
             {/* Izypay Embedded Payment Form Container */}
-            <div className="min-h-250px flex items-center justify-center">
+            <div className="min-h-62.5 flex items-center justify-center">
               <div
                 className="kr-embedded w-full"
                 kr-form-token={formToken}

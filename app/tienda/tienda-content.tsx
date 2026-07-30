@@ -11,7 +11,7 @@ if (typeof window !== "undefined") {
 }
 import { createClient } from "@/lib/supabase/client";
 import type { Product, Category } from "@/lib/types";
-import { fallbackCategories, upcomingCarterasProducts } from "@/lib/constants";
+import { fallbackCategories, categoryImages, upcomingCarterasProducts } from "@/lib/constants";
 import ProductCard from "@/features/products/product-card";
 import { CategoryBanner } from "@/features/brand/category-banner";
 import { Header } from "@/components/layout/header";
@@ -169,7 +169,10 @@ export function TiendaContent({
 
       if (error) throw error;
 
-      const dbCategories: Category[] = ((data as unknown as Category[]) || []).filter(Boolean);
+      const dbCategories: Category[] = ((data as unknown as Category[]) || []).filter(Boolean).map(c => ({
+        ...c,
+        image_url: categoryImages[c.slug] || c.image_url
+      }));
       const mergedCategories = [
         ...dbCategories,
         ...fallbackCategories.filter(f => Boolean(f) && !dbCategories.some(c => c && (c.slug || "").toLowerCase() === (f.slug || "").toLowerCase()))

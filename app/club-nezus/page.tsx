@@ -115,7 +115,7 @@ export default function ClubNezus() {
         <main className="min-h-screen bg-white selection:bg-[#B59D7C]/20 overflow-hidden">
             <Header variant="solid" />
 
-            <div className="pt-32 lg:pt-220px">
+            <div className="pt-32 lg:pt-55">
                 {/* ═══════════════════════════════════════════
                     SECCIÓN 1 — HERO BANNER
                 ═══════════════════════════════════════════ */}
@@ -158,7 +158,7 @@ export default function ClubNezus() {
                                 variants={fadeUp}
                                 className="flex items-center justify-center relative order-1 lg:order-2"
                             >
-                                <div className="w-400px h-400px md:w-550px md:h-550px lg:w-50px lg:h-650px relative">
+                                <div className="w-80 h-80 md:w-120 md:h-120 lg:w-137.5 lg:h-137.5 relative">
                                     <Image
                                         src="/club-emblem.png"
                                         alt="Emblema Club Nezus"
@@ -453,7 +453,7 @@ export default function ClubNezus() {
                 {/* ═══════════════════════════════════════════
                     SECCIÓN 7 — ¿YA ERES SOCIA?
                 ═══════════════════════════════════════════ */}
-                <section className="relative h-400px md:h-500px overflow-hidden">
+                <section className="relative h-100 md:h-125 overflow-hidden">
                     <Image
                         src="/images/club-nezus-banner.png"
                         alt="Club Nezus"
@@ -538,10 +538,10 @@ export default function ClubNezus() {
                                         <h4 className="text-[10px] md:text-xs font-medium tracking-[0.15em] uppercase text-black mb-3">
                                             {s.title}
                                         </h4>
-                                        <p className="text-xs text-black/50 font-light leading-relaxed mb-3 max-w-200px">
+                                        <p className="text-xs text-black/50 font-light leading-relaxed mb-3 max-w-50">
                                             {s.desc}
                                         </p>
-                                        <span className="text-11px text-black/60 underline underline-offset-4 cursor-pointer hover:text-black transition-colors">
+                                        <span className="text-[11px] text-black/60 underline underline-offset-4 cursor-pointer hover:text-black transition-colors">
                                             {s.linkText}
                                         </span>
                                     </motion.div>
@@ -598,7 +598,7 @@ export default function ClubNezus() {
                                 variants={fadeUp}
                                 className="hidden lg:flex items-center justify-center"
                             >
-                                <div className="w-200px h-200px relative">
+                                <div className="w-50 h-50 relative">
                                     <Image
                                         src="/club-emblem.png"
                                         alt=""

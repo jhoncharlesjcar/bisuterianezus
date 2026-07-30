@@ -274,7 +274,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                                 value={formData.description}
                                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                                 rows={4}
-                                className="admin-input min-h-30px py-4 resize-none"
+                                className="admin-input min-h-7.5 py-4 resize-none"
                                 placeholder="Describe las características únicas..."
                             />
                         </div>
@@ -541,7 +541,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                                     value={formData.meta_description}
                                     onChange={(e) => setFormData({ ...formData, meta_description: e.target.value })}
                                     rows={2}
-                                    className="admin-input min-h-20px py-3 resize-none text-xs"
+                                    className="admin-input min-h-5 py-3 resize-none text-xs"
                                     placeholder="Breve resumen para los resultados de búsqueda..."
                                 />
                                 <p className="text-[9px] text-black/20 italic font-bold">Recomendado: Máximo 160 caracteres.</p>

@@ -7,9 +7,10 @@
 
 INSERT INTO categories (name, slug, image_url, description)
 VALUES 
-    ('Aretes', 'aretes', '/images/aretes-gota-dorada-cristales.jpg', 'Elegancia que resalta tu rostro'),
-    ('Collares', 'collares', '/images/img-20251121-wa0250.jpg', 'El toque perfecto para tu cuello'),
-    ('Pulseras', 'pulseras', '/images/img-20251121-wa0248.jpg', 'Detalles que adornan tus manos'),
+    ('Aretes', 'aretes', '/images/banners/aretes-banner-premium.png', 'Elegancia que resalta tu rostro'),
+    ('Collares', 'collares', '/images/banners/collares-banner-premium.png', 'El toque perfecto para tu cuello'),
+    ('Pulseras', 'pulseras', '/images/banners/pulseras-banner-premium.png', 'Detalles que adornan tus manos'),
+    ('Carteras', 'carteras', '/images/banners/carteras-banner-premium.png', 'Bolsos y carteras exclusivas'),
     ('Anillos', 'anillos', '/images/img-20251121-wa0252.jpg', 'Símbolos de estilo y compromiso'),
     ('Medallas', 'medallas', '/images/img-20251121-wa0254.jpg', 'Recuerdos y significados especiales'),
     ('Resplandor Estival', 'resplandor-estival', '/images/lifestyle/lifestyle-aretes-mandala-negro-celeste.png', 'Una celebración del brillo vibrante.'),

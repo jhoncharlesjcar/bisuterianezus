@@ -52,11 +52,11 @@ export function StoreMap() {
         </div>
 
         {/* Map View Column */}
-        <div className="lg:col-span-7 relative min-h-300px lg:min-h-400px bg-[#e5e3df]">
+        <div className="lg:col-span-7 relative min-h-75 lg:min-h-100 bg-[#e5e3df]">
           <iframe
             title="Ubicación Tienda Nezus Magdalena del Mar"
             src="https://www.openstreetmap.org/export/embed.html?bbox=-77.0760%2C-12.0945%2C-77.0680%2C-12.0885&amp;layer=mapnik&amp;marker=-12.0917%2C-77.0722"
-            className="w-full h-full min-h-300px lg:min-h-400px border-0"
+            className="w-full h-full min-h-75 lg:min-h-100 border-0"
             loading="lazy"
             allowFullScreen
           />

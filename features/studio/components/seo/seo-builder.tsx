@@ -6,6 +6,7 @@ import { useStudioStore } from '@/features/studio/store/studio-store'
 import type { SeoConfig } from '@/features/studio/types/seo.types'
 import { saveDraft } from '@/features/studio/actions/draft.actions'
 import { cn } from '@/lib/utils'
+import { DEFAULT_STUDIO_CONFIG } from '@/features/studio/lib/config-defaults'
 import { SeoScore } from './seo-score'
 import { OgPreview } from './og-preview'
 
@@ -71,7 +72,29 @@ function ToggleRow({ label, description, value, onChange }: {
 
 export function SeoBuilder() {
   const { config, updateConfig } = useStudioStore()
-  const seo = config.seo
+  const rawSeo = config.seo || {}
+
+  const seo: SeoConfig = {
+    siteName: rawSeo.siteName || DEFAULT_STUDIO_CONFIG.seo.siteName,
+    siteDescription: (rawSeo.siteDescription && rawSeo.siteDescription.length >= 50)
+      ? rawSeo.siteDescription
+      : DEFAULT_STUDIO_CONFIG.seo.siteDescription,
+    keywords: (rawSeo.keywords && rawSeo.keywords.trim().length > 0)
+      ? rawSeo.keywords
+      : DEFAULT_STUDIO_CONFIG.seo.keywords,
+    defaultOgImage: (rawSeo.defaultOgImage && rawSeo.defaultOgImage !== '/og-image.jpg')
+      ? rawSeo.defaultOgImage
+      : DEFAULT_STUDIO_CONFIG.seo.defaultOgImage,
+    canonicalDomain: (rawSeo.canonicalDomain && rawSeo.canonicalDomain.startsWith('http'))
+      ? rawSeo.canonicalDomain
+      : DEFAULT_STUDIO_CONFIG.seo.canonicalDomain,
+    jsonLdOrganization: rawSeo.jsonLdOrganization ?? true,
+    jsonLdProduct: rawSeo.jsonLdProduct ?? true,
+    twitterHandle: rawSeo.twitterHandle || DEFAULT_STUDIO_CONFIG.seo.twitterHandle,
+    googleSiteVerification: rawSeo.googleSiteVerification || '',
+    robotsTxt: rawSeo.robotsTxt || DEFAULT_STUDIO_CONFIG.seo.robotsTxt,
+    pages: rawSeo.pages || [],
+  }
 
   const update = useCallback((patch: Partial<SeoConfig>) => {
     const next = { ...seo, ...patch }
@@ -86,26 +109,26 @@ export function SeoBuilder() {
       <SectionHeader>Global SEO</SectionHeader>
       <Field label="Nombre del sitio"    value={seo.siteName}        placeholder="Nezus Bisutería"          onChange={(v) => update({ siteName: v })} />
       <Field label="Descripción"         value={seo.siteDescription} placeholder="Descripción del sitio…"   onChange={(v) => update({ siteDescription: v })} multiline />
-      <Field label="Palabras Clave"      value={seo.keywords ?? ''}  placeholder="bisutería, moda, mujer"   onChange={(v) => update({ keywords: v })} />
-      <Field label="Dominio Canónico"    value={seo.canonicalDomain ?? ''} placeholder="https://nezus.pe"   onChange={(v) => update({ canonicalDomain: v })} isMono />
+      <Field label="Palabras Clave"      value={seo.keywords ?? ''}        placeholder="bisutería, moda, mujer"   onChange={(v) => update({ keywords: v })} />
+      <Field label="Dominio Canónico"    value={seo.canonicalDomain ?? ''} placeholder="https://nezusbisuteria.com" onChange={(v) => update({ canonicalDomain: v })} isMono />
       
       <OgPreview seo={seo} />
       
       <SectionHeader>Redes Sociales</SectionHeader>
-      <Field label="Imagen OG por defecto" value={seo.defaultOgImage} placeholder="/og-image.jpg"           onChange={(v) => update({ defaultOgImage: v })} isMono />
+      <Field label="Imagen OG por defecto" value={seo.defaultOgImage} placeholder="https://res.cloudinary.com/..." onChange={(v) => update({ defaultOgImage: v })} isMono />
       <Field label="Twitter Handle"      value={seo.twitterHandle ?? ''} placeholder="@nezusbisuteria"      onChange={(v) => update({ twitterHandle: v })} />
 
       <SectionHeader>Datos Estructurados (JSON-LD)</SectionHeader>
       <ToggleRow 
         label="Organization Schema" 
         description="Añade metadata estructurada sobre tu marca para Google." 
-        value={seo.jsonLdOrganization ?? false} 
+        value={seo.jsonLdOrganization ?? true} 
         onChange={(v) => update({ jsonLdOrganization: v })} 
       />
       <ToggleRow 
         label="Product Schema" 
         description="Habilita rich snippets para los productos en la tienda." 
-        value={seo.jsonLdProduct ?? false} 
+        value={seo.jsonLdProduct ?? true} 
         onChange={(v) => update({ jsonLdProduct: v })} 
       />
 

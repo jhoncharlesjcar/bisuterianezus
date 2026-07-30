@@ -1,10 +1,10 @@
 import { Category } from "@/lib/types"
 
 export const categoryImages: Record<string, string> = {
-    aretes: "https://res.cloudinary.com/dn36m0jer/image/upload/v1771386082/nezus/products/aretes-gota-dorada-cristales.jpg",
-    collares: "/images/collar-perlas-flor-lila.jpeg",
-    pulseras: "https://res.cloudinary.com/dn36m0jer/image/upload/v1771387398/nezus/products/pulseras-mostacilla-pareja.jpg",
-    carteras: "/placeholder.jpg", // Add a placeholder for carteras
+    aretes: "/images/banners/aretes-banner-premium.png",
+    collares: "/images/banners/collares-banner-premium.png",
+    pulseras: "/images/banners/pulseras-banner-premium.png",
+    carteras: "/images/banners/carteras-banner-premium.png",
 }
 
 export const fallbackCategories: Category[] = [

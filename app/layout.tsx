@@ -28,21 +28,31 @@ export async function generateMetadata(): Promise<Metadata> {
   const seo = config.seo
 
   const siteName = seo?.siteName || "Nezus Bisutería"
-  const siteDesc = seo?.siteDescription || "Bisutería Nezus - Accesorios de bisutería fina artesanal"
-  const ogImg = seo?.defaultOgImage || "/og-image.jpg"
+  const siteDesc = (seo?.siteDescription && seo.siteDescription.length >= 50)
+    ? seo.siteDescription
+    : "Accesorios de bisutería fina artesanal. Diseños exclusivos que expresan tu estilo único y la sofisticación de la joyería peruana."
+  const ogImg = (seo?.defaultOgImage && seo.defaultOgImage !== "/og-image.jpg")
+    ? seo.defaultOgImage
+    : "https://res.cloudinary.com/dn36m0jer/image/upload/v1771386096/nezus/products/img-20251121-wa0240.jpg"
+  const canonicalUrl = (seo?.canonicalDomain && seo.canonicalDomain.startsWith("http"))
+    ? seo.canonicalDomain
+    : "https://nezusbisuteria.com"
+  const keywordsList = seo?.keywords
+    ? seo.keywords.split(",").map((k: string) => k.trim())
+    : ["bisutería", "aretes", "collares", "pulseras", "joyería artesanal", "Perú", "accesorios"]
 
   return {
-    metadataBase: new URL("https://nezusbisuteria.com"),
+    metadataBase: new URL(canonicalUrl),
     title: {
       default: `${siteName} | Accesorios de Bisutería Fina`,
       template: `%s | ${siteName}`,
     },
     description: siteDesc,
-    keywords: ["bisutería", "aretes", "collares", "pulseras", "joyería artesanal", "Perú", "accesorios"],
+    keywords: keywordsList,
     openGraph: {
       type: "website",
       locale: "es_PE",
-      url: "https://nezusbisuteria.com",
+      url: canonicalUrl,
       siteName: siteName,
       title: `${siteName} | Accesorios de Bisutería Fina`,
       description: siteDesc,
@@ -53,7 +63,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: `${siteName} | Accesorios de Bisutería Fina`,
       description: siteDesc,
       images: [ogImg],
-      creator: seo?.twitterHandle,
+      creator: seo?.twitterHandle || "@nezusbisuteria",
     },
     robots: {
       index: true,
