@@ -142,7 +142,6 @@ export function VersionHistory() {
             {editingLabel === v.id ? (
               <div className="flex gap-2">
                 <input
-                  autoFocus
                   type="text"
                   value={labelInput}
                   onChange={(e) => setLabelInput(e.target.value)}

@@ -4,37 +4,12 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-sans: 'NovareseStd', "ITC Novarese Pro Medium", serif;
-  --font-serif: 'NovareseStd', "ITC Novarese Pro Medium", serif;
+  --font-sans: var(--font-novarese), "ITC Novarese Pro Medium", serif;
+  --font-serif: var(--font-novarese), "ITC Novarese Pro Medium", serif;
   --z-100: 100;
 }
 
-@font-face {
-  font-family: 'NovareseStd';
-  src: url('/NovareseStd-Book/NovareseStd-Book.woff2') format('woff2'),
-       url('/NovareseStd-Book/NovareseStd-Book.woff') format('woff');
-  font-weight: 100 400;
-  font-style: normal;
-  font-display: swap;
-}
 
-@font-face {
-  font-family: 'NovareseStd';
-  src: url('/NovareseStd-BookItalic/NovareseStd-BookItalic.woff2') format('woff2'),
-       url('/NovareseStd-BookItalic/NovareseStd-BookItalic.woff') format('woff');
-  font-weight: 100 400;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'NovareseStd';
-  src: url('/NovareseStd-Medium/NovareseStd-Medium.woff2') format('woff2'),
-       url('/NovareseStd-Medium/NovareseStd-Medium.woff') format('woff');
-  font-weight: 500 900;
-  font-style: normal;
-  font-display: swap;
-}
 
 :root {
   /* Updated color palette to match Nezus logo - gold and black elegance */
@@ -123,9 +98,9 @@
 }
 
 @theme inline {
-  --font-sans: "NovareseStd", "Inter", sans-serif;
-  --font-serif: "NovareseStd", "Playfair Display", serif;
-  --font-swarovski: "NovareseStd", "ITC Novarese Pro Medium", "system-ui", sans-serif;
+  --font-sans: var(--font-novarese), "Inter", sans-serif;
+  --font-serif: var(--font-novarese), "Playfair Display", serif;
+  --font-swarovski: var(--font-novarese), "ITC Novarese Pro Medium", "system-ui", sans-serif;
   --font-inter: "Inter", "system-ui", sans-serif;
   --font-mono: "Geist Mono", "Geist Mono Fallback";
   --color-background: var(--background);
@@ -366,5 +341,31 @@ html {
 
 .img-parallax:hover {
   transform: scale(1.03);
+}
+
+/* Animated Add to Cart Drop (User Request) */
+.cart-button-item-drop {
+  animation: item-drop 2.45s cubic-bezier(.22, .7, .2, 1) both;
+}
+
+@keyframes item-drop {
+  0%, 8% {
+    opacity: 0; transform: translate(-50%, -50%) translateY(.35rem) scale(.3);
+  }
+  16% {
+    opacity: 1; transform: translate(-50%, -50%) translateY(-1.55rem) scale(.76);
+  }
+  25%, 38% {
+    opacity: 1; transform: translate(-50%, -50%) translateY(-3.15rem) scale(1);
+  }
+  52% {
+    opacity: 1; transform: translate(-50%, -50%) translateY(-1.5rem) scale(.9);
+  }
+  60% {
+    opacity: 1; transform: translate(-50%, -50%) translateY(.12rem) scale(.58);
+  }
+  65%, 100% {
+    opacity: 0; transform: translate(-50%, -50%) translateY(.5rem) scale(.24);
+  }
 }
 

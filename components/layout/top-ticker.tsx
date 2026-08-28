@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { useSiteConfig } from "@/hooks/use-site-config";
 
 const defaultMessages = [
-  "Envíos gratis a todo el Perú en compras mayores a S/150",
+  "Envíos gratis a todo el Perú en compras mayores a S/100",
   "Pago Seguro y Confirmaciones Directas vía WhatsApp",
   "Asesoría personalizada por WhatsApp",
 ];
@@ -56,7 +56,7 @@ export function TopTicker({
               className="absolute inset-0 flex items-center justify-center"
             >
               <p className="text-[13px] sm:text-[15px] font-bold flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 text-center leading-tight">
-                <span className="max-w-[280px] sm:max-w-none block opacity-90">{messages[msgIndex]}</span>
+                <span className="max-w-70 sm:max-w-none block opacity-90">{messages[msgIndex]}</span>
                 <Link
                   href="/tienda"
                   className="underline underline-offset-[3px] hover:text-white/80 transition-colors font-bold mt-0.5 sm:mt-0"

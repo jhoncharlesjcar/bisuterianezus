@@ -67,7 +67,7 @@ export async function middleware(request: NextRequest) {
         return NextResponse.redirect(redirectUrl)
     }
 
-    // Admin routes require admin role
+    // Admin routes require admin role (only admin_roles is source of truth)
     if (pathname.startsWith("/admin") && user) {
         const { data: adminRole } = await supabase
             .from("admin_roles")
@@ -76,18 +76,9 @@ export async function middleware(request: NextRequest) {
             .single()
 
         if (!adminRole) {
-            // Also check profiles fallback
-            const { data: profile } = await supabase
-                .from("profiles")
-                .select("role")
-                .eq("id", user.id)
-                .single()
-
-            if (profile?.role !== "admin") {
-                const redirectUrl = request.nextUrl.clone()
-                redirectUrl.pathname = "/"
-                return NextResponse.redirect(redirectUrl)
-            }
+            const redirectUrl = request.nextUrl.clone()
+            redirectUrl.pathname = "/"
+            return NextResponse.redirect(redirectUrl)
         }
     }
 

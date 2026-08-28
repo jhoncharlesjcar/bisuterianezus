@@ -1,9 +1,15 @@
 import { NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
+import { requireAdmin } from "@/lib/admin-utils"
 
-export async function GET() {
+// POST — Protected admin endpoint to run bulk price updates
+export async function POST() {
     try {
         const supabase = await createClient()
+        const { error: authError } = await requireAdmin(supabase)
+        if (authError) {
+            return NextResponse.json({ error: authError.message }, { status: authError.status })
+        }
         
         const updates = [
             { slug: 'aretes', price: 50 },

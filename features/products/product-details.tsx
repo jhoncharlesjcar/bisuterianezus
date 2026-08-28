@@ -6,6 +6,7 @@ import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
 import type { Product } from "@/lib/types"
 import { Button } from "@/components/ui/button"
+import { AnimatedAddToCartButton } from "@/components/ui/animated-add-cart-button"
 import { Badge } from "@/components/ui/badge"
 import { formatPrice, cn, optimizeCloudinaryUrl } from "@/lib/utils"
 import {
@@ -63,7 +64,7 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
 
     setTimeout(() => {
       setIsAdding(false)
-    }, 1000)
+    }, 2450)
   }
 
   const handleWishlist = async () => {
@@ -238,10 +239,11 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
                   </div>
 
                   <div ref={ctaRef} className="flex-1 flex flex-col gap-2">
-                    <Button
+                    <AnimatedAddToCartButton
                       className="w-full h-14 bg-black text-white border border-black hover:bg-white hover:text-black rounded-none uppercase tracking-widest text-xs font-medium transition-all duration-700 group"
                       disabled={!product.in_stock || isAdding}
                       onClick={handleAddToCart}
+                      isAdding={isAdding}
                     >
                       <AnimatePresence mode="wait">
                         {isAdding ? (
@@ -250,12 +252,14 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
                             Añadido
                           </motion.div>
                         ) : (
-                          <motion.div key="add" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-2">
-                            Añadir a la Bolsa
+                          <motion.div key="default" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-3">
+                            <span className="flex-1 text-center">Añadir a la bolsa</span>
+                            <span className="w-px h-4 bg-white/30 group-hover:bg-black/20 transition-colors" />
+                            <span>{formatPrice(product.price * quantity)}</span>
                           </motion.div>
                         )}
                       </AnimatePresence>
-                    </Button>
+                    </AnimatedAddToCartButton>
                     <a
                       href={`https://wa.me/51935128673?text=${encodeURIComponent(`¡Hola! Quiero comprar:\n\n• ${product.name}\n• Cantidad: ${quantity}\n• Precio: ${formatPrice(product.price * quantity)}`)}`}
                       target="_blank"

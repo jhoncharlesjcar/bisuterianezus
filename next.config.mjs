@@ -55,7 +55,7 @@ const nextConfig = {
             key: 'Content-Security-Policy',
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://analytics.tiktok.com https://api.micuentaweb.pe https://*.micuentaweb.pe",
+              `script-src 'self' 'unsafe-inline' ${process.env.NODE_ENV === 'development' ? "'unsafe-eval'" : ""} https://va.vercel-scripts.com https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://analytics.tiktok.com https://api.micuentaweb.pe https://*.micuentaweb.pe`,
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://api.micuentaweb.pe https://*.micuentaweb.pe",
               "img-src 'self' data: blob: https://res.cloudinary.com https://*.supabase.co https://images.unsplash.com https://*.tiktok.com https://*.instagram.com https://*.youtube.com https://*.ytimg.com https://connect.facebook.net https://api.micuentaweb.pe https://*.micuentaweb.pe",
               "font-src 'self' https://fonts.gstatic.com https://api.micuentaweb.pe https://*.micuentaweb.pe",

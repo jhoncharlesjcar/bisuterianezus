@@ -129,8 +129,83 @@ interface InputCartItem {
       })
     }
 
-    const verifiedDiscount = Math.max(0, Number(discount_amount) || 0)
-    const verifiedShipping = Math.max(0, Number(shipping_cost) || 0)
+    // =====================================================
+    // SERVER-SIDE COUPON VALIDATION (BEFORE order creation)
+    // Client-provided discount_amount and shipping_cost are IGNORED.
+    // =====================================================
+    const FREE_SHIPPING_THRESHOLD = 100
+    const STANDARD_SHIPPING_COST = 10
+
+    let verifiedDiscount = 0
+    let validatedCouponId: string | null = null
+
+    if (sanitizedCouponCode) {
+      const { data: coupon, error: couponErr } = await supabaseAdmin
+        .from("coupons")
+        .select("*")
+        .eq("code", sanitizedCouponCode)
+        .single()
+
+      if (couponErr || !coupon) {
+        return NextResponse.json({ error: "Cupón no encontrado" }, { status: 400 })
+      }
+
+      // Validate coupon is active
+      if (!coupon.active) {
+        return NextResponse.json({ error: "Cupón inactivo" }, { status: 400 })
+      }
+
+      // Validate coupon dates
+      const now = new Date()
+      if (coupon.starts_at && new Date(coupon.starts_at) > now) {
+        return NextResponse.json({ error: "Cupón aún no válido" }, { status: 400 })
+      }
+      if (coupon.expires_at && new Date(coupon.expires_at) < now) {
+        return NextResponse.json({ error: "Cupón expirado" }, { status: 400 })
+      }
+
+      // Validate global usage limit
+      if (coupon.usage_limit && coupon.usage_count >= coupon.usage_limit) {
+        return NextResponse.json({ error: "Cupón agotado" }, { status: 400 })
+      }
+
+      // Validate minimum purchase
+      if (verifiedSubtotal < (coupon.min_purchase || 0)) {
+        return NextResponse.json({
+          error: `Compra mínima de S/ ${Number(coupon.min_purchase).toFixed(2)} requerida`
+        }, { status: 400 })
+      }
+
+      // Validate per-user usage limit
+      if (user && coupon.user_usage_limit) {
+        const { count } = await supabaseAdmin
+          .from("coupon_usage")
+          .select("*", { count: "exact", head: true })
+          .eq("coupon_id", coupon.id)
+          .eq("user_id", user.id)
+
+        if (count && count >= coupon.user_usage_limit) {
+          return NextResponse.json({ error: "Ya usaste este cupón" }, { status: 400 })
+        }
+      }
+
+      // Calculate discount amount server-side
+      if (coupon.type === "percentage") {
+        verifiedDiscount = (verifiedSubtotal * Number(coupon.amount)) / 100
+        if (coupon.max_discount && verifiedDiscount > Number(coupon.max_discount)) {
+          verifiedDiscount = Number(coupon.max_discount)
+        }
+      } else {
+        verifiedDiscount = Number(coupon.amount)
+      }
+
+      // Discount cannot exceed subtotal
+      verifiedDiscount = Math.min(verifiedDiscount, verifiedSubtotal)
+      validatedCouponId = coupon.id
+    }
+
+    // Calculate shipping server-side based on business rules
+    const verifiedShipping = verifiedSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_COST
     const verifiedTotal = Math.max(0, verifiedSubtotal - verifiedDiscount + verifiedShipping)
 
     // Prepare transaction payload parameters using server-verified values
@@ -201,31 +276,44 @@ interface InputCartItem {
     const orderId = transactionResult.id
     const finalOrderNumber = transactionResult.order_number
 
-    // Register coupon usage if applied
-    if (sanitizedCouponCode && discount_amount > 0) {
+    // Generate token for guest access
+    const secret = process.env.NEXTAUTH_SECRET || ""
+    const guestToken = require("crypto").createHmac("sha256", secret).update(orderId).digest("hex").slice(0, 32)
+
+    // Register coupon usage using server-validated values
+    if (validatedCouponId && verifiedDiscount > 0) {
       try {
-        const { data: coupon } = await supabaseAdmin
-          .from("coupons")
-          .select("id, usage_count")
-          .eq("code", sanitizedCouponCode)
-          .single()
+        // Insert usage record
+        await supabaseAdmin
+          .from("coupon_usage")
+          .insert({
+            coupon_id: validatedCouponId,
+            user_id: user?.id || null,
+            order_id: orderId,
+            discount_amount: verifiedDiscount,
+          })
 
-        if (coupon) {
-          // Insert usage record
-          await supabaseAdmin
-            .from("coupon_usage")
-            .insert({
-              coupon_id: coupon.id,
-              user_id: user?.id || null,
-              order_id: orderId,
-              discount_amount: discount_amount,
-            })
-
-          // Increment usage count
-          await supabaseAdmin
-            .from("coupons")
-            .update({ usage_count: (coupon.usage_count || 0) + 1 })
-            .eq("id", coupon.id)
+        // Increment usage count atomically
+        try {
+          const { error } = await supabaseAdmin.rpc("increment_coupon_usage", { coupon_id_param: validatedCouponId })
+          
+          if (error) {
+            // Fallback to manual increment if RPC doesn't exist or fails
+            const { data } = await supabaseAdmin
+              .from("coupons")
+              .select("usage_count")
+              .eq("id", validatedCouponId)
+              .single()
+              
+            if (data) {
+              await supabaseAdmin
+                .from("coupons")
+                .update({ usage_count: (data.usage_count || 0) + 1 })
+                .eq("id", validatedCouponId)
+            }
+          }
+        } catch (err) {
+          console.error("Failed to increment coupon usage:", err)
         }
       } catch (couponUsageErr) {
         console.error("Failed to register coupon usage:", couponUsageErr)
@@ -240,7 +328,7 @@ interface InputCartItem {
         order_number: finalOrderNumber,
         shipping_full_name: sanitizedFullName,
         shipping_phone: sanitizedPhone,
-        total: total,
+        total: verifiedTotal,
       }, itemsPayload.map((i: any) => ({
         product_name: i.product_name,
         quantity: i.quantity,
@@ -253,6 +341,7 @@ interface InputCartItem {
       success: true,
       orderId,
       orderNumber: finalOrderNumber,
+      token: guestToken,
     })
   } catch (error) {
     console.error("Error in checkout api:", error)

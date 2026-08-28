@@ -12,10 +12,15 @@ export function AnalyticsScripts() {
 
   if (!tracking || !tracking.enabled) return null
 
+  // Ensure tracking IDs only contain alphanumeric characters and hyphens to prevent XSS
+  const isValidId = (id: string | undefined | null) => {
+    return id && /^[a-zA-Z0-9-_]+$/.test(id);
+  }
+
   return (
     <>
       {/* Google Analytics (gtag.js) */}
-      {tracking.googleAnalyticsId && (
+      {isValidId(tracking.googleAnalyticsId) && (
         <>
           <Script
             src={`https://www.googletagmanager.com/gtag/js?id=${tracking.googleAnalyticsId}`}
@@ -35,7 +40,7 @@ export function AnalyticsScripts() {
       )}
 
       {/* Google Tag Manager (GTM) */}
-      {tracking.googleTagManagerId && (
+      {isValidId(tracking.googleTagManagerId) && (
         <Script id="google-tag-manager" strategy="afterInteractive">
           {`
             (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -48,7 +53,7 @@ export function AnalyticsScripts() {
       )}
 
       {/* Facebook Pixel */}
-      {tracking.facebookPixelId && (
+      {isValidId(tracking.facebookPixelId) && (
         <Script id="facebook-pixel" strategy="afterInteractive">
           {`
             !function(f,b,e,v,n,t,s)
@@ -66,7 +71,7 @@ export function AnalyticsScripts() {
       )}
 
       {/* TikTok Pixel */}
-      {tracking.tiktokPixelId && (
+      {isValidId(tracking.tiktokPixelId) && (
         <Script id="tiktok-pixel" strategy="afterInteractive">
           {`
             !function (w, d, t) {
@@ -105,7 +110,7 @@ export function AnalyticsScripts() {
       )}
 
       {/* Hotjar */}
-      {tracking.hotjarId && (
+      {isValidId(tracking.hotjarId?.toString()) && (
         <Script id="hotjar" strategy="afterInteractive">
           {`
             (function(h,o,t,j,a,r){

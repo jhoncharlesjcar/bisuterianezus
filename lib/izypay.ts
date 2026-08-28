@@ -9,29 +9,33 @@ export interface IzypayConfig {
 
 /**
  * Retrieves Izypay API configurations from environment variables.
- * Fallbacks to standard demo credentials for development.
+ * Throws if required credentials are missing (no silent demo fallback).
  */
 export function getIzypayConfig(): IzypayConfig {
-  return {
-    merchantId: process.env.IZYPAY_MERCHANT_ID || "80103138",
-    publicKey: process.env.IZYPAY_PUBLIC_KEY || "80103138:publickey_DEMOPUBLICKEY__dummy__",
-    clientSecret: process.env.IZYPAY_CLIENT_SECRET || "demo-client-secret-12345",
-    apiUrl: process.env.IZYPAY_API_URL || "https://api.micuentaweb.pe",
+  const merchantId = process.env.IZYPAY_MERCHANT_ID
+  const publicKey = process.env.IZYPAY_PUBLIC_KEY
+  const clientSecret = process.env.IZYPAY_CLIENT_SECRET
+  const apiUrl = process.env.IZYPAY_API_URL || "https://api.micuentaweb.pe"
+
+  if (!merchantId || !publicKey || !clientSecret) {
+    throw new Error(
+      "Izypay credentials are not configured. Set IZYPAY_MERCHANT_ID, IZYPAY_PUBLIC_KEY, and IZYPAY_CLIENT_SECRET."
+    )
   }
+
+  return { merchantId, publicKey, clientSecret, apiUrl }
 }
 
 /**
  * Generates the Basic Auth header value for Izypay REST API requests.
  */
 export function getIzypayAuthHeader(config: IzypayConfig): string {
-  // Authentication requires username = merchantId, password = clientSecret (or testPassword in Sandbox)
   const credentials = `${config.merchantId}:${config.clientSecret}`
   return `Basic ${Buffer.from(credentials).toString("base64")}`
 }
 
 /**
  * Computes the HMAC-SHA256 signature for verification.
- * The payload is the string representation of 'kr-answer' (or webhook answer).
  */
 export function computeIzypaySignature(payload: string, key: string): string {
   return crypto
@@ -42,8 +46,18 @@ export function computeIzypaySignature(payload: string, key: string): string {
 
 /**
  * Verifies if the returned signature (kr-hash) matches the computed hash.
+ * Uses timing-safe comparison to prevent timing attacks.
  */
 export function verifyIzypaySignature(krAnswer: string, krHash: string, clientSecret: string): boolean {
   const calculatedHash = computeIzypaySignature(krAnswer, clientSecret)
-  return calculatedHash === krHash
+
+  // Both must be the same length for timingSafeEqual
+  const calcBuffer = Buffer.from(calculatedHash, "utf-8")
+  const hashBuffer = Buffer.from(krHash, "utf-8")
+
+  if (calcBuffer.length !== hashBuffer.length) {
+    return false
+  }
+
+  return crypto.timingSafeEqual(calcBuffer, hashBuffer)
 }

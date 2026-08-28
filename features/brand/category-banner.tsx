@@ -167,6 +167,7 @@ export function CategoryBanner({
 
           {/* Animated Category Title (Editorial Mask Reveal) */}
           <AnimatedTitle
+            as="h1"
             text={title}
             theme="light"
             className="font-serif text-5xl md:text-[60px] leading-tight font-bold tracking-tight text-black mb-2 text-left"

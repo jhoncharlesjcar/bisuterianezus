@@ -11,6 +11,7 @@ interface CartContextType {
   clearCart: () => void
   itemCount: number
   total: number
+  isInitialized: boolean
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined)
@@ -88,6 +89,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         clearCart,
         itemCount,
         total,
+        isInitialized,
       }}
     >
       {children}

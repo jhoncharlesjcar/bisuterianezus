@@ -20,7 +20,7 @@ function CheckoutContent() {
   const searchParams = useSearchParams()
   const methodParam = searchParams ? searchParams.get("method") : null
 
-  const { items, total, itemCount, clearCart } = useCart()
+  const { items, total, itemCount, clearCart, isInitialized } = useCart()
   const { user, profile } = useAuth()
 
   const [loading, setLoading] = useState(false)
@@ -93,12 +93,12 @@ function CheckoutContent() {
     }
   }, [showIzypayModal, publicKey])
 
-  // Redirect if cart is empty and not loading
+  // Redirect if cart is empty ONLY after localStorage has been loaded
   useEffect(() => {
-    if (items.length === 0 && !loading) {
+    if (isInitialized && items.length === 0 && !loading) {
       router.push("/tienda")
     }
-  }, [items, router, loading])
+  }, [items, router, loading, isInitialized])
 
   const shippingCost = total >= 100 ? 0 : 10
   const orderTotal = Math.max(0, total - discountAmount + shippingCost)
@@ -178,6 +178,7 @@ function CheckoutContent() {
           },
           body: JSON.stringify({
             orderId: data.orderId,
+            token: data.token,
           }),
         })
 
@@ -237,7 +238,11 @@ function CheckoutContent() {
   if (items.length === 0) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#FAFAFA]">
-        <Loader2 className="h-8 w-8 animate-spin text-black/50" />
+        <div className="w-full max-w-md p-8 space-y-6 animate-pulse">
+          <div className="h-4 bg-black/5 w-1/3 mx-auto" />
+          <div className="h-64 bg-black/5 w-full" />
+          <div className="h-12 bg-black/5 w-full" />
+        </div>
       </div>
     )
   }

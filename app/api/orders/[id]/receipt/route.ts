@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
+import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { isUserAdmin } from "@/lib/admin-utils"
+import crypto from "crypto"
 
 function generateReceiptPDF(order: any, items: any[]): Buffer {
   const lines: string[] = []
@@ -41,7 +44,7 @@ function generateReceiptPDF(order: any, items: any[]): Buffer {
   lines.push("(PRODUCTOS:) Tj")
 
   let currentYOffset = -25
-  items.forEach((item, index) => {
+  items.forEach((item: any, index: number) => {
     const itemLabel = `${index + 1}. ${item.product_name} x${item.quantity} - S/ ${(Number(item.unit_price) * item.quantity).toFixed(2)}`
     const safeItemLabel = itemLabel.replace(/[\(\)]/g, "")
     lines.push(`0 ${currentYOffset} Td`)
@@ -101,6 +104,15 @@ function generateReceiptPDF(order: any, items: any[]): Buffer {
   return Buffer.from(pdfParts.join("\n"), "utf-8")
 }
 
+/**
+ * Generates a signed token for guest order receipt access.
+ * Token = HMAC-SHA256(orderId, NEXTAUTH_SECRET).slice(0, 32)
+ */
+function generateReceiptToken(orderId: string): string {
+  const secret = process.env.NEXTAUTH_SECRET || ""
+  return crypto.createHmac("sha256", secret).update(orderId).digest("hex").slice(0, 32)
+}
+
 export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -108,19 +120,44 @@ export async function GET(
   try {
     const { id } = await params
 
+    // SECURITY: Require authentication or valid guest token
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
     const supabaseAdmin = createAdminClient()
 
-    const isOrderNumber = id.startsWith("NZ-")
-    
+    // Only allow lookup by UUID, NOT by predictable order_number
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+    if (!uuidRegex.test(id)) {
+      return NextResponse.json({ error: "ID de pedido inválido" }, { status: 400 })
+    }
+
     // Retrieve order
     const { data: order, error: orderError } = await supabaseAdmin
       .from("orders")
       .select("*")
-      .eq(isOrderNumber ? "order_number" : "id", id)
+      .eq("id", id)
       .single()
 
     if (orderError || !order) {
       return NextResponse.json({ error: "Pedido no encontrado" }, { status: 404 })
+    }
+
+    // AUTHORIZATION CHECK:
+    // 1. Order owner can access their own receipt
+    // 2. Admin can access any receipt
+    // 3. Guest orders require a valid signed token in query params
+    const isOwner = user && order.user_id === user.id
+    const isAdmin = user ? await isUserAdmin(supabase) : false
+    
+    if (!isOwner && !isAdmin) {
+      // Check for guest token
+      const token = req.nextUrl.searchParams.get("token")
+      const expectedToken = generateReceiptToken(order.id)
+      
+      if (!token || token !== expectedToken) {
+        return NextResponse.json({ error: "No autorizado para acceder a este comprobante" }, { status: 403 })
+      }
     }
 
     // Retrieve order items
@@ -136,13 +173,13 @@ export async function GET(
     // Generate PDF Buffer
     const pdfBuffer = generateReceiptPDF(order, items || [])
 
-    // Return the response as PDF content
+    // Return the response as PDF content with PRIVATE caching
     return new NextResponse(new Uint8Array(pdfBuffer), {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
         "Content-Disposition": `inline; filename="comprobante-${order.order_number}.pdf"`,
-        "Cache-Control": "public, max-age=31536000",
+        "Cache-Control": "private, no-store",
       },
     })
   } catch (error) {

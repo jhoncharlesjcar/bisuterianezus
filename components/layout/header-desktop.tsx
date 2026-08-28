@@ -98,7 +98,7 @@ export function HeaderDesktop({
           <span className="font-serif font-bold text-[15px] flex flex-col relative">
             <span>Envío estándar gratuito en pedidos</span>
             <span className="absolute top-full left-1/2 -translate-x-1/2 whitespace-nowrap font-serif font-bold text-[15px]">
-              superiores a S/150
+              superiores a S/100
             </span>
           </span>
         </div>

@@ -57,7 +57,6 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full py-6 bg-transparent text-2xl md:text-4xl font-light focus:outline-none placeholder:text-black/20 text-center text-black font-sans"
-                  autoFocus
                 />
               </div>
 

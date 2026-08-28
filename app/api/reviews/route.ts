@@ -16,12 +16,10 @@ export async function GET(request: NextRequest) {
 
         const supabase = createPublicClient()
 
+        // Fetch reviews without join (reviews.user_id FK points to auth.users, not profiles)
         const { data: reviews, error } = await supabase
             .from("reviews")
-            .select(`
-        *,
-        user:profiles(full_name, avatar_url)
-      `)
+            .select("*")
             .eq("product_id", productId)
             .eq("status", "approved")
             .order("created_at", { ascending: false })
@@ -31,12 +29,35 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({ error: "Failed to fetch reviews" }, { status: 500 })
         }
 
+        // Enrich with profile data via separate query
+        const userIds = [...new Set((reviews || []).map((r: any) => r.user_id).filter(Boolean))]
+        let profileMap: Record<string, { full_name: string | null; avatar_url: string | null }> = {}
+
+        if (userIds.length > 0) {
+            const { data: profiles } = await supabase
+                .from("profiles")
+                .select("id, full_name, avatar_url")
+                .in("id", userIds)
+
+            if (profiles) {
+                profileMap = Object.fromEntries(
+                    profiles.map((p: any) => [p.id, { full_name: p.full_name, avatar_url: p.avatar_url }])
+                )
+            }
+        }
+
+        // Attach profile info to each review
+        const enrichedReviews = (reviews || []).map((review: any) => ({
+            ...review,
+            user: profileMap[review.user_id] || { full_name: null, avatar_url: null },
+        }))
+
         // Get review stats
         const { data: statsData, error: statsError } = await supabase
             .rpc("get_review_stats", { product_id_param: productId })
 
         return NextResponse.json({
-            reviews: reviews || [],
+            reviews: enrichedReviews,
             stats: statsData || { average_rating: 0, total_reviews: 0 },
         })
     } catch (error) {

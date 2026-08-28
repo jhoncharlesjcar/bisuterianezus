@@ -14,7 +14,30 @@ import { generateCSSVariables } from "@/features/studio/lib/css-variables"
 import { StudioPreviewProvider } from "@/features/studio/components/shell/studio-preview-provider"
 import { AnalyticsScripts } from "@/components/layout/analytics-scripts"
 import { MotionProvider } from "@/lib/motion/motion-context"
+import localFont from "next/font/local"
 import type { Viewport } from "next"
+
+const novarese = localFont({
+  src: [
+    {
+      path: "../public/NovareseStd-Book/NovareseStd-Book.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../public/NovareseStd-BookItalic/NovareseStd-BookItalic.woff2",
+      weight: "400",
+      style: "italic",
+    },
+    {
+      path: "../public/NovareseStd-Medium/NovareseStd-Medium.woff2",
+      weight: "500",
+      style: "normal",
+    },
+  ],
+  variable: "--font-novarese",
+  display: "swap",
+})
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -85,11 +108,11 @@ export default async function RootLayout({
   const cssVariables = generateCSSVariables(config)
 
   return (
-    <html lang="es" suppressHydrationWarning>
+    <html lang="es" suppressHydrationWarning className={novarese.variable}>
       <head>
         <style id="nezus-studio-tokens" dangerouslySetInnerHTML={{ __html: cssVariables }} />
       </head>
-      <body suppressHydrationWarning className="bg-white text-black selection:bg-pink-200 selection:text-pink-900 font-(family-name:--studio-font-sans)">
+      <body suppressHydrationWarning className="bg-white text-black selection:bg-pink-200 selection:text-pink-900 font-sans">
         <DomGuard />
         <StudioPreviewProvider initialConfig={config}>
           <ThemeProvider

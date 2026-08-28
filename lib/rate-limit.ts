@@ -137,9 +137,16 @@ export async function checkRateLimit(
  * Get client IP from request headers.
  */
 export function getClientIp(request: Request): string {
+    // x-real-ip is typically set by the reverse proxy (e.g. Nginx, Vercel) and cannot be spoofed by the client
+    const realIp = request.headers.get("x-real-ip")
+    if (realIp) return realIp
+
+    // If using x-forwarded-for, the safest is to take the first IP, but it can be spoofed 
+    // if the proxy doesn't overwrite it. 
     const forwarded = request.headers.get("x-forwarded-for")
     if (forwarded) {
         return forwarded.split(",")[0].trim()
     }
-    return request.headers.get("x-real-ip") || "unknown"
+    
+    return "unknown"
 }

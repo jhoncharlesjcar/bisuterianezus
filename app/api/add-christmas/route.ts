@@ -1,20 +1,22 @@
-import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { NextRequest, NextResponse } from 'next/server';
+import { createClient } from "@/lib/supabase/server"
+import { requireAdmin } from "@/lib/admin-utils"
+import { createAdminClient } from "@/lib/supabase/admin"
 
-export async function GET() {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-    if (!supabaseUrl || !supabaseServiceKey) {
-        return NextResponse.json({ error: "Missing admin credentials" }, { status: 500 });
-    }
-
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
+// POST — Protected admin endpoint to manage Christmas/Limited Edition products
+export async function POST(req: NextRequest) {
     try {
+        const supabase = await createClient()
+        const { error: authError } = await requireAdmin(supabase)
+        if (authError) {
+            return NextResponse.json({ error: authError.message }, { status: authError.status })
+        }
+
+        const supabaseAdmin = createAdminClient()
+
         // 1. Insert the new Category "Edición Limitada"
         const newCollectionId = 'c0000000-0000-4000-a000-000000000005';
-        const { data: categoryData, error: categoryError } = await supabase
+        const { data: categoryData, error: categoryError } = await supabaseAdmin
             .from('categories')
             .upsert({
                 id: newCollectionId,
@@ -28,7 +30,7 @@ export async function GET() {
         if (categoryError) throw categoryError;
 
         // 2. Fetch all products with Christmas themes
-        const { data: christmasProducts, error: fetchError } = await supabase
+        const { data: christmasProducts, error: fetchError } = await supabaseAdmin
             .from('products')
             .select('id, name')
             .or('name.ilike.%navidad%,name.ilike.%navideñ%,description.ilike.%navidad%,description.ilike.%navideñ%');
@@ -43,7 +45,7 @@ export async function GET() {
 
         // 3. Update their category_id to the new Edición Limitada UUID
         for (const product of christmasProducts) {
-            const { data, error } = await supabase
+            const { data, error } = await supabaseAdmin
                 .from('products')
                 .update({
                     category_id: newCollectionId

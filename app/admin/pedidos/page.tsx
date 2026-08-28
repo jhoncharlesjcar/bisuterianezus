@@ -28,6 +28,39 @@ export default function AdminOrders() {
 
     useEffect(() => {
         fetchOrders()
+
+        const setupRealtime = async () => {
+            const { createClient } = await import("@/lib/supabase/client")
+            const supabase = createClient()
+            
+            const channel = supabase
+                .channel('admin-orders')
+                .on(
+                    'postgres_changes',
+                    { event: 'INSERT', schema: 'public', table: 'orders' },
+                    (payload) => {
+                        toast.success(`¡Nuevo pedido recibido! Orden #${payload.new.order_number}`)
+                        fetchOrders()
+                    }
+                )
+                .on(
+                    'postgres_changes',
+                    { event: 'UPDATE', schema: 'public', table: 'orders' },
+                    (payload) => {
+                        fetchOrders()
+                    }
+                )
+                .subscribe()
+
+            return () => {
+                supabase.removeChannel(channel)
+            }
+        }
+        
+        const cleanup = setupRealtime()
+        return () => {
+            cleanup.then(fn => fn())
+        }
     }, [])
 
     const fetchOrders = async () => {

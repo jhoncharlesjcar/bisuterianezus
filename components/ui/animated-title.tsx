@@ -20,6 +20,7 @@ interface AnimatedTitleProps {
   delay?: number
   resetKey?: number
   enableScrollTrigger?: boolean
+  as?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
 }
 
 export function AnimatedTitle({
@@ -32,6 +33,7 @@ export function AnimatedTitle({
   delay = 0,
   resetKey = 0,
   enableScrollTrigger = true,
+  as: Tag = "h2",
 }: AnimatedTitleProps) {
   const containerRef = useRef<HTMLHeadingElement>(null)
 
@@ -74,8 +76,8 @@ export function AnimatedTitle({
   const lines = text.split("\n")
 
   return (
-    <h2
-      ref={containerRef}
+    <Tag
+      ref={containerRef as any}
       className={cn(
         "font-serif leading-tight tracking-wide select-none",
         theme === "light" ? "text-black" : "text-white",
@@ -103,6 +105,6 @@ export function AnimatedTitle({
           ))}
         </span>
       ))}
-    </h2>
+    </Tag>
   )
 }

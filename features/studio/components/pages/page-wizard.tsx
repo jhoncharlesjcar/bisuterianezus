@@ -123,7 +123,6 @@ export function PageWizard() {
               <label className="block text-sm font-medium text-white/80 mb-2">Nombre interno (Título)</label>
               <input
                 type="text"
-                autoFocus
                 value={title}
                 onChange={(e) => handleTitleChange(e.target.value)}
                 placeholder="Ej: Campaña San Valentín 2026"
