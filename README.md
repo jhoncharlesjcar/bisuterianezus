@@ -44,29 +44,25 @@
    npm run dev
    ```
 
-## ⚡ Nuevas Páginas Dedicadas, Fixes de Admin y Ajustes Vercel (v1.7 / v2.2) - *Últimas Actualizaciones*
+## ⚡ Izypay, Admin Hardening & Carrito Animado (v1.8) - *Últimas Actualizaciones*
 
-Se han añadido nuevas capacidades de catálogo, optimizaciones administrativas y compatibilidad de despliegue:
+Se ha integrado la pasarela de pagos, elevado la seguridad del panel a nivel Enterprise y refinado la experiencia del carrito:
 
-### 1. 🛍️ Páginas Dedicadas de Categorías (`/aretes`, `/collares`, `/pulseras`, `/carteras`)
-- **Ruteo SEO & Directo**: Creación de rutas dedicadas para cada categoría del catálogo con metadatos OpenGraph y JSON-LD optimizados.
-- **TiendaContent Dinámico**: Prop `defaultCategory` en `TiendaContent` para seleccionar automáticamente los filtros y títulos según la sección navegada.
-- **Rediseño Unificado de Carteras**: Alineación de `/carteras` al sistema de diseño premium (Header transparente + Banner full-bleed + Filtros redondos pill-shaped) conservando el distintivo "Próximamente" e integración con el modal de lista de espera.
-- **Header, MegaMenu y Sitemap**: Actualización del Header principal, menú extendido y `sitemap.ts` para apuntar a las nuevas rutas estáticas.
+### 1. 💳 Integración de Pasarela Izypay
+- **Flujo Criptográfico Seguro**: Implementación de `/api/payments/izypay/session` (generación de Form Token) y `/api/payments/izypay/verify` (validación de firma HMAC-SHA256).
+- **IPN Webhook**: Soporte nativo para Notificaciones Instantáneas de Pago, garantizando que el estado del pedido y el stock se actualicen incluso si el usuario cierra el navegador post-compra.
 
-### 2. 🛠️ Solución a Bloqueos de Scroll en Panel Admin & Experience Studio (`/admin`)
-- **Desactivación de Lenis en Admin**: Inactivación de la librería de scroll suave Lenis en todas las rutas administrativas para garantizar desplazamiento fluido y natural.
-- **Atributos `data-lenis-prevent`**: Inserción de la directiva en los 3 paneles principales de Experience Studio (`studio-canvas`, `studio-sidebar`, etc.) y pausa automática del scroll Lenis dentro del `iframe` de previsualización `studio_preview`.
+### 2. 🛡️ Hardening del Panel Administrativo (Nivel Enterprise)
+- **Supabase Realtime en Pedidos**: La tabla de órdenes (`/admin/pedidos`) escucha eventos en tiempo real. Los pedidos nuevos aparecen al instante sin necesidad de recargar la página.
+- **Bypass Seguro con Audit Logs**: Las mutaciones utilizan `createAdminClient` previa validación Edge del rol de administrador en `middleware.ts`. Todas las acciones sensibles (borrados, edición de precios) se registran vía `logAuditAction`.
+- **Soft Deletes en Catálogo**: Migración SQL (`20260828022100_add_soft_delete_products.sql`) generada para marcar productos como "archivados" (`is_deleted = true`), previniendo la corrupción del historial contable al borrar un producto.
 
-### 3. ☁️ Despliegues en Vercel Hobby & Cron Jobs (`vercel.json`)
-- **Ajuste de Frecuencia Cron Job**: Modificación del cron job `/api/cron/scheduled-publishes` en `vercel.json` de `*/5 * * * *` a `0 0 * * *` (ejecución diaria a las 00:00 UTC) para cumplir con el límite estricto de Vercel Hobby Plan (máximo 1 cron diario).
-
-### 4. 🎨 Limpieza de Código y Compatibilidad Tailwind CSS v4
-- **Refactorización de Clases Canónicas**: Actualización de selectores y utilidades a la sintaxis nativa de Tailwind CSS v4.
-- **Corrección de Advertencias ESLint**: Eliminación de avisos de linting en componentes críticos (`tienda-content`, `categories-builder`, `categories/route.ts`).
-- **Integración de Categoría Carteras en API**: Extensión de la categoría `CARTERAS` en el selector del panel administrativo `/admin` y endpoints `/api/categories` y `/api/admin/products`.
+### 3. ✨ Experiencia Premium en Carrito ("Lujo Pausado")
+- **Botón "Add to Cart" Animado**: Reemplazo del botón estándar por `<AnimatedAddToCartButton>`. Cuenta con una coreografía CSS exacta de 2.45s donde un destello dorado viaja físicamente hacia el icono del carrito en el Header, reforzando el *feedback* háptico-visual de la compra sin saturar la interfaz.
 
 ---
+
+## ⚡ Nuevas Páginas Dedicadas, Fixes de Admin y Ajustes Vercel (v1.7)
 
 ## 🎭 GSAP Motion Design System (v1.6) - *Animaciones de Lujo*
 
