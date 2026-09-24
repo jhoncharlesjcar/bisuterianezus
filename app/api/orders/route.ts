@@ -4,7 +4,8 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { sanitizeString } from "@/features/studio/lib/sanitizer"
 import { checkPayloadSize } from "@/lib/security-utils"
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
-import { sendWhatsAppConfirmation } from "@/lib/whatsapp"
+import { sendWhatsAppConfirmation } from "@/lib/whatsapp-server"
+import { signOrderToken } from "@/lib/order-token"
 
 export async function POST(req: NextRequest) {
   try {
@@ -99,6 +100,7 @@ interface InputCartItem {
       .from("products")
       .select("id, name, price, image_url")
       .in("id", productIds)
+      .eq("is_deleted", false)
 
     if (dbProductsErr || !dbProducts) {
       console.error("Error fetching products for price verification:", dbProductsErr)
@@ -276,9 +278,8 @@ interface InputCartItem {
     const orderId = transactionResult.id
     const finalOrderNumber = transactionResult.order_number
 
-    // Generate token for guest access
-    const secret = process.env.NEXTAUTH_SECRET || ""
-    const guestToken = require("crypto").createHmac("sha256", secret).update(orderId).digest("hex").slice(0, 32)
+    // Signed token: lets a guest open the confirmation page, receipt and payment session
+    const guestToken = signOrderToken(orderId)
 
     // Register coupon usage using server-validated values
     if (validatedCouponId && verifiedDiscount > 0) {

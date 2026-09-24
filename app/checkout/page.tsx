@@ -14,9 +14,11 @@ import { useAuth } from "@/lib/auth-context"
 import { CheckoutForm } from "./checkout-form"
 import { CouponSection } from "./coupon-section"
 import { peruLocations } from "@/lib/peru-locations"
+import { useBusinessWhatsApp } from "@/hooks/use-site-config"
 
 function CheckoutContent() {
   const router = useRouter()
+  const businessPhone = useBusinessWhatsApp()
   const searchParams = useSearchParams()
   const methodParam = searchParams ? searchParams.get("method") : null
 
@@ -40,6 +42,13 @@ function CheckoutContent() {
       setPaymentMethod("whatsapp")
     }
   }, [methodParam])
+
+  // Returned from Izypay with a failed or mismatched payment
+  useEffect(() => {
+    if (searchParams.get("payment") === "failed") {
+      setError("No pudimos confirmar tu pago. No se realizó ningún cargo válido; intenta nuevamente o elige otro método.")
+    }
+  }, [searchParams])
 
   // Izypay states
   const [showIzypayModal, setShowIzypayModal] = useState(false)
@@ -210,16 +219,15 @@ function CheckoutContent() {
           items.map(item => `* ${item.product.name} (x${item.quantity}) - ${formatPrice(item.product.price * item.quantity)}`).join("\n") +
           `\n\nDeseo coordinar el pago por este medio.`
 
-        const cleanPhone = "51935128673"
-        const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`
+        const whatsappUrl = `https://wa.me/${businessPhone}?text=${encodeURIComponent(message)}`
 
         clearCart()
         window.open(whatsappUrl, "_blank", "noopener,noreferrer")
-        router.push(`/pedido-confirmado?order=${data.orderNumber}`)
+        router.push(`/pedido-confirmado?id=${data.orderId}&token=${data.token}`)
       } else {
         // Método offline tradicional (Yape, Transferencia, Contraentrega)
         clearCart()
-        router.push(`/pedido-confirmado?order=${data.orderNumber}`)
+        router.push(`/pedido-confirmado?id=${data.orderId}&token=${data.token}`)
       }
     } catch (err: any) {
       const msg = err.message || ""
@@ -342,7 +350,7 @@ function CheckoutContent() {
                       Reintentar
                     </button>
                     <a
-                      href="https://wa.me/51935128673?text=Hola%2C%20tuve%20un%20problema%20al%20hacer%20mi%20pedido%20en%20la%20web."
+                      href={`https://wa.me/${businessPhone}?text=Hola%2C%20tuve%20un%20problema%20al%20hacer%20mi%20pedido%20en%20la%20web.`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-[10px] uppercase tracking-widest font-bold text-black/60 hover:text-black underline underline-offset-2 transition-colors"
@@ -486,7 +494,6 @@ function CheckoutContent() {
                 className="kr-embedded w-full"
                 kr-form-token={formToken}
                 kr-post-url-success="/api/payments/izypay/verify"
-                kr-post-url-client={`/pedido-confirmado?order=${izyOrderNumber}`}
               >
                 {/* Los campos se inyectarán de forma segura por krypton-client */}
                 <div className="kr-pan"></div>

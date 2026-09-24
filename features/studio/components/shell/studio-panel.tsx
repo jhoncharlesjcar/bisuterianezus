@@ -5,7 +5,6 @@
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import { ThemeBuilder }   from '../theme/theme-builder'
 import { SectionBuilder } from '../sections/section-builder'
-import { LayoutBuilder }  from '../layout/layout-builder'
 import { MotionBuilder }  from '../motion/motion-builder'
 import { SeoBuilder }     from '../seo/seo-builder'
 import { VersionHistory } from '../version/version-history'
@@ -26,27 +25,13 @@ const MODULE_LABELS: Record<string, string> = {
   hero:       'Hero',
   categories: 'Categorías Destacadas',
   promotions: 'Colección Destacada',
-  sections:   'Secciones',
-  layout:     'Disposición',
+  sections:   'Secciones & Disposición',
   motion:     'Animaciones',
-  media:      'Biblioteca de Medios',
   seo:        'SEO',
   footer:     'Footer & Newsletter',     // BUG-11 FIX
   analytics:  'Analíticas',             // BUG-11 FIX
   versions:   'Historial de Versiones',
   publish:    'Publicar & Programar',
-}
-
-function ComingSoon({ label }: { label: string }) {
-  return (
-    <div className="flex flex-col items-center justify-center h-48 gap-3">
-      <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center">
-        <span className="text-white/20 text-lg">✦</span>
-      </div>
-      <p className="text-[11px] text-white/30 tracking-widest uppercase">{label}</p>
-      <p className="text-[10px] text-white/15">Próximamente en Fase 2</p>
-    </div>
-  )
 }
 
 export function StudioPanel() {
@@ -69,7 +54,6 @@ export function StudioPanel() {
       <div className="flex-1 h-0 overflow-y-auto scrollbar-thin" data-lenis-prevent>
         {activeModule === 'theme'      && <ThemeBuilder />}
         {activeModule === 'sections'   && <SectionBuilder />}
-        {activeModule === 'layout'     && <LayoutBuilder />}
         {activeModule === 'motion'     && <MotionBuilder />}
         {activeModule === 'seo'        && <SeoBuilder />}
         {activeModule === 'versions'   && <VersionHistory />}
@@ -81,7 +65,6 @@ export function StudioPanel() {
         {activeModule === 'analytics'  && <AnalyticsBuilder />}
         {activeModule === 'publish'    && <PublishBuilder />}
         {activeModule === 'video-commerce' && <VideoCommerceBuilder />}
-        {activeModule === 'media'      && <ComingSoon label="Media Library" />}
       </div>
     </aside>
   )

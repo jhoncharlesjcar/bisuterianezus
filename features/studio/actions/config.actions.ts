@@ -3,11 +3,11 @@
 
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
+import { requireAdmin } from '@/lib/admin-utils'
 import type { StudioConfig } from '../types/studio.types'
-import { DEFAULT_STUDIO_CONFIG } from '../lib/config-defaults'
+import { DEFAULT_STUDIO_CONFIG, STUDIO_CONFIG_KEYS as CONFIG_KEYS, withAllSections } from '../lib/config-defaults'
 import { sanitizeObject } from '../lib/sanitizer'
 
-const CONFIG_KEYS: (keyof StudioConfig)[] = ['theme', 'header', 'hero', 'categories', 'promotions', 'sections', 'motion', 'seo', 'footer', 'analytics']
 
 /**
  * Fetches the currently published Studio config from Supabase.
@@ -29,10 +29,10 @@ export async function getPublishedConfig(): Promise<StudioConfig> {
     for (const row of data) {
       const key = row.key as keyof StudioConfig
       if (CONFIG_KEYS.includes(key)) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         ;(config as any)[key] = row.value
       }
     }
+    config.sections = withAllSections(config.sections)
     return config
   } catch {
     return DEFAULT_STUDIO_CONFIG
@@ -50,6 +50,8 @@ export async function publishConfig(
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const supabase = await createClient()
+    const auth = await requireAdmin(supabase)
+    if (auth.error) return { success: false, error: auth.error.message }
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { success: false, error: 'Not authenticated' }
 
@@ -94,6 +96,8 @@ export async function publishConfig(
 export async function resetConfigToDefaults(): Promise<{ success: boolean; error?: string }> {
   try {
     const supabase = await createClient()
+    const auth = await requireAdmin(supabase)
+    if (auth.error) return { success: false, error: auth.error.message }
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { success: false, error: 'Not authenticated' }
 

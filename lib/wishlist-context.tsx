@@ -20,11 +20,12 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<WishlistItem[]>([])
   const [loading, setLoading] = useState(true)
   const { user } = useAuth()
+  const userId = user?.id ?? null
   const supabase = useMemo(() => createClient(), [])
 
   useEffect(() => {
-    if (user) {
-      syncGuestWishlist(user.id)
+    if (userId) {
+      syncGuestWishlist(userId)
     } else {
       const local = localStorage.getItem("nezus_guest_wishlist")
       if (local) {
@@ -38,7 +39,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
       }
       setLoading(false)
     }
-  }, [user])
+  }, [userId])
 
   const syncGuestWishlist = async (userId: string) => {
     setLoading(true)

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
+import { useBusinessWhatsApp } from "@/hooks/use-site-config"
 import Image from "next/image"
 import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
@@ -31,6 +32,7 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
   const [stickyVisible, setStickyVisible] = useState(false)
   const { addToCart } = useCart()
   const { user } = useAuth()
+  const businessPhone = useBusinessWhatsApp()
   const { isInWishlist, addToWishlist, removeFromWishlist } = useWishlist()
   const { toast } = useToast()
   const ctaRef = useRef<HTMLDivElement>(null)
@@ -261,7 +263,7 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
                       </AnimatePresence>
                     </AnimatedAddToCartButton>
                     <a
-                      href={`https://wa.me/51935128673?text=${encodeURIComponent(`¡Hola! Quiero comprar:\n\n• ${product.name}\n• Cantidad: ${quantity}\n• Precio: ${formatPrice(product.price * quantity)}`)}`}
+                      href={`https://wa.me/${businessPhone}?text=${encodeURIComponent(`¡Hola! Quiero comprar:\n\n• ${product.name}\n• Cantidad: ${quantity}\n• Precio: ${formatPrice(product.price * quantity)}`)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="block w-full"

@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, useEffect, useState, useMemo, ReactNode } from "react"
+import { createContext, useContext, useEffect, useState, useMemo, useRef, ReactNode } from "react"
 import { User, Session } from "@supabase/supabase-js"
 import { createClient } from "@/lib/supabase/client"
 import type { Profile } from "@/lib/types"
@@ -24,12 +24,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
   const supabase = useMemo(() => createClient(), [])
+  const currentUserId = useRef<string | null>(null)
 
   useEffect(() => {
     const getSession = async () => {
       try {
         const { data: { session } } = await supabase.auth.getSession()
         setSession(session)
+        currentUserId.current = session?.user?.id ?? null
         setUser(session?.user ?? null)
 
         if (session?.user) {
@@ -53,28 +55,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     getSession()
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event: any, session: Session | null) => {
+    // Token refreshes and cross-tab/iframe sync fire this often with the same user.
+    // Keep the same `user` object while the id is unchanged so consumers keyed on it
+    // (admin role, profile, wishlist) don't refetch in a loop. Supabase calls are
+    // deferred out of the callback, as the Supabase docs require.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event: any, session: Session | null) => {
       setSession(session)
-      setUser(session?.user ?? null)
+      const nextUser = session?.user ?? null
+      const idChanged = currentUserId.current !== (nextUser?.id ?? null)
+      currentUserId.current = nextUser?.id ?? null
+      if (idChanged) setUser(nextUser)
 
-      if (session?.user) {
+      if (!nextUser) {
+        setProfile(null)
+        return
+      }
+      if (!idChanged) return
+
+      setTimeout(async () => {
         try {
           const { data, error } = await supabase
             .from("profiles")
             .select("*")
-            .eq("id", session.user.id)
+            .eq("id", nextUser.id)
             .maybeSingle()
 
           if (error && error.code !== '42P01') {
             console.warn("Notice loading profile (auth change):", error.message)
           }
           setProfile(data || null)
-        } catch (err) {
+        } catch {
           // ignore
         }
-      } else {
-        setProfile(null)
-      }
+      }, 0)
     })
 
     return () => subscription.unsubscribe()

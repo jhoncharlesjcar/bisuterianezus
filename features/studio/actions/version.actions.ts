@@ -2,6 +2,7 @@
 // features/studio/actions/version.actions.ts
 
 import { createClient } from '@/lib/supabase/server'
+import { requireAdmin } from '@/lib/admin-utils'
 import { revalidatePath } from 'next/cache'
 import type { StudioConfig, StudioVersion } from '../types/studio.types'
 
@@ -40,6 +41,8 @@ export async function rollbackToVersion(
 ): Promise<{ success: boolean; error?: string; config?: StudioConfig }> {
   try {
     const supabase = await createClient()
+    const auth = await requireAdmin(supabase)
+    if (auth.error) return { success: false, error: auth.error.message }
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { success: false, error: 'Not authenticated' }
 
@@ -94,6 +97,8 @@ export async function labelVersion(
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const supabase = await createClient()
+    const auth = await requireAdmin(supabase)
+    if (auth.error) return { success: false, error: auth.error.message }
     const { error } = await supabase
       .from('studio_versions')
       .update({ label })

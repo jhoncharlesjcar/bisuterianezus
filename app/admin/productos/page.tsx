@@ -60,15 +60,16 @@ export default function AdminProducts() {
                 fetchProducts()
                 setIsModalOpen(false)
             } else {
-                throw new Error("Error al guardar")
+                const data = await res.json().catch(() => ({}))
+                throw new Error(data.error || "No se pudo guardar el producto")
             }
         } catch (error) {
-            toast.error("No se pudo guardar el producto")
+            toast.error(error instanceof Error ? error.message : "No se pudo guardar el producto")
         }
     }
 
     const handleDelete = async (id: string) => {
-        if (!confirm("¿Estás seguro de eliminar este producto?")) return
+        if (!confirm("¿Eliminar este producto? Dejará de mostrarse en la tienda; los pedidos que lo incluyen conservan su historial.")) return
 
         try {
             const res = await fetch(`/api/admin/products?id=${id}`, {
@@ -77,7 +78,7 @@ export default function AdminProducts() {
 
             if (res.ok) {
                 setProducts(products.filter((p) => p.id !== id))
-                toast.success("Producto eliminado correctamente")
+                toast.success("Producto eliminado de la tienda")
             } else {
                 toast.error("No se pudo eliminar el producto")
             }

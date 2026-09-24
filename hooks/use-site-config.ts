@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { createClient } from "@/lib/supabase/client"
 import { clientCache, CACHE_KEYS, CACHE_TTL } from "@/lib/cache"
+import { DEFAULT_BUSINESS_PHONE } from "@/lib/whatsapp"
 
 export interface SiteConfig {
   whatsapp_number: string
@@ -67,3 +68,10 @@ export function useSiteConfig() {
   return { config, loading, error }
 }
 
+
+/** Business WhatsApp number (digits only) from Panel → Configuración, with a safe fallback. */
+export function useBusinessWhatsApp(): string {
+  const { config } = useSiteConfig()
+  const digits = (config?.whatsapp_number || "").replace(/\D/g, "")
+  return digits || DEFAULT_BUSINESS_PHONE
+}

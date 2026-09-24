@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { checkAndRunScheduledPublishes } from "@/features/studio/actions/publish.actions"
+import { runDueScheduledPublishes } from "@/features/studio/lib/scheduled-publish-runner"
 
 export const dynamic = "force-dynamic"
 
@@ -17,7 +17,7 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "No autorizado" }, { status: 401 })
     }
 
-    const result = await checkAndRunScheduledPublishes()
+    const result = await runDueScheduledPublishes()
     return NextResponse.json({ 
       success: result.success, 
       message: `Ejecución de publicaciones programadas finalizada.`,

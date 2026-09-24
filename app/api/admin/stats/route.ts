@@ -22,7 +22,8 @@ export async function GET() {
 
   try {
     // 1. Ventas Totales, Ticket Promedio y Conteos — vía agregación SQL
-    const { data: statsResult, error: statsError } = await supabaseService
+    // The RPC checks admin_roles against auth.uid(), so it must run with the admin's own session
+    const { data: statsResult, error: statsError } = await supabase
       .rpc("get_admin_dashboard_stats")
 
     if (statsError) {

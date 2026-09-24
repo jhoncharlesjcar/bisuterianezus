@@ -1,8 +1,8 @@
 import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
 
-// A2: Middleware for protecting routes
-export async function middleware(request: NextRequest) {
+// A2: Proxy (Next.js 16, antes middleware) que protege /admin y /perfil
+export async function proxy(request: NextRequest) {
     let supabaseResponse = NextResponse.next({
         request,
     })

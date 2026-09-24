@@ -2,7 +2,7 @@
 // Default Studio configuration — mirrors the current hardcoded design
 
 import type { StudioConfig } from '../types/studio.types'
-import type { SectionId } from '../types/section.types'
+import type { SectionId, SectionsConfig } from '../types/section.types'
 
 const DEFAULT_SECTION_ORDER: SectionId[] = [
   'hero',
@@ -16,6 +16,9 @@ const DEFAULT_SECTION_ORDER: SectionId[] = [
   'newsletter',
   'footer',
 ]
+
+/** Keys persisted one row each in studio_config / studio_drafts. */
+export const STUDIO_CONFIG_KEYS: (keyof StudioConfig)[] = ['theme', 'header', 'hero', 'categories', 'promotions', 'sections', 'motion', 'seo', 'footer', 'analytics']
 
 export const DEFAULT_STUDIO_CONFIG: StudioConfig = {
   theme: {
@@ -148,9 +151,6 @@ export const DEFAULT_STUDIO_CONFIG: StudioConfig = {
     slogan: 'Elevando la esencia de la mujer peruana con piezas que combinan tradición, modernidad y un brillo inigualable.',
     showSocials: true,
     copyrightText: '© 2026 Nezus Bisutería. Todos los derechos reservados.',
-    contactPhone: '+51935128673',
-    contactEmail: 'bisuterianezus@gmail.com',
-    contactAddress: 'Jr. José Gálvez 444 stand N°25 Magdalena del Mar, Lima, Perú',
     background: 'black',
     textAlignment: 'left',
   },
@@ -201,4 +201,20 @@ export const DEFAULT_STUDIO_CONFIG: StudioConfig = {
     hotjarId: '',
     enabled: false,
   },
+}
+
+/**
+ * Configs published before a section existed don't list it, which hides it from the
+ * Studio (can't reorder/hide) while the storefront still needs it. Insert any missing
+ * section right after its predecessor in the default order.
+ */
+export function withAllSections(config: SectionsConfig): SectionsConfig {
+  const list = [...(config?.sections ?? [])].sort((a, b) => a.order - b.order)
+  for (const id of DEFAULT_SECTION_ORDER) {
+    if (list.some((s) => s.id === id)) continue
+    const prevIds = DEFAULT_SECTION_ORDER.slice(0, DEFAULT_SECTION_ORDER.indexOf(id))
+    const insertAt = list.reduce((pos, s, i) => (prevIds.includes(s.id) ? i + 1 : pos), 0)
+    list.splice(insertAt, 0, { id, visible: true, order: 0 })
+  }
+  return { sections: list.map((s, i) => ({ ...s, order: i })) }
 }

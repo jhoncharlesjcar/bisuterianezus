@@ -4,7 +4,7 @@
 import { useCallback, useEffect } from 'react'
 import {
   Monitor, Tablet, Smartphone, Undo2, Redo2, Eye,
-  Upload, Save, Loader2, RotateCcw, ArrowLeft,
+  Upload, Save, Loader2, RotateCcw, ArrowLeft, FileText,
 } from 'lucide-react'
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import { publishConfig, resetConfigToDefaults } from '@/features/studio/actions/config.actions'
@@ -222,6 +222,15 @@ export function StudioTopbar() {
           <RotateCcw className="w-3 h-3" />
           <span className="hidden md:inline">Restablecer</span>
         </button>
+
+        {/* Dynamic pages manager (/admin/studio/pages) */}
+        <Link
+          href="/admin/studio/pages"
+          className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-white/60 hover:text-white/90 active:scale-[0.96] transition-all focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none font-semibold"
+        >
+          <FileText className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">Páginas</span>
+        </Link>
 
         {/* Preview */}
         <Link

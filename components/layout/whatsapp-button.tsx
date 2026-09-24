@@ -3,15 +3,13 @@
 import { SiWhatsapp } from "@icons-pack/react-simple-icons"
 import { motion, AnimatePresence } from "framer-motion"
 import { usePathname } from "next/navigation"
-import { useSiteConfig } from "@/hooks/use-site-config"
+import { useBusinessWhatsApp } from "@/hooks/use-site-config"
 
 export function WhatsAppButton() {
   const pathname = usePathname()
-  const { config } = useSiteConfig()
+  const cleanNumber = useBusinessWhatsApp()
 
   if (pathname.startsWith("/admin")) return null
-  const whatsappNumber = config?.whatsapp_number || "51935128673"
-  const cleanNumber = whatsappNumber.replace(/\D/g, "")
 
   return (
     <AnimatePresence>

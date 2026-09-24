@@ -106,33 +106,12 @@ function Countdown({ targetDate }: { targetDate: string }) {
 }
 
 export function Promotions() {
-  const [promotions, setPromotions] = useState<PromoItem[]>(DEFAULT_PROMOTIONS)
-  const [loading, setLoading] = useState(true)
-
   const { config: studioConfig } = useStudioConfig()
 
-  useEffect(() => {
-    async function loadPromotions() {
-      try {
-        const res = await fetch("/api/admin/promotions")
-        if (res.ok) {
-          const data = await res.json()
-          if (data.promotions && data.promotions.length === 3) {
-            setPromotions(data.promotions)
-          }
-        }
-      } catch (error) {
-        console.error("Error loading promotions, using defaults:", error)
-      } finally {
-        setLoading(false)
-      }
-    }
-    loadPromotions()
-  }, [])
-
-  const activePromotions = (studioConfig?.promotions?.promotions && studioConfig.promotions.promotions.length === 3)
+  // Single source of truth: Experience Studio → Promociones.
+  const activePromotions: PromoItem[] = (studioConfig?.promotions?.promotions && studioConfig.promotions.promotions.length === 3)
     ? studioConfig.promotions.promotions
-    : promotions
+    : DEFAULT_PROMOTIONS
 
   const mainPromo = activePromotions[0] || DEFAULT_PROMOTIONS[0]
   const promo2 = activePromotions[1] || DEFAULT_PROMOTIONS[1]

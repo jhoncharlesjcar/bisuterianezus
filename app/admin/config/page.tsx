@@ -35,16 +35,12 @@ interface SiteConfig {
     shipping_policy: string
     return_policy: string
     terms_conditions: string
-    meta_title: string
-    meta_description: string
     popup_active: boolean
     popup_title: string
     popup_content: string
     popup_image_url: string
     popup_link: string
     announcement_messages: string[]
-    logo_url: string
-    favicon_url: string
 }
 
 export default function ConfigPage() {
@@ -60,16 +56,12 @@ export default function ConfigPage() {
         shipping_policy: "",
         return_policy: "",
         terms_conditions: "",
-        meta_title: "",
-        meta_description: "",
         popup_active: false,
         popup_title: "",
         popup_content: "",
         popup_image_url: "",
         popup_link: "",
         announcement_messages: [],
-        logo_url: "",
-        favicon_url: ""
     })
 
     useEffect(() => {
@@ -92,16 +84,12 @@ export default function ConfigPage() {
                         shipping_policy: "",
                         return_policy: "",
                         terms_conditions: "",
-                        meta_title: "",
-                        meta_description: "",
                         popup_active: false,
                         popup_title: "",
                         popup_content: "",
                         popup_image_url: "",
                         popup_link: "",
                         announcement_messages: [],
-                        logo_url: "",
-                        favicon_url: "",
                         ...data.config 
                     }
                     // Asegurar que ningún campo sea null para evitar el error de React
@@ -155,7 +143,7 @@ export default function ConfigPage() {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-black/5 pb-8">
                 <div className="space-y-2">
                     <h1 className="text-4xl font-serif font-light tracking-tight text-black uppercase">Configuración <span className="font-semibold italic">CMS Nezus</span></h1>
-                    <p className="text-black/60 text-xs font-bold uppercase tracking-[0.2em] mt-1">Gestiona el branding, canales, textos legales y anuncios de la tienda.</p>
+                    <p className="text-black/60 text-xs font-bold uppercase tracking-[0.2em] mt-1">Canales de contacto, redes, anuncios y textos legales. El diseño y el SEO se editan en Experience Studio.</p>
                 </div>
                 <Button 
                     onClick={handleSave} 
@@ -167,118 +155,12 @@ export default function ConfigPage() {
                 </Button>
             </div>
 
-            <Tabs defaultValue="identity" className="w-full">
-                <TabsList className="grid w-full grid-cols-2 lg:grid-cols-4 bg-black/5 p-1 rounded-none mb-10 h-auto gap-1">
-                    <TabsTrigger value="identity" className="uppercase text-[9px] tracking-[0.15em] font-bold rounded-none py-3.5 data-[state=active]:bg-black data-[state=active]:text-white transition-all">Identidad y SEO</TabsTrigger>
+            <Tabs defaultValue="contact" className="w-full">
+                <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3 bg-black/5 p-1 rounded-none mb-10 h-auto gap-1">
                     <TabsTrigger value="contact" className="uppercase text-[9px] tracking-[0.15em] font-bold rounded-none py-3.5 data-[state=active]:bg-black data-[state=active]:text-white transition-all">Canales y Redes</TabsTrigger>
                     <TabsTrigger value="marketing" className="uppercase text-[9px] tracking-[0.15em] font-bold rounded-none py-3.5 data-[state=active]:bg-black data-[state=active]:text-white transition-all">Marketing y Banners</TabsTrigger>
                     <TabsTrigger value="legal" className="uppercase text-[9px] tracking-[0.15em] font-bold rounded-none py-3.5 data-[state=active]:bg-black data-[state=active]:text-white transition-all">Textos Legales</TabsTrigger>
                 </TabsList>
-
-                {/* TAB 1: IDENTIDAD Y SEO */}
-                <TabsContent value="identity" className="space-y-8 mt-0 focus:outline-none">
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                        {/* Identidad Visual */}
-                        <section className="admin-glass rounded-none p-8 space-y-6">
-                            <div className="flex items-center gap-3 border-b border-black/5 pb-4">
-                                <div className="h-10 w-10 bg-black flex items-center justify-center text-white">
-                                    <Settings className="h-5 w-5" strokeWidth={1.5} />
-                                </div>
-                                <div>
-                                    <h2 className="text-sm font-bold uppercase tracking-wider text-black">Identidad de Marca</h2>
-                                    <p className="text-[10px] text-black/40 uppercase tracking-widest mt-0.5">Control de logo y favicon en la tienda</p>
-                                </div>
-                            </div>
-
-                            <div className="space-y-6">
-                                <div className="space-y-2">
-                                    <label className="text-[10px] uppercase tracking-[0.2em] text-black/50 font-bold">URL de Logo (Header/Footer)</label>
-                                    <Input 
-                                        value={config.logo_url}
-                                        onChange={(e) => setConfig({...config, logo_url: e.target.value})}
-                                        placeholder="Ej: /images/logo.png o URL externa"
-                                        className="admin-input"
-                                    />
-                                    {config.logo_url ? (
-                                        <div className="mt-4 p-4 border border-black/5 bg-black/[0.02] flex flex-col items-center justify-center gap-2">
-                                            <span className="text-[8px] uppercase tracking-wider text-black/40 font-bold">Vista Previa del Logo</span>
-                                            <div className="relative h-16 w-full max-w-[200px] flex items-center justify-center bg-black/5 p-2 border border-black/5">
-                                                <img 
-                                                    src={config.logo_url} 
-                                                    alt="Logo Nezus" 
-                                                    className="max-h-full max-w-full object-contain"
-                                                    onError={(e) => { e.currentTarget.style.opacity = '0.3' }}
-                                                />
-                                            </div>
-                                        </div>
-                                    ) : (
-                                        <p className="text-[10px] text-black/40 italic">Usa texto serif predeterminado si se deja en blanco.</p>
-                                    )}
-                                </div>
-
-                                <div className="space-y-2">
-                                    <label className="text-[10px] uppercase tracking-[0.2em] text-black/50 font-bold">URL de Favicon (.ico / .png)</label>
-                                    <Input 
-                                        value={config.favicon_url}
-                                        onChange={(e) => setConfig({...config, favicon_url: e.target.value})}
-                                        placeholder="Ej: /favicon.ico"
-                                        className="admin-input"
-                                    />
-                                    {config.favicon_url && (
-                                        <div className="mt-4 p-4 border border-black/5 bg-black/[0.02] flex flex-col items-center justify-center gap-2">
-                                            <span className="text-[8px] uppercase tracking-wider text-black/40 font-bold">Vista Previa del Favicon</span>
-                                            <div className="h-10 w-10 bg-white border border-black/5 flex items-center justify-center p-1">
-                                                <img 
-                                                    src={config.favicon_url} 
-                                                    alt="Favicon" 
-                                                    className="h-full w-full object-contain" 
-                                                    onError={(e) => { e.currentTarget.style.opacity = '0.3' }}
-                                                />
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        </section>
-
-                        {/* SEO Suite */}
-                        <section className="admin-glass rounded-none p-8 space-y-6">
-                            <div className="flex items-center gap-3 border-b border-black/5 pb-4">
-                                <div className="h-10 w-10 bg-black flex items-center justify-center text-white">
-                                    <Globe className="h-5 w-5" strokeWidth={1.5} />
-                                </div>
-                                <div>
-                                    <h2 className="text-sm font-bold uppercase tracking-wider text-black">SEO Suite (Google)</h2>
-                                    <p className="text-[10px] text-black/40 uppercase tracking-widest mt-0.5">Indexación y posicionamiento orgánico</p>
-                                </div>
-                            </div>
-
-                            <div className="space-y-6">
-                                <div className="space-y-2">
-                                    <label className="text-[10px] uppercase tracking-[0.2em] text-black/50 font-bold">Meta Título Global</label>
-                                    <Input 
-                                        value={config.meta_title}
-                                        onChange={(e) => setConfig({...config, meta_title: e.target.value})}
-                                        placeholder="Nezus | Bisutería Fina y Accesorios Artesanales"
-                                        className="admin-input"
-                                    />
-                                    <p className="text-[9px] text-black/40 italic">Aparece en la pestaña del navegador y resultados de búsqueda (máx. 60 caracteres).</p>
-                                </div>
-
-                                <div className="space-y-2">
-                                    <label className="text-[10px] uppercase tracking-[0.2em] text-black/50 font-bold">Meta Descripción Global</label>
-                                    <Textarea 
-                                        value={config.meta_description}
-                                        onChange={(e) => setConfig({...config, meta_description: e.target.value})}
-                                        placeholder="Colección exclusiva de aretes, collares y pulseras elaboradas a mano con materiales finos en Lima, Perú."
-                                        className="admin-input min-h-[120px]"
-                                    />
-                                    <p className="text-[9px] text-black/40 italic">Resumen en buscadores (óptimo 150-160 caracteres).</p>
-                                </div>
-                            </div>
-                        </section>
-                    </div>
-                </TabsContent>
 
                 {/* TAB 2: CANALES Y REDES */}
                 <TabsContent value="contact" className="space-y-8 mt-0 focus:outline-none">

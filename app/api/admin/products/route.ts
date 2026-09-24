@@ -30,6 +30,7 @@ export async function GET() {
         category:categories!products_category_id_fkey(id, name, slug),
         collection:categories!products_collection_id_fkey(id, name, slug)
       `)
+            .eq("is_deleted", false)
             .order("created_at", { ascending: false })
 
         if (error) {
@@ -59,6 +60,8 @@ const productCreateSchema = z.object({
     }, z.number().int().nonnegative("La cantidad de stock no puede ser negativa").optional().default(10)),
     in_stock: z.boolean().optional().default(true),
     featured: z.boolean().optional().default(false),
+    meta_title: z.string().max(200, "El meta título no puede exceder 200 caracteres").optional().nullable(),
+    meta_description: z.string().max(500, "La meta descripción no puede exceder 500 caracteres").optional().nullable(),
 })
 
 // POST - Crear nuevo producto
@@ -217,9 +220,28 @@ export async function DELETE(request: Request) {
             return NextResponse.json({ error: "ID de producto inválido" }, { status: 400 })
         }
 
+        // Archive instead of delete: order history, videos and wishlists keep their
+        // references, and RLS hides archived products from the storefront.
+        // The slug is freed so a new product can reuse it.
+        const { data: current } = await supabase
+            .from("products")
+            .select("slug")
+            .eq("id", id)
+            .single()
+
+        if (!current) {
+            return NextResponse.json({ error: "Producto no encontrado" }, { status: 404 })
+        }
+
         const { error } = await supabase
             .from("products")
-            .delete()
+            .update({
+                is_deleted: true,
+                in_stock: false,
+                featured: false,
+                slug: `${current.slug}-archivado-${id.slice(0, 8)}`,
+                updated_at: new Date().toISOString(),
+            })
             .eq("id", id)
 
         if (error) {
@@ -233,7 +255,7 @@ export async function DELETE(request: Request) {
                 action: 'DELETE',
                 entity_type: 'PRODUCT',
                 entity_id: id,
-                details: `Producto eliminado permanentemente`,
+                details: `Producto archivado (${current.slug})`,
                 user_id: user.id
             })
 

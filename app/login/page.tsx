@@ -54,7 +54,9 @@ export default function LoginPage() {
         title: "¡Bienvenido!",
         description: "Has iniciado sesión correctamente",
       })
-      router.push("/")
+      // Vuelve a la ruta protegida que pidió el login (solo rutas internas, evita open redirects)
+      const redirect = new URLSearchParams(window.location.search).get("redirect")
+      router.push(redirect && redirect.startsWith("/") && !redirect.startsWith("//") ? redirect : "/")
     }
   }
 

@@ -10,11 +10,16 @@ import { Button } from "@/components/ui/button"
 import { SiWhatsapp } from "@icons-pack/react-simple-icons"
 import { useCart } from "@/lib/cart-context"
 import { formatPrice } from "@/lib/utils"
+import { useBusinessWhatsApp } from "@/hooks/use-site-config"
 
 function ConfirmacionContent() {
     const searchParams = useSearchParams()
+    const orderUuid = searchParams.get("id")
+    const accessToken = searchParams.get("token")
+    const paymentState = searchParams.get("payment")
     const orderId = searchParams.get("order") || "—"
     const { clearCart } = useCart()
+    const businessPhone = useBusinessWhatsApp()
 
     const [order, setOrder] = useState<any>(null)
     const [loading, setLoading] = useState(true)
@@ -24,27 +29,29 @@ function ConfirmacionContent() {
     }, [clearCart])
 
     useEffect(() => {
-        if (orderId && orderId !== "—") {
-            fetch(`/api/orders/${orderId}`)
-                .then(res => res.json())
-                .then(data => {
-                    if (!data.error) {
-                        setOrder(data)
-                    }
-                    setLoading(false)
-                })
-                .catch(err => {
-                    console.error("Error loading order:", err)
-                    setLoading(false)
-                })
-        } else {
+        const lookup = orderUuid || (orderId !== "—" ? orderId : null)
+        if (!lookup) {
             setLoading(false)
+            return
         }
-    }, [orderId])
+        const query = accessToken ? `?token=${encodeURIComponent(accessToken)}` : ""
+        fetch(`/api/orders/${encodeURIComponent(lookup)}${query}`)
+            .then(res => res.json())
+            .then(data => {
+                if (!data.error) {
+                    setOrder(data)
+                }
+                setLoading(false)
+            })
+            .catch(err => {
+                console.error("Error loading order:", err)
+                setLoading(false)
+            })
+    }, [orderUuid, orderId, accessToken])
 
     const getWhatsAppLink = () => {
         if (!order) {
-            return `https://wa.me/51935128673?text=${encodeURIComponent(`Hola, acabo de realizar un pedido (Orden: ${orderId}). Adjunto mi constancia de pago.`)}`
+            return `https://wa.me/${businessPhone}?text=${encodeURIComponent(`Hola, acabo de realizar un pedido (Orden: ${order?.order_number || orderId}). Adjunto mi constancia de pago.`)}`
         }
 
         const itemsText = order.items
@@ -59,7 +66,7 @@ function ConfirmacionContent() {
 
         const message = `¡Hola Nezus! Acabo de realizar un pedido en la web:\n\n*Nº de Orden:* ${order.order_number}\n*Cliente:* ${order.shipping_full_name}\n*Celular:* ${order.shipping_phone}\n*Dirección:* ${order.shipping_address_line1}, ${order.shipping_city}\n*Método de Pago:* ${paymentText}\n\n*Detalle del Pedido:*\n${itemsText}\n\n*Total:* ${formatPrice(order.total)}\n\nAdjunto mi comprobante / coordino la entrega.`
 
-        return `https://wa.me/51935128673?text=${encodeURIComponent(message)}`
+        return `https://wa.me/${businessPhone}?text=${encodeURIComponent(message)}`
     }
 
     return (
@@ -89,8 +96,13 @@ function ConfirmacionContent() {
                     <p className="text-black/60 text-lg font-light mb-2">
                         Tu pedido ha sido registrado exitosamente.
                     </p>
+                    {paymentState === "pending" && (
+                        <p className="text-xs text-black/50 mb-2">
+                            Estamos confirmando tu pago con la pasarela. Recibirás la confirmación en unos minutos.
+                        </p>
+                    )}
 
-                    {orderId !== "—" && (
+                    {(order || orderId !== "—") && (
                         <p className="text-xs uppercase tracking-widest text-black/40 font-medium mb-12">
                             Nº de orden: <span className="text-black">{order?.order_number || orderId}</span>
                         </p>

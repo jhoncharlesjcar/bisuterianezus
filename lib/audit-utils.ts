@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server"
+import { createAdminClient } from "@/lib/supabase/admin"
 
 export async function logAuditAction({
     action,
@@ -14,7 +14,8 @@ export async function logAuditAction({
     user_id?: string
 }) {
     try {
-        const supabase = await createClient()
+        // Only called from admin routes after requireAdmin(); the service client avoids RLS gaps on the log table
+        const supabase = createAdminClient()
         
         const { error } = await supabase
             .from('site_audit_logs')

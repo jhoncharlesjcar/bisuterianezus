@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, Suspense } from "react"
+import { useBusinessWhatsApp } from "@/hooks/use-site-config"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -32,6 +33,7 @@ type ProfileForm = z.infer<typeof profileSchema>
 
 function ProfileContent() {
   const { user, profile, loading, signOut, updateProfile } = useAuth()
+  const businessPhone = useBusinessWhatsApp()
   const searchParams = useSearchParams()
   const tabParam = searchParams ? searchParams.get("tab") : null
   const [activeTab, setActiveTab] = useState("profile")
@@ -157,16 +159,14 @@ function ProfileContent() {
       .map((item) => `• ${item.product ? item.product.name : "Producto"} - ${item.product ? formatPrice(item.product.price) : ""}`)
       .join("\n")}\n\n¿Me ayudan a coordinar el pedido?`
 
-    const cleanPhone = "51935128673"
-    const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`
+    const whatsappUrl = `https://wa.me/${businessPhone}?text=${encodeURIComponent(message)}`
     window.open(whatsappUrl, "_blank", "noopener,noreferrer")
   }
 
   const handleBuySingleViaWhatsApp = (product: any) => {
     if (!product) return
     const message = `¡Hola Nezus! ✨ Me gustaría comprar este producto de mis favoritos:\n\n• ${product.name} - ${formatPrice(product.price)}\n\n¿Me ayudan a coordinar el pago?`
-    const cleanPhone = "51935128673"
-    const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`
+    const whatsappUrl = `https://wa.me/${businessPhone}?text=${encodeURIComponent(message)}`
     window.open(whatsappUrl, "_blank", "noopener,noreferrer")
   }
 

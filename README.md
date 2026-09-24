@@ -28,21 +28,39 @@
 
 ## 🛠️ Configuración de Desarrollo
 
-1. **Clonar el repositorio.**
-2. **Instalar dependencias**:
+1. **Instalar dependencias** (el proyecto usa pnpm):
    ```bash
-   npm install
+   pnpm install
    ```
-3. **Configurar variables de entorno**:
-   Crea un archivo `.env.local` con las credenciales de Supabase:
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=tu_url
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=tu_key
-   ```
-4. **Ejecutar en desarrollo**:
+2. **Variables de entorno**: copia `.env.example` a `.env.local` y completa los valores. Cada variable está documentada ahí.
+3. **Ejecutar en desarrollo**:
    ```bash
-   npm run dev
+   pnpm dev
    ```
+4. **Verificación antes de desplegar**:
+   ```bash
+   pnpm lint && pnpm test && pnpm build
+   ```
+
+---
+
+## 🚀 Puesta en Producción (Vercel + Supabase)
+
+1. **Base de datos**: ejecuta en el SQL Editor de Supabase, en orden, `supabase/schema.sql`, `supabase/studio_schema.sql`, `supabase/studio_scheduled_publishes.sql` y los archivos de `supabase/migrations/` por fecha (el último es `20260923_production_readiness.sql`, que es idempotente).
+2. **Variables en Vercel**: todas las de `.env.example`. Son obligatorias `ORDER_TOKEN_SECRET`, `CRON_SECRET`, `SUPABASE_WEBHOOK_SECRET`, `IZYPAY_HMAC_KEY` y `NEXT_PUBLIC_BASE_URL` con el dominio real.
+3. **Izypay Back Office**: registra la URL de notificación IPN `https://TU-DOMINIO/api/payments/izypay/ipn`.
+4. **Cron**: `vercel.json` ejecuta `/api/cron/scheduled-publishes` una vez al día (00:00 UTC, límite del plan Hobby). Las publicaciones programadas del Studio se aplican en esa ventana.
+5. **Primer administrador**: inserta tu `user_id` en `admin_roles` (ver `supabase/setup_admin.sql`). Después se gestionan desde Panel → Usuarios.
+
+### Dónde se edita cada cosa (una sola fuente por dato)
+
+| Qué | Dónde |
+|---|---|
+| Tema, header, hero, categorías destacadas, promociones, secciones (orden y visibilidad), animaciones, footer (diseño), SEO, analíticas, páginas dinámicas | **Experience Studio** (`/admin/studio`) |
+| WhatsApp, email, dirección, redes sociales, barra de anuncios, popup, textos legales | **Panel → Configuración** (`/admin/config`) |
+| Productos, pedidos, cupones, reseñas, usuarios y auditoría | **Panel** (`/admin/*`) |
+
+---
 
 ## ⚡ Izypay, Admin Hardening & Carrito Animado (v1.8) - *Últimas Actualizaciones*
 
@@ -54,8 +72,8 @@ Se ha integrado la pasarela de pagos, elevado la seguridad del panel a nivel Ent
 
 ### 2. 🛡️ Hardening del Panel Administrativo (Nivel Enterprise)
 - **Supabase Realtime en Pedidos**: La tabla de órdenes (`/admin/pedidos`) escucha eventos en tiempo real. Los pedidos nuevos aparecen al instante sin necesidad de recargar la página.
-- **Bypass Seguro con Audit Logs**: Las mutaciones utilizan `createAdminClient` previa validación Edge del rol de administrador en `middleware.ts`. Todas las acciones sensibles (borrados, edición de precios) se registran vía `logAuditAction`.
-- **Soft Deletes en Catálogo**: Migración SQL (`20260828022100_add_soft_delete_products.sql`) generada para marcar productos como "archivados" (`is_deleted = true`), previniendo la corrupción del historial contable al borrar un producto.
+- **Bypass Seguro con Audit Logs**: Las mutaciones utilizan `createAdminClient` previa validación del rol de administrador (`admin_roles`) en `proxy.ts` y en cada endpoint. Todas las acciones sensibles (borrados, edición de precios) se registran vía `logAuditAction`.
+- **Historial contable protegido**: `order_items` guarda nombre, imagen y precio del producto, así que borrar un producto no altera pedidos pasados. La columna `is_deleted` (`20260828022100_add_soft_delete_products.sql`) existe pero la app todavía no la usa.
 
 ### 3. ✨ Experiencia Premium en Carrito ("Lujo Pausado")
 - **Botón "Add to Cart" Animado**: Reemplazo del botón estándar por `<AnimatedAddToCartButton>`. Cuenta con una coreografía CSS exacta de 2.45s donde un destello dorado viaja físicamente hacia el icono del carrito en el Header, reforzando el *feedback* háptico-visual de la compra sin saturar la interfaz.

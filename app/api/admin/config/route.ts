@@ -61,16 +61,17 @@ export async function PUT(request: Request) {
 
         // Filtrar el body para asegurar que solo enviamos columnas reales de la base de datos
         const dbColumns = existing ? Object.keys(existing) : [
-            "whatsapp_number", "contact_email", "instagram_url", "facebook_url", 
-            "tiktok_url", "address", "shipping_policy", "return_policy", 
-            "terms_conditions", "meta_title", "meta_description", 
-            "popup_active", "popup_title", "popup_content", 
-            "popup_image_url", "popup_link"
+            "whatsapp_number", "contact_email", "instagram_url", "facebook_url",
+            "tiktok_url", "address", "shipping_policy", "return_policy",
+            "terms_conditions", "popup_active", "popup_title", "popup_content",
+            "popup_image_url", "popup_link", "announcement_messages"
         ]
+        // id/timestamps are managed by the database, never by the client
+        const protectedColumns = ["id", "created_at", "updated_at"]
 
         const filteredBody = {} as any
         Object.keys(body).forEach(key => {
-            if (dbColumns.includes(key)) {
+            if (dbColumns.includes(key) && !protectedColumns.includes(key)) {
                 filteredBody[key] = body[key]
             }
         })
