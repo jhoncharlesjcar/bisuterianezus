@@ -52,7 +52,7 @@ El sistema opera desacoplado pero integrado mediante tres canales principales de
 | **SEO System** | Metadatos dinámicos, XML sitemaps y robots. | **Media** | Baja | Visibilidad orgánica |
 | **Campaign System** | Gestión de cupones de descuento y banners. | **Media** | Media | Promociones |
 | **Analytics System** | Inyección de píxeles analíticos diferida. | **Media** | Baja | Medición de tráfico |
-| **Media Library** | Registro de activos multimedia (Latente). | **Baja** | Baja | Inactivo |
+| **Media Library** | Registro de activos multimedia (Latente; retirado de la UI del Studio el 2026-09-23). | **Baja** | Baja | Inactivo |
 
 ---
 

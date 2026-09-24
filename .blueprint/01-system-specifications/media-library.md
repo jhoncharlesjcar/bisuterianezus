@@ -1,5 +1,7 @@
 # Media Library
 
+> **Estado 2026-09-23**: el módulo "Medios" se retiró de la barra del Experience Studio porque solo mostraba "Próximamente". La tabla `studio_media` se conserva. Las imágenes se suben desde el modal de productos (Cloudinary) y se referencian por URL en Hero y Promociones.
+
 ## Estado
 No implementado / Solo Base de Datos (La tabla relacional `studio_media` y sus respectivas políticas de seguridad RLS están declaradas en el esquema SQL; sin embargo, el módulo carece de componentes React, Server Actions o integraciones en la interfaz visual del Experience Studio).
 

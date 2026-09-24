@@ -47,7 +47,7 @@ Este módulo no dispone de interfaces visuales; opera a nivel de librerías de i
 * **`lib/supabase/client.ts`** ([lib/supabase/client.ts](file:///c:/Users/Usuario/Desktop/nezus-website-main/lib/supabase/client.ts)): Instanciador del SDK para ejecución del lado del cliente.
 * **`lib/supabase/server.ts`** ([lib/supabase/server.ts](file:///c:/Users/Usuario/Desktop/nezus-website-main/lib/supabase/server.ts)): Instanciador del SDK para ejecución del lado de Server Components y Server Actions de Next.js, sincronizando cookies.
 * **`lib/supabase/admin.ts`** ([lib/supabase/admin.ts](file:///c:/Users/Usuario/Desktop/nezus-website-main/lib/supabase/admin.ts)): Inicializador del cliente administrativo de bypass de seguridad (Admin Client).
-* **`middleware.ts`** ([middleware.ts](file:///c:/Users/Usuario/Desktop/nezus-website-main/middleware.ts)): Actualiza la sesión de Supabase de forma activa sobre las cookies del navegador.
+* **`proxy.ts`** ([proxy.ts](file:///c:/Users/Usuario/Desktop/nezus-website-main/proxy.ts)): Actualiza la sesión de Supabase de forma activa sobre las cookies del navegador.
 
 ---
 
@@ -146,7 +146,7 @@ No aplica.
 * `lib/supabase/client.ts`
 * `lib/supabase/server.ts`
 * `lib/supabase/admin.ts`
-* `middleware.ts`
+* `proxy.ts`
 
 ---
 

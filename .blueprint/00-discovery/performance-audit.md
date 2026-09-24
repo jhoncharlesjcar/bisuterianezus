@@ -8,7 +8,7 @@ This document evaluates the page speed, bundle sizes, rendering cycles, and core
 
 * **TTFB (Time to First Byte)**:
   * **Risk**: High. The root layout ([layout.tsx](file:///c:/Users/Usuario/Desktop/nezus-website-main/app/layout.tsx)) executes blocking operations:
-    * `await checkAndRunScheduledPublishes().catch(() => null)`
+    * ~~`await checkAndRunScheduledPublishes()`~~ (resuelto: ahora lo ejecuta el cron `/api/cron/scheduled-publishes`)
     * `const config = await getPublishedConfig()`
   * **Impact**: These database queries block the response stream, increasing TTFB for first-time visitors.
 * **CLS (Cumulative Layout Shift)**:
@@ -50,7 +50,7 @@ This document evaluates the page speed, bundle sizes, rendering cycles, and core
 ## 4. Key Performance Recommendations
 
 1. **Move Background Tasks to Cron Workflows**:
-   * Change `checkAndRunScheduledPublishes` from a blocking call in `layout.tsx` to a cron task triggered by an edge request or a background webhook, reducing TTFB.
+   * Resuelto (2026-09-23): las publicaciones programadas corren en el cron de Vercel vía `runDueScheduledPublishes`.
 2. **Implement Skeleton Placeholders**:
    * Replace the loading spinner in `/tienda` with skeleton placeholders (`/components/ui/skeleton-gold.tsx`) to reserve space for product cards, reducing Cumulative Layout Shift (CLS).
 3. **Decouple and Optimize Cloudinary Image Widths**:

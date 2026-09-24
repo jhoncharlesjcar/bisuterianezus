@@ -36,7 +36,7 @@ This document presents a technical audit of code duplication, coupling, scalabil
 
 ### 2.3 Blocking Database Queries on Layout Load
 * **File**: [app/layout.tsx](file:///c:/Users/Usuario/Desktop/nezus-website-main/app/layout.tsx)
-* **Description**: The storefront layout executes blocking database queries (`checkAndRunScheduledPublishes` and `getPublishedConfig`) on every page request.
+* **Description**: The storefront layout executes a blocking database query (`getPublishedConfig`) on every page request. (Las publicaciones programadas ya no corren aquí: se movieron al cron `/api/cron/scheduled-publishes` el 2026-09-23.)
 * **Technical Impact**: Increases server response times and the Time to First Byte (TTFB).
 * **Commercial Impact**: Harms search engine rankings (SEO) and increases bounce rates due to delayed page rendering.
 

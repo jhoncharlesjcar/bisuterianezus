@@ -49,7 +49,7 @@ El módulo Authentication gestiona las identidades del sitio. Opera utilizando l
 ## Componentes
 * **`LoginPage`** ([app/login/page.tsx](file:///c:/Users/Usuario/Desktop/nezus-website-main/app/login/page.tsx)): Interfaz de acceso con inputs de correo y contraseña con avisos de error.
 * **`RegistroPage`** ([app/registro/page.tsx](file:///c:/Users/Usuario/Desktop/nezus-website-main/app/registro/page.tsx)): Formulario de registro que captura Nombre Completo, Celular, Correo y Contraseña.
-* **`Middleware`** ([middleware.ts](file:///c:/Users/Usuario/Desktop/nezus-website-main/middleware.ts)): Interceptor a nivel de red que valida la validez del token de sesión contra Supabase en cada transición de página protegida.
+* **`Middleware`** ([proxy.ts](file:///c:/Users/Usuario/Desktop/nezus-website-main/proxy.ts)): Interceptor a nivel de red que valida la validez del token de sesión contra Supabase en cada transición de página protegida.
 
 ---
 
@@ -97,7 +97,7 @@ El módulo Authentication gestiona las identidades del sitio. Opera utilizando l
 ---
 
 ## Dependencias
-* **Módulos de los que depende**: `lib/supabase/client`, `middleware.ts`.
+* **Módulos de los que depende**: `lib/supabase/client`, `proxy.ts`.
 * **Módulos que dependen de él**: `AdminProvider` (valida permisos de administrador), `WishlistProvider` (favoritos), `/checkout` (autocompletado).
 
 ---
@@ -124,7 +124,7 @@ El módulo Authentication gestiona las identidades del sitio. Opera utilizando l
 ---
 
 ## Seguridad
-* **Middleware**: El archivo `middleware.ts` intercepta la carga de la página en el servidor de Next.js, bloqueando la descarga de JS protegido si el cliente no posee cookies de sesión válidas, evitando falsificaciones en el navegador.
+* **Middleware**: El archivo `proxy.ts` (antes `middleware.ts`) intercepta la carga de la página en el servidor de Next.js, bloqueando la descarga de JS protegido si el cliente no posee cookies de sesión válidas, evitando falsificaciones en el navegador.
 * **Hashing**: La base de datos almacena contraseñas cifradas bajo el algoritmo Blowfish (bcrypt) nativo de la capa de seguridad de Supabase.
 
 ---
@@ -148,7 +148,7 @@ El módulo Authentication gestiona las identidades del sitio. Opera utilizando l
 
 ## Archivos relacionados
 * `lib/auth-context.tsx`
-* `middleware.ts`
+* `proxy.ts`
 * `app/login/page.tsx`
 * `app/registro/page.tsx`
 

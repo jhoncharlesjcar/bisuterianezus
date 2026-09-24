@@ -76,7 +76,7 @@ Custom business processes are decoupled from client components and run on Next.j
 
 ## 5. Security & Middleware Configuration
 
-* **Next.js Middleware**: Handles route protection in [middleware.ts](file:///c:/Users/Usuario/Desktop/nezus-website-main/middleware.ts). It enforces that requests to `/admin` and `/perfil` have valid user sessions and queries `admin_roles` for administrator routes.
+* **Next.js Proxy** (antes middleware, renombrado en Next.js 16): Handles route protection in [proxy.ts](file:///c:/Users/Usuario/Desktop/nezus-website-main/proxy.ts). It enforces that requests to `/admin` and `/perfil` have valid user sessions and queries `admin_roles` for administrator routes.
 * **Next Config Security Headers**: Configured in [next.config.mjs](file:///c:/Users/Usuario/Desktop/nezus-website-main/next.config.mjs), Nezus applies strict HTTP headers, including:
   * **Content Security Policy (CSP)**: Restrictions on script sources, image hostnames (Cloudinary, Unsplash, Supabase), and iframe ancestry.
   * **HSTS (Strict-Transport-Security)**: Enforced for 2 years (`max-age=63072000`) including subdomains.
