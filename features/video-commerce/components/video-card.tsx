@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { ShoppingBag, ChevronRight, Check, Play } from 'lucide-react'
+import { ShoppingBag, ChevronRight, Check, Play, Volume2, VolumeX } from 'lucide-react'
 import Image from 'next/image'
 import { useCart } from '@/lib/cart-context'
 import type { Product } from '@/lib/types'
@@ -18,6 +18,153 @@ interface VideoCardProps {
     }
 }
 
+// A link to the video page is not an image (it was being saved as the cover by mistake)
+const SOCIAL_PAGE = /(?:tiktok\.com|instagram\.com|youtube\.com|youtu\.be)\//i
+
+function coverOf(video: VideoCardProps['video']): string {
+    if (video.thumbnail_url && !SOCIAL_PAGE.test(video.thumbnail_url)) return video.thumbnail_url
+    if (video.source === 'shorts' && video.external_id) return `https://i.ytimg.com/vi/${video.external_id}/hqdefault.jpg`
+    return ''
+}
+
+const TIKTOK_ORIGIN = 'https://www.tiktok.com'
+
+/**
+ * TikTok embed player. Browsers block autoplay with sound, and with controls=0 the player
+ * shows no play button, so it stayed frozen on the first frame. It now loads when the card
+ * gets close to the screen, plays muted while visible, pauses when it leaves, and has a
+ * sound button. Commands go through the player's postMessage API; the player only accepts
+ * them when loaded with autoplay=1 (with autoplay=0 it never reports ready).
+ */
+function TikTokPlayer({ id, title, cover }: { id: string; title: string; cover: string }) {
+    const wrapRef = useRef<HTMLDivElement>(null)
+    const frameRef = useRef<HTMLIFrameElement>(null)
+    const [mounted, setMounted] = useState(false)
+    const [visible, setVisible] = useState(false)
+    const [ready, setReady] = useState(false)
+    const [muted, setMuted] = useState(true)
+    const [started, setStarted] = useState(false)
+    const [reducedMotion, setReducedMotion] = useState(false)
+    const [userPlay, setUserPlay] = useState(false)
+    const playingRef = useRef(false)
+    const mutedRef = useRef(true)
+
+    const send = (type: string, value?: unknown) => {
+        frameRef.current?.contentWindow?.postMessage({ 'x-tiktok-player': true, type, value }, TIKTOK_ORIGIN)
+    }
+
+    useEffect(() => {
+        setReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+        const el = wrapRef.current
+        if (!el) return
+        const near = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting) { setMounted(true); near.disconnect() }
+        }, { rootMargin: '300px' })
+        const view = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.5 })
+        near.observe(el)
+        view.observe(el)
+        return () => { near.disconnect(); view.disconnect() }
+    }, [])
+
+    useEffect(() => {
+        const onMessage = (e: MessageEvent) => {
+            if (e.origin !== TIKTOK_ORIGIN || e.source !== frameRef.current?.contentWindow) return
+            let data: any = e.data
+            if (typeof data === 'string') { try { data = JSON.parse(data) } catch { return } }
+            if (!data?.['x-tiktok-player']) return
+            if (data.type === 'onPlayerReady') setReady(true)
+            if (data.type === 'onMute') { mutedRef.current = Boolean(data.value); setMuted(Boolean(data.value)) }
+            if (data.type === 'onStateChange') {
+                playingRef.current = data.value === 1
+                if (data.value === 1) setStarted(true)
+            }
+        }
+        window.addEventListener('message', onMessage)
+        return () => window.removeEventListener('message', onMessage)
+    }, [])
+
+    // Plays muted while on screen (unless the visitor prefers reduced motion), pauses off screen
+    const shouldPlay = visible && (!reducedMotion || userPlay)
+    useEffect(() => {
+        if (!ready) return
+        if (!shouldPlay) {
+            send('pause')
+            return
+        }
+        // The player ignores commands until it has finished booting: retry until it plays
+        let tries = 0
+        const kick = () => {
+            if (playingRef.current || tries++ > 12) return clearInterval(timer)
+            if (mutedRef.current) send('mute')
+            send('play')
+        }
+        const timer = setInterval(kick, 700)
+        kick()
+        return () => clearInterval(timer)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [ready, shouldPlay])
+
+    const toggleSound = () => {
+        const next = !muted
+        mutedRef.current = next
+        setMuted(next)
+        send(next ? 'mute' : 'unMute')
+        if (!next) { setUserPlay(true); send('play') }
+    }
+
+    return (
+        <div ref={wrapRef} className="absolute inset-0 w-full h-full overflow-hidden bg-[#0c0c0c]">
+            {mounted && (
+                <iframe
+                    ref={frameRef}
+                    src={`${TIKTOK_ORIGIN}/player/v1/${id}?autoplay=1&loop=1&controls=0&music_info=0&description=0&rel=0`}
+                    className="absolute left-1/2 top-1/2 w-[116%] h-[116%] -translate-x-1/2 -translate-y-1/2 border-0"
+                    allow="autoplay; encrypted-media; fullscreen"
+                    title={title}
+                    // The ready message can arrive before this listener is attached; load is enough
+                    onLoad={() => setTimeout(() => setReady(true), 300)}
+                />
+            )}
+
+            {/* Cover or loading state until the first frame plays */}
+            {!started && (
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    {cover ? (
+                        <img src={cover} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+                    ) : (
+                        <div className="w-8 h-8 border border-white/10 border-t-white/50 rounded-full animate-spin" aria-hidden="true" />
+                    )}
+                </div>
+            )}
+
+            {reducedMotion && !userPlay && (
+                <button
+                    type="button"
+                    onClick={() => { setUserPlay(true) }}
+                    aria-label={`Reproducir video: ${title}`}
+                    className="absolute inset-0 z-10 flex items-center justify-center bg-black/20"
+                >
+                    <span className="w-14 h-14 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center">
+                        <Play className="w-6 h-6 fill-white text-white translate-x-0.5" />
+                    </span>
+                </button>
+            )}
+
+            {mounted && (!reducedMotion || userPlay) && (
+                <button
+                    type="button"
+                    onClick={toggleSound}
+                    aria-label={muted ? 'Activar sonido' : 'Silenciar'}
+                    aria-pressed={!muted}
+                    className="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/45 backdrop-blur-md border border-white/15 flex items-center justify-center text-white hover:bg-black/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                >
+                    {muted ? <VolumeX className="w-4 h-4" aria-hidden="true" /> : <Volume2 className="w-4 h-4" aria-hidden="true" />}
+                </button>
+            )}
+        </div>
+    )
+}
+
 export function VideoCard({ video }: VideoCardProps) {
     const { addToCart } = useCart()
     const [addedProductId, setAddedProductId] = useState<string | null>(null)
@@ -31,16 +178,22 @@ export function VideoCard({ video }: VideoCardProps) {
         setTimeout(() => setAddedProductId(null), 2000)
     }
 
+    const cover = coverOf(video)
+
     const renderVideoSource = () => {
+        if (video.source === 'tiktok') {
+            return <TikTokPlayer id={video.external_id} title={video.title} cover={cover} />
+        }
+
         if (!isPlaying) {
             return (
                 <div
                     onClick={() => setIsPlaying(true)}
                     className="relative w-full h-full bg-[#0c0c0c] flex items-center justify-center cursor-pointer group/play"
                 >
-                    {video.thumbnail_url ? (
+                    {cover ? (
                         <img
-                            src={video.thumbnail_url}
+                            src={cover}
                             alt={video.title}
                             className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover/play:scale-105 transition-transform duration-700"
                             loading="lazy"
@@ -62,25 +215,12 @@ export function VideoCard({ video }: VideoCardProps) {
             )
         }
 
-        if (video.source === 'tiktok') {
-            return (
-                <div className="absolute inset-0 w-full h-full overflow-hidden">
-                    <iframe
-                        src={`https://www.tiktok.com/player/v1/${video.external_id}?autoplay=1&loop=1&controls=0&music_info=0&description=0`}
-                        className="absolute w-[116%] h-[116%] -top[8%] -left[8%] border-0"
-                        allow="autoplay; encrypted-media"
-                        allowFullScreen
-                        title={video.title}
-                    />
-                </div>
-            )
-        }
         if (video.source === 'reels') {
             return (
                 <div className="absolute inset-0 w-full h-full overflow-hidden">
                     <iframe
                         src={`https://www.instagram.com/reel/${video.external_id}/embed/`}
-                        className="absolute w-[116%] h-[116%] -top[8%] -left[8%] border-0"
+                        className="absolute left-1/2 top-1/2 w-[116%] h-[116%] -translate-x-1/2 -translate-y-1/2 border-0"
                         allow="autoplay; encrypted-media"
                         allowFullScreen
                         title={video.title}
@@ -93,7 +233,7 @@ export function VideoCard({ video }: VideoCardProps) {
                 <div className="absolute inset-0 w-full h-full overflow-hidden">
                     <iframe
                         src={`https://www.youtube.com/embed/${video.external_id}?autoplay=1&loop=1&playlist=${video.external_id}&controls=0&modestbranding=1&rel=0`}
-                        className="absolute w-[116%] h-[116%] -top[8%] -left[8%] border-0"
+                        className="absolute left-1/2 top-1/2 w-[116%] h-[116%] -translate-x-1/2 -translate-y-1/2 border-0"
                         allow="autoplay; encrypted-media"
                         allowFullScreen
                         title={video.title}
@@ -105,7 +245,7 @@ export function VideoCard({ video }: VideoCardProps) {
             return (
                 <video
                     src={video.video_url}
-                    poster={video.thumbnail_url}
+                    poster={cover || undefined}
                     autoPlay
                     controls
                     loop

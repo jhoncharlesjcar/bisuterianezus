@@ -1,10 +1,11 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import type { StudioVideo } from '@/features/studio/types/studio.types'
 import { Plus, Trash2, ShoppingBag, Loader, Film, Sparkles, Check, Link } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { TikTokImportPanel, type TikTokCandidate } from './tiktok-import-panel'
 
 function SectionHeader({ children }: { children: React.ReactNode }) {
     return (
@@ -29,6 +30,18 @@ export function VideoCommerceBuilder() {
     const [selectedProductIds, setSelectedProductIds] = useState<string[]>([])
     const [submitting, setSubmitting] = useState(false)
     const [error, setError] = useState<string | null>(null)
+    const formRef = useRef<HTMLFormElement>(null)
+
+    // A video picked from the TikTok account fills the form; the admin links jewelry and saves
+    const pickTikTokVideo = (v: TikTokCandidate) => {
+        setError(null)
+        setTitle(v.suggested_title)
+        setSource('tiktok')
+        setVideoUrl(v.share_url || '')
+        setThumbnailUrl(v.cover_image_url || '')
+        formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        setTimeout(() => formRef.current?.querySelector<HTMLInputElement>('input')?.focus(), 350)
+    }
 
     // Load initial data
     useEffect(() => {
@@ -70,8 +83,13 @@ export function VideoCommerceBuilder() {
         setError(null)
         setSubmitting(true)
 
-        if (!title || !videoUrl || !thumbnailUrl || !source) {
+        if (!title || !videoUrl || !source || (source === 'custom' && !thumbnailUrl)) {
             setError("Por favor completa todos los campos requeridos.")
+            setSubmitting(false)
+            return
+        }
+        if (/(?:tiktok\.com|instagram\.com|youtube\.com|youtu\.be)\//i.test(thumbnailUrl)) {
+            setError("La miniatura debe ser una imagen (.webp, .jpg), no el enlace del video. Déjala vacía para TikTok, Reels o Shorts.")
             setSubmitting(false)
             return
         }
@@ -157,9 +175,15 @@ export function VideoCommerceBuilder() {
 
     return (
         <div className="pb-8">
+            <SectionHeader>Desde TikTok</SectionHeader>
+            <TikTokImportPanel
+                shownIds={studioVideos.filter((v) => v.source === 'tiktok').map((v) => v.external_id)}
+                onUse={pickTikTokVideo}
+            />
+
             <SectionHeader>Agregar Video de Campaña</SectionHeader>
 
-            <form onSubmit={handleAddVideo} className="flex flex-col gap-3 px-4 py-2">
+            <form ref={formRef} onSubmit={handleAddVideo} className="flex flex-col gap-3 px-4 py-2">
                 {error && (
                     <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-[10px] p-2.5 rounded-lg">
                         {error}
@@ -233,7 +257,7 @@ export function VideoCommerceBuilder() {
 
                 <div>
                     <label className="block text-[9px] text-white/60 mb-1 uppercase tracking-wider font-semibold">
-                        URL de Miniatura (WebP) *
+                        URL de Miniatura (WebP) {source === 'custom' ? '*' : '(opcional)'}
                     </label>
                     <input
                         type="text"
@@ -241,8 +265,11 @@ export function VideoCommerceBuilder() {
                         value={thumbnailUrl}
                         onChange={(e) => setThumbnailUrl(e.target.value)}
                         className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white placeholder:text-white/30 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 transition-all font-mono"
-                        required
+                        required={source === 'custom'}
                     />
+                    {source !== 'custom' && (
+                        <p className="text-[9px] text-white/35 mt-1">Para {source === 'tiktok' ? 'TikTok' : source === 'reels' ? 'Reels' : 'Shorts'} no hace falta: la tienda muestra el video. Si pones una, que sea una imagen, no el enlace.</p>
+                    )}
                 </div>
 
                 {/* Product Multi-selector */}

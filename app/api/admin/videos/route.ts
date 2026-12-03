@@ -95,7 +95,10 @@ export async function POST(request: Request) {
             title: z.string().min(3, "El título debe tener al menos 3 caracteres").max(150, "El título no puede exceder 150 caracteres"),
             source: z.enum(['tiktok', 'reels', 'shorts', 'custom']),
             video_url: z.string().url("URL de video no válida"),
-            thumbnail_url: z.string().min(1, "La miniatura es obligatoria"),
+            // Optional for TikTok / Reels / Shorts: their player shows the video itself.
+            // A link to the video page is not an image, so it is refused.
+            thumbnail_url: z.string().trim().max(500).optional().default("")
+                .refine((v) => !/(?:tiktok\.com|instagram\.com|youtube\.com|youtu\.be)\//i.test(v), "La miniatura debe ser una imagen, no el enlace del video"),
             status: z.enum(['draft', 'published', 'archived']).optional().default('draft'),
             publish_at: z.string().optional(),
             product_ids: z.array(z.string().uuid("ID de producto inválido")).max(5, "Máximo 5 productos vinculados").optional(),
@@ -108,6 +111,10 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: `Datos inválidos: ${formattedErrors}` }, { status: 400 })
         }
         const { title, source, video_url, thumbnail_url, status, publish_at, product_ids } = result.data
+
+        if (source === "custom" && !thumbnail_url) {
+            return NextResponse.json({ error: "Datos inválidos: la miniatura es obligatoria para videos propios" }, { status: 400 })
+        }
 
         const extId = extractExternalId(video_url, source)
         if (!extId) {
