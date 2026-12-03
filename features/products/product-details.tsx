@@ -1,7 +1,8 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
-import { useBusinessWhatsApp } from "@/hooks/use-site-config"
+import { useBusinessWhatsApp, useShippingRules } from "@/hooks/use-site-config"
+import { formatThreshold } from "@/lib/store-settings"
 import Image from "next/image"
 import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
@@ -33,6 +34,7 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
   const { addToCart } = useCart()
   const { user } = useAuth()
   const businessPhone = useBusinessWhatsApp()
+  const { freeShippingThreshold } = useShippingRules()
   const { isInWishlist, addToWishlist, removeFromWishlist } = useWishlist()
   const { toast } = useToast()
   const ctaRef = useRef<HTMLDivElement>(null)
@@ -54,15 +56,8 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
 
   const handleAddToCart = () => {
     setIsAdding(true)
-    for (let i = 0; i < quantity; i++) {
-      addToCart({
-        ...product,
-        category: product.category,
-      })
-    }
-
-    // Instead of Toast, let the cart sheet handle the feedback for a more frictionless experience
-    // The cart sheet will auto-open due to the context state change 
+    // The mini-bag (components/layout/mini-bag.tsx) confirms the add with the piece and a checkout shortcut
+    addToCart({ ...product, category: product.category }, quantity)
 
     setTimeout(() => {
       setIsAdding(false)
@@ -299,7 +294,7 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
                     <Truck className="w-4 h-4 text-black/40 shrink-0 mt-0.5" strokeWidth={1} />
                     <div>
                       <h4 className="text-[10px] uppercase tracking-[0.2em] font-light mb-0.5">Envíos</h4>
-                      <p className="text-[11px] font-light text-black/70 leading-relaxed">Envíos seguros a nivel nacional en Perú. Envío gratuito en compras superiores a S/ 100.</p>
+                      <p className="text-[11px] font-light text-black/70 leading-relaxed">Envíos seguros a nivel nacional en Perú. Envío gratuito en compras desde {formatThreshold(freeShippingThreshold)}.</p>
                     </div>
                   </li>
                   <li className="flex gap-3">

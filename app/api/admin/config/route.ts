@@ -76,6 +76,17 @@ export async function PUT(request: Request) {
             }
         })
 
+        // Money fields: must be a valid non-negative amount (they drive what the server charges)
+        for (const [key, label] of [["free_shipping_threshold", "El monto de envío gratis"], ["shipping_cost", "El costo de envío"]] as const) {
+            if (key in filteredBody) {
+                const amount = Number(filteredBody[key])
+                if (filteredBody[key] === "" || !Number.isFinite(amount) || amount < 0 || amount > 100000) {
+                    return NextResponse.json({ error: `${label} debe ser un número mayor o igual a 0` }, { status: 400 })
+                }
+                filteredBody[key] = Math.round(amount * 100) / 100
+            }
+        }
+
         let result;
         if (existing) {
             // Actualizar

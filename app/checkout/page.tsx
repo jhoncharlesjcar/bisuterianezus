@@ -5,8 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
 import { motion, AnimatePresence } from "framer-motion"
-import { ArrowLeft, Check, Loader2 } from "lucide-react"
-import { Header } from "@/components/layout/header"
+import { ArrowLeft, Check, Loader2, Lock } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useCart } from "@/lib/cart-context"
 import { formatPrice } from "@/lib/utils"
@@ -14,11 +13,22 @@ import { useAuth } from "@/lib/auth-context"
 import { CheckoutForm } from "./checkout-form"
 import { CouponSection } from "./coupon-section"
 import { peruLocations } from "@/lib/peru-locations"
-import { useBusinessWhatsApp } from "@/hooks/use-site-config"
+import { useBusinessWhatsApp, useShippingRules, useSiteConfig } from "@/hooks/use-site-config"
+import { calculateShipping, formatThreshold } from "@/lib/store-settings"
+
+const PAYMENT_METHODS = [
+  { id: "izypay", label: "Tarjeta de crédito o débito", desc: "Visa, Mastercard y American Express. Pago inmediato y seguro.", cta: "Continuar al pago con tarjeta" },
+  { id: "yape_plin", label: "Yape / Plin", desc: "Paga desde tu celular y envíanos la constancia.", cta: "Confirmar pedido y pagar con Yape" },
+  { id: "transferencia", label: "Transferencia bancaria", desc: "Depósito o transferencia a nuestras cuentas.", cta: "Confirmar pedido y transferir" },
+  { id: "whatsapp", label: "Coordinar por WhatsApp", desc: "Te atendemos por chat para cerrar el pago.", cta: "Enviar pedido por WhatsApp" },
+  { id: "contraentrega", label: "Contra entrega", desc: "Solo Lima Metropolitana. Pagas al recibir.", cta: "Confirmar pedido contra entrega" },
+] as const
 
 function CheckoutContent() {
   const router = useRouter()
   const businessPhone = useBusinessWhatsApp()
+  const shippingRules = useShippingRules()
+  const { config: siteConfig } = useSiteConfig()
   const searchParams = useSearchParams()
   const methodParam = searchParams ? searchParams.get("method") : null
 
@@ -112,7 +122,8 @@ function CheckoutContent() {
     }
   }, [items, router, loading, isInitialized])
 
-  const shippingCost = total >= 100 ? 0 : 10
+  const shippingCost = calculateShipping(total, shippingRules)
+  const selectedMethod = PAYMENT_METHODS.find((m) => m.id === paymentMethod) ?? PAYMENT_METHODS[0]
   const orderTotal = Math.max(0, total - discountAmount + shippingCost)
 
   const handleCouponApplied = (code: string, amount: number) => {
@@ -307,14 +318,24 @@ function CheckoutContent() {
 
   return (
     <main className="min-h-screen bg-[#FAFAFA] text-black">
-      <Header variant="solid" />
+      {/* Focused checkout: no navigation, promos or footer competing with the purchase */}
+      <header className="bg-white border-b border-black/5">
+        <div className="container mx-auto px-4 max-w-6xl h-16 md:h-20 grid grid-cols-3 items-center">
+          <Link href="/tienda" className="inline-flex items-center gap-2 text-[10px] md:text-xs font-bold uppercase tracking-widest text-black/60 hover:text-black transition-colors">
+            <ArrowLeft className="w-4 h-4" />
+            <span className="hidden sm:inline">Seguir comprando</span>
+          </Link>
+          <Link href="/" aria-label="Nezus, ir al inicio" className="justify-self-center font-serif font-thin text-3xl md:text-4xl leading-none tracking-normal">
+            NEZUS
+          </Link>
+          <span className="justify-self-end inline-flex items-center gap-2 text-[10px] uppercase tracking-widest text-black/60">
+            <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Compra segura</span>
+          </span>
+        </div>
+      </header>
 
-      <div className="container mx-auto px-4 py-24 md:py-32 max-w-6xl">
-        {/* Back Link */}
-        <Link href="/tienda" className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-black/60 hover:text-black transition-colors mb-8">
-          <ArrowLeft className="w-4 h-4" />
-          Volver a la tienda
-        </Link>
+      <div className="container mx-auto px-4 py-10 md:py-16 max-w-6xl">
 
         <h1 className="text-3xl md:text-4xl font-serif font-light mb-12 tracking-tight text-center md:text-left">
           Finalizar Compra
@@ -355,17 +376,11 @@ function CheckoutContent() {
                 <h2 className="text-sm font-bold uppercase tracking-widest text-black/80 border-b border-black/5 pb-3 mb-6">
                   2. Método de Pago
                 </h2>
-                <div className="grid md:grid-cols-2 gap-4">
-                  {[
-                    { id: "whatsapp", label: "Pedido por WhatsApp", desc: "Completa tus datos y coordina el pago por WhatsApp" },
-                    { id: "izypay", label: "Tarjeta de Crédito / Débito", desc: "Pago en línea con Visa, Mastercard, AMEX" },
-                    { id: "yape_plin", label: "Yape / Plin", desc: "Pago rápido vía QR o número" },
-                    { id: "transferencia", label: "Transferencia", desc: "BCP, BBVA, Interbank" },
-                    { id: "contraentrega", label: "Contra Entrega", desc: "Solo Lima Metropolitana" }
-                  ].map((method) => (
+                <div role="radiogroup" aria-label="Método de pago" className="grid md:grid-cols-2 gap-4">
+                  {PAYMENT_METHODS.map((method) => (
                     <label
                       key={method.id}
-                      className={`relative border p-4 flex flex-col justify-between cursor-pointer transition-all duration-300 select-none rounded-none ${paymentMethod === method.id
+                      className={`relative border p-4 flex flex-col justify-between cursor-pointer transition-all duration-300 select-none rounded-none has-focus-visible:outline-2 has-focus-visible:outline-black has-focus-visible:outline-offset-2 ${paymentMethod === method.id
                         ? "border-black bg-black/5"
                         : "border-black/10 hover:border-black/30"
                         }`}
@@ -376,7 +391,7 @@ function CheckoutContent() {
                         value={method.id}
                         checked={paymentMethod === method.id}
                         onChange={() => setPaymentMethod(method.id)}
-                        className="sr-only"
+                        className="sr-only peer"
                       />
                       <div className="flex justify-between items-center mb-2">
                         <span className="text-xs font-bold uppercase tracking-wider">{method.label}</span>
@@ -386,6 +401,8 @@ function CheckoutContent() {
                     </label>
                   ))}
                 </div>
+
+                <PaymentInstructions method={paymentMethod} config={siteConfig} businessPhone={businessPhone} />
               </div>
 
               <label className="flex items-start gap-3 text-xs text-black/70 font-light leading-relaxed cursor-pointer">
@@ -446,7 +463,7 @@ function CheckoutContent() {
                     Procesando Pedido...
                   </>
                 ) : (
-                  "Realizar Pedido"
+                  selectedMethod.cta
                 )}
               </Button>
               <p className="text-[10px] text-black/40 text-center font-light">
@@ -527,7 +544,7 @@ function CheckoutContent() {
                 </div>
                 {shippingCost > 0 && (
                   <p className="text-[10px] text-black/40 text-right leading-none font-light">
-                    * Envío gratis a todo el Perú en compras mayores a S/100
+                    * Envío gratis a todo el Perú desde {formatThreshold(shippingRules.freeShippingThreshold)}
                   </p>
                 )}
                 <div className="flex justify-between items-end border-t border-black/5 pt-4">
@@ -587,6 +604,54 @@ function CheckoutContent() {
         </div>
       )}
     </main>
+  )
+}
+
+type PaymentConfig = {
+  yape_number?: string | null
+  yape_holder?: string | null
+  bank_transfer_details?: string | null
+} | null
+
+/** What happens after confirming with an offline method, shown before the customer commits. */
+function PaymentInstructions({ method, config, businessPhone }: { method: string; config: PaymentConfig; businessPhone: string }) {
+  if (method === "izypay") {
+    return (
+      <p className="mt-4 text-[11px] text-black/60 font-light leading-relaxed">
+        Al continuar se abrirá el formulario de pago seguro. Tu pedido se confirma cuando el banco aprueba el pago.
+      </p>
+    )
+  }
+
+  let body: React.ReactNode = null
+  if (method === "yape_plin") {
+    body = config?.yape_number ? (
+      <>
+        <p>Yapea o plinea el total al <strong className="font-medium text-black">{config.yape_number}</strong>{config.yape_holder ? <> a nombre de <strong className="font-medium text-black">{config.yape_holder}</strong></> : null}.</p>
+        <p>Luego envíanos la captura por WhatsApp al {businessPhone} indicando tu número de pedido.</p>
+      </>
+    ) : (
+      <p>Al confirmar te enviaremos por WhatsApp el número de Yape/Plin para que realices el pago.</p>
+    )
+  } else if (method === "transferencia") {
+    body = config?.bank_transfer_details ? (
+      <>
+        <p className="whitespace-pre-line text-black">{config.bank_transfer_details}</p>
+        <p>Envíanos la constancia por WhatsApp al {businessPhone} indicando tu número de pedido.</p>
+      </>
+    ) : (
+      <p>Al confirmar te enviaremos por WhatsApp los datos de nuestras cuentas bancarias.</p>
+    )
+  } else if (method === "whatsapp") {
+    body = <p>Se abrirá WhatsApp con el detalle de tu pedido para coordinar el pago con nuestro equipo.</p>
+  } else if (method === "contraentrega") {
+    body = <p>Disponible solo en Lima Metropolitana. Pagas al recibir tu pedido.</p>
+  }
+
+  return (
+    <div aria-live="polite" className="mt-4 p-4 bg-[#FAFAFA] border border-black/5 text-[11px] text-black/70 font-light leading-relaxed space-y-2">
+      {body}
+    </div>
   )
 }
 

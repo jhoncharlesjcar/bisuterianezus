@@ -1,7 +1,8 @@
 import "server-only"
 // features/studio/lib/scheduled-publish-runner.ts
 
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
+import { STUDIO_CONFIG_TAG } from '@/lib/cache-tags'
 import { createAdminClient } from '@/lib/supabase/admin'
 import type { StudioConfig } from '../types/studio.types'
 import { STUDIO_CONFIG_KEYS } from './config-defaults'
@@ -66,8 +67,8 @@ export async function runDueScheduledPublishes(): Promise<{ success: boolean; ex
     }
 
     if (executedCount > 0) {
-      revalidatePath('/')
-      revalidatePath('/tienda')
+      revalidateTag(STUDIO_CONFIG_TAG, { expire: 0 })
+      revalidatePath('/', 'layout')
     }
 
     return { success: true, executedCount }

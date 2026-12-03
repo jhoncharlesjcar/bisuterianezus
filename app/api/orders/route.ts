@@ -6,6 +6,7 @@ import { checkPayloadSize } from "@/lib/security-utils"
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
 import { sendWhatsAppConfirmation } from "@/lib/whatsapp-server"
 import { signOrderToken } from "@/lib/order-token"
+import { getShippingRules, calculateShipping } from "@/lib/store-settings"
 
 export async function POST(req: NextRequest) {
   try {
@@ -150,8 +151,9 @@ interface InputCartItem {
     // SERVER-SIDE COUPON VALIDATION (BEFORE order creation)
     // Client-provided discount_amount and shipping_cost are IGNORED.
     // =====================================================
-    const FREE_SHIPPING_THRESHOLD = 100
-    const STANDARD_SHIPPING_COST = 10
+    // Shipping rules come from Panel → Configuración (same values the checkout shows)
+    const { data: siteConfig } = await supabaseAdmin.from("site_config").select("*").maybeSingle()
+    const shippingRules = getShippingRules(siteConfig)
 
     let verifiedDiscount = 0
     let validatedCouponId: string | null = null
@@ -222,7 +224,7 @@ interface InputCartItem {
     }
 
     // Calculate shipping server-side based on business rules
-    const verifiedShipping = verifiedSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_COST
+    const verifiedShipping = calculateShipping(verifiedSubtotal, shippingRules)
     const verifiedTotal = Math.max(0, verifiedSubtotal - verifiedDiscount + verifiedShipping)
 
     // Prepare transaction payload parameters using server-verified values

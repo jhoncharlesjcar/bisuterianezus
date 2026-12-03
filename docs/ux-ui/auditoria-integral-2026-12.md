@@ -188,6 +188,15 @@ Pendiente de la tienda: completar `LEGAL_BUSINESS_NAME`, `LEGAL_RUC` y `LEGAL_AD
 9. Quitar `opacity:0` del render inicial; sacar `cookies()` del layout raíz (cliente público + `revalidateTag`) para recuperar ISR/CDN.
 10. Umbral de envío y políticas desde el CMS (una sola fuente).
 
+**Estado del Sprint 2 (implementado el 2026-12-03, pendiente de migración y commit)**
+
+| # | Qué se hizo | Archivos clave | Verificado |
+|---|---|---|---|
+| 7 | Mini-bolsa global al añadir (pieza, subtotal, cuánto falta para envío gratis, "Finalizar compra"); checkout cerrado (cabecera mínima, sin navegación, footer ni popup); `label`/`id`/`name`/`autocomplete` en todos los campos; botón según el método; instrucciones de Yape/Plin y transferencia desde el CMS | `components/layout/mini-bag.tsx`, `lib/cart-context.tsx`, `app/checkout/page.tsx`, `app/checkout/checkout-form.tsx` | En vivo |
+| 8 | Buscador en portal sobre `<body>` (ya no se desplaza con el header), bloqueo de scroll, Escape, foco al abrir y al cerrar, resultados predictivos con imagen y precio; botones de búsqueda con nombre accesible | `components/layout/search-overlay.tsx`, `components/layout/header-*.tsx` | En vivo (tras scroll, "collar" → 3 resultados) |
+| 9 | La primera carga se pinta visible (sin `opacity:0`); el layout raíz lee la configuración del Studio con cliente público y caché por etiqueta (`updateTag` al publicar). Resultado: `/`, `/tienda`, categorías y fichas pasan de dinámicas a pre-renderizadas con revalidación | `components/animations/page-transition.tsx`, `lib/studio-config-server.ts`, `features/studio/actions/*.ts` | `pnpm build` |
+| 10 | Umbral de envío gratis, costo de envío y datos de pago editables en Panel → Configuración → Envíos y pagos; una sola fuente para checkout, carrito, header, ficha, ticker y validación del servidor | `supabase/migrations/20261203_store_settings.sql`, `lib/store-settings.ts`, `app/api/orders/route.ts`, `app/admin/config/page.tsx` | En vivo (valores por defecto 100 / 10 mientras falte la migración) |
+
 **Sprint 3 — CMS al nivel Shopify**
 11. Estado de producto (Borrador/Activo/Archivado) separado del stock; campos faltantes (oferta, SKU, descripción corta, slug, vídeo, galería con alt); slugs con normalización de tildes y unicidad.
 12. Studio: conectar las variables del Tema al storefront o retirar el módulo; debounce + estado de guardado real; limpiar borradores al publicar; errores visibles; `beforeunload`; preview por ruta; sin analítica en preview.

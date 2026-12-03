@@ -1,7 +1,8 @@
 'use server'
 // features/studio/actions/config.actions.ts
 
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, updateTag } from 'next/cache'
+import { STUDIO_CONFIG_TAG } from '@/lib/cache-tags'
 import { createClient } from '@/lib/supabase/server'
 import { requireAdmin } from '@/lib/admin-utils'
 import type { StudioConfig } from '../types/studio.types'
@@ -81,8 +82,9 @@ export async function publishConfig(
     if (error) return { success: false, error: error.message }
 
     // Revalidate storefront pages so changes appear immediately
-    revalidatePath('/')
-    revalidatePath('/tienda')
+    // Root layout reads the config through a tagged cache; refresh it and every page under it
+    updateTag(STUDIO_CONFIG_TAG)
+    revalidatePath('/', 'layout')
 
     return { success: true }
   } catch (e) {
@@ -108,8 +110,9 @@ export async function resetConfigToDefaults(): Promise<{ success: boolean; error
     await supabase.from('studio_drafts').delete().in('key', CONFIG_KEYS)
 
     // Revalidate paths
-    revalidatePath('/')
-    revalidatePath('/tienda')
+    // Root layout reads the config through a tagged cache; refresh it and every page under it
+    updateTag(STUDIO_CONFIG_TAG)
+    revalidatePath('/', 'layout')
 
     return { success: true }
   } catch (e) {

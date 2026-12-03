@@ -3,7 +3,8 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { requireAdmin } from '@/lib/admin-utils'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, updateTag } from 'next/cache'
+import { STUDIO_CONFIG_TAG } from '@/lib/cache-tags'
 import type { StudioConfig, StudioVersion } from '../types/studio.types'
 
 /**
@@ -79,8 +80,9 @@ export async function rollbackToVersion(
       created_by:      user.id,
     })
 
-    revalidatePath('/')
-    revalidatePath('/tienda')
+    // Root layout reads the config through a tagged cache; refresh it and every page under it
+    updateTag(STUDIO_CONFIG_TAG)
+    revalidatePath('/', 'layout')
 
     return { success: true, config }
   } catch (e) {

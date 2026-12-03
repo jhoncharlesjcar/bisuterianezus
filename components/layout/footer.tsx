@@ -65,7 +65,7 @@ export function Footer() {
   const footerRef = useRef<HTMLElement>(null)
   const isInView = useInView(footerRef, { once: true, margin: "-5% 0px" })
 
-  if (pathname.startsWith("/admin")) return null
+  if (pathname.startsWith("/admin") || pathname.startsWith("/checkout")) return null
 
   return (
     <>

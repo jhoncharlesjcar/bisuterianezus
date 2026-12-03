@@ -38,15 +38,7 @@ export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) 
 
   const handleAddToCart = () => {
     setIsAdding(true)
-    for (let i = 0; i < quantity; i++) {
-      addToCart(product)
-    }
-
-    toast({
-      title: "¡Producto agregado!",
-      description: `${quantity}x ${product.name} se agregó a tu carrito.`,
-      duration: 2000,
-    })
+    addToCart(product, quantity) // confirmed by the mini-bag
 
     setTimeout(() => {
       setIsAdding(false)

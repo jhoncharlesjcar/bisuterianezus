@@ -297,6 +297,9 @@ export function HeaderMobile({
       >
         <Button
           variant="ghost"
+          aria-label="Buscar"
+          aria-haspopup="dialog"
+          aria-expanded={searchOpen}
           onClick={() => setSearchOpen(!searchOpen)}
           className={cn(
             "flex rounded-none transition-colors h-11 w-11 items-center justify-center p-0",

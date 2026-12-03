@@ -68,13 +68,7 @@ export default function ProductCard({
     e.preventDefault()
     e.stopPropagation()
     setIsAdding(true)
-    addToCart(product)
-
-    toast({
-      title: "Agregado",
-      description: `${product.name} en tu bolsa.`,
-      duration: 2000,
-    })
+    addToCart(product) // confirmed by the mini-bag
 
     timerRef.current = setTimeout(() => setIsAdding(false), 2450)
   }
