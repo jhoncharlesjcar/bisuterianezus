@@ -31,6 +31,8 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
     const [isDraggingMain, setIsDraggingMain] = useState(false)
     const [isDraggingHover, setIsDraggingHover] = useState(false)
     const [imageError, setImageError] = useState("")
+    const [submitError, setSubmitError] = useState("")
+    const [initialSnapshot, setInitialSnapshot] = useState("")
     const mainInputRef = useRef<HTMLInputElement>(null)
     const hoverInputRef = useRef<HTMLInputElement>(null)
     const [generatingSeo, setGeneratingSeo] = useState(false)
@@ -54,39 +56,48 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
         fetchCategories()
     }, [])
 
+    // Fill the form each time the modal opens (or switches product) and remember that
+    // starting point, so closing can warn about unsaved edits.
     useEffect(() => {
-        if (product) {
-            setFormData({
-                name: product.name || "",
-                description: product.description || "",
-                price: product.price?.toString() || "",
-                category_id: product.category_id || "",
-                image_url: product.image_url || "",
-                stock_quantity: product.stock_quantity?.toString() || "10",
-                in_stock: product.in_stock ?? true,
-                featured: product.featured ?? false,
-                lifestyle_image_url: product.lifestyle_image_url || "",
-                meta_title: product.meta_title || "",
-                meta_description: product.meta_description || "",
-                collection_id: product.collection_id || "",
-            })
-        } else {
-            setFormData({
-                name: "",
-                description: "",
-                price: "",
-                category_id: "",
-                image_url: "",
-                stock_quantity: "10",
-                in_stock: true,
-                featured: false,
-                lifestyle_image_url: "",
-                meta_title: "",
-                meta_description: "",
-                collection_id: "",
-            })
+        setSubmitError("")
+        setImageError("")
+        const next = {
+            name: product?.name || "",
+            description: product?.description || "",
+            price: product?.price?.toString() || "",
+            category_id: product?.category_id || "",
+            image_url: product?.image_url || "",
+            stock_quantity: product?.stock_quantity?.toString() || "10",
+            in_stock: product?.in_stock ?? true,
+            featured: product?.featured ?? false,
+            lifestyle_image_url: product?.lifestyle_image_url || "",
+            meta_title: product?.meta_title || "",
+            meta_description: product?.meta_description || "",
+            collection_id: product?.collection_id || "",
         }
-    }, [product])
+        setFormData(next)
+        setInitialSnapshot(JSON.stringify(next))
+    }, [product, isOpen])
+
+    const isDirty = initialSnapshot !== "" && JSON.stringify(formData) !== initialSnapshot
+
+    const requestClose = () => {
+        if (loading) return
+        if (isDirty && !confirm("Tienes cambios sin guardar. ¿Cerrar y descartarlos?")) return
+        onClose()
+    }
+
+    useEffect(() => {
+        if (!isOpen) return
+        const onKeyDown = (e: KeyboardEvent) => {
+            // Radix selects handle their own Escape; only close when no popup is open
+            if (e.key === "Escape" && !document.querySelector("[data-radix-popper-content-wrapper]")) {
+                requestClose()
+            }
+        }
+        window.addEventListener("keydown", onKeyDown)
+        return () => window.removeEventListener("keydown", onKeyDown)
+    })
 
     const fetchCategories = async () => {
         try {
@@ -102,6 +113,11 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
+        setSubmitError("")
+        if (!formData.category_id) {
+            setSubmitError("Elige una categoría principal antes de guardar.")
+            return
+        }
         if (!formData.image_url || formData.image_url.includes('placeholder')) {
             setImageError("Sube una imagen principal antes de guardar el producto")
             return
@@ -114,10 +130,12 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                 id: product?.id,
                 price: parseFloat(formData.price),
                 stock_quantity: parseInt(formData.stock_quantity),
-            })
+                collection_id: formData.collection_id || null,
+            } as Partial<Product>)
             onClose()
         } catch (error) {
-            console.error("Error saving product:", error)
+            // The modal stays open with everything typed so the admin can fix and retry
+            setSubmitError(error instanceof Error ? error.message : "No se pudo guardar el producto. Inténtalo de nuevo.")
         } finally {
             setLoading(false)
         }
@@ -230,8 +248,13 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
     if (!isOpen) return null
 
     return (
-        <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
+        <div
+            className="fixed inset-0 z-100 flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="product-modal-title"
+        >
+            <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={requestClose} />
 
             <div className="relative w-full max-w-2xl bg-white border border-black/5 rounded-none shadow-2xl overflow-hidden admin-animate-in max-h-[95vh] flex flex-col">
                 {/* Modal Header */}
@@ -241,13 +264,13 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                             <Upload className="h-5 w-5 text-white" strokeWidth={1.5} />
                         </div>
                         <div>
-                            <h2 className="text-xl font-serif font-light text-black uppercase tracking-tight">
+                            <h2 id="product-modal-title" className="text-xl font-serif font-light text-black uppercase tracking-tight">
                                 {product ? "Editar" : "Nuevo"} <span className="font-bold">Producto</span>
                             </h2>
                             <p className="text-[9px] text-black/40 uppercase tracking-[0.3em] font-bold mt-1">Configuración de Inventario</p>
                         </div>
                     </div>
-                    <Button variant="ghost" size="icon" onClick={onClose} className="h-10 w-10 rounded-none hover:bg-black/5 text-black/40 hover:text-black transition-colors">
+                    <Button variant="ghost" size="icon" onClick={requestClose} aria-label="Cerrar" className="h-10 w-10 rounded-none hover:bg-black/5 text-black/40 hover:text-black transition-colors">
                         <X className="h-5 w-5" />
                     </Button>
                 </div>
@@ -551,8 +574,14 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                 </form>
 
                 {/* Modal Footer */}
+                {submitError && (
+                    <div role="alert" className="mx-8 mt-4 flex items-start gap-2.5 p-3 bg-red-50 border border-red-200">
+                        <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                        <span className="text-[11px] font-medium text-red-700">{submitError}</span>
+                    </div>
+                )}
                 <div className="p-8 border-t border-black/5 bg-[#F9FAFB] flex gap-4">
-                    <Button type="button" variant="ghost" onClick={onClose} className="flex-1 h-12 uppercase tracking-[0.3em] text-[10px] font-bold text-black/40 hover:text-black hover:bg-black/5 transition-all">
+                    <Button type="button" variant="ghost" onClick={requestClose} className="flex-1 h-12 uppercase tracking-[0.3em] text-[10px] font-bold text-black/40 hover:text-black hover:bg-black/5 transition-all">
                         Cancelar
                     </Button>
                     <Button

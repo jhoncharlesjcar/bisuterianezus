@@ -49,6 +49,7 @@ export async function POST(req: NextRequest) {
       payment_method,
       notes = "",
       coupon_code = null,
+      accepted_terms = false,
     } = body
 
     if (!items || items.length === 0) {
@@ -62,6 +63,13 @@ export async function POST(req: NextRequest) {
 
     if (!ALLOWED_PAYMENT_METHODS.includes(payment_method)) {
       return NextResponse.json({ error: "Método de pago inválido" }, { status: 400 })
+    }
+
+    if (accepted_terms !== true) {
+      return NextResponse.json(
+        { error: "Debes aceptar los Términos y Condiciones y la Política de Privacidad." },
+        { status: 400 }
+      )
     }
 
     // Sanitize string inputs to prevent Stored XSS in administration panel
@@ -95,6 +103,13 @@ interface InputCartItem {
     }
 
     const supabaseAdmin = createAdminClient()
+
+    // Return stock held by card payments that were never completed, so it can be sold again.
+    // pg_cron does this every 10 min; running it here too keeps stock fresh if the cron is late.
+    const { error: releaseErr } = await supabaseAdmin.rpc("release_expired_stock_reservations")
+    if (releaseErr && releaseErr.code !== "PGRST202") {
+      console.error("[ORDERS] No se pudieron liberar reservas vencidas:", releaseErr.message)
+    }
 
     const { data: dbProducts, error: dbProductsErr } = await supabaseAdmin
       .from("products")
@@ -280,6 +295,15 @@ interface InputCartItem {
 
     // Signed token: lets a guest open the confirmation page, receipt and payment session
     const guestToken = signOrderToken(orderId)
+
+    // Evidence of consent (Ley 29733). Best-effort: the column comes from 20261202_libro_reclamaciones.sql
+    const { error: termsErr } = await supabaseAdmin
+      .from("orders")
+      .update({ terms_accepted_at: new Date().toISOString() })
+      .eq("id", orderId)
+    if (termsErr && termsErr.code !== "PGRST204" && termsErr.code !== "42703") {
+      console.error("[ORDERS] No se pudo registrar la aceptación de términos:", termsErr.message)
+    }
 
     // Register coupon usage using server-validated values
     if (validatedCouponId && verifiedDiscount > 0) {

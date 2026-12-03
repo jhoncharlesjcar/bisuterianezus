@@ -35,6 +35,7 @@ function CheckoutContent() {
   const [address, setAddress] = useState("")
   const [notes, setNotes] = useState("")
   const [paymentMethod, setPaymentMethod] = useState("izypay")
+  const [acceptedTerms, setAcceptedTerms] = useState(false)
 
   // Set initial payment method from query param if available
   useEffect(() => {
@@ -55,6 +56,8 @@ function CheckoutContent() {
   const [formToken, setFormToken] = useState("")
   const [publicKey, setPublicKey] = useState("")
   const [izyOrderNumber, setIzyOrderNumber] = useState("")
+  const [izyOrder, setIzyOrder] = useState<{ id: string; token: string } | null>(null)
+  const [paymentNotice, setPaymentNotice] = useState<string | null>(null)
 
   // Cascading location states
   const [regionKey, setRegionKey] = useState("")
@@ -126,11 +129,27 @@ function CheckoutContent() {
     e.preventDefault()
     setLoading(true)
     setError(null)
+    setPaymentNotice(null)
+
+    // Browsers only allow a new tab during the click itself, not after the network round-trip,
+    // so the WhatsApp tab is opened now and pointed at the chat once the order exists.
+    // If it is blocked, the confirmation page has its own WhatsApp button.
+    let whatsappWindow: Window | null = null
 
     if (!fullName || !phone || !email || !address || !regionKey || !provinciaKey || !distritoKey) {
       setError("Por favor, completa todos los campos obligatorios del envío.")
       setLoading(false)
       return
+    }
+
+    if (!acceptedTerms) {
+      setError("Para continuar, acepta los Términos y Condiciones y la Política de Privacidad.")
+      setLoading(false)
+      return
+    }
+
+    if (paymentMethod === "whatsapp") {
+      whatsappWindow = window.open("about:blank", "_blank")
     }
 
     try {
@@ -169,6 +188,7 @@ function CheckoutContent() {
           payment_method: paymentMethod,
           notes,
           coupon_code: couponCode,
+          accepted_terms: acceptedTerms,
         }),
       })
 
@@ -201,6 +221,7 @@ function CheckoutContent() {
         setFormToken(sessionData.formToken)
         setPublicKey(sessionData.publicKey)
         setIzyOrderNumber(sessionData.orderNumber)
+        setIzyOrder({ id: data.orderId, token: data.token })
         setShowIzypayModal(true)
         setLoading(false)
       } else if (paymentMethod === "whatsapp") {
@@ -222,7 +243,10 @@ function CheckoutContent() {
         const whatsappUrl = `https://wa.me/${businessPhone}?text=${encodeURIComponent(message)}`
 
         clearCart()
-        window.open(whatsappUrl, "_blank", "noopener,noreferrer")
+        if (whatsappWindow) {
+          whatsappWindow.opener = null
+          whatsappWindow.location.href = whatsappUrl
+        }
         router.push(`/pedido-confirmado?id=${data.orderId}&token=${data.token}`)
       } else {
         // Método offline tradicional (Yape, Transferencia, Contraentrega)
@@ -230,6 +254,7 @@ function CheckoutContent() {
         router.push(`/pedido-confirmado?id=${data.orderId}&token=${data.token}`)
       }
     } catch (err: any) {
+      whatsappWindow?.close()
       const msg = err.message || ""
       // CK-01: Differentiated error messages
       if (msg.toLowerCase().includes("stock") || msg.includes("409")) {
@@ -242,6 +267,31 @@ function CheckoutContent() {
       setLoading(false)
     }
   }
+
+  // Closing the card form without paying keeps the cart: the customer can retry or pick
+  // another method. The unpaid order is cancelled so its reserved stock is released at once.
+  const closeIzypayModal = () => {
+    setShowIzypayModal(false)
+    setPaymentNotice("El pago no se completó y no se realizó ningún cargo. Tu carrito sigue guardado: puedes intentarlo de nuevo o elegir otro método de pago.")
+    if (izyOrder) {
+      fetch(`/api/orders/${izyOrder.id}/cancel`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: izyOrder.token }),
+        keepalive: true,
+      }).catch(() => {})
+      setIzyOrder(null)
+    }
+  }
+
+  useEffect(() => {
+    if (!showIzypayModal) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeIzypayModal()
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  })
 
   if (items.length === 0) {
     return (
@@ -338,6 +388,29 @@ function CheckoutContent() {
                 </div>
               </div>
 
+              <label className="flex items-start gap-3 text-xs text-black/70 font-light leading-relaxed cursor-pointer">
+                <input
+                  type="checkbox"
+                  required
+                  checked={acceptedTerms}
+                  onChange={(e) => setAcceptedTerms(e.target.checked)}
+                  className="w-4 h-4 mt-0.5 accent-black shrink-0"
+                />
+                <span>
+                  He leído y acepto los{" "}
+                  <Link href="/terminos" target="_blank" className="underline underline-offset-2 text-black">Términos y Condiciones</Link>{" "}
+                  y la{" "}
+                  <Link href="/politica-privacidad" target="_blank" className="underline underline-offset-2 text-black">Política de Privacidad</Link>,
+                  y autorizo el uso de mis datos para procesar y entregar este pedido.
+                </span>
+              </label>
+
+              {paymentNotice && !error && (
+                <div role="status" className="p-4 bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium">
+                  <p>{paymentNotice}</p>
+                </div>
+              )}
+
               {error && (
                 <div className="p-4 bg-red-50 border border-red-200 text-red-600 text-xs font-medium space-y-3">
                   <p className="uppercase tracking-wider">{error}</p>
@@ -376,6 +449,10 @@ function CheckoutContent() {
                   "Realizar Pedido"
                 )}
               </Button>
+              <p className="text-[10px] text-black/40 text-center font-light">
+                ¿Algún problema con tu compra?{" "}
+                <Link href="/libro-reclamaciones" className="underline underline-offset-2 hover:text-black">Libro de Reclamaciones</Link>
+              </p>
             </form>
           </div>
 
@@ -465,14 +542,17 @@ function CheckoutContent() {
 
       {/* Izypay Modal Overlay */}
       {showIzypayModal && (
-        <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-300">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Pago con tarjeta"
+          className="fixed inset-0 z-100 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-300"
+        >
           <div className="bg-white p-6 md:p-8 max-w-md w-full border border-black/5 shadow-2xl relative animate-in zoom-in-95 duration-300">
             <button
-              onClick={() => {
-                setShowIzypayModal(false)
-                clearCart() // El pedido ya fue creado en pending, limpiar el carrito y redirigir
-                router.push("/tienda")
-              }}
+              type="button"
+              aria-label="Cerrar sin pagar"
+              onClick={closeIzypayModal}
               className="absolute top-4 right-4 text-black/40 hover:text-black transition-colors"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

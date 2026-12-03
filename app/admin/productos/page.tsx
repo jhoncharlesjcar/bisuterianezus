@@ -65,6 +65,7 @@ export default function AdminProducts() {
             }
         } catch (error) {
             toast.error(error instanceof Error ? error.message : "No se pudo guardar el producto")
+            throw error // keeps the modal open with everything the admin typed
         }
     }
 

@@ -230,6 +230,7 @@ export function Footer() {
                       {[
                         { label: "Política De Privacidad", href: "/politica-privacidad" },
                         { label: "Términos & Condiciones", href: "/terminos" },
+                        { label: "Libro de Reclamaciones", href: "/libro-reclamaciones" },
                       ].map((item, i) => (
                         <li key={i}>
                           <Link
@@ -387,6 +388,7 @@ export function Footer() {
                 {[
                   { label: "Política De Privacidad", href: "/politica-privacidad" },
                   { label: "Términos & Condiciones", href: "/terminos" },
+                        { label: "Libro de Reclamaciones", href: "/libro-reclamaciones" },
                 ].map((item, i) => (
                   <li key={i}>
                     <Link

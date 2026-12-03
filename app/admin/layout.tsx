@@ -16,7 +16,8 @@ import {
     Settings,
     Wand2,
     History,
-    Crown
+    Crown,
+    BookOpen
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useAdmin } from "@/lib/admin-context"
@@ -35,6 +36,7 @@ const navigation = [
     { name: "Reseñas", href: "/admin/resenas", icon: Star },
     { name: "Usuarios", href: "/admin/usuarios", icon: Users },
     { name: "Lista VIP", href: "/admin/lista-vip", icon: Crown },
+    { name: "Reclamaciones", href: "/admin/reclamaciones", icon: BookOpen },
     { name: "Auditoría", href: "/admin/audit", icon: History },
 ]
 

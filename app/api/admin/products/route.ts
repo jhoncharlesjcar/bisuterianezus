@@ -8,6 +8,47 @@ import { z } from "zod"
 
 export const dynamic = 'force-dynamic'
 
+/** Readable message for the admin; the raw Postgres error only goes to the server log. */
+function dbErrorMessage(error: { code?: string; message?: string }, action: string): string {
+    console.error(`[ADMIN_PRODUCTS] Error al ${action}:`, error.code, error.message)
+    switch (error.code) {
+        case "23505":
+            return "Ya existe un producto con ese nombre o enlace. Cambia el nombre e inténtalo de nuevo."
+        case "23503":
+            return "La categoría o colección seleccionada ya no existe. Elige otra."
+        case "22P02":
+        case "23514":
+            return "Algún dato tiene un formato no válido. Revisa precio, stock y categoría."
+        default:
+            return `No se pudo ${action} el producto. Inténtalo de nuevo en unos segundos.`
+    }
+}
+
+/** "Collar Ñandutí Dorado" → "collar-nanduti-dorado" (accents removed, URL-safe). */
+function toSlug(name: string): string {
+    return name
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .substring(0, 60)
+        .replace(/-+$/g, "") || "producto"
+}
+
+/** Appends -2, -3… when another product (archived ones included) already uses the slug. */
+async function uniqueSlug(supabase: Awaited<ReturnType<typeof createClient>>, base: string): Promise<string> {
+    const { data } = await supabase.from("products").select("slug").like("slug", `${base}%`)
+    const taken = new Set((data || []).map((p: { slug: string }) => p.slug))
+    if (!taken.has(base)) return base
+    let n = 2
+    while (taken.has(`${base}-${n}`)) n++
+    return `${base}-${n}`
+}
+
+const optionalUuid = (message: string) =>
+    z.preprocess((v) => (v === "" || v === "none" ? null : v), z.string().uuid(message).optional().nullable())
+
 // GET - Listar todos los productos (admin)
 export async function GET() {
     try {
@@ -34,7 +75,7 @@ export async function GET() {
             .order("created_at", { ascending: false })
 
         if (error) {
-            return NextResponse.json({ error: error.message }, { status: 500 })
+            return NextResponse.json({ error: dbErrorMessage(error, "cargar") }, { status: 500 })
         }
 
         return NextResponse.json({ products: dbProducts || [] })
@@ -49,8 +90,8 @@ const productCreateSchema = z.object({
     name: z.string().min(3, "El nombre debe tener al menos 3 caracteres").max(100, "El nombre no puede exceder 100 caracteres"),
     description: z.string().optional(),
     price: z.preprocess((val) => typeof val === 'string' ? parseFloat(val) : val, z.number().positive("El precio debe ser un número positivo").max(100000, "El precio no puede exceder 100000")),
-    category_id: z.string().uuid("ID de categoría inválido").optional().nullable(),
-    collection_id: z.string().uuid("ID de colección inválido").optional().nullable(),
+    category_id: optionalUuid("Selecciona una categoría válida"),
+    collection_id: optionalUuid("Selecciona una colección válida"),
     image_url: z.string().optional(),
     lifestyle_image_url: z.string().optional(),
     stock_quantity: z.preprocess((val) => {
@@ -83,14 +124,11 @@ export async function POST(request: Request) {
         const result = productCreateSchema.safeParse(body)
         if (!result.success) {
             const formattedErrors = result.error.errors.map(err => err.message).join(", ")
-            return NextResponse.json({ error: `Datos inválidos: ${formattedErrors}` }, { status: 400 })
+            return NextResponse.json({ error: formattedErrors }, { status: 400 })
         }
-        const { name, description, price, category_id, collection_id, image_url, lifestyle_image_url, stock_quantity, in_stock, featured } = result.data
+        const { name, description, price, category_id, collection_id, image_url, lifestyle_image_url, stock_quantity, in_stock, featured, meta_title, meta_description } = result.data
 
-        const slug = name.toLowerCase()
-            .replace(/\s+/g, "-")
-            .replace(/[^\w-]/g, "")
-            .substring(0, 50)
+        const slug = await uniqueSlug(supabase, toSlug(name))
 
         const { data: product, error } = await supabase
             .from("products")
@@ -107,12 +145,14 @@ export async function POST(request: Request) {
                 low_stock_threshold: 5,
                 in_stock,
                 featured,
+                meta_title: meta_title || null,
+                meta_description: meta_description || null,
             })
             .select()
             .single()
 
         if (error) {
-            return NextResponse.json({ error: error.message }, { status: 500 })
+            return NextResponse.json({ error: dbErrorMessage(error, "crear") }, { status: error.code === "23505" ? 409 : 500 })
         }
 
         // Run non-critical tasks in the background
@@ -160,7 +200,7 @@ export async function PUT(request: Request) {
         const result = productUpdateSchema.safeParse(body)
         if (!result.success) {
             const formattedErrors = result.error.errors.map(err => err.message).join(", ")
-            return NextResponse.json({ error: `Datos inválidos: ${formattedErrors}` }, { status: 400 })
+            return NextResponse.json({ error: formattedErrors }, { status: 400 })
         }
 
         const { id, ...updateData } = result.data
@@ -173,7 +213,7 @@ export async function PUT(request: Request) {
             .single()
 
         if (error) {
-            return NextResponse.json({ error: error.message }, { status: 500 })
+            return NextResponse.json({ error: dbErrorMessage(error, "actualizar") }, { status: error.code === "23505" ? 409 : 500 })
         }
 
         // Run non-critical tasks in the background
@@ -245,7 +285,7 @@ export async function DELETE(request: Request) {
             .eq("id", id)
 
         if (error) {
-            return NextResponse.json({ error: error.message }, { status: 500 })
+            return NextResponse.json({ error: dbErrorMessage(error, "eliminar") }, { status: 500 })
         }
 
         // Run non-critical tasks in the background

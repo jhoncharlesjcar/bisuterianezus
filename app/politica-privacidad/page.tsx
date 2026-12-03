@@ -1,4 +1,5 @@
 import { Header } from "@/components/layout/header"
+import { CookieSettingsButton } from "@/components/layout/cookie-banner"
 
 export default function PoliticaPrivacidad() {
     return (
@@ -8,7 +9,7 @@ export default function PoliticaPrivacidad() {
                 <div className="container mx-auto px-4 max-w-4xl">
                     <div className="mb-16">
                         <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-light text-black mb-6 tracking-tight">Política de Privacidad</h1>
-                        <p className="text-black/60 text-lg font-light leading-relaxed">Última actualización: Marzo 2026</p>
+                        <p className="text-black/60 text-lg font-light leading-relaxed">Última actualización: Diciembre 2026</p>
                     </div>
 
                     <div className="space-y-12 text-black/80 font-light leading-relaxed">
@@ -47,8 +48,10 @@ export default function PoliticaPrivacidad() {
                         </section>
 
                         <section>
-                            <h2 className="text-2xl font-serif mb-4 text-black">5. Cookies</h2>
-                            <p>Utilizamos cookies para mejorar su experiencia en nuestro sitio web, retener artículos en su carrito y analizar el tráfico del sitio. Puede configurar su navegador para que rechace las cookies, pero esto puede limitar algunas funcionalidades del sitio.</p>
+                            <h2 id="cookies" className="text-2xl font-serif mb-4 text-black scroll-mt-32">5. Cookies</h2>
+                            <p className="mb-4">Usamos cookies necesarias para que el sitio funcione (mantener su sesión y los artículos de su carrito); no requieren consentimiento porque sin ellas la tienda no puede operar.</p>
+                            <p className="mb-4">Solo si usted las acepta, usamos además cookies de medición y publicidad (por ejemplo Google Analytics o los píxeles de Meta y TikTok) para entender el uso del sitio y mostrarle anuncios relevantes. Si elige &quot;Solo necesarias&quot;, esas herramientas no se cargan.</p>
+                            <p><CookieSettingsButton /></p>
                         </section>
 
                         <section>

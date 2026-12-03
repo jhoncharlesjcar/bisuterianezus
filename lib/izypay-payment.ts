@@ -80,7 +80,7 @@ export async function processIzypayPayment({ krAnswer, krHash, krHashKey }: Izyp
   const supabaseAdmin = createAdminClient()
   const { data: existingOrder } = await supabaseAdmin
     .from("orders")
-    .select("id, order_number, payment_status, total")
+    .select("id, order_number, payment_status, status, total, notes")
     .eq("order_number", orderNumber)
     .single()
 
@@ -106,12 +106,20 @@ export async function processIzypayPayment({ krAnswer, krHash, krHashKey }: Izyp
     return { ok: false, status: 400, error: "Monto de pago no coincide", orderId: existingOrder.id }
   }
 
+  // The card reservation expired and the order was auto-cancelled (its stock went back on sale),
+  // but the customer paid anyway. Keep the payment and flag it so the team checks stock by hand.
+  const paidAfterCancel = existingOrder.status === "cancelled"
+  const lateNote = "⚠ Pago con tarjeta recibido después de cancelarse por tiempo: el stock ya se había devuelto. Verifica disponibilidad antes de enviar."
+
   const { data: order } = await supabaseAdmin
     .from("orders")
     .update({
       payment_status: "paid",
       status: "processing",
       stripe_payment_intent_id: answer.transactions?.[0]?.uuid || null, // UUID de transacción Izypay
+      ...(paidAfterCancel
+        ? { notes: [existingOrder.notes, lateNote].filter(Boolean).join("\n") }
+        : {}),
     })
     .eq("id", existingOrder.id)
     .eq("payment_status", "pending") // guards the browser-return / IPN race
@@ -120,6 +128,10 @@ export async function processIzypayPayment({ krAnswer, krHash, krHashKey }: Izyp
 
   if (!order) {
     return { ok: true, paid: true, orderId: existingOrder.id, orderNumber, alreadyProcessed: true }
+  }
+
+  if (paidAfterCancel) {
+    console.warn(`[IZYPAY] ${orderNumber} pagado después de su cancelación automática: revisar stock.`)
   }
 
   const { data: orderItems } = await supabaseAdmin

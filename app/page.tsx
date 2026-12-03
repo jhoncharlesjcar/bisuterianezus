@@ -8,7 +8,6 @@ import { Lookbook } from "@/features/brand/lookbook"
 import { OctagonCollection } from "@/features/brand/octagon-collection"
 import { Testimonials } from "@/features/brand/testimonials"
 import { Contact } from "@/features/brand/contact"
-import { CookieBanner } from "@/components/layout/cookie-banner"
 import { createClient, createPublicClient } from "@/lib/supabase/server"
 import { VideoGallery } from "@/features/video-commerce/components/video-gallery"
 import { getFallbackVideos } from "@/lib/fallback-videos"
@@ -111,7 +110,6 @@ export default async function Home() {
         testimonials={<Testimonials />}
         newsletter={<Contact />}
       />
-      <CookieBanner />
     </main>
   )
 }

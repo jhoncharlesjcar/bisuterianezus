@@ -1,0 +1,200 @@
+# Auditoría integral — Storefront UX/UI + CMS (Admin y Experience Studio)
+
+**Proyecto:** Nezus Bisutería · rama `fix/production-readiness` (commit `1d71dfa`)
+**Fecha:** 2026-12-02
+**Óptica:** equipo de auditoría de e-commerce de lujo (referencias: Swarovski, Jacob & Co, Cartier) para el storefront; equipo de producto CMS estilo Shopify / WooCommerce para el panel y el Studio.
+
+**Método:** revisión de código completa de storefront, admin, Studio, API y migraciones; prueba en vivo en `localhost` (escritorio y móvil 375 px); verificación de solo lectura del esquema en el panel de Supabase de producción (tablas `coupons`, `products`, triggers, integraciones).
+**Verificación en vivo:** admin y Experience Studio revisados con sesión de administrador en `localhost` contra la base de producción (ver sección 5). No se creó, editó ni eliminó ningún dato. El dominio `nezusbisuteria.com` no respondió desde el navegador.
+
+---
+
+## 1. Veredicto
+
+La base técnica es sólida (precios y cupones recalculados en servidor, RLS para productos archivados, rate limiting, CSP, auditoría de acciones). **Pero no está lista para un estándar de lujo ni para operar sin fricción**: hay 4 fallos que hoy rompen funciones de negocio en producción, el módulo de Tema del Studio no hace nada, y la experiencia de compra pierde carritos y datos.
+
+| Área | Nota | Comentario corto |
+|---|---|---|
+| Identidad visual / dirección de arte | 6/10 | Tipografía y paleta correctas; fotografía de producto inconsistente y hero sin recorte móvil |
+| Navegación y descubrimiento | 5/10 | Buscador con bug de cierre, filtros no compartibles, categorías hardcodeadas |
+| Ficha de producto (PDP) | 5/10 | Sin galería real, sin zoom, sin feedback al añadir, faltan datos de pieza |
+| Carrito y checkout | 4/10 | Se pierde el carrito al cerrar el pago; formulario sin autocompletar ni etiquetas |
+| Accesibilidad (WCAG 2.2 AA) | 4/10 | Botones sin nombre, campos sin label, modales sin foco, carrusel sin pausa |
+| Rendimiento / SEO técnico | 5/10 | Todo el sitio es dinámico; HTML llega invisible (`opacity:0`) |
+| CMS — Catálogo y pedidos | 4/10 | Cupones rotos, inventario que no se libera, modal que pierde datos |
+| CMS — Experience Studio | 4/10 | Tema sin efecto, sin autoguardado real, programación imprecisa |
+| Cumplimiento legal (Perú) | 3/10 | Sin Libro de Reclamaciones; banner de cookies decorativo |
+
+---
+
+## 2. Hallazgos críticos (P0) — corregir antes de vender
+
+| # | Hallazgo | Evidencia | Impacto |
+|---|---|---|---|
+| P0-1 | **Crear cupones desde el admin falla siempre.** El panel y la API envían `discount_type`, `discount_value`, `max_uses`, `is_active`; la tabla real tiene `type`, `amount`, `usage_limit`, `active`. | [app/api/admin/coupons/route.ts:52-68](../../app/api/admin/coupons/route.ts) vs. checkout que lee `coupon.type/amount` en [app/api/coupons/validate/route.ts:77-83](../../app/api/coupons/validate/route.ts). **Verificado en Supabase:** la tabla `coupons` tiene 16 columnas con los nombres del esquema y **0 filas**. | El módulo de Cupones del CMS es inutilizable; marketing no puede lanzar promociones. |
+| P0-2 | **El stock se descuenta al crear el pedido y nunca se devuelve.** El único trigger activo es `decrement_stock` en `order_items`. La migración de reserva de 30 min usa una columna `stock` que no existe (es `stock_quantity`), su trigger no está instalado y no hay cron (`pg_cron` no instalado). Cancelar un pedido en el admin tampoco repone stock. | [supabase/migrations/20260827_stock_reservation_system.sql:26](../../supabase/migrations/20260827_stock_reservation_system.sql); triggers verificados en Supabase. | Cada pedido abandonado (pago Izypay cerrado, WhatsApp no concretado) deja piezas como "Agotado" para siempre. En piezas de 1–3 unidades esto destruye ventas. |
+| P0-3 | **Cerrar el modal de pago Izypay vacía el carrito** y redirige a la tienda. | [app/checkout/page.tsx:470-475](../../app/checkout/page.tsx) | El cliente que cierra por error o tras un rechazo de tarjeta pierde todo; además deja un pedido pendiente que bloquea stock (ver P0-2). |
+| P0-4 | **El modal de producto del admin se cierra aunque el guardado falle**, perdiendo todo lo escrito. `handleSave` captura el error y no lo relanza; el modal llama `onClose()` igual. | [app/admin/productos/page.tsx:49-69](../../app/admin/productos/page.tsx) + [components/admin/product-modal.tsx:103-123](../../components/admin/product-modal.tsx) | Un nombre duplicado o un error de validación borra 10 minutos de carga de producto. |
+| P0-5 | **No existe Libro de Reclamaciones virtual** ni aceptación de Términos en el checkout. | Búsqueda en todo `app/`, `components/`, `features/`: sin resultados. | Obligatorio para comercio electrónico en Perú (Código de Protección y Defensa del Consumidor, Ley 29571, y su reglamento). Riesgo de multa INDECOPI. |
+| P0-6 | **El banner de cookies no controla nada.** GA, GTM, Facebook y TikTok se cargan aunque el usuario pulse "Rechazar"; además el banner solo aparece en el home y en páginas del Studio. | [components/layout/analytics-scripts.tsx:13](../../components/layout/analytics-scripts.tsx) no lee `cookie-consent`; banner montado solo en [app/page.tsx](../../app/page.tsx) y [app/[slug]/page.tsx](../../app/[slug]/page.tsx). | Consentimiento engañoso (Ley 29733 de Protección de Datos; GDPR para visitantes UE). |
+
+---
+
+## 3. Storefront — auditoría UX/UI con estándar de lujo
+
+### 3.1 Dirección de arte y marca
+- **Fotografía de producto inconsistente.** Las fichas muestran piezas sobre soportes acrílicos con fondos oscuros y reflejos (p. ej. *Aretes Flor Multicolor*). Swarovski y Jacob & Co usan packshots sobre fondo neutro uniforme + 1–2 imágenes de uso. Es la mejora de percepción de lujo con mejor relación coste/impacto.
+- **Hero sin dirección de arte móvil.** En 375 px el recorte deja la boca de la modelo y saca el arete del encuadre; el titular y el CTA quedan bajo el banner de cookies. El slide del Studio no tiene campos de imagen móvil, punto focal ni texto alternativo ([features/studio/types/hero.types.ts:3-13](../../features/studio/types/hero.types.ts)).
+- **Mensajes de envío gratis duplicados** en la primera pantalla de escritorio (ticker negro + franja utilitaria del header dicen lo mismo). El lujo comunica una vez y con calma.
+- **Colores fuera de paleta:** selección de texto rosa (`selection:bg-pink-200`, [app/layout.tsx:115](../../app/layout.tsx)), corazón de favoritos rojo, descuento en verde esmeralda, errores en rojo saturado. Definir estados en tonos de la marca (oro/negro/arena).
+- **Microcopy poco premium:** "Privilegio exclusivo: 1 unidad(es) restante(s) en nuestro atelier" ([features/products/product-details.tsx:208](../../features/products/product-details.tsx)); mezcla de inglés ("Login") y español; textos de error en mayúsculas con tracking amplio (difíciles de leer).
+- **Cursor de mano sobre todas las imágenes** (`img { cursor:pointer }` en [app/globals.css:159](../../app/globals.css)) promete clic donde no lo hay.
+
+### 3.2 Navegación y búsqueda
+- **Bug confirmado en vivo — el buscador no se puede cerrar tras hacer scroll.** El overlay `fixed` se renderiza dentro del `<header>`, que tiene `transform` inline; al hacer scroll el header se oculta y arrastra el overlay 122 px hacia arriba, dejando el botón X fuera de pantalla. No hay bloqueo de scroll, ni cierre con Escape, ni foco automático en el campo. ([components/layout/header.tsx:107](../../components/layout/header.tsx), [:170](../../components/layout/header.tsx); [components/layout/search-overlay.tsx:35](../../components/layout/search-overlay.tsx))
+- El overlay no usa el endpoint de sugerencias existente (`/api/search/suggestions`) ni muestra productos/resultados predictivos; las "sugerencias" son tres textos fijos.
+- **Filtros y orden de /tienda no van en la URL**: no se pueden compartir, el botón Atrás los pierde y Google no los indexa. La consulta cliente no tiene límite ni paginación.
+- **Categorías y colecciones hardcodeadas** en [app/tienda/page.tsx:23](../../app/tienda/page.tsx), en el menú móvil y en el sitemap: una colección nueva creada en el CMS no aparece en la tienda sin tocar código.
+- El término de búsqueda se concatena sin escapar en el filtro `or()` de PostgREST ([app/tienda/tienda-content.tsx:233](../../app/tienda/tienda-content.tsx)): búsquedas con comas o paréntesis rompen la consulta.
+- Favoritos aparece para invitados en header y menú, pero lleva a `/perfil` (ruta protegida → login) y el corazón de la tarjeta lanza un toast **de error rojo** "Ingresa a tu cuenta". Lujo: permitir favoritos de invitado (localStorage) y sincronizar al registrarse.
+
+### 3.3 Ficha de producto (PDP)
+- **Sin feedback al añadir (confirmado en vivo):** "Añadir a la bolsa" no abre el carrito ni muestra aviso; solo cambia el botón y un contador pequeño. El comentario del código dice que la bolsa se abre sola, pero no es así ([product-details.tsx:64-65](../../features/products/product-details.tsx)). Estándar de lujo: mini-bolsa lateral con la pieza, subtotal y "Finalizar compra".
+- **Galería limitada a 2 imágenes**, sin zoom, sin pantalla completa, sin vídeo. Las marcas de referencia muestran 5–8 vistas, macro de engaste y vídeo corto.
+- **Faltan datos de pieza:** materiales, baño, medidas/peso, cierre, cuidados, empaque de regalo, tiempo de entrega. Solo hay una descripción libre.
+- **Políticas hardcodeadas** en la PDP ([product-details.tsx:295-320](../../features/products/product-details.tsx)) aunque el admin tiene campos de políticas de envío/devolución que no se muestran en ningún lugar.
+- Selector de cantidad oculto en móvil ([product-details.tsx:221](../../features/products/product-details.tsx)).
+- Jerarquía de reseñas invertida: el formulario "Escribe una reseña" aparece antes que las reseñas, y no hay rating agregado junto al nombre.
+- Breadcrumb sin enlace a la categoría y sin `BreadcrumbList`; el JSON-LD de producto no incluye `brand` ni `aggregateRating`.
+- `<a>` envolviendo `<Button>` (WhatsApp, favoritos del header, popup): interactivos anidados, HTML inválido y doble parada de tabulación.
+- **Slugs con tildes rotas (confirmado):** "Corazón" genera `/producto/aretes-corazn-verde-y-rojo` porque el slug elimina caracteres no ASCII en lugar de normalizarlos ([app/api/admin/products/route.ts:90-93](../../app/api/admin/products/route.ts)).
+
+### 3.4 Carrito y checkout
+- **Formulario sin etiquetas asociadas ni autocompletado (confirmado en vivo):** 0 de 9 campos tienen `label` vinculado, ninguno tiene `autocomplete` ni `name`. El navegador y los gestores no pueden autocompletar dirección/teléfono; los lectores de pantalla no identifican los campos ([app/checkout/checkout-form.tsx](../../app/checkout/checkout-form.tsx)).
+- El checkout mantiene ticker promocional, menú completo y buscador. Shopify y las casas de lujo usan un checkout cerrado (logo + "volver a la bolsa").
+- El cupón aparece antes que los datos de envío y muy destacado: invita a salir a buscar cupones.
+- El botón dice siempre "Realizar Pedido" sea cual sea el método; debería decir "Continuar al pago", "Enviar pedido por WhatsApp", etc.
+- **Yape/Plin y Transferencia no muestran QR ni números de cuenta** ni antes ni después de comprar; "Contra Entrega — solo Lima" no se valida contra la región elegida.
+- Pedido por WhatsApp: `window.open` se llama después de un `await`, por lo que Safari iOS y otros bloqueadores suelen impedirlo; aun así el carrito ya se vació ([app/checkout/page.tsx:224-226](../../app/checkout/page.tsx)).
+- Carrito: "Limpiar bolsa" sin confirmación ni deshacer; botones +/−/✕ sin `aria-label`; el ítem no enlaza a su ficha; cantidad sin tope de stock.
+- **Umbral de envío gratis (S/100) y costo (S/10) repetidos en 5 sitios** (ticker, PDP, bolsa, checkout, API). Un cambio comercial obliga a tocar código y arriesga mostrar un precio distinto al cobrado. Debe venir del CMS.
+
+### 3.5 Accesibilidad (WCAG 2.2 AA)
+- 6 enlaces/botones visibles sin nombre accesible en el home (búsqueda, favoritos, menú, redes sociales) y varios más en la PDP.
+- Popup de marketing y modal de Izypay sin `role="dialog"`, sin trampa de foco ni cierre con Escape; el botón de cerrar del popup no tiene etiqueta.
+- El ticker rota cada 3,6 s sin pausa ni respeto a `prefers-reduced-motion` (WCAG 2.2.2) — [components/layout/top-ticker.tsx:32-37](../../components/layout/top-ticker.tsx).
+- El H1 del home es "Tradición y Diseño Nezus Colección" (sección inferior), no el mensaje del hero.
+- Contraste bajo en textos de 9–10 px con `text-black/40` en todo el sitio y el admin.
+
+### 3.6 Rendimiento y SEO técnico
+- **Todo el sitio se renderiza en cada visita.** El layout raíz lee la configuración del Studio con un cliente Supabase que usa `cookies()` ([lib/supabase/server.ts:6](../../lib/supabase/server.ts) → [app/layout.tsx:107](../../app/layout.tsx)); eso desactiva el renderizado estático. El último build no prerenderizó ninguna página: los `revalidate` y `generateStaticParams` no tienen efecto. Cada visita consulta Supabase y no hay caché CDN.
+- **El HTML llega invisible (confirmado):** `PageTransition` envuelve toda la página en `<div style="opacity:0;transform:translateY(8px)">` en el HTML del servidor ([components/animations/page-transition.tsx:21-24](../../components/animations/page-transition.tsx)). Nada se ve hasta que hidrata React: penaliza LCP y deja la página en blanco si falla el JS.
+- `DomGuard` modifica `Node.prototype.removeChild/insertBefore` globalmente para ocultar errores de hidratación ([components/layout/dom-guard.tsx](../../components/layout/dom-guard.tsx)): oculta bugs reales.
+- Sitemap con dominio fijo (ignora el dominio canónico del Studio), sin las páginas del Studio y con categorías como `?category=` (duplican `/aretes`, etc.). `robots.txt` no excluye `/checkout`, `/api`, `/login`, `/buscar`, `/pedido-confirmado`.
+- `WhatsAppButton` existe pero no se usa en ninguna página, siendo WhatsApp el canal principal de venta.
+
+---
+
+## 4. CMS — auditoría con óptica Shopify / WooCommerce
+
+### 4.1 Catálogo (Productos)
+| Capacidad | Shopify / Woo | Nezus | Observación |
+|---|---|---|---|
+| Estado de publicación (Activo/Borrador/Archivado) | Sí | **No** | El switch "Activo/Inactivo" en realidad cambia `in_stock`: un producto "Inactivo" sigue visible como "Agotado" ([app/admin/productos/page.tsx:210-219](../../app/admin/productos/page.tsx)). |
+| Precio de comparación (oferta) | Sí | **No editable** | `compare_at_price` existe en BD y el storefront muestra "Oferta", pero el formulario no tiene el campo. |
+| SKU, descripción corta, slug, punto focal de imagen | Sí | **No editables** | Campos usados por el storefront y la búsqueda del admin, ausentes en el modal. |
+| Vídeo de hover / descripción corta | — | **Columna inexistente** | `video_url` y `short_description` no existen en la tabla `products` (verificado): esas funciones del storefront nunca pueden activarse. |
+| Galería de imágenes | Ilimitada, reordenable | 2 fijas | Sin texto alternativo por imagen. |
+| Variantes (talla, color, baño) | Sí | No | Bloquea collares por largo, anillos por talla, baño oro/plata. |
+| Inventario con umbral por producto | Sí | Parcial | El admin marca bajo stock con 5 fijo e ignora `low_stock_threshold`. |
+| Acciones masivas, filtros, orden, paginación | Sí | No | Íconos de Filtro/Descarga importados pero sin uso. |
+| Importar/Exportar CSV, duplicar producto | Sí | No | — |
+| Ver y restaurar archivados | Sí | No | "Eliminar" archiva, pero no hay vista para recuperarlo. |
+| SEO al crear | Sí | **Se pierde** | El POST ignora `meta_title`/`meta_description` ([app/api/admin/products/route.ts:88](../../app/api/admin/products/route.ts)); solo se guardan al editar. |
+| Errores claros | Sí | No | Se muestran errores crudos de Postgres (p. ej. slug duplicado) y, por P0-4, el formulario se cierra. |
+
+### 4.2 Pedidos
+- Estados libres, sin reglas de transición (de "Entregado" se puede volver a "Pendiente") y sin reponer stock al cancelar.
+- **Borrado definitivo de pedidos** ([app/api/admin/orders/route.ts:127](../../app/api/admin/orders/route.ts)): Shopify nunca elimina pedidos (archiva) por contabilidad y SUNAT.
+- Sin notificación al cliente al pasar a "Enviado" (la página de confirmación promete "te notificaremos al despachar"), sin número de seguimiento visible para el cliente, sin reembolsos ni notas internas con historial.
+- Sin exportación para contabilidad ni emisión de comprobante electrónico.
+
+### 4.3 Experience Studio (page builder)
+- **El módulo "Tema" no tiene efecto.** Genera 20 variables CSS (`--studio-color-*`, `--studio-font-*`, `--studio-radius-*`…) que ningún componente del storefront usa; solo se consume `--studio-header-blur` ([features/studio/lib/css-variables.ts:25-58](../../features/studio/lib/css-variables.ts)). Además el sanitizador elimina `(` y `)`, así que `rgba()`, `oklch()` o `cubic-bezier()` quedarían rotos. El administrador cambia colores y no pasa nada — contradice el principio "Fiel al resultado" de [PRODUCT.md](../../PRODUCT.md).
+- **Guardado de borradores sin control:** cada pulsación de tecla o movimiento de slider dispara una server action `saveDraft` sin debounce; los errores se silencian (`.catch(() => null)`); peticiones fuera de orden pueden guardar un valor viejo. El botón "Guardar" ejecuta ~12 llamadas secuenciales y marca "Guardado" aunque fallen todas ([studio-topbar.tsx:72-82](../../features/studio/components/shell/studio-topbar.tsx)).
+- **Publicar no informa errores** y no pide confirmación ni muestra qué cambia ([studio-topbar.tsx:84-95](../../features/studio/components/shell/studio-topbar.tsx)).
+- **Los borradores no se limpian al publicar** y son por usuario: en la siguiente sesión se superponen sobre lo publicado (incluso si otro admin publicó después).
+- **Deshacer/Rehacer:** solo 20 pasos (un arrastre de slider los consume); no se persiste en borradores; y `Ctrl+Z` se captura globalmente con `preventDefault`, impidiendo deshacer texto dentro de un campo ([studio-topbar.tsx:123-137](../../features/studio/components/shell/studio-topbar.tsx)).
+- **No hay aviso de cambios sin guardar** al salir del Studio (sin `beforeunload`).
+- **Publicación programada imprecisa:** el cron de Vercel corre una vez al día a las 00:00 UTC ([vercel.json](../../vercel.json)) — una campaña programada para las 10:00 de Lima sale a las 19:00. Además publica una foto del config tomada al programar, que sobrescribe todo lo publicado después.
+- **Vista previa solo del home** (`/?studio_preview=true`, [studio-canvas.tsx:207](../../features/studio/components/shell/studio-canvas.tsx)): header, footer y SEO no se pueden previsualizar en PDP o categorías; al navegar dentro del iframe se pierde el modo preview. La vista previa no excluye los píxeles de analítica, el popup ni el banner de cookies: hoy no hay píxeles activos, pero en cuanto se activen las analíticas cada sesión del Studio contará como visita.
+- Secciones About, Lookbook, Contacto y Testimonios tienen el contenido hardcodeado; el Studio solo controla su animación.
+- "Restablecer" borra la configuración publicada y los borradores de **todos** los admins con `window.confirm/prompt`.
+
+### 4.4 Configuración y gobierno
+- **Dos fuentes de verdad:** `/admin/config` (`site_config`: WhatsApp, redes, ticker, popup, políticas) y el Studio (`studio_config`: header, footer, SEO…). Las redes y textos legales viven en sitios distintos.
+- Las políticas de envío, devoluciones y términos editables en `/admin/config` **no se muestran en ningún lugar del sitio**.
+- Etiqueta "Super Admin" fija para cualquier administrador ([app/admin/layout.tsx:154](../../app/admin/layout.tsx)); no hay roles (editor de contenido, operador de pedidos) como en Shopify Staff.
+- Formularios del admin con etiquetas sin `htmlFor`, confirmaciones nativas del navegador y botones de icono sin nombre ni tooltip.
+- La caché en memoria (`serverCache.invalidate`) no sirve en Vercel con varias instancias; la revalidación del storefront depende de un webhook externo de Supabase.
+
+---
+
+## 5. Verificación en vivo con sesión de administrador (2026-12-02)
+
+| Pantalla | Confirmado |
+|---|---|
+| **Dashboard** | **Métricas inventadas, fijas en el código:** "+12.5%" en ventas, "Eficiencia de envío 94%", "Satisfacción cliente 4.8/5" y el "Dato del día: las ventas han crecido un 15%", todo con ventas y pedidos en 0 ([app/admin/page.tsx:79](../../app/admin/page.tsx), [:217](../../app/admin/page.tsx), [:227](../../app/admin/page.tsx), [:239](../../app/admin/page.tsx)). El botón "Exportar datos" no tiene acción. Un dueño puede tomar decisiones con datos falsos: debe tratarse como P0. |
+| **Productos** | 53 productos; **44 tienen stock 10**, el valor por defecto del formulario (el inventario probablemente no refleja existencias reales); 11 sin SKU; duplicados ("Collar Perlas con Flor Lila" ×2, "Árbol de Navidad Brillante" / "Árbol Navideño Brillante"); errata "Corazónes". En la tabla, el lápiz (editar) y la papelera (eliminar) están pegados, sin nombre ni tooltip: durante la prueba un clic cayó en Eliminar y solo lo frenó la confirmación nativa. |
+| **Editor de producto** | Campos disponibles: nombre, descripción, precio, stock, categoría, colección, venta, destacado, imagen principal, imagen hover, meta título y meta descripción. **Confirmado que faltan** oferta, SKU, slug, descripción corta y vídeo. Escape no cierra el modal y no tiene `role="dialog"`. |
+| **Pedidos / Cupones** | 0 pedidos y 0 cupones registrados. |
+| **Configuración** | Email de soporte, dirección y URLs de Instagram/Facebook/TikTok **vacíos**, aunque el footer sí muestra redes (salen de otra fuente). Por eso el menú móvil no muestra iconos sociales y la página no publica datos de contacto. |
+| **Studio — Tema** | Prueba en el DOM de la vista previa: con todas las variables del Tema en rojo, Comic Sans y radios de 40 px, **0 de 1.247 elementos cambian**. |
+| **Studio — Edición** | Abre siempre en estado "Sin publicar" porque hay borradores guardados. Ctrl+Z se bloquea dentro de los campos de texto. No hay aviso al salir con cambios sin publicar. |
+| **Studio — Publicar** | La UI promete "aplicará los cambios… cuando se cumpla el plazo" con fecha y hora exactas, pero el cron corre una vez al día (00:00 UTC). |
+| **Studio — Vista previa** | El botón "Vista previa" de la barra superior abre el **sitio público ya publicado** en otra pestaña, no el borrador ([studio-topbar.tsx:235-237](../../features/studio/components/shell/studio-topbar.tsx)). |
+| **Studio — Historial** | Solo 2 versiones, ambas de hace 5 meses, sin autor ni resumen de cambios. |
+
+---
+
+## 6. Plan de acción
+
+**Sprint 1 — Operación y legal (bloqueante)**
+0. Quitar las métricas inventadas del dashboard (o calcularlas de verdad) y conectar o retirar "Exportar datos".
+1. Alinear cupones admin ↔ BD (`type/amount/usage_limit/active`) y probar crear → aplicar en checkout.
+2. Inventario: reponer stock al cancelar; reserva con expiración real (corregir `stock`→`stock_quantity`, instalar trigger y programar liberación).
+3. Izypay: cerrar el modal no vacía el carrito; reintentar pago del mismo pedido.
+4. Modal de producto: no cerrar en error, avisar de cambios sin guardar, mensajes legibles.
+5. Libro de Reclamaciones virtual en footer y checkout + casilla de Términos.
+6. Consentimiento de cookies real: cargar analítica solo tras "Aceptar", banner global.
+
+**Estado del Sprint 1 (implementado el 2026-12-02, pendiente de migraciones y commit)**
+
+| # | Qué se hizo | Archivos clave | Verificado |
+|---|---|---|---|
+| 0 | KPIs con datos reales, "Alertas operativas" (pendientes, stock bajo, agotados, reseñas), exportación CSV de pedidos (hora de Lima, protegida contra inyección de fórmulas) | `app/admin/page.tsx`, `app/api/admin/stats/route.ts`, `app/api/admin/orders/export/route.ts` | En vivo (dashboard y CSV 200) |
+| 1 | El API traduce el formulario a las columnas reales (`type/amount/usage_limit/active/usage_count`); validación zod; fecha de vencimiento hasta las 23:59 de Lima | `app/api/admin/coupons/route.ts`, `app/admin/cupones/page.tsx` | Typecheck (no se crearon cupones en producción) |
+| 2 | Cancelar o eliminar un pedido pendiente devuelve el stock una sola vez; las tarjetas reservan 60 min y `pg_cron` libera cada 10 min; pago tardío queda marcado para revisar stock | `supabase/migrations/20261202_stock_release.sql`, `app/api/orders/route.ts`, `lib/izypay-payment.ts` | Requiere ejecutar la migración |
+| 3 | Cerrar el pago con tarjeta conserva el carrito, avisa "pago no completado" y cancela el pedido sin pagar (libera stock); Escape y `role="dialog"`; la pestaña de WhatsApp se abre dentro del clic | `app/checkout/page.tsx`, `app/api/orders/[id]/cancel/route.ts` | Typecheck |
+| 4 | El modal no se cierra si falla el guardado (error legible en línea), avisa de cambios sin guardar (X, fondo, Escape), exige categoría; slugs sin tildes y únicos; guarda SEO al crear; errores de BD traducidos | `components/admin/product-modal.tsx`, `app/admin/productos/page.tsx`, `app/api/admin/products/route.ts` | En vivo (Escape con cambios y error de categoría) |
+| 5 | `/libro-reclamaciones` con numeración LR-AAAA-NNNNNN, plazo de 15 días hábiles, constancia imprimible; panel `/admin/reclamaciones`; enlaces en footer y checkout; casilla obligatoria de Términos validada en el servidor y guardada en `orders.terms_accepted_at` | `supabase/migrations/20261202_libro_reclamaciones.sql`, `app/libro-reclamaciones/*`, `app/api/reclamaciones/route.ts`, `app/api/admin/reclamaciones/route.ts` | En vivo (página, panel, rechazo 400 sin Términos) |
+| 6 | Los píxeles (GA, GTM, Meta, TikTok, Hotjar) solo cargan tras "Aceptar todas" y nunca en la vista previa del Studio; banner global con opciones de igual peso; se puede cambiar desde la Política de Privacidad | `lib/cookie-consent.ts`, `components/layout/cookie-banner.tsx`, `components/layout/analytics-scripts.tsx`, `app/layout.tsx` | En vivo (0 píxeles antes de aceptar) |
+
+Pendiente de la tienda: completar `LEGAL_BUSINESS_NAME`, `LEGAL_RUC` y `LEGAL_ADDRESS`, y enviar por correo la copia de la hoja de reclamación (hoy el consumidor la imprime o la guarda en PDF). Hallazgo nuevo: al recargar una página del panel aparece "Acceso Denegado" durante uno o dos segundos antes de cargar (la verificación de rol muestra el error en lugar de un estado de carga).
+
+**Sprint 2 — Conversión**
+7. Mini-bolsa al añadir; checkout cerrado; `label`/`autocomplete`/`name` en todos los campos; CTA según método; instrucciones Yape/Transferencia.
+8. Arreglar buscador (portal fuera del header, bloqueo de scroll, Escape, foco, resultados predictivos).
+9. Quitar `opacity:0` del render inicial; sacar `cookies()` del layout raíz (cliente público + `revalidateTag`) para recuperar ISR/CDN.
+10. Umbral de envío y políticas desde el CMS (una sola fuente).
+
+**Sprint 3 — CMS al nivel Shopify**
+11. Estado de producto (Borrador/Activo/Archivado) separado del stock; campos faltantes (oferta, SKU, descripción corta, slug, vídeo, galería con alt); slugs con normalización de tildes y unicidad.
+12. Studio: conectar las variables del Tema al storefront o retirar el módulo; debounce + estado de guardado real; limpiar borradores al publicar; errores visibles; `beforeunload`; preview por ruta; sin analítica en preview.
+13. Programación con precisión horaria (cron cada 5–15 min o Supabase `pg_cron`) y aplicando solo los cambios programados.
+14. Pedidos: transiciones válidas, archivar en vez de borrar, notificación de envío con tracking, exportación CSV.
+
+**Sprint 4 — Percepción de lujo**
+15. Sesión de fotos de catálogo con fondo uniforme; hero con imagen móvil y punto focal.
+16. PDP: galería 5+ vistas con zoom, ficha técnica (material, medidas, cuidados), empaque de regalo.
+17. Revisión de microcopy y paleta de estados; accesibilidad AA completa.
