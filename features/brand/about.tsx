@@ -105,12 +105,12 @@ export function About({ title, subtitle }: { title?: string; subtitle?: string }
       </div>
 
       {/* Split Grid - Full Width */}
-      <div className="grid lg:grid-cols-2 gap-0 items-stretch w-full border-t border-black/5 shadow-xs">
+      <div className="grid lg:grid-cols-2 gap-0 items-stretch w-full border-t border-black/5 shadow-xs min-h-137.5 lg:min-h-205">
 
         {/* Left Column: Tall Campaign Image */}
         <div
           ref={imageContainerRef}
-          className="relative min-h-105px lg:min-h-157.5px bg-[#EAEAEA] overflow-hidden"
+          className="relative min-h-137.5 lg:min-h-205 bg-[#EAEAEA] overflow-hidden"
           style={{ clipPath: "inset(0% 0% 100% 0%)" }}
         >
           <div ref={imageRef} className="absolute inset-[-10%] w-[120%] h-[120%]">
@@ -130,7 +130,7 @@ export function About({ title, subtitle }: { title?: string; subtitle?: string }
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
-          className="bg-[#FAFAFA] p-8 md:p-16 flex flex-col justify-center items-start text-left space-y-6 lg:space-y-8"
+          className="bg-[#FAFAFA] p-10 md:p-20 lg:p-24 flex flex-col justify-center items-start text-left space-y-6 lg:space-y-8 min-h-137.5 lg:min-h-205"
         >
           <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-black/60" style={{ fontFamily: '"ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", "Novarese", serif' }}>Curaduría Exclusiva</span>
           <h3 className="text-3xl md:text-4xl lg:text-5xl font-bold text-black tracking-wide leading-snug" style={{ fontFamily: '"ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", "Novarese", serif' }}>

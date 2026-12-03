@@ -4,7 +4,6 @@
 import { useCallback } from 'react'
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import type { MotionConfig } from '@/features/studio/types/motion.types'
-import { saveDraft } from '@/features/studio/actions/draft.actions'
 import { cn } from '@/lib/utils'
 
 function SectionHeader({ children }: { children: React.ReactNode }) {
@@ -69,7 +68,6 @@ export function MotionBuilder() {
   const update = useCallback((patch: Partial<MotionConfig>) => {
     const next = { ...motion, ...patch }
     updateConfig('motion', next, 'Updated motion config')
-    saveDraft('motion', next).catch(() => null)
   }, [motion, updateConfig])
 
   return (

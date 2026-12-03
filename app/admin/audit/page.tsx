@@ -1,34 +1,49 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import {
     History,
     Search,
-    Filter,
-    ArrowRight,
     Clock,
     User as UserIcon,
     Package,
     Tag,
     Settings as SettingsIcon,
-    Trash2,
-    PlusCircle,
-    RefreshCw
+    RefreshCw,
+    Loader2,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { format } from "date-fns"
 import { es } from "date-fns/locale"
+import { toast } from "sonner"
 
 interface AuditLog {
     id: string
     action: 'CREATE' | 'UPDATE' | 'DELETE' | 'LOGIN'
     entity_type: 'PRODUCT' | 'COUPON' | 'CATEGORY' | 'CONFIG' | 'ORDER' | 'AUTH'
-    entity_id: string
-    details: string
-    user_id: string
+    entity_id: string | null
+    details: string | null
+    user_id: string | null
+    user_name: string
     created_at: string
+}
+
+const ACTION_BADGE: Record<string, string> = {
+    CREATE: "bg-green-50 text-green-700 border-green-200",
+    UPDATE: "bg-blue-50 text-blue-700 border-blue-200",
+    DELETE: "bg-red-50 text-red-700 border-red-200",
+}
+
+function EntityIcon({ type }: { type: string }) {
+    switch (type) {
+        case 'PRODUCT': return <Package className="h-4 w-4" />
+        case 'COUPON': return <Tag className="h-4 w-4" />
+        case 'CONFIG': return <SettingsIcon className="h-4 w-4" />
+        case 'AUTH': return <UserIcon className="h-4 w-4" />
+        default: return <History className="h-4 w-4" />
+    }
 }
 
 export default function AuditPage() {
@@ -36,146 +51,104 @@ export default function AuditPage() {
     const [loading, setLoading] = useState(true)
     const [filter, setFilter] = useState("")
 
-    useEffect(() => {
-        fetchLogs()
+    const fetchLogs = useCallback(async () => {
+        setLoading(true)
+        try {
+            const res = await fetch("/api/admin/audit")
+            const data = await res.json()
+            if (!res.ok) throw new Error(data.error || "Error al cargar la auditoría")
+            setLogs(data.logs || [])
+        } catch (error) {
+            toast.error(error instanceof Error ? error.message : "Error al cargar la auditoría")
+        } finally {
+            setLoading(false)
+        }
     }, [])
 
-    const fetchLogs = async () => {
-        try {
-            // En un escenario real, llamaríamos a /api/admin/audit
-            // Por ahora, simularemos la carga para la interfaz
-            const res = await fetch("/api/admin/stats") // Usamos un endpoint existente para validar conexión
-            setLoading(false)
-            // Mock de datos para visualización inmediata
-            setLogs([
-                {
-                    id: "1",
-                    action: 'UPDATE',
-                    entity_type: 'PRODUCT',
-                    entity_id: "p1",
-                    details: "Actualización de SEO: Collar Obsidian",
-                    user_id: "admin-1",
-                    created_at: new Date().toISOString()
-                },
-                {
-                    id: "2",
-                    action: 'CREATE',
-                    entity_type: 'COUPON',
-                    entity_id: "c1",
-                    details: "Nuevo cupón creado: VERANO2026",
-                    user_id: "admin-1",
-                    created_at: new Date(Date.now() - 3600000).toISOString()
-                }
-            ])
-        } catch (error) {
-            console.error("Error fetching logs:", error)
-        }
-    }
+    useEffect(() => {
+        fetchLogs()
+    }, [fetchLogs])
 
-    const getActionBadge = (action: string) => {
-        switch (action) {
-            case 'CREATE': return "bg-green-500/10 text-green-500 border-green-500/20"
-            case 'UPDATE': return "bg-blue-500/10 text-blue-500 border-blue-500/20"
-            case 'DELETE': return "bg-red-500/10 text-red-500 border-red-500/20"
-            default: return "bg-white/10 text-white/50 border-white/10"
-        }
-    }
-
-    const getEntityIcon = (type: string) => {
-        switch (type) {
-            case 'PRODUCT': return <Package className="h-4 w-4" />
-            case 'COUPON': return <Tag className="h-4 w-4" />
-            case 'CONFIG': return <SettingsIcon className="h-4 w-4" />
-            default: return <History className="h-4 w-4" />
-        }
-    }
+    const q = filter.trim().toLowerCase()
+    const visible = q
+        ? logs.filter((l) =>
+            [l.details, l.user_name, l.action, l.entity_type].some((v) => v?.toLowerCase().includes(q)))
+        : logs
 
     return (
         <div className="space-y-10 pb-20 admin-animate-in">
-            {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                <div className="space-y-1">
-                    <h1 className="text-3xl font-serif font-light tracking-tight text-white flex items-center gap-3">
-                        <History className="h-8 w-8 text-amber-500/80" />
-                        Historial de <span className="text-amber-500 italic">Auditoría</span>
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-black/5 pb-8">
+                <div className="space-y-2">
+                    <h1 className="text-4xl font-serif font-light tracking-tight text-black uppercase">
+                        Historial de <span className="font-semibold italic">Auditoría</span>
                     </h1>
-                    <p className="text-white/70 text-sm tracking-wide font-light">Rastreo completo de cambios y acciones administrativas.</p>
+                    <p className="text-black/60 text-xs font-bold uppercase tracking-[0.2em]">
+                        Cambios en productos, videos y permisos de usuarios.
+                    </p>
                 </div>
                 <div className="flex items-center gap-3">
-                    <div className="relative group">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40 group-focus-within:text-amber-500 transition-colors" />
+                    <div className="relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-black/40" />
                         <Input
                             placeholder="Buscar acción o usuario..."
-                            className="admin-input pl-10 w-[300px] h-12"
+                            className="admin-input pl-10 w-full md:w-72 h-12"
                             value={filter}
                             onChange={(e) => setFilter(e.target.value)}
                         />
                     </div>
+                    <Button variant="outline" className="h-12 rounded-none" onClick={fetchLogs} disabled={loading} aria-label="Actualizar">
+                        <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
+                    </Button>
                 </div>
             </div>
 
-            {/* Logs List */}
-            <div className="admin-glass rounded-2xl border border-white/5 overflow-hidden">
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left">
-                        <thead>
-                            <tr className="border-b border-white/5 bg-white/2">
-                                <th className="px-6 py-4 text-[10px] font-medium uppercase tracking-[0.2em] text-white/50">Fecha y Hora</th>
-                                <th className="px-6 py-4 text-[10px] font-medium uppercase tracking-[0.2em] text-white/50">Usuario</th>
-                                <th className="px-6 py-4 text-[10px] font-medium uppercase tracking-[0.2em] text-white/50">Acción</th>
-                                <th className="px-6 py-4 text-[10px] font-medium uppercase tracking-[0.2em] text-white/50">Módulo</th>
-                                <th className="px-6 py-4 text-[10px] font-medium uppercase tracking-[0.2em] text-white/50">Detalles del Cambio</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-white/5">
-                            {logs.map((log) => (
-                                <tr key={log.id} className="hover:bg-white/1 transition-colors group">
-                                    <td className="px-6 py-5">
-                                        <div className="flex items-center gap-2 text-xs text-white/80">
-                                            <Clock className="h-3 w-3" />
-                                            {format(new Date(log.created_at), "d 'de' MMM, HH:mm", { locale: es })}
-                                        </div>
-                                    </td>
-                                    <td className="px-6 py-5">
-                                        <div className="flex items-center gap-2">
-                                            <div className="h-7 w-7 rounded-full bg-amber-500/10 flex items-center justify-center border border-amber-500/20">
-                                                <UserIcon className="h-3 w-3 text-amber-500" />
-                                            </div>
-                                            <span className="text-xs text-white font-medium">Administrador</span>
-                                        </div>
-                                    </td>
-                                    <td className="px-6 py-5">
-                                        <span className={cn("px-2.5 py-1 rounded-full text-[9px] font-medium uppercase tracking-widest border", getActionBadge(log.action))}>
-                                            {log.action}
-                                        </span>
-                                    </td>
-                                    <td className="px-6 py-5">
-                                        <div className="flex items-center gap-2 text-xs text-white/70 capitalize">
-                                            {getEntityIcon(log.entity_type)}
-                                            {log.entity_type.toLowerCase()}
-                                        </div>
-                                    </td>
-                                    <td className="px-6 py-5">
-                                        <div className="flex items-center gap-3">
-                                            <p className="text-xs text-white/70 font-light leading-relaxed">{log.details}</p>
-                                            <ArrowRight className="h-3 w-3 text-white/20 opacity-0 group-hover:opacity-100 transition-opacity" />
-                                        </div>
-                                    </td>
-                                </tr>
+            <div className="border border-black/5 bg-white overflow-x-auto">
+                <table className="w-full text-left">
+                    <thead>
+                        <tr className="border-b border-black/5 bg-black/2">
+                            {["Fecha y Hora", "Usuario", "Acción", "Módulo", "Detalle"].map((h) => (
+                                <th key={h} className="px-6 py-4 text-[10px] font-bold uppercase tracking-[0.2em] text-black/50">{h}</th>
                             ))}
-                        </tbody>
-                    </table>
-                </div>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-black/5">
+                        {visible.map((log) => (
+                            <tr key={log.id} className="hover:bg-black/1 transition-colors">
+                                <td className="px-6 py-5 whitespace-nowrap">
+                                    <div className="flex items-center gap-2 text-xs text-black/70">
+                                        <Clock className="h-3 w-3" />
+                                        {format(new Date(log.created_at), "d 'de' MMM yyyy, HH:mm", { locale: es })}
+                                    </div>
+                                </td>
+                                <td className="px-6 py-5 text-xs font-medium text-black">{log.user_name}</td>
+                                <td className="px-6 py-5">
+                                    <span className={cn("px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest border", ACTION_BADGE[log.action] ?? "bg-black/5 text-black/60 border-black/10")}>
+                                        {log.action}
+                                    </span>
+                                </td>
+                                <td className="px-6 py-5">
+                                    <div className="flex items-center gap-2 text-xs text-black/70 capitalize">
+                                        <EntityIcon type={log.entity_type} />
+                                        {log.entity_type.toLowerCase()}
+                                    </div>
+                                </td>
+                                <td className="px-6 py-5 text-xs text-black/70 leading-relaxed">{log.details || "—"}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
 
-                {logs.length === 0 && !loading && (
-                    <div className="py-20 flex flex-col items-center justify-center text-center space-y-4">
-                        <div className="h-16 w-16 rounded-full bg-white/5 flex items-center justify-center">
-                            <History className="h-8 w-8 text-[#333]" />
-                        </div>
-                        <div>
-                            <p className="text-white/70 font-light">No hay registros aún</p>
-                            <p className="text-white/40 text-sm font-light">Las acciones administrativas aparecerán aquí.</p>
-                        </div>
+                {loading && logs.length === 0 && (
+                    <div className="py-20 flex justify-center">
+                        <Loader2 className="h-6 w-6 animate-spin text-black/40" />
+                    </div>
+                )}
+
+                {!loading && visible.length === 0 && (
+                    <div className="py-20 flex flex-col items-center justify-center text-center space-y-2">
+                        <History className="h-8 w-8 text-black/20" />
+                        <p className="text-black/70 text-sm">{q ? "Sin resultados para tu búsqueda" : "No hay registros aún"}</p>
+                        <p className="text-black/40 text-xs">Las acciones administrativas aparecerán aquí.</p>
                     </div>
                 )}
             </div>

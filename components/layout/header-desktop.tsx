@@ -17,6 +17,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { CartSheet } from "@/features/cart/cart-sheet";
+import { useShippingRules } from "@/hooks/use-site-config";
+import { formatThreshold } from "@/lib/store-settings";
 import { MegaMenu } from "./mega-menu";
 import { cn } from "@/lib/utils";
 import type { Category, Profile } from "@/lib/types";
@@ -58,6 +60,7 @@ export function HeaderDesktop({
   setSearchOpen,
 }: HeaderDesktopProps) {
   const [showMegaMenu, setShowMegaMenu] = useState(false);
+  const { freeShippingThreshold } = useShippingRules();
 
   const handleLinkClick = () => {
     setTimeout(() => {
@@ -98,7 +101,7 @@ export function HeaderDesktop({
           <span className="font-serif font-bold text-[15px] flex flex-col relative">
             <span>Envío estándar gratuito en pedidos</span>
             <span className="absolute top-full left-1/2 -translate-x-1/2 whitespace-nowrap font-serif font-bold text-[15px]">
-              superiores a S/150
+              desde {formatThreshold(freeShippingThreshold)}
             </span>
           </span>
         </div>
@@ -355,6 +358,10 @@ export function HeaderDesktop({
         <div className="absolute right-0 flex items-center gap-12">
           {headerConfig.showSearch && (
             <button
+              type="button"
+              aria-label="Buscar"
+              aria-haspopup="dialog"
+              aria-expanded={searchOpen}
               onClick={() => setSearchOpen(!searchOpen)}
               className={cn("transition-colors", hoverColor)}
             >

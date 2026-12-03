@@ -41,18 +41,14 @@ El módulo de notificaciones opera exclusivamente del lado del cliente de forma 
 ---
 
 ## Componentes
-* **`Toaster`** ([components/ui/toaster.tsx](file:///c:/Users/Usuario/Desktop/nezus-website-main/components/ui/toaster.tsx)): Contenedor global de alertas que dibuja los toasts y monitoriza el mapeo de variables activas.
-* **`Toast`** ([components/ui/toast.tsx](file:///c:/Users/Usuario/Desktop/nezus-website-main/components/ui/toast.tsx)): Tarjeta de alerta individual. Define variaciones estéticas según su tipo (`default`, `destructive`).
+* **`Toaster`** (de `sonner`, montado una sola vez en [app/layout.tsx](file:///c:/Users/Usuario/Desktop/nezus-website-main/app/layout.tsx) con `position="top-center" richColors`): único contenedor de notificaciones de toda la app (tienda, panel y Studio).
+
+> Actualizado 2026-09-23: existían dos sistemas (Radix `toast`/`toaster` y `sonner`). El `<Toaster />` de Radix nunca se montaba, por lo que las notificaciones de la tienda (login, carrito, favoritos, registro) no se mostraban. Se eliminó Radix y se unificó todo en sonner.
 
 ---
 
 ## Hooks
-* **`useToast`** ([hooks/use-toast.ts](file:///c:/Users/Usuario/Desktop/nezus-website-main/hooks/use-toast.ts)): Hook expuesto para disparar notificaciones en cualquier archivo de la aplicación.
-
----
-
-## Providers
-* **`ToastProvider`** (Declarado dentro de `components/ui/toast.tsx`): Envuelve el Toaster para controlar variables de visualización.
+* **`useToast`** ([hooks/use-toast.ts](file:///c:/Users/Usuario/Desktop/nezus-website-main/hooks/use-toast.ts)): adaptador que conserva la firma `toast({ title, description, variant })` y la traduce a `sonner` (`variant: "destructive"` → `toast.error`, resto → `toast.success`). El panel admin usa `import { toast } from "sonner"` directamente.
 
 ---
 
@@ -133,8 +129,7 @@ No aplica.
 ---
 
 ## Archivos relacionados
-* `components/ui/toast.tsx`
-* `components/ui/toaster.tsx`
+* `app/layout.tsx` (`<Toaster />` de sonner)
 * `hooks/use-toast.ts`
 
 ---

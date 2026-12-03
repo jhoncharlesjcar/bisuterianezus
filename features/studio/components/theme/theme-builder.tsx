@@ -4,7 +4,6 @@
 import { useCallback } from 'react'
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import type { ThemeConfig } from '@/features/studio/types/theme.types'
-import { saveDraft } from '@/features/studio/actions/draft.actions'
 import { ThemePresets } from './theme-presets'
 
 function SectionHeader({ children }: { children: React.ReactNode }) {
@@ -136,11 +135,20 @@ export function ThemeBuilder() {
       animation:  { ...freshTheme.animation,  ...(patch.animation  ?? {}) },
     }
     updateConfig('theme', next, 'Updated theme')
-    saveDraft('theme', next).catch(() => null)
   }, [updateConfig]) // ← no [theme] dep — reads fresh via getState()
 
   return (
     <div className="pb-8">
+      {/* What actually reaches the storefront today, so nobody tunes settings that do nothing */}
+      <div role="note" className="mx-4 mt-4 p-3 rounded border border-[#D4AF37]/30 bg-[#D4AF37]/5 text-[10px] leading-relaxed text-white/70">
+        <p className="font-semibold text-[#D4AF37] uppercase tracking-widest text-[9px] mb-1">Qué se aplica en la tienda</p>
+        <p>
+          El <strong className="text-white">color de acento</strong> (realces y foco) se aplica en toda la tienda.
+          El desenfoque del encabezado se ajusta en el módulo Encabezado.
+          Los demás valores de esta sección se guardan, pero el diseño de la tienda todavía no los usa.
+        </p>
+      </div>
+
       {/* ── Presets ─────────────────────── */}
       <SectionHeader>Presets de Tema</SectionHeader>
       <ThemePresets />
@@ -149,7 +157,7 @@ export function ThemeBuilder() {
       <SectionHeader>Colores</SectionHeader>
       <ColorRow label="Principal"   value={theme.colors.primary}    onChange={(v) => update({ colors: { ...theme.colors, primary: v } })} />
       <ColorRow label="Secundario"  value={theme.colors.secondary}  onChange={(v) => update({ colors: { ...theme.colors, secondary: v } })} />
-      <ColorRow label="Acento"      value={theme.colors.accent}     onChange={(v) => update({ colors: { ...theme.colors, accent: v } })} />
+      <ColorRow label="Acento ✓ tienda" value={theme.colors.accent}     onChange={(v) => update({ colors: { ...theme.colors, accent: v } })} />
       <ColorRow label="Fondo"       value={theme.colors.background} onChange={(v) => update({ colors: { ...theme.colors, background: v } })} />
       <ColorRow label="Texto"       value={theme.colors.foreground} onChange={(v) => update({ colors: { ...theme.colors, foreground: v } })} />
       <ColorRow label="Muted"       value={theme.colors.muted}      onChange={(v) => update({ colors: { ...theme.colors, muted: v } })} />

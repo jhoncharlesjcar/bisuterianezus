@@ -7,21 +7,10 @@ import { listVersions, rollbackToVersion, labelVersion, getVersionPreview } from
 import type { VersionPreviewSummary } from '@/features/studio/actions/version.actions'
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import type { StudioVersion } from '@/features/studio/types/studio.types'
+import { SECTION_LABELS } from '@/features/studio/types/section.types'
 import { cn } from '@/lib/utils'
 import { formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
-
-const SECTION_LABELS: Record<string, string> = {
-  hero: 'Hero',
-  collections: 'Colecciones',
-  products: 'Productos',
-  about: 'Nosotros',
-  lookbook: 'Lookbook',
-  promotions: 'Promociones',
-  videoCommerce: 'Video Commerce',
-  testimonials: 'Reseñas',
-  newsletter: 'Newsletter',
-}
 
 export function VersionHistory() {
   const [versions, setVersions]     = useState<StudioVersion[]>([])
@@ -109,7 +98,7 @@ export function VersionHistory() {
       )}
 
       <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/30">
-        {versions.length} Versión{versions.length !== 1 ? 'es' : ''}
+        {versions.length} {versions.length === 1 ? 'Versión' : 'Versiones'}
       </p>
 
       <div className="space-y-1 px-2">
@@ -142,7 +131,6 @@ export function VersionHistory() {
             {editingLabel === v.id ? (
               <div className="flex gap-2">
                 <input
-                  autoFocus
                   type="text"
                   value={labelInput}
                   onChange={(e) => setLabelInput(e.target.value)}
@@ -168,7 +156,7 @@ export function VersionHistory() {
                   <div className="flex flex-wrap gap-1 mt-1">
                     {previewData.visibleSections.map((id) => (
                       <span key={id} className="text-[8px] bg-white/8 text-white/50 px-1.5 py-0.5 rounded">
-                        {SECTION_LABELS[id] || id}
+                        {SECTION_LABELS[id as keyof typeof SECTION_LABELS] || id}
                       </span>
                     ))}
                   </div>

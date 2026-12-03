@@ -1,6 +1,7 @@
 'use client'
 
 import { VideoCard } from './video-card'
+import { AnimatedTitle } from '@/components/ui/animated-title'
 import {
   Carousel,
   CarouselContent,
@@ -17,21 +18,18 @@ export function VideoGallery({ videos }: VideoGalleryProps) {
     if (!videos || videos.length === 0) return null
 
     return (
-        <section className="py-20 bg-white border-t border-neutral-100 relative overflow-hidden">
+        <section className="py-16 md:py-24 bg-white border-t border-neutral-100 relative overflow-hidden">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                {/* Header */}
-                <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
-                    <div>
-                        <span className="text-[#D4AF37] text-[10px] font-semibold tracking-[0.2em] uppercase font-sans">
-                            Lookbook en Movimiento
-                        </span>
-                        <h2 className="text-neutral-900 text-2xl md:text-3xl font-light font-serif mt-2 tracking-wide">
-                            Video Commerce
-                        </h2>
-                    </div>
-                    <p className="text-neutral-500 text-xs max-w-sm md:text-right font-sans leading-relaxed">
-                        Descubre el brillo, la caída y la delicadeza de nuestras piezas de bisutería fina artesanal talladas a mano.
-                    </p>
+                {/* Single Unique Title */}
+                <div className="text-center mb-10 md:mb-14">
+                    <AnimatedTitle
+                        text="NEZUS REELS"
+                        theme="light"
+                        className="text-3xl md:text-4xl lg:text-5xl font-serif text-black font-normal tracking-wide text-center uppercase"
+                        duration={1.1}
+                        stagger={0.03}
+                        ease="power3.out"
+                    />
                 </div>
 
                 {/* Horizontal Carousel */}

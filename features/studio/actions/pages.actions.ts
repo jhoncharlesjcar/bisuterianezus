@@ -2,6 +2,7 @@
 // features/studio/actions/pages.actions.ts
 
 import { createClient } from '@/lib/supabase/server'
+import { requireAdmin } from '@/lib/admin-utils'
 
 export interface StudioPage {
   id: string
@@ -14,8 +15,17 @@ export interface StudioPage {
   updated_at: string
 }
 
+// Top-level routes that already exist in app/; a Studio page with these slugs would never render.
+const RESERVED_SLUGS = new Set([
+  'admin', 'api', 'aretes', 'buscar', 'carteras', 'checkout', 'club-nezus', 'collares', 'login',
+  'nosotros', 'pedido-confirmado', 'perfil', 'politica-privacidad', 'producto', 'pulseras',
+  'registro', 'terminos', 'tienda', 'robots.txt', 'sitemap.xml',
+])
+
 export async function listPages(): Promise<{ success: boolean; data?: StudioPage[]; error?: string }> {
   const supabase = await createClient()
+  const auth = await requireAdmin(supabase)
+  if (auth.error) return { success: false, error: auth.error.message }
   try {
     const { data, error } = await supabase
       .from('studio_pages')
@@ -23,7 +33,7 @@ export async function listPages(): Promise<{ success: boolean; data?: StudioPage
       .order('created_at', { ascending: false })
 
     if (error) {
-      if (error.code === '42P01') {
+      if (error.code === '42P01' || error.code === 'PGRST205') {
         // Table doesn't exist yet, return empty list gracefully
         return { success: true, data: [] }
       }
@@ -43,6 +53,15 @@ export async function createPage(params: {
   template: StudioPage['template']
 }): Promise<{ success: boolean; data?: StudioPage; error?: string }> {
   const supabase = await createClient()
+  const auth = await requireAdmin(supabase)
+  if (auth.error) return { success: false, error: auth.error.message }
+  const slug = params.slug.trim().toLowerCase()
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+    return { success: false, error: 'El slug solo puede tener letras minúsculas, números y guiones.' }
+  }
+  if (RESERVED_SLUGS.has(slug)) {
+    return { success: false, error: `"/${slug}" ya es una ruta de la tienda. Elige otro slug.` }
+  }
   try {
     // Generate an initial config based on the template
     const initialConfig = getTemplateConfig(params.template)
@@ -51,7 +70,7 @@ export async function createPage(params: {
       .from('studio_pages')
       .insert({
         title: params.title,
-        slug: params.slug,
+        slug,
         template: params.template,
         status: 'draft',
         config: initialConfig
@@ -80,7 +99,7 @@ export async function getPageBySlug(slug: string): Promise<{ success: boolean; d
 
     if (error) {
       if (error.code === 'PGRST116') return { success: true, data: undefined } // Not found
-      if (error.code === '42P01') return { success: true, data: undefined } // Table doesn't exist
+      if (error.code === '42P01' || error.code === 'PGRST205') return { success: true, data: undefined } // Table doesn't exist
       throw error
     }
 
@@ -93,6 +112,8 @@ export async function getPageBySlug(slug: string): Promise<{ success: boolean; d
 
 export async function deletePage(id: string): Promise<{ success: boolean; error?: string }> {
   const supabase = await createClient()
+  const auth = await requireAdmin(supabase)
+  if (auth.error) return { success: false, error: auth.error.message }
   try {
     const { error } = await supabase
       .from('studio_pages')
@@ -108,6 +129,8 @@ export async function deletePage(id: string): Promise<{ success: boolean; error?
 
 export async function togglePageStatus(id: string, currentStatus: string): Promise<{ success: boolean; error?: string }> {
   const supabase = await createClient()
+  const auth = await requireAdmin(supabase)
+  if (auth.error) return { success: false, error: auth.error.message }
   try {
     const nextStatus = currentStatus === 'draft' ? 'published' : 'draft'
     const { error } = await supabase

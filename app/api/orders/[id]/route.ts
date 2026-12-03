@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { verifyOrderToken } from "@/lib/order-token"
 
 export async function GET(
   req: NextRequest,
@@ -30,31 +31,24 @@ export async function GET(
       )
     }
 
-    // Si el pedido pertenece a un usuario registrado
-    if (ownership.user_id !== null) {
-      // Exigir autenticación
-      if (!user) {
-        return NextResponse.json(
-          { error: "No autorizado" },
-          { status: 401 }
-        )
-      }
+    // Acceso: dueño autenticado, administrador, o invitado con token firmado.
+    // El número de orden es predecible, así que nunca basta por sí solo.
+    const isOwner = !!user && ownership.user_id === user.id
+    let isAdmin = false
+    if (!isOwner && user) {
+      const { data: adminRole } = await supabase
+        .from("admin_roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .maybeSingle()
+      isAdmin = !!adminRole
+    }
 
-      // Denegar acceso si el pedido no es del usuario actual (y no es admin)
-      if (ownership.user_id !== user.id) {
-        const { data: adminRole } = await supabase
-          .from("admin_roles")
-          .select("role")
-          .eq("user_id", user.id)
-          .single()
-
-        if (!adminRole) {
-          return NextResponse.json(
-            { error: "Acceso denegado" },
-            { status: 403 }
-          )
-        }
-      }
+    if (!isOwner && !isAdmin && !verifyOrderToken(ownership.id, req.nextUrl.searchParams.get("token"))) {
+      return NextResponse.json(
+        { error: user ? "Acceso denegado" : "No autorizado" },
+        { status: user ? 403 : 401 }
+      )
     }
 
     // Reutilizar cliente de servicio verificado arriba

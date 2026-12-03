@@ -6,11 +6,13 @@ import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button"
-import { ShoppingBag, Minus, Plus, Trash2, X, ChevronRight, Truck } from "lucide-react"
+import { ShoppingBag, Minus, Plus, Trash2, X, ChevronRight, Truck, ShieldCheck, Lock } from "lucide-react"
 import { useCart } from "@/lib/cart-context"
 import { formatPrice, cn } from "@/lib/utils"
 import { SiWhatsapp } from "@icons-pack/react-simple-icons"
 import { getBusinessWhatsAppLink } from "@/lib/whatsapp"
+import { useShippingRules } from "@/hooks/use-site-config"
+import { formatThreshold } from "@/lib/store-settings"
 
 import { useRouter } from "next/navigation"
 
@@ -22,6 +24,8 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
     const { items, removeFromCart, updateQuantity, clearCart, itemCount, total } = useCart()
     const [isOpen, setIsOpen] = useState(false)
     const router = useRouter()
+    const { freeShippingThreshold } = useShippingRules()
+    const freeShippingProgress = freeShippingThreshold > 0 ? Math.min((total / freeShippingThreshold) * 100, 100) : 100
 
     const handleWhatsAppCheckout = () => {
         if (items.length === 0) return
@@ -140,22 +144,22 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
                                 <span className="text-2xl font-serif text-black">{formatPrice(total)}</span>
                             </div>
 
-                            {total < 100 ? (
+                            {total < freeShippingThreshold ? (
                                 <div className="space-y-2">
                                     <div className="flex justify-between items-center text-[10px] uppercase tracking-widest">
-                                        <span className="text-black/60 font-medium">Envío gratis desde S/100</span>
-                                        <span className="font-medium text-black">{Math.round((total / 100) * 100)}%</span>
+                                        <span className="text-black/60 font-medium">Envío gratis desde {formatThreshold(freeShippingThreshold)}</span>
+                                        <span className="font-medium text-black">{Math.round(freeShippingProgress)}%</span>
                                     </div>
                                     <div className="w-full h-1.5 bg-black/5 overflow-hidden">
                                         <motion.div
                                             className="h-full bg-black"
                                             initial={{ width: 0 }}
-                                            animate={{ width: `${Math.min((total / 100) * 100, 100)}%` }}
+                                            animate={{ width: `${freeShippingProgress}%` }}
                                             transition={{ duration: 0.8, ease: "easeOut" }}
                                         />
                                     </div>
                                     <p className="text-xs text-black/70 text-center font-light">
-                                        ¡Agrega {formatPrice(100 - total)} más para <span className="font-medium text-black">envío gratis</span>!
+                                        ¡Agrega {formatPrice(freeShippingThreshold - total)} más para <span className="font-medium text-black">envío gratis</span>!
                                     </p>
                                 </div>
                             ) : (
@@ -186,9 +190,11 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
                                     <span className="uppercase tracking-widest text-xs font-medium">Pedir por WhatsApp</span>
                                 </Button>
                             </div>
-                            <p className="text-[10px] text-center text-black/60 uppercase tracking-widest">
-                                Compra directa y personalizada
-                            </p>
+                            <div className="flex items-center justify-center gap-4 text-[10px] text-center text-black/40 uppercase tracking-widest mt-2">
+                                <span className="flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5" /> Pago Seguro</span>
+                                <span className="w-1 h-1 rounded-full bg-black/20" />
+                                <span className="flex items-center gap-1.5"><Lock className="w-3.5 h-3.5" /> SSL Encriptado</span>
+                            </div>
                         </div>
                     </>
                 )}

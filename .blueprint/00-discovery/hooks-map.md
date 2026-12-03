@@ -100,8 +100,8 @@ This document catalogs and describes the custom React hooks utilized in the Nezu
 
 ### 3.1 `useToast`
 * **Path**: [hooks/use-toast.ts](file:///c:/Users/Usuario/Desktop/nezus-website-main/hooks/use-toast.ts)
-* **Responsibility**: Provides functions to trigger toast notifications.
+* **Responsibility**: Thin adapter that keeps the `toast({ title, description, variant })` call shape and delegates to **sonner** (`<Toaster />` mounted in `app/layout.tsx`). Single toast system since 2026-09-23.
 
 ### 3.2 `useMobile`
-* **Path**: [components/ui/use-mobile.tsx](file:///c:/Users/Usuario/Desktop/nezus-website-main/components/ui/use-mobile.tsx)
+* **Path**: [hooks/use-mobile.ts](file:///c:/Users/Usuario/Desktop/nezus-website-main/hooks/use-mobile.ts)
 * **Responsibility**: Uses window resize listeners to detect if the viewport width falls below the mobile breakpoint (768px).

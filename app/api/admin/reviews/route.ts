@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { isUserAdmin, getCurrentUser } from "@/lib/admin-utils"
+import { createAdminClient } from "@/lib/supabase/admin"
 
 // GET - Listar todas las reseñas
 export async function GET(request: Request) {
@@ -20,12 +21,12 @@ export async function GET(request: Request) {
         const { searchParams } = new URL(request.url)
         const status = searchParams.get("status")
 
+        // reviews.user_id apunta a auth.users (no a profiles), así que el autor se une aparte
         let query = supabase
             .from("reviews")
             .select(`
         *,
-        product:products(id, name, slug, image_url),
-        user:profiles(id, full_name, avatar_url)
+        product:products(id, name, slug, image_url)
       `)
             .order("created_at", { ascending: false })
 
@@ -39,7 +40,15 @@ export async function GET(request: Request) {
             return NextResponse.json({ error: error.message }, { status: 500 })
         }
 
-        return NextResponse.json({ reviews })
+        const userIds = [...new Set((reviews || []).map((r) => r.user_id).filter(Boolean))]
+        const { data: profiles } = userIds.length
+            ? await createAdminClient().from("profiles").select("id, full_name, avatar_url").in("id", userIds)
+            : { data: [] as { id: string; full_name: string | null; avatar_url: string | null }[] }
+        const byId = new Map((profiles || []).map((p) => [p.id, p]))
+
+        return NextResponse.json({
+            reviews: (reviews || []).map((r) => ({ ...r, user: byId.get(r.user_id) ?? null })),
+        })
     } catch (error) {
         console.error("Error fetching reviews:", error)
         return NextResponse.json({ error: "Error interno" }, { status: 500 })

@@ -16,26 +16,15 @@ export async function isUserAdmin(supabase: SupabaseClient): Promise<boolean> {
     const cached = serverCache.get<boolean>(cacheKey)
     if (cached !== null) return cached
 
-    // Check admin_roles first
+    // Only admin_roles is the source of truth for authorization.
+    // profiles.role is DEPRECATED and locked via RLS to prevent self-escalation.
     const { data: adminRole } = await supabase
         .from("admin_roles")
         .select("role")
         .eq("user_id", user.id)
         .single()
 
-    if (adminRole) {
-        serverCache.set(cacheKey, true, CACHE_TTL.ADMIN_ROLE)
-        return true
-    }
-
-    // Fallback: check profiles.role
-    const { data: profile } = await supabase
-        .from("profiles")
-        .select("role")
-        .eq("id", user.id)
-        .single()
-
-    const isAdmin = profile?.role === "admin"
+    const isAdmin = !!adminRole
     serverCache.set(cacheKey, isAdmin, CACHE_TTL.ADMIN_ROLE)
     return isAdmin
 }

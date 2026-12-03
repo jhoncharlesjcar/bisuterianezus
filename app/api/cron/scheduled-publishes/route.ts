@@ -1,20 +1,23 @@
 import { NextResponse } from "next/server"
-import { checkAndRunScheduledPublishes } from "@/features/studio/actions/publish.actions"
+import { runDueScheduledPublishes } from "@/features/studio/lib/scheduled-publish-runner"
 
 export const dynamic = "force-dynamic"
 
 export async function GET(request: Request) {
   try {
-    // Si hay un CRON_SECRET configurado, exigir autorización Bearer
+    // CRON_SECRET is REQUIRED — without it, the cron endpoint is inaccessible
     const cronSecret = process.env.CRON_SECRET
-    if (cronSecret) {
-      const authHeader = request.headers.get("Authorization")
-      if (authHeader !== `Bearer ${cronSecret}`) {
-        return NextResponse.json({ error: "No autorizado" }, { status: 401 })
-      }
+    if (!cronSecret) {
+      console.error("CRON_SECRET is not configured. Cron endpoint is disabled.")
+      return NextResponse.json({ error: "Cron no configurado" }, { status: 500 })
     }
 
-    const result = await checkAndRunScheduledPublishes()
+    const authHeader = request.headers.get("Authorization")
+    if (authHeader !== `Bearer ${cronSecret}`) {
+      return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+    }
+
+    const result = await runDueScheduledPublishes()
     return NextResponse.json({ 
       success: result.success, 
       message: `Ejecución de publicaciones programadas finalizada.`,

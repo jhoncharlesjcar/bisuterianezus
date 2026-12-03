@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { createPublicClient } from "@/lib/supabase/server"
 import { serverCache, CACHE_KEYS, CACHE_TTL } from "@/lib/cache"
-import { fallbackCategories } from "@/lib/constants"
+import { fallbackCategories, categoryImages } from "@/lib/constants"
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
 
 export const fetchCache = 'force-cache';
@@ -17,7 +17,7 @@ export async function GET(request: Request) {
         const cached = serverCache.get(CACHE_KEYS.CATEGORIES)
         if (cached && Array.isArray(cached) && cached.length > 0) {
             const cachedMerged = [
-                ...cached,
+                ...cached.map((c: any) => ({ ...c, image_url: categoryImages[c.slug] || c.image_url })),
                 ...fallbackCategories.filter(f => !cached.some((c: { slug?: string }) => (c.slug || "").toLowerCase() === (f.slug || "").toLowerCase()))
             ]
             return NextResponse.json({ categories: cachedMerged })
@@ -30,7 +30,10 @@ export async function GET(request: Request) {
             .in("slug", ["aretes", "collares", "pulseras", "carteras", "resplandor-estival", "elegancia-nocturna", "geometria-del-lujo", "coleccion-estelar", "edicion-limitada"])
             .order("name")
 
-        const dbCategories = (categories || []).filter(Boolean)
+        const dbCategories = (categories || []).filter(Boolean).map(c => ({
+            ...c,
+            image_url: categoryImages[c.slug] || c.image_url
+        }))
         const mergedCategories = [
             ...dbCategories,
             ...fallbackCategories.filter(f => Boolean(f) && !dbCategories.some((c: { slug?: string }) => c && (c.slug || "").toLowerCase() === (f.slug || "").toLowerCase()))

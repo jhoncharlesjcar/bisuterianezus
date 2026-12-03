@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server"
+import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { getIzypayConfig, getIzypayAuthHeader } from "@/lib/izypay"
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
+import { verifyOrderToken } from "@/lib/order-token"
 
 export async function POST(req: NextRequest) {
   try {
@@ -15,10 +17,13 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const { orderId } = await req.json()
+    const { orderId, token } = await req.json()
     if (!orderId) {
       return NextResponse.json({ error: "Falta el ID del pedido" }, { status: 400 })
     }
+
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
 
     // Usar cliente de administración para consultar la orden
     const supabaseAdmin = createAdminClient()
@@ -31,6 +36,17 @@ export async function POST(req: NextRequest) {
     if (dbError || !order) {
       console.error("Error fetching order for Izypay session:", dbError)
       return NextResponse.json({ error: "Pedido no encontrado" }, { status: 404 })
+    }
+
+    // AUTHORIZATION CHECK:
+    // Only the order owner can initiate a session, OR a guest with a valid token
+    const isOwner = user && order.user_id === user.id
+    if (!isOwner && !verifyOrderToken(order.id, token)) {
+      return NextResponse.json({ error: "No autorizado para iniciar sesión de pago" }, { status: 403 })
+    }
+
+    if (order.payment_status === "paid") {
+      return NextResponse.json({ error: "Este pedido ya fue pagado" }, { status: 409 })
     }
 
     // Configuración de Izypay

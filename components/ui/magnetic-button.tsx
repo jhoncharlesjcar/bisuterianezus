@@ -23,8 +23,8 @@ export function MagneticButton({
     const x = useMotionValue(0)
     const y = useMotionValue(0)
 
-    // Spring configurations for smooth physical feel
-    const springConfig = { stiffness: 350, damping: 15, mass: 0.5 }
+    // Spring configurations for smooth physical feel (Luxury editorial - no bounce)
+    const springConfig = { stiffness: 150, damping: 25, mass: 0.5 }
     const xSpring = useSpring(x, springConfig)
     const ySpring = useSpring(y, springConfig)
 

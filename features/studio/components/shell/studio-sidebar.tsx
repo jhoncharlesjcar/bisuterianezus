@@ -3,9 +3,10 @@
 
 import {
   Palette, Layout, Image as ImageIcon, Layers,
-  Zap, Image, Search, Clock, ChevronRight, Sliders, BarChart2, Upload,
+  Zap, Search, Clock, ChevronRight, Sliders, BarChart2, Upload,
   FolderHeart, Tag, Film
 } from 'lucide-react'
+import { usePathname, useRouter } from 'next/navigation'
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import { cn } from '@/lib/utils'
 import type { StudioModule } from '@/features/studio/types/studio.types'
@@ -24,12 +25,10 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'categories', label: 'Categorías',    icon: FolderHeart },
   { id: 'promotions', label: 'Promociones',   icon: Tag },
   { id: 'video-commerce', label: 'Video Commerce', icon: Film },
-  { id: 'sections',   label: 'Secciones',     icon: Layers },
-  { id: 'layout',     label: 'Disposición',   icon: Layers,   badge: 'D&D' },
+  { id: 'sections',   label: 'Secciones',     icon: Layers,   badge: 'D&D' },
   { id: 'motion',     label: 'Animaciones',   icon: Zap },
   { id: 'footer',     label: 'Footer',        icon: Sliders },
   { id: 'analytics',  label: 'Analíticas',    icon: BarChart2 },
-  { id: 'media',      label: 'Medios',        icon: Image },
   { id: 'seo',        label: 'SEO',           icon: Search },
   { id: 'publish',    label: 'Publicar',      icon: Upload },
   { id: 'versions',   label: 'Historial',     icon: Clock },
@@ -37,6 +36,14 @@ const NAV_ITEMS: NavItem[] = [
 
 export function StudioSidebar() {
   const { activeModule, setActiveModule, isDirty } = useStudioStore()
+  const pathname = usePathname()
+  const router = useRouter()
+
+  // Modules edit the canvas; from sub-routes (e.g. /admin/studio/pages) go back to it
+  const openModule = (id: StudioModule) => {
+    setActiveModule(id)
+    if (pathname !== '/admin/studio') router.push('/admin/studio')
+  }
 
   return (
     <aside className="w-50 shrink-0 bg-[#111111] border-r border-white/6 flex flex-col overflow-hidden">
@@ -50,7 +57,7 @@ export function StudioSidebar() {
           return (
             <button
               key={id}
-              onClick={() => setActiveModule(id)}
+              onClick={() => openModule(id)}
               className={cn(
                 "w-full flex items-center gap-2.5 py-2 rounded text-left transition-all duration-150 group text-[11px] font-medium tracking-wide focus-visible:ring-1 focus-visible:ring-[#D4AF37]/50 focus-visible:outline-none active:scale-[0.97] active:translate-y-[0.5px] border-l-2",
                 isActive

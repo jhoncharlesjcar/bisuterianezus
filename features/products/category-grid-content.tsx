@@ -40,7 +40,7 @@ export function CategoryGridContent({ categories }: { categories: Category[] }) 
                             >
                                 <div className="relative aspect-square w-full overflow-hidden mb-4 bg-[#F9F6F0] rounded-none">
                                     <Image
-                                        src={category.image_url || categoryImages[category.slug] || categoryImages.aretes}
+                                        src={categoryImages[category.slug] || category.image_url || categoryImages.aretes}
                                         alt={category.name}
                                         fill
                                         sizes="(max-width: 640px) 50vw, 280px"

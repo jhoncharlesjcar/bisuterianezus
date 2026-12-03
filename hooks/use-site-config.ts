@@ -3,6 +3,8 @@
 import { useState, useEffect } from "react"
 import { createClient } from "@/lib/supabase/client"
 import { clientCache, CACHE_KEYS, CACHE_TTL } from "@/lib/cache"
+import { DEFAULT_BUSINESS_PHONE } from "@/lib/whatsapp"
+import { getShippingRules, type ShippingRules } from "@/lib/store-settings"
 
 export interface SiteConfig {
   whatsapp_number: string
@@ -20,6 +22,11 @@ export interface SiteConfig {
   popup_content?: string
   popup_image_url?: string
   popup_link?: string
+  free_shipping_threshold?: number | string | null
+  shipping_cost?: number | string | null
+  yape_number?: string | null
+  yape_holder?: string | null
+  bank_transfer_details?: string | null
 }
 
 export function useSiteConfig() {
@@ -67,3 +74,16 @@ export function useSiteConfig() {
   return { config, loading, error }
 }
 
+
+/** Business WhatsApp number (digits only) from Panel → Configuración, with a safe fallback. */
+export function useBusinessWhatsApp(): string {
+  const { config } = useSiteConfig()
+  const digits = (config?.whatsapp_number || "").replace(/\D/g, "")
+  return digits || DEFAULT_BUSINESS_PHONE
+}
+
+/** Free-shipping threshold and shipping cost from Panel → Configuración (same rules the server applies). */
+export function useShippingRules(): ShippingRules {
+  const { config } = useSiteConfig()
+  return getShippingRules(config)
+}

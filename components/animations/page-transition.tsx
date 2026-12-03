@@ -1,16 +1,21 @@
 "use client"
 
-import { motion, AnimatePresence } from "framer-motion"
+import { motion } from "framer-motion"
 import { usePathname } from "next/navigation"
-import { type ReactNode } from "react"
+import { useRef, type ReactNode } from "react"
 
 /**
  * D9: Page transition wrapper with Framer Motion.
- * Provides a smooth fade-in/out between route changes.
+ * Fades in between client-side route changes. The first page load is rendered visible
+ * straight from the server (no `opacity: 0` in the HTML), so content paints immediately,
+ * LCP is not delayed and visitors without JavaScript still see the page.
  * Excluded for admin routes to avoid generic repetitive transitions (ST-03).
  */
 export function PageTransition({ children }: { children: ReactNode }) {
     const pathname = usePathname()
+    const firstPathname = useRef(pathname)
+    const hasNavigated = useRef(false)
+    if (pathname !== firstPathname.current) hasNavigated.current = true
 
     // ST-03: Skip animation for admin routes
     if (pathname.startsWith("/admin")) {
@@ -20,7 +25,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
     return (
         <motion.div
             key={pathname}
-            initial={{ opacity: 0, y: 8 }}
+            initial={hasNavigated.current ? { opacity: 0, y: 8 } : false}
             animate={{ opacity: 1, y: 0 }}
             transition={{
                 duration: 0.4,

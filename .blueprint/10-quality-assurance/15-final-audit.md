@@ -33,7 +33,7 @@ La plataforma Nezus Bisutería presenta una madurez sobresaliente tras la culmin
 * **Limitación en Validación de Payload**: La utilidad `checkPayloadSize` depende del encabezado `Content-Length`. Peticiones maliciosas codificadas por bloques (`chunked`) podrían eludir la verificación de tamaño en la cabecera. Se cataloga como oportunidad de mejora preventiva para futuras iteraciones de API.
 
 ### Hallazgos Menores
-* **Warnings de Compilación**: Depreciación menor del archivo Next.js `middleware.ts` en favor de la nomenclatura `proxy` en versiones futuras de Next.js, no-bloqueante para la versión actual del build.
+* **Warnings de Compilación**: Resuelto (2026-09-23). `middleware.ts` se renombró a `proxy.ts` según Next.js 16; el build compila sin warnings.
 
 ---
 

@@ -4,7 +4,6 @@ import { useCallback, useState } from 'react'
 import { Plus, Trash2, ChevronDown, ChevronUp, Clock, Tag } from 'lucide-react'
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import type { PromotionsConfig, PromotionSlide } from '@/features/studio/types/promotions.types'
-import { saveDraft } from '@/features/studio/actions/draft.actions'
 import { cn } from '@/lib/utils'
 
 function SectionHeader({ children }: { children: React.ReactNode }) {
@@ -56,7 +55,6 @@ export function PromotionsBuilder() {
 
     const nextConfig = { promotions: updatedPromos }
     updateConfig('promotions', nextConfig, `Updated promotion ${index + 1}`)
-    saveDraft('promotions', nextConfig).catch(() => null)
   }, [promotions, updateConfig])
 
   const labels = [

@@ -17,6 +17,38 @@ import type { Product, Category } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { fallbackCategories } from "@/lib/constants"
 
+const GALLERY_MAX = 8
+
+/** Form state for a product (strings for inputs; converted back on save). */
+function formFromProduct(product?: Product | null) {
+    return {
+        name: product?.name || "",
+        slug: product?.slug || "",
+        status: (product?.status === "draft" ? "draft" : "active") as "active" | "draft",
+        sku: product?.sku || "",
+        short_description: product?.short_description || "",
+        description: product?.description || "",
+        price: product?.price?.toString() || "",
+        compare_at_price: product?.compare_at_price ? String(product.compare_at_price) : "",
+        category_id: product?.category_id || "",
+        image_url: product?.image_url || "",
+        image_alt: product?.image_alt || "",
+        gallery: (product?.gallery || []).map((g) => ({ url: g.url, alt: g.alt || "" })),
+        video_url: product?.video_url || "",
+        stock_quantity: product?.stock_quantity?.toString() || "10",
+        low_stock_threshold: product?.low_stock_threshold?.toString() || "5",
+        in_stock: product?.in_stock ?? true,
+        featured: product?.featured ?? false,
+        lifestyle_image_url: product?.lifestyle_image_url || "",
+        meta_title: product?.meta_title || "",
+        meta_description: product?.meta_description || "",
+        collection_id: product?.collection_id || "",
+    }
+}
+
+const labelClass = "text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold"
+const hintClass = "text-[10px] text-black/40"
+
 interface ProductModalProps {
     product?: Product | null
     isOpen: boolean
@@ -31,62 +63,49 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
     const [isDraggingMain, setIsDraggingMain] = useState(false)
     const [isDraggingHover, setIsDraggingHover] = useState(false)
     const [imageError, setImageError] = useState("")
+    const [submitError, setSubmitError] = useState("")
+    const [initialSnapshot, setInitialSnapshot] = useState("")
     const mainInputRef = useRef<HTMLInputElement>(null)
     const hoverInputRef = useRef<HTMLInputElement>(null)
     const [generatingSeo, setGeneratingSeo] = useState(false)
     const [categories, setCategories] = useState<Category[]>([])
-    const [formData, setFormData] = useState({
-        name: product?.name || "",
-        description: product?.description || "",
-        price: product?.price?.toString() || "",
-        category_id: product?.category_id || "",
-        image_url: product?.image_url || "",
-        stock_quantity: product?.stock_quantity?.toString() || "10",
-        in_stock: product?.in_stock ?? true,
-        featured: product?.featured ?? false,
-        lifestyle_image_url: product?.lifestyle_image_url || "",
-        meta_title: product?.meta_title || "",
-        meta_description: product?.meta_description || "",
-        collection_id: product?.collection_id || "",
-    })
+    const [formData, setFormData] = useState(() => formFromProduct(product))
+    const [uploadingGallery, setUploadingGallery] = useState(false)
+    const galleryInputRef = useRef<HTMLInputElement>(null)
 
     useEffect(() => {
         fetchCategories()
     }, [])
 
+    // Fill the form each time the modal opens (or switches product) and remember that
+    // starting point, so closing can warn about unsaved edits.
     useEffect(() => {
-        if (product) {
-            setFormData({
-                name: product.name || "",
-                description: product.description || "",
-                price: product.price?.toString() || "",
-                category_id: product.category_id || "",
-                image_url: product.image_url || "",
-                stock_quantity: product.stock_quantity?.toString() || "10",
-                in_stock: product.in_stock ?? true,
-                featured: product.featured ?? false,
-                lifestyle_image_url: product.lifestyle_image_url || "",
-                meta_title: product.meta_title || "",
-                meta_description: product.meta_description || "",
-                collection_id: product.collection_id || "",
-            })
-        } else {
-            setFormData({
-                name: "",
-                description: "",
-                price: "",
-                category_id: "",
-                image_url: "",
-                stock_quantity: "10",
-                in_stock: true,
-                featured: false,
-                lifestyle_image_url: "",
-                meta_title: "",
-                meta_description: "",
-                collection_id: "",
-            })
+        setSubmitError("")
+        setImageError("")
+        const next = formFromProduct(product)
+        setFormData(next)
+        setInitialSnapshot(JSON.stringify(next))
+    }, [product, isOpen])
+
+    const isDirty = initialSnapshot !== "" && JSON.stringify(formData) !== initialSnapshot
+
+    const requestClose = () => {
+        if (loading) return
+        if (isDirty && !confirm("Tienes cambios sin guardar. ¿Cerrar y descartarlos?")) return
+        onClose()
+    }
+
+    useEffect(() => {
+        if (!isOpen) return
+        const onKeyDown = (e: KeyboardEvent) => {
+            // Radix selects handle their own Escape; only close when no popup is open
+            if (e.key === "Escape" && !document.querySelector("[data-radix-popper-content-wrapper]")) {
+                requestClose()
+            }
         }
-    }, [product])
+        window.addEventListener("keydown", onKeyDown)
+        return () => window.removeEventListener("keydown", onKeyDown)
+    })
 
     const fetchCategories = async () => {
         try {
@@ -102,8 +121,19 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
+        setSubmitError("")
+        if (!formData.category_id) {
+            setSubmitError("Elige una categoría principal antes de guardar.")
+            return
+        }
         if (!formData.image_url || formData.image_url.includes('placeholder')) {
             setImageError("Sube una imagen principal antes de guardar el producto")
+            return
+        }
+        const price = parseFloat(formData.price)
+        const compareAt = formData.compare_at_price ? parseFloat(formData.compare_at_price) : null
+        if (compareAt !== null && !(compareAt > price)) {
+            setSubmitError("El precio antes de la oferta debe ser mayor que el precio actual.")
             return
         }
         setImageError("")
@@ -112,12 +142,18 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
             await onSave({
                 ...formData,
                 id: product?.id,
-                price: parseFloat(formData.price),
+                slug: formData.slug.trim() || undefined,
+                price,
+                compare_at_price: compareAt,
                 stock_quantity: parseInt(formData.stock_quantity),
-            })
+                low_stock_threshold: parseInt(formData.low_stock_threshold || "5"),
+                collection_id: formData.collection_id || null,
+                gallery: formData.gallery.filter((g) => g.url),
+            } as unknown as Partial<Product>)
             onClose()
         } catch (error) {
-            console.error("Error saving product:", error)
+            // The modal stays open with everything typed so the admin can fix and retry
+            setSubmitError(error instanceof Error ? error.message : "No se pudo guardar el producto. Inténtalo de nuevo.")
         } finally {
             setLoading(false)
         }
@@ -169,6 +205,50 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
             handleImageUpload(fakeEvent, field);
         }
     };
+
+    const handleGalleryUpload = async (files: FileList | null) => {
+        const room = GALLERY_MAX - formData.gallery.length
+        const list = Array.from(files || []).filter((f) => f.type.startsWith("image/")).slice(0, room)
+        if (list.length === 0) return
+        setUploadingGallery(true)
+        try {
+            for (const file of list) {
+                const uploadData = new FormData()
+                uploadData.append("file", file)
+                const res = await fetch("/api/admin/upload-cloudinary", { method: "POST", body: uploadData })
+                const data = await res.json().catch(() => ({}))
+                if (!res.ok || !data.url) {
+                    setImageError(data.error || "No se pudo subir una imagen de la galería")
+                    break
+                }
+                setFormData((prev) => ({ ...prev, gallery: [...prev.gallery, { url: data.url, alt: "" }] }))
+            }
+        } catch {
+            setImageError("No se pudo subir una imagen de la galería")
+        } finally {
+            setUploadingGallery(false)
+            if (galleryInputRef.current) galleryInputRef.current.value = ""
+        }
+    }
+
+    const updateGallery = (index: number, patch: Partial<{ url: string; alt: string }> | null) => {
+        setFormData((prev) => ({
+            ...prev,
+            gallery: patch === null
+                ? prev.gallery.filter((_, i) => i !== index)
+                : prev.gallery.map((g, i) => (i === index ? { ...g, ...patch } : g)),
+        }))
+    }
+
+    const moveGallery = (index: number, delta: number) => {
+        setFormData((prev) => {
+            const next = [...prev.gallery]
+            const target = index + delta
+            if (target < 0 || target >= next.length) return prev
+            ;[next[index], next[target]] = [next[target], next[index]]
+            return { ...prev, gallery: next }
+        })
+    }
 
     const hasValidImage = (url: string) => url && !url.includes('placeholder') && url.length > 5;
 
@@ -230,8 +310,13 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
     if (!isOpen) return null
 
     return (
-        <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
+        <div
+            className="fixed inset-0 z-100 flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="product-modal-title"
+        >
+            <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={requestClose} />
 
             <div className="relative w-full max-w-2xl bg-white border border-black/5 rounded-none shadow-2xl overflow-hidden admin-animate-in max-h-[95vh] flex flex-col">
                 {/* Modal Header */}
@@ -241,13 +326,13 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                             <Upload className="h-5 w-5 text-white" strokeWidth={1.5} />
                         </div>
                         <div>
-                            <h2 className="text-xl font-serif font-light text-black uppercase tracking-tight">
+                            <h2 id="product-modal-title" className="text-xl font-serif font-light text-black uppercase tracking-tight">
                                 {product ? "Editar" : "Nuevo"} <span className="font-bold">Producto</span>
                             </h2>
                             <p className="text-[9px] text-black/40 uppercase tracking-[0.3em] font-bold mt-1">Configuración de Inventario</p>
                         </div>
                     </div>
-                    <Button variant="ghost" size="icon" onClick={onClose} className="h-10 w-10 rounded-none hover:bg-black/5 text-black/40 hover:text-black transition-colors">
+                    <Button variant="ghost" size="icon" onClick={requestClose} aria-label="Cerrar" className="h-10 w-10 rounded-none hover:bg-black/5 text-black/40 hover:text-black transition-colors">
                         <X className="h-5 w-5" />
                     </Button>
                 </div>
@@ -267,6 +352,49 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                             />
                         </div>
 
+                        <div className="space-y-2">
+                            <Label htmlFor="status" className={labelClass}>Estado</Label>
+                            <Select
+                                value={formData.status}
+                                onValueChange={(value) => setFormData({ ...formData, status: value as "active" | "draft" })}
+                            >
+                                <SelectTrigger id="status" className="admin-input h-14 border-black/10 bg-white hover:border-black transition-colors">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent className="bg-white border-black/10 text-black z-200">
+                                    <SelectItem value="active" className="focus:bg-black focus:text-white text-xs">Activo · visible en la tienda</SelectItem>
+                                    <SelectItem value="draft" className="focus:bg-black focus:text-white text-xs">Borrador · oculto</SelectItem>
+                                </SelectContent>
+                            </Select>
+                            <p className={hintClass}>El stock no cambia el estado: un producto activo sin stock se muestra como agotado.</p>
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="slug" className={labelClass}>Enlace (URL)</Label>
+                            <input
+                                id="slug"
+                                value={formData.slug}
+                                onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
+                                className="admin-input h-14 text-xs"
+                                placeholder="Se genera a partir del nombre"
+                                spellCheck={false}
+                            />
+                            <p className={hintClass}>/producto/{formData.slug.trim() ? formData.slug.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") : "…"}</p>
+                        </div>
+
+                        <div className="space-y-2 col-span-full">
+                            <Label htmlFor="short_description" className={labelClass}>Descripción corta</Label>
+                            <input
+                                id="short_description"
+                                value={formData.short_description}
+                                onChange={(e) => setFormData({ ...formData, short_description: e.target.value })}
+                                maxLength={300}
+                                className="admin-input h-12 text-sm"
+                                placeholder="Una frase que se muestra junto al precio"
+                            />
+                            <p className={hintClass}>{formData.short_description.length}/300</p>
+                        </div>
+
                         <div className="space-y-2 col-span-full">
                             <Label htmlFor="description" className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">Descripción Comercial</Label>
                             <textarea
@@ -274,7 +402,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                                 value={formData.description}
                                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                                 rows={4}
-                                className="admin-input min-h-30px py-4 resize-none"
+                                className="admin-input min-h-7.5 py-4 resize-none"
                                 placeholder="Describe las características únicas..."
                             />
                         </div>
@@ -305,6 +433,54 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                                 required
                                 className="admin-input h-14 font-bold"
                                 placeholder="10"
+                            />
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="compare_at_price" className={labelClass}>Precio antes de la oferta (S/)</Label>
+                            <input
+                                id="compare_at_price"
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                value={formData.compare_at_price}
+                                onChange={(e) => setFormData({ ...formData, compare_at_price: e.target.value })}
+                                className="admin-input h-14"
+                                placeholder="Vacío si no está en oferta"
+                            />
+                            {formData.compare_at_price && formData.price && !(parseFloat(formData.compare_at_price) > parseFloat(formData.price)) ? (
+                                <p className="text-[10px] text-amber-700 font-medium">
+                                    Debe ser mayor que el precio actual. Así la tienda no muestra la oferta: corrígelo o déjalo vacío para poder guardar.
+                                </p>
+                            ) : (
+                                <p className={hintClass}>Se muestra tachado. Debe ser mayor que el precio actual.</p>
+                            )}
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="low_stock_threshold" className={labelClass}>Aviso de stock bajo</Label>
+                            <input
+                                id="low_stock_threshold"
+                                type="number"
+                                min="0"
+                                value={formData.low_stock_threshold}
+                                onChange={(e) => setFormData({ ...formData, low_stock_threshold: e.target.value })}
+                                className="admin-input h-14"
+                                placeholder="5"
+                            />
+                            <p className={hintClass}>El panel avisa cuando quedan estas unidades o menos.</p>
+                        </div>
+
+                        <div className="space-y-2 col-span-full">
+                            <Label htmlFor="sku" className={labelClass}>SKU (código interno)</Label>
+                            <input
+                                id="sku"
+                                value={formData.sku}
+                                onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
+                                maxLength={64}
+                                className="admin-input h-12 text-xs uppercase"
+                                placeholder="Ej: COL-PER-001"
+                                spellCheck={false}
                             />
                         </div>
 
@@ -359,7 +535,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                                         checked={formData.in_stock}
                                         onCheckedChange={(checked) => setFormData({ ...formData, in_stock: checked })}
                                     />
-                                    <Label htmlFor="in_stock" className="text-[10px] uppercase font-bold tracking-widest">Venta</Label>
+                                    <Label htmlFor="in_stock" className="text-[10px] uppercase font-bold tracking-widest">A la venta</Label>
                                 </div>
                                 <div className="flex items-center gap-3">
                                     <Switch
@@ -503,6 +679,85 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                                 </div>
                             </div>
                         </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="image_alt" className={labelClass}>Texto alternativo de la imagen principal</Label>
+                            <input
+                                id="image_alt"
+                                value={formData.image_alt}
+                                onChange={(e) => setFormData({ ...formData, image_alt: e.target.value })}
+                                maxLength={200}
+                                className="admin-input h-12 text-sm"
+                                placeholder={formData.name ? `Ej: ${formData.name} sobre fondo blanco` : "Describe la foto para lectores de pantalla y Google"}
+                            />
+                            <p className={hintClass}>Si lo dejas vacío se usa el nombre del producto.</p>
+                        </div>
+
+                        {/* Gallery: extra photos for the product page, each with its own alt text */}
+                        <div className="space-y-3">
+                            <div className="flex items-center justify-between">
+                                <Label className={labelClass}>Galería ({formData.gallery.length}/{GALLERY_MAX})</Label>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    disabled={uploadingGallery || formData.gallery.length >= GALLERY_MAX}
+                                    onClick={() => galleryInputRef.current?.click()}
+                                    className="h-8 text-[9px] uppercase tracking-widest font-bold border-black/20 hover:bg-black hover:text-white"
+                                >
+                                    {uploadingGallery ? <Loader2 className="w-3 h-3 animate-spin mr-2" /> : <Upload className="w-3 h-3 mr-2" />}
+                                    {uploadingGallery ? "Subiendo…" : "Añadir fotos"}
+                                </Button>
+                                <input
+                                    ref={galleryInputRef}
+                                    type="file"
+                                    accept="image/*"
+                                    multiple
+                                    className="hidden"
+                                    onChange={(e) => handleGalleryUpload(e.target.files)}
+                                />
+                            </div>
+                            {formData.gallery.length === 0 ? (
+                                <p className={hintClass}>Fotos adicionales para la página del producto: detalle, cierre, puesta.</p>
+                            ) : (
+                                <ul className="space-y-2">
+                                    {formData.gallery.map((img, i) => (
+                                        <li key={`${img.url}-${i}`} className="flex items-center gap-3 p-2 border border-black/10">
+                                            <NextImage src={img.url} alt={img.alt || `Foto ${i + 1}`} width={56} height={56} className="w-14 h-14 object-cover shrink-0 bg-black/5" />
+                                            <input
+                                                aria-label={`Texto alternativo de la foto ${i + 1}`}
+                                                value={img.alt}
+                                                onChange={(e) => updateGallery(i, { alt: e.target.value })}
+                                                maxLength={200}
+                                                className="admin-input h-10 text-xs flex-1"
+                                                placeholder="Texto alternativo"
+                                            />
+                                            <div className="flex shrink-0">
+                                                <Button type="button" variant="ghost" size="icon" className="h-8 w-8" disabled={i === 0} onClick={() => moveGallery(i, -1)} aria-label={`Subir la foto ${i + 1}`}>↑</Button>
+                                                <Button type="button" variant="ghost" size="icon" className="h-8 w-8" disabled={i === formData.gallery.length - 1} onClick={() => moveGallery(i, 1)} aria-label={`Bajar la foto ${i + 1}`}>↓</Button>
+                                                <Button type="button" variant="ghost" size="icon" className="h-8 w-8 text-red-600 hover:text-red-700" onClick={() => updateGallery(i, null)} aria-label={`Quitar la foto ${i + 1}`}>
+                                                    <X className="w-4 h-4" />
+                                                </Button>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="video_url" className={labelClass}>Vídeo corto (URL MP4, opcional)</Label>
+                            <input
+                                id="video_url"
+                                type="url"
+                                value={formData.video_url}
+                                onChange={(e) => setFormData({ ...formData, video_url: e.target.value })}
+                                className="admin-input h-12 text-xs"
+                                placeholder="https://res.cloudinary.com/…/video.mp4"
+                                spellCheck={false}
+                            />
+                            <p className={hintClass}>Se reproduce sin sonido al pasar el cursor en la tienda. Ideal 3-4 segundos.</p>
+                        </div>
+
                         <p className="text-[8px] text-black/20 italic">Las imágenes se suben automáticamente a Cloudinary CDN. La base de datos solo almacena la URL, nunca archivos binarios.</p>
                     </div>
 
@@ -541,7 +796,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                                     value={formData.meta_description}
                                     onChange={(e) => setFormData({ ...formData, meta_description: e.target.value })}
                                     rows={2}
-                                    className="admin-input min-h-20px py-3 resize-none text-xs"
+                                    className="admin-input min-h-5 py-3 resize-none text-xs"
                                     placeholder="Breve resumen para los resultados de búsqueda..."
                                 />
                                 <p className="text-[9px] text-black/20 italic font-bold">Recomendado: Máximo 160 caracteres.</p>
@@ -551,8 +806,14 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                 </form>
 
                 {/* Modal Footer */}
+                {submitError && (
+                    <div role="alert" className="mx-8 mt-4 flex items-start gap-2.5 p-3 bg-red-50 border border-red-200">
+                        <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                        <span className="text-[11px] font-medium text-red-700">{submitError}</span>
+                    </div>
+                )}
                 <div className="p-8 border-t border-black/5 bg-[#F9FAFB] flex gap-4">
-                    <Button type="button" variant="ghost" onClick={onClose} className="flex-1 h-12 uppercase tracking-[0.3em] text-[10px] font-bold text-black/40 hover:text-black hover:bg-black/5 transition-all">
+                    <Button type="button" variant="ghost" onClick={requestClose} className="flex-1 h-12 uppercase tracking-[0.3em] text-[10px] font-bold text-black/40 hover:text-black hover:bg-black/5 transition-all">
                         Cancelar
                     </Button>
                     <Button
@@ -563,7 +824,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                         {loading ? "Procesando..." : (
                             <>
                                 <Save className="h-4 w-4" />
-                                {product ? "Actualizar" : "Publicar"} Producto
+                                {product ? "Guardar cambios" : formData.status === "draft" ? "Guardar borrador" : "Publicar producto"}
                             </>
                         )}
                     </Button>

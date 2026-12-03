@@ -38,8 +38,10 @@ export function CategoryBanner({
   const isAretes = title.toLowerCase().includes("arete");
   const isCarteras = title.toLowerCase().includes("cartera") || title.toLowerCase().includes("bolso");
 
-  // Bright vibrant yellow background matching the Swarovski reference for ALL categories
-  const bgColor = "bg-gradient-to-br from-[#FFF4A3] via-[#FFE81E] to-[#FFCC00]";
+  // Bright vibrant yellow background for jewellery, and soft studio pastel for carteras
+  const defaultBgColor = "bg-gradient-to-br from-[#FFF4A3] via-[#FFE81E] to-[#FFCC00]";
+  const carterasBgColor = "bg-gradient-to-r from-[#FDE8E9] via-[#F8F4F0] to-[#E5EFF5]";
+  const activeBgColor = isCarteras ? carterasBgColor : defaultBgColor;
 
   const { config: studioConfig } = useStudioConfig();
   const motionConfig = studioConfig.motion;
@@ -91,7 +93,7 @@ export function CategoryBanner({
   return (
     <div
       ref={bannerRef}
-      className={`relative w-full pt-52 md:pt-60 lg:pt-65 min-h-85 md:min-h-105 flex items-end pb-12 md:pb-16 overflow-hidden ${bgColor}`}
+      className={`relative w-full pt-52 md:pt-60 lg:pt-65 min-h-85 md:min-h-105 flex items-end pb-12 md:pb-16 overflow-hidden ${activeBgColor}`}
     >
       {/* Background Graphic / Image */}
       <div
@@ -130,9 +132,9 @@ export function CategoryBanner({
           )}
           {isCarteras && (
             <Image
-              src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=1200&auto=format&fit=crop"
+              src="/images/banners/carteras-banner-premium.png"
               fill
-              className="object-cover object-center mix-blend-multiply opacity-80"
+              className="object-cover object-center opacity-100"
               alt="Carteras y Bolsos"
               priority
             />
@@ -165,6 +167,7 @@ export function CategoryBanner({
 
           {/* Animated Category Title (Editorial Mask Reveal) */}
           <AnimatedTitle
+            as="h1"
             text={title}
             theme="light"
             className="font-serif text-5xl md:text-[60px] leading-tight font-bold tracking-tight text-black mb-2 text-left"

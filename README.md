@@ -28,45 +28,73 @@
 
 ## 🛠️ Configuración de Desarrollo
 
-1. **Clonar el repositorio.**
-2. **Instalar dependencias**:
+1. **Instalar dependencias** (el proyecto usa pnpm):
    ```bash
-   npm install
+   pnpm install
    ```
-3. **Configurar variables de entorno**:
-   Crea un archivo `.env.local` con las credenciales de Supabase:
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=tu_url
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=tu_key
-   ```
-4. **Ejecutar en desarrollo**:
+2. **Variables de entorno**: copia `.env.example` a `.env.local` y completa los valores. Cada variable está documentada ahí.
+3. **Ejecutar en desarrollo**:
    ```bash
-   npm run dev
+   pnpm dev
    ```
-
-## ⚡ Nuevas Páginas Dedicadas, Fixes de Admin y Ajustes Vercel (v1.7 / v2.2) - *Últimas Actualizaciones*
-
-Se han añadido nuevas capacidades de catálogo, optimizaciones administrativas y compatibilidad de despliegue:
-
-### 1. 🛍️ Páginas Dedicadas de Categorías (`/aretes`, `/collares`, `/pulseras`, `/carteras`)
-- **Ruteo SEO & Directo**: Creación de rutas dedicadas para cada categoría del catálogo con metadatos OpenGraph y JSON-LD optimizados.
-- **TiendaContent Dinámico**: Prop `defaultCategory` en `TiendaContent` para seleccionar automáticamente los filtros y títulos según la sección navegada.
-- **Rediseño Unificado de Carteras**: Alineación de `/carteras` al sistema de diseño premium (Header transparente + Banner full-bleed + Filtros redondos pill-shaped) conservando el distintivo "Próximamente" e integración con el modal de lista de espera.
-- **Header, MegaMenu y Sitemap**: Actualización del Header principal, menú extendido y `sitemap.ts` para apuntar a las nuevas rutas estáticas.
-
-### 2. 🛠️ Solución a Bloqueos de Scroll en Panel Admin & Experience Studio (`/admin`)
-- **Desactivación de Lenis en Admin**: Inactivación de la librería de scroll suave Lenis en todas las rutas administrativas para garantizar desplazamiento fluido y natural.
-- **Atributos `data-lenis-prevent`**: Inserción de la directiva en los 3 paneles principales de Experience Studio (`studio-canvas`, `studio-sidebar`, etc.) y pausa automática del scroll Lenis dentro del `iframe` de previsualización `studio_preview`.
-
-### 3. ☁️ Despliegues en Vercel Hobby & Cron Jobs (`vercel.json`)
-- **Ajuste de Frecuencia Cron Job**: Modificación del cron job `/api/cron/scheduled-publishes` en `vercel.json` de `*/5 * * * *` a `0 0 * * *` (ejecución diaria a las 00:00 UTC) para cumplir con el límite estricto de Vercel Hobby Plan (máximo 1 cron diario).
-
-### 4. 🎨 Limpieza de Código y Compatibilidad Tailwind CSS v4
-- **Refactorización de Clases Canónicas**: Actualización de selectores y utilidades a la sintaxis nativa de Tailwind CSS v4.
-- **Corrección de Advertencias ESLint**: Eliminación de avisos de linting en componentes críticos (`tienda-content`, `categories-builder`, `categories/route.ts`).
-- **Integración de Categoría Carteras en API**: Extensión de la categoría `CARTERAS` en el selector del panel administrativo `/admin` y endpoints `/api/categories` y `/api/admin/products`.
+4. **Verificación antes de desplegar**:
+   ```bash
+   pnpm lint && pnpm test && pnpm build
+   ```
 
 ---
+
+## 🚀 Puesta en Producción (Vercel + Supabase)
+
+1. **Base de datos**: ejecuta en el SQL Editor de Supabase, en orden, `supabase/schema.sql`, `supabase/studio_schema.sql`, `supabase/studio_scheduled_publishes.sql` y los archivos de `supabase/migrations/` por fecha (los dos últimos son `20260923_production_readiness.sql` y `20260924_product_seo_and_archive.sql`, ambos idempotentes; aplícalos **antes** de desplegar el código).
+2. **Variables en Vercel**: todas las de `.env.example`. Son obligatorias `ORDER_TOKEN_SECRET`, `CRON_SECRET`, `SUPABASE_WEBHOOK_SECRET`, `IZYPAY_HMAC_KEY` y `NEXT_PUBLIC_BASE_URL` con el dominio real.
+3. **Izypay Back Office**: registra la URL de notificación IPN `https://TU-DOMINIO/api/payments/izypay/ipn`.
+4. **Cron**: `vercel.json` ejecuta `/api/cron/scheduled-publishes` una vez al día (00:00 UTC, límite del plan Hobby). Las publicaciones programadas del Studio se aplican en esa ventana.
+5. **Primer administrador**: inserta tu `user_id` en `admin_roles` (ver `supabase/setup_admin.sql`). Después se gestionan desde Panel → Usuarios.
+
+### Dónde se edita cada cosa (una sola fuente por dato)
+
+| Qué | Dónde |
+|---|---|
+| Tema, header, hero, categorías destacadas, promociones, secciones (orden y visibilidad), animaciones, footer (diseño), SEO, analíticas, páginas dinámicas | **Experience Studio** (`/admin/studio`) |
+| WhatsApp, email, dirección, redes sociales, barra de anuncios, popup, textos legales | **Panel → Configuración** (`/admin/config`) |
+| Productos, pedidos, cupones, reseñas, usuarios, Lista VIP y auditoría | **Panel** (`/admin/*`) |
+
+---
+
+## ✅ Puesta en Producción (v1.9) — *2026-09-23*
+
+Auditoría completa (informe en [`.blueprint/14-enterprise-audit/22-production-readiness-audit.md`](.blueprint/14-enterprise-audit/22-production-readiness-audit.md)):
+
+- **Pagos Izypay operativos**: el retorno de pago acepta el formulario que envía la pasarela, valida la firma con la clave correcta (`kr-hash-key`) y redirige al cliente. Nuevo IPN `/api/payments/izypay/ipn`.
+- **Privacidad de pedidos**: los pedidos de invitados solo se consultan con un token firmado (`lib/order-token.ts`).
+- **Una sola fuente por dato** ([ADR 0005](.blueprint/adr/0005-single-source-of-truth-studio-vs-config.md)): hero, promociones, categorías y SEO en el Studio; contacto y redes en Configuración.
+- **Studio**: "Secciones" y "Disposición" unificados con drag & drop; Video Commerce editable; se retiró "Medios"; publicaciones programadas funcionando vía cron; gestor de Páginas accesible.
+- **Panel**: Usuarios sobre `admin_roles`, Auditoría real, Reseñas corregidas, nueva **Lista VIP** con exportación CSV, archivado de productos ([ADR 0006](.blueprint/adr/0006-product-archive-via-rls.md)) y SEO por producto guardado.
+- **Rendimiento**: eliminado un bucle de ~3 peticiones/segundo por visitante con sesión.
+- **Limpieza**: un solo sistema de notificaciones, endpoints de uso único y migraciones peligrosas eliminados, `middleware.ts` → `proxy.ts` (Next.js 16).
+
+---
+
+## ⚡ Izypay, Admin Hardening & Carrito Animado (v1.8) - *Últimas Actualizaciones*
+
+Se ha integrado la pasarela de pagos, elevado la seguridad del panel a nivel Enterprise y refinado la experiencia del carrito:
+
+### 1. 💳 Integración de Pasarela Izypay
+- **Flujo Criptográfico Seguro**: Implementación de `/api/payments/izypay/session` (generación de Form Token) y `/api/payments/izypay/verify` (validación de firma HMAC-SHA256).
+- **IPN Webhook**: Soporte nativo para Notificaciones Instantáneas de Pago, garantizando que el estado del pedido y el stock se actualicen incluso si el usuario cierra el navegador post-compra.
+
+### 2. 🛡️ Hardening del Panel Administrativo (Nivel Enterprise)
+- **Supabase Realtime en Pedidos**: La tabla de órdenes (`/admin/pedidos`) escucha eventos en tiempo real. Los pedidos nuevos aparecen al instante sin necesidad de recargar la página.
+- **Bypass Seguro con Audit Logs**: Las mutaciones utilizan `createAdminClient` previa validación del rol de administrador (`admin_roles`) en `proxy.ts` y en cada endpoint. Todas las acciones sensibles (borrados, edición de precios) se registran vía `logAuditAction`.
+- **Historial contable protegido**: `order_items` guarda nombre, imagen y precio del producto, así que borrar un producto no altera pedidos pasados. Desde v1.9, eliminar un producto lo **archiva** (`is_deleted`): desaparece de la tienda y conserva sus referencias en pedidos, videos y favoritos.
+
+### 3. ✨ Experiencia Premium en Carrito ("Lujo Pausado")
+- **Botón "Add to Cart" Animado**: Reemplazo del botón estándar por `<AnimatedAddToCartButton>`. Cuenta con una coreografía CSS exacta de 2.45s donde un destello dorado viaja físicamente hacia el icono del carrito en el Header, reforzando el *feedback* háptico-visual de la compra sin saturar la interfaz.
+
+---
+
+## ⚡ Nuevas Páginas Dedicadas, Fixes de Admin y Ajustes Vercel (v1.7)
 
 ## 🎭 GSAP Motion Design System (v1.6) - *Animaciones de Lujo*
 
@@ -151,7 +179,7 @@ Se ha separado la estructura de taxonomía estricta de las campañas de marketin
 
 Nezus Experience Studio ha evolucionado hacia un **Headless CMS & Experience Management System (EMS)** completo. Permite administrar visualmente el 100% de la interfaz de usuario, temas, páginas, marketing y scripts del storefront sin modificar código:
 
-### 1. Editor de Disposición Visual (Drag & Drop)
+### 1. Secciones: Orden, Visibilidad y Propiedades (Drag & Drop)
 - **Orden de Secciones**: Permite reordenar la estructura de la página arrastrando y soltando las secciones (Hero, Colecciones, Nosotros, Testimonios, etc.).
 - **Mapeo de Datos Híbrido**: Utiliza un patrón de **Slots** en React que mantiene el renderizado SSR para SEO de los componentes pesados, mientras el Studio reordena los bloques en el cliente.
 - **Márgenes y Fondos**: Configura la visibilidad (mostrar/ocultar), rellenos superiores/inferiores y fondos de cada sección de forma independiente.

@@ -4,11 +4,13 @@
 import { useCallback, useEffect } from 'react'
 import {
   Monitor, Tablet, Smartphone, Undo2, Redo2, Eye,
-  Upload, Save, Loader2, RotateCcw, ArrowLeft,
+  Upload, Save, Loader2, RotateCcw, ArrowLeft, FileText, AlertCircle,
 } from 'lucide-react'
-import { useStudioStore } from '@/features/studio/store/studio-store'
+import { toast } from 'sonner'
+import { useRouter } from 'next/navigation'
+import { useStudioStore, type SaveState } from '@/features/studio/store/studio-store'
 import { publishConfig, resetConfigToDefaults } from '@/features/studio/actions/config.actions'
-import { saveDraft } from '@/features/studio/actions/draft.actions'
+import { useDraftAutosave } from '@/features/studio/lib/use-draft-autosave'
 import { cn } from '@/lib/utils'
 import type { ViewportSize } from '@/features/studio/types/studio.types'
 import Link from 'next/link'
@@ -19,80 +21,109 @@ const VIEWPORT_BUTTONS: { id: ViewportSize; icon: React.ElementType; label: stri
   { id: 'mobile',  icon: Smartphone, label: 'Mobile (390px)'   },
 ]
 
-// ─── BUG-04 FIX ──────────────────────────────────────────────────────────────
-// 4 mutually-exclusive states, always visible, never empty
+/** Keyboard shortcuts must not steal Ctrl+Z from the field the admin is typing in. */
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false
+  if (target.isContentEditable) return true
+  const tag = target.tagName
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT'
+}
+
+// Draft save state and publish state, always visible, never empty
 function StatusBadge({
-  isSaving,
+  saveState,
+  saveError,
   isDirty,
   lastSavedAt,
+  onRetry,
 }: {
-  isSaving:    boolean
+  saveState:   SaveState
+  saveError:   string | null
   isDirty:     boolean
   lastSavedAt: Date | null
+  onRetry:     () => void
 }) {
-  if (isSaving) {
+  const time = lastSavedAt?.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' })
+
+  if (saveState === 'error') {
     return (
-      <span className="text-[10px] text-amber-400/80 tracking-wide font-medium hidden sm:flex items-center gap-1">
+      <span role="alert" className="text-[10px] text-red-400 tracking-wide font-medium flex items-center gap-1.5">
+        <AlertCircle className="w-3 h-3 shrink-0" />
+        <span className="hidden lg:inline max-w-56 truncate" title={saveError || undefined}>{saveError}</span>
+        <button onClick={onRetry} className="underline underline-offset-2 hover:text-red-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-red-400 rounded">
+          Reintentar
+        </button>
+      </span>
+    )
+  }
+  if (saveState === 'saving' || saveState === 'pending') {
+    return (
+      <span role="status" className="text-[10px] text-amber-400/80 tracking-wide font-medium hidden sm:flex items-center gap-1">
         <Loader2 className="w-3 h-3 animate-spin" />
-        Guardando…
+        {saveState === 'saving' ? 'Guardando borrador…' : 'Cambios sin guardar…'}
       </span>
     )
   }
   if (isDirty) {
     return (
-      <span className="text-[10px] text-amber-400/80 tracking-wide font-medium hidden sm:flex items-center gap-1.5">
-        <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-        Sin publicar
+      <span role="status" className="text-[10px] text-amber-400/80 tracking-wide font-medium hidden sm:flex items-center gap-1.5">
+        <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+        {time ? `Borrador guardado ${time} · sin publicar` : 'Borrador sin publicar'}
       </span>
     )
   }
-  if (lastSavedAt) {
-    return (
-      <span className="text-[10px] text-white/40 tracking-wide font-medium hidden sm:block">
-        Guardado {lastSavedAt.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' })}
-      </span>
-    )
-  }
-  // Initial clean state (just loaded from DB)
   return (
-    <span className="text-[10px] text-white/25 tracking-wide font-medium hidden sm:block">
-      Publicado
+    <span role="status" className="text-[10px] text-white/40 tracking-wide font-medium hidden sm:block">
+      Todo publicado
     </span>
   )
 }
 
 export function StudioTopbar() {
+  const router = useRouter()
   const {
-    isDirty, isPublishing, isSaving, lastSavedAt,
+    isDirty, isPublishing, saveState, saveError, lastSavedAt,
     config, viewport,
-    setViewport, setIsPublishing, setIsSaving, setLastSavedAt, markClean, setPublishedConfig,
+    setViewport, setIsPublishing, markClean, setPublishedConfig,
     undo, redo, canUndo, canRedo,
   } = useStudioStore()
+  const { flush, markSaved } = useDraftAutosave()
+  const hasUnsaved = saveState === 'pending' || saveState === 'saving' || saveState === 'error'
 
   const handleSaveDraft = useCallback(async () => {
-    setIsSaving(true)
-    try {
-      for (const key of Object.keys(config) as (keyof typeof config)[]) {
-        await saveDraft(key, config[key])
-      }
-      setLastSavedAt(new Date())
-    } finally {
-      setIsSaving(false)
-    }
-  }, [config, setIsSaving, setLastSavedAt])
+    const ok = await flush()
+    if (ok) toast.success('Borrador guardado')
+    else toast.error(useStudioStore.getState().saveError || 'No se pudo guardar el borrador')
+  }, [flush])
 
   const handlePublish = useCallback(async () => {
+    if (!window.confirm('¿Publicar los cambios? Se verán en la tienda para todos los visitantes en unos segundos.')) return
     setIsPublishing(true)
     try {
-      const result = await publishConfig(config)
+      const snapshot = useStudioStore.getState().config
+      const result = await publishConfig(snapshot)
       if (result.success) {
-        setPublishedConfig(config)
+        setPublishedConfig(snapshot)
         markClean()
+        markSaved()
+        toast.success('Cambios publicados en la tienda')
+      } else {
+        toast.error(`No se pudo publicar: ${result.error || 'inténtalo de nuevo'}. Tus cambios siguen guardados como borrador.`)
       }
+    } catch {
+      toast.error('No se pudo publicar por un problema de conexión. Tus cambios siguen en el Studio.')
     } finally {
       setIsPublishing(false)
     }
-  }, [config, setIsPublishing, setPublishedConfig, markClean])
+  }, [setIsPublishing, setPublishedConfig, markClean, markSaved])
+
+  /** In-app links do not fire beforeunload: save first, and ask if saving fails. */
+  const leaveTo = useCallback(async (e: React.MouseEvent, href: string) => {
+    if (!hasUnsaved) return
+    e.preventDefault()
+    const ok = await flush()
+    if (ok || window.confirm('Hay cambios que no se pudieron guardar. ¿Salir y perderlos?')) router.push(href)
+  }, [hasUnsaved, flush, router])
 
   // ─── BUG-14 FIX ────────────────────────────────────────────────────────────
   // Two-step destructive reset: first confirm, then type keyword to proceed
@@ -124,6 +155,8 @@ export function StudioTopbar() {
     const handleKeyDown = (e: KeyboardEvent) => {
       const isCtrl = e.ctrlKey || e.metaKey
       if (!isCtrl) return
+      // Inside a text field Ctrl+Z undoes the typing, as everywhere else
+      if (isEditableTarget(e.target)) return
 
       if (e.key === 'z' && !e.shiftKey) {
         e.preventDefault()
@@ -144,14 +177,14 @@ export function StudioTopbar() {
     <header className="h-12 bg-[#0a0a0a] border-b border-white/6 flex items-center justify-between px-4 z-50 shrink-0">
       {/* Left: Brand + Nav */}
       <div className="flex items-center gap-5">
-        <Link href="/admin" className="flex items-center gap-1.5 text-white/40 hover:text-white transition-colors group mr-1">
+        <Link href="/admin" onClick={(e) => leaveTo(e, '/admin')} className="flex items-center gap-1.5 text-white/40 hover:text-white transition-colors group mr-1">
           <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5" />
           <span className="text-[10px] uppercase tracking-widest font-semibold hidden md:inline">Volver</span>
         </Link>
 
         <div className="h-4 w-px bg-white/10" />
 
-        <Link href="/admin" className="flex items-center gap-2 group">
+        <Link href="/admin" onClick={(e) => leaveTo(e, '/admin')} className="flex items-center gap-2 group">
           <span className="font-serif text-white text-sm tracking-widest uppercase">Nezus</span>
           <span className="text-[9px] tracking-[0.3em] text-white/30 uppercase font-semibold group-hover:text-white/50 transition-colors">Studio</span>
         </Link>
@@ -211,7 +244,7 @@ export function StudioTopbar() {
       {/* Right: Status + Actions */}
       <div className="flex items-center gap-3">
         {/* BUG-04 FIX: always-visible status */}
-        <StatusBadge isSaving={isSaving} isDirty={isDirty} lastSavedAt={lastSavedAt} />
+        <StatusBadge saveState={saveState} saveError={saveError} isDirty={isDirty} lastSavedAt={lastSavedAt} onRetry={handleSaveDraft} />
 
         {/* Reset Defaults — BUG-14: two-step confirm */}
         <button
@@ -223,29 +256,42 @@ export function StudioTopbar() {
           <span className="hidden md:inline">Restablecer</span>
         </button>
 
+        {/* Dynamic pages manager (/admin/studio/pages) */}
+        <Link
+          href="/admin/studio/pages"
+          onClick={(e) => leaveTo(e, '/admin/studio/pages')}
+          className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-white/60 hover:text-white/90 active:scale-[0.96] transition-all focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none font-semibold"
+        >
+          <FileText className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">Páginas</span>
+        </Link>
+
         {/* Preview */}
         <Link
           href="/"
           target="_blank"
+          rel="noopener"
+          title="Abre la tienda tal como la ven los clientes (sin los cambios sin publicar)"
           className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-white/60 hover:text-white/90 active:scale-[0.96] transition-all focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none font-semibold"
         >
           <Eye className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">Vista previa</span>
+          <span className="hidden sm:inline">Ver tienda</span>
         </Link>
 
         {/* Save Draft */}
         <button
           onClick={handleSaveDraft}
-          disabled={isSaving || !isDirty}
+          disabled={saveState === 'saving' || !hasUnsaved}
+          title="Los cambios se guardan solos como borrador; usa este botón para guardar ya"
           className={cn(
             'flex items-center gap-1.5 px-3 h-7 rounded text-[10px] uppercase tracking-widest font-semibold transition-all focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none',
-            isDirty
+            hasUnsaved
               ? 'bg-white/10 text-white/90 hover:bg-white/15 active:scale-[0.96]'
               : 'bg-transparent text-white/20 cursor-not-allowed'
           )}
         >
-          {isSaving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />}
-          <span className="hidden sm:inline">Borrador</span>
+          {saveState === 'saving' ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />}
+          <span className="hidden sm:inline">Guardar</span>
         </button>
 
         {/* Publish */}

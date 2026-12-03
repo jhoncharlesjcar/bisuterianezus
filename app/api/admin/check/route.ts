@@ -10,7 +10,7 @@ export async function GET() {
             return NextResponse.json({ isAdmin: false }, { status: 401 })
         }
 
-        // Check admin_roles table
+        // Only admin_roles is the source of truth for authorization
         const { data: adminRole } = await supabase
             .from("admin_roles")
             .select("role, permissions")
@@ -21,20 +21,6 @@ export async function GET() {
             return NextResponse.json({ 
                 isAdmin: true, 
                 role: adminRole 
-            })
-        }
-
-        // Fallback: check profiles.role
-        const { data: profile } = await supabase
-            .from("profiles")
-            .select("role")
-            .eq("id", user.id)
-            .single()
-
-        if (profile?.role === "admin") {
-            return NextResponse.json({ 
-                isAdmin: true, 
-                role: { role: "admin", permissions: [] } 
             })
         }
 

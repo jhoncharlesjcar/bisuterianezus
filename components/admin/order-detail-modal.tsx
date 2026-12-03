@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { X, Package, MapPin, Phone, Mail, MessageCircle, Calendar, Hash, CreditCard, ShoppingCart } from "lucide-react"
+import { X, Package, MapPin, Phone, Mail, MessageCircle, Calendar, Hash, CreditCard, ShoppingCart, Truck } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
     Select,
@@ -10,15 +10,24 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { getAdminContactLink } from "@/lib/whatsapp"
+import { getAdminContactLink, getWhatsAppLink } from "@/lib/whatsapp"
 import { cn } from "@/lib/utils"
 import type { Order } from "@/lib/types"
+import { ORDER_STATUS_LABELS, ORDER_TRANSITIONS, SHIPPING_CARRIERS, isOrderStatus, shippingMessage } from "@/lib/order-status"
+
+export interface OrderUpdate {
+    status?: string
+    tracking_number?: string | null
+    carrier?: string | null
+    notify?: boolean
+}
 
 interface OrderDetailModalProps {
     order: Order | null
     isOpen: boolean
     onClose: () => void
-    onStatusChange: (orderId: string, status: string) => Promise<void>
+    /** Resolves to true when saved; the modal keeps the inputs on failure */
+    onUpdate: (orderId: string, update: OrderUpdate) => Promise<boolean>
 }
 
 const statusOptions = [
@@ -29,22 +38,48 @@ const statusOptions = [
     { value: "cancelled", label: "Cancelado", class: "admin-badge-error" },
 ]
 
-export function OrderDetailModal({ order, isOpen, onClose, onStatusChange }: OrderDetailModalProps) {
+const STATUS_HINTS: Record<string, string> = {
+    cancelled: "Al cancelar, el stock vuelve a estar disponible. No se puede deshacer.",
+    shipped: "Indica la empresa y el número de seguimiento para que el cliente pueda rastrearlo.",
+    delivered: "Estado final: el pedido queda cerrado.",
+}
+
+export function OrderDetailModal({ order, isOpen, onClose, onUpdate }: OrderDetailModalProps) {
     const [localStatus, setLocalStatus] = useState<string>(order?.status || "pending")
+    const [carrier, setCarrier] = useState(order?.carrier || "")
+    const [tracking, setTracking] = useState(order?.tracking_number || "")
+    const [notify, setNotify] = useState(true)
     const [isUpdating, setIsUpdating] = useState(false)
 
     useEffect(() => {
-        if (order) setLocalStatus(order.status)
+        if (order) {
+            setLocalStatus(order.status)
+            setCarrier(order.carrier || "")
+            setTracking(order.tracking_number || "")
+        }
     }, [order])
 
     if (!isOpen || !order) return null
 
     const currentStatus = statusOptions.find(s => s.value === order.status) || statusOptions[0]
+    const nextStatuses = isOrderStatus(order.status) ? ORDER_TRANSITIONS[order.status] : []
+    const isFinal = nextStatuses.length === 0
+    const showShipping = localStatus === "shipped" || order.status === "shipped"
+    const trackingChanged = (carrier || "") !== (order.carrier || "") || (tracking || "") !== (order.tracking_number || "")
+    const canSave = localStatus !== order.status || (showShipping && trackingChanged)
 
     const handleSave = async () => {
+        if (localStatus === "cancelled" && !confirm("¿Cancelar este pedido? El stock volverá a estar disponible y no se puede deshacer.")) return
         setIsUpdating(true)
         try {
-            await onStatusChange(order.id, localStatus)
+            const update: OrderUpdate = {}
+            if (localStatus !== order.status) update.status = localStatus
+            if (showShipping) {
+                update.carrier = carrier.trim() || null
+                update.tracking_number = tracking.trim() || null
+                update.notify = notify
+            }
+            await onUpdate(order.id, update)
         } finally {
             setIsUpdating(false)
         }
@@ -60,6 +95,11 @@ export function OrderDetailModal({ order, isOpen, onClose, onStatusChange }: Ord
             window.open(link, "_blank")
         }
     }
+
+    // Same text as the automatic notice, for when the WhatsApp API cannot deliver it
+    const shippingChatLink = order.shipping_phone && order.status === "shipped"
+        ? getWhatsAppLink(order.shipping_phone, shippingMessage(order))
+        : null
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
@@ -82,7 +122,7 @@ export function OrderDetailModal({ order, isOpen, onClose, onStatusChange }: Ord
                             </p>
                         </div>
                     </div>
-                    <Button variant="ghost" size="icon" onClick={onClose} className="h-10 w-10 rounded-none hover:bg-black/5 text-black/40 hover:text-black transition-colors">
+                    <Button variant="ghost" size="icon" onClick={onClose} aria-label="Cerrar" className="h-10 w-10 rounded-none hover:bg-black/5 text-black/40 hover:text-black transition-colors">
                         <X className="h-5 w-5" />
                     </Button>
                 </div>
@@ -92,38 +132,101 @@ export function OrderDetailModal({ order, isOpen, onClose, onStatusChange }: Ord
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                         <div className="bg-[#F9FAFB] border border-black/5 p-8 rounded-none space-y-6">
                             <p className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">Gestión de Estado</p>
-                            <div className="flex gap-3">
-                                <Select
-                                    value={localStatus}
-                                    onValueChange={setLocalStatus}
-                                >
-                                    <SelectTrigger className="admin-input h-12 border-black/10 bg-white hover:border-black transition-colors flex-1">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent className="bg-white border-black/10 text-black">
-                                        {statusOptions.map((status) => (
-                                            <SelectItem key={status.value} value={status.value} className="focus:bg-black focus:text-white uppercase text-[10px] font-bold tracking-widest">
-                                                {status.label}
+                            {isFinal ? (
+                                <p className="text-[11px] text-black/60">
+                                    Pedido {currentStatus.label.toLowerCase()}: es un estado final.
+                                    {order.status === "delivered" && order.delivered_at && ` Entregado el ${new Date(order.delivered_at).toLocaleDateString("es-PE")}.`}
+                                </p>
+                            ) : (
+                                <div className="space-y-2">
+                                    <label htmlFor="order-next-status" className="sr-only">Nuevo estado</label>
+                                    <Select value={localStatus} onValueChange={setLocalStatus}>
+                                        <SelectTrigger id="order-next-status" className="admin-input h-12 border-black/10 bg-white hover:border-black transition-colors">
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent className="bg-white border-black/10 text-black z-200">
+                                            <SelectItem value={order.status} className="focus:bg-black focus:text-white uppercase text-[10px] font-bold tracking-widest">
+                                                {currentStatus.label} (actual)
                                             </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                                <Button 
-                                    onClick={handleSave} 
-                                    disabled={isUpdating || localStatus === order.status}
-                                    className="admin-btn-primary h-12 px-6"
+                                            {nextStatuses.map((value) => (
+                                                <SelectItem key={value} value={value} className="focus:bg-black focus:text-white uppercase text-[10px] font-bold tracking-widest">
+                                                    → {ORDER_STATUS_LABELS[value]}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    {STATUS_HINTS[localStatus] && localStatus !== order.status && (
+                                        <p className="text-[10px] text-black/50">{STATUS_HINTS[localStatus]}</p>
+                                    )}
+                                </div>
+                            )}
+
+                            {showShipping && (
+                                <div className="space-y-3 pt-2 border-t border-black/5">
+                                    <div className="space-y-1">
+                                        <label htmlFor="order-carrier" className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">Empresa de envío</label>
+                                        <input
+                                            id="order-carrier"
+                                            list="order-carrier-options"
+                                            value={carrier}
+                                            onChange={(e) => setCarrier(e.target.value)}
+                                            maxLength={80}
+                                            className="admin-input h-11 text-sm"
+                                            placeholder="Olva Courier, Shalom…"
+                                        />
+                                        <datalist id="order-carrier-options">
+                                            {SHIPPING_CARRIERS.map((c) => <option key={c} value={c} />)}
+                                        </datalist>
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label htmlFor="order-tracking" className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">Número de seguimiento</label>
+                                        <input
+                                            id="order-tracking"
+                                            value={tracking}
+                                            onChange={(e) => setTracking(e.target.value)}
+                                            maxLength={100}
+                                            className="admin-input h-11 text-sm font-mono"
+                                            placeholder="Opcional en delivery propio"
+                                        />
+                                    </div>
+                                    {localStatus === "shipped" && order.status !== "shipped" && (
+                                        <label className="flex items-center gap-2 text-[11px] text-black/70">
+                                            <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} className="accent-black" />
+                                            Avisar al cliente por WhatsApp
+                                        </label>
+                                    )}
+                                </div>
+                            )}
+
+                            {(!isFinal || showShipping) && (
+                                <Button
+                                    onClick={handleSave}
+                                    disabled={isUpdating || !canSave}
+                                    className="admin-btn-primary h-12 px-6 w-full"
                                 >
-                                    {isUpdating ? "..." : "Actualizar"}
+                                    {isUpdating ? "Guardando…" : localStatus !== order.status ? `Pasar a ${ORDER_STATUS_LABELS[localStatus as keyof typeof ORDER_STATUS_LABELS] || localStatus}` : "Guardar seguimiento"}
                                 </Button>
-                            </div>
+                            )}
                         </div>
 
                         <div className="bg-[#F9FAFB] border border-black/5 p-8 rounded-none space-y-6 flex flex-col justify-center">
                             <p className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">Atención Directa</p>
                             {order.shipping_phone ? (
-                                <Button onClick={handleWhatsApp} className="admin-btn-primary w-full h-12 gap-3">
-                                    <MessageCircle className="h-4 w-4" /> Contactar vía WhatsApp
-                                </Button>
+                                <>
+                                    <Button onClick={handleWhatsApp} className="admin-btn-primary w-full h-12 gap-3">
+                                        <MessageCircle className="h-4 w-4" /> Contactar vía WhatsApp
+                                    </Button>
+                                    {shippingChatLink && (
+                                        <a
+                                            href={shippingChatLink}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="w-full h-12 inline-flex items-center justify-center gap-3 border border-black text-black text-[10px] uppercase tracking-[0.2em] font-bold hover:bg-black hover:text-white transition-colors"
+                                        >
+                                            <Truck className="h-4 w-4" /> Enviar seguimiento por WhatsApp
+                                        </a>
+                                    )}
+                                </>
                             ) : (
                                 <div className="text-[10px] text-black/40 uppercase tracking-widest italic font-bold">No se proporcionó número.</div>
                             )}

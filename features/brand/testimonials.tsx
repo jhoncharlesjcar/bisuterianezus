@@ -163,7 +163,7 @@ export function Testimonials() {
                       {/* Product purchased */}
                       <div className="mb-4 sm:mb-6 inline-flex items-center gap-1.5 sm:gap-2 self-start border-b border-black/10 pb-1.5 sm:pb-2">
                         <Sparkles className="w-3 h-3 text-black/80" strokeWidth={1.5} />
-                        <span className="text-[9px] sm:text-[10px] font-medium tracking-[0.2em] text-black/80 uppercase truncate max-w-30px sm:max-w-none">
+                        <span className="text-[9px] sm:text-[10px] font-medium tracking-[0.2em] text-black/80 uppercase truncate max-w-35 sm:max-w-none">
                           {testimonial.product}
                         </span>
                       </div>

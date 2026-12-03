@@ -119,28 +119,8 @@ export function StorefrontLayoutWrapper(props: StorefrontLayoutWrapperProps) {
     )
   }
 
-  // Sort sections by their configured order
-  let sectionsList = [...config.sections.sections]
-
-  // Inject videoCommerce dynamically if missing from database configurations
-  if (!sectionsList.some((s) => s.id === 'videoCommerce')) {
-    const promotionsIndex = sectionsList.findIndex((s) => s.id === 'promotions')
-    const promotionsOrder = promotionsIndex !== -1 ? sectionsList[promotionsIndex].order : 5
-    
-    // Shift all subsequent sections' order to insert videoCommerce after promotions
-    sectionsList = sectionsList.map((s) => {
-      if (s.order > promotionsOrder) {
-        return { ...s, order: s.order + 1 }
-      }
-      return s
-    })
-
-    sectionsList.push({
-      id: 'videoCommerce',
-      visible: true,
-      order: promotionsOrder + 1,
-    } as any)
-  }
+  // Missing sections (e.g. videoCommerce) are filled in by getPublishedConfig → withAllSections
+  const sectionsList = [...config.sections.sections]
 
   const sortedSections = sectionsList.sort((a, b) => a.order - b.order)
 

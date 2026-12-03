@@ -3,14 +3,24 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react"
 import type { Product, CartItem } from "@/lib/types"
 
+export interface LastAddedItem {
+  product: Product
+  quantity: number
+  /** Changes on every add, so the same product added twice still triggers the mini-bag */
+  at: number
+}
+
 interface CartContextType {
   items: CartItem[]
-  addToCart: (product: Product) => void
+  addToCart: (product: Product, quantity?: number) => void
+  lastAdded: LastAddedItem | null
+  dismissLastAdded: () => void
   removeFromCart: (productId: string) => void
   updateQuantity: (productId: string, quantity: number) => void
   clearCart: () => void
   itemCount: number
   total: number
+  isInitialized: boolean
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined)
@@ -18,6 +28,7 @@ const CartContext = createContext<CartContextType | undefined>(undefined)
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([])
   const [isInitialized, setIsInitialized] = useState(false)
+  const [lastAdded, setLastAdded] = useState<LastAddedItem | null>(null)
 
   useEffect(() => {
     const savedCart = localStorage.getItem("nezus-cart")
@@ -37,21 +48,25 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [items, isInitialized])
 
-  const addToCart = (product: Product) => {
+  const addToCart = (product: Product, quantity = 1) => {
+    const qty = Math.max(1, Math.floor(quantity))
     setItems((currentItems) => {
       const existingItem = currentItems.find((item) => item.product.id === product.id)
 
       if (existingItem) {
         return currentItems.map((item) =>
           item.product.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
+            ? { ...item, quantity: item.quantity + qty }
             : item
         )
       } else {
-        return [...currentItems, { product, quantity: 1 }]
+        return [...currentItems, { product, quantity: qty }]
       }
     })
+    setLastAdded({ product, quantity: qty, at: Date.now() })
   }
+
+  const dismissLastAdded = () => setLastAdded(null)
 
   const removeFromCart = (productId: string) => {
     setItems((currentItems) => currentItems.filter((item) => item.product.id !== productId))
@@ -83,11 +98,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
       value={{
         items,
         addToCart,
+        lastAdded,
+        dismissLastAdded,
         removeFromCart,
         updateQuantity,
         clearCart,
         itemCount,
         total,
+        isInitialized,
       }}
     >
       {children}

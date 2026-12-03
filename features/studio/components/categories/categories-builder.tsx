@@ -3,7 +3,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import { FolderHeart, Loader2 } from 'lucide-react'
 import { useStudioStore } from '@/features/studio/store/studio-store'
-import { saveDraft } from '@/features/studio/actions/draft.actions'
 import { cn } from '@/lib/utils'
 
 interface Category {
@@ -65,7 +64,6 @@ export function CategoriesBuilder() {
 
     const nextConfig = { featuredIds: nextFeaturedIds }
     updateConfig('categories', nextConfig, 'Updated featured categories')
-    saveDraft('categories', nextConfig).catch(() => null)
   }, [featuredIds, updateConfig])
 
   if (loading) {

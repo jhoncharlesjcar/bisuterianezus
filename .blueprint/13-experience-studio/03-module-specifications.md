@@ -55,7 +55,10 @@ Este documento detalla el comportamiento, las responsabilidades y los alcances d
 * **Responsabilidad**: Ingestar videos (TikTok, Reels, etc.) y vincular hasta 5 joyas.
 * **Restricciones**: El reproductor no puede llevar enlaces externos que provoquen el abandono del sitio.
 
-### 11. Media Library (Biblioteca de Medios)
+### 11. Media Library (Biblioteca de Medios) — retirado de la UI (2026-09-23)
+
+> **Estado 2026-09-23**: el módulo "Medios" se retiró de la barra del Experience Studio porque solo mostraba "Próximamente". La tabla `studio_media` se conserva. Las imágenes se suben desde el modal de productos (Cloudinary) y se referencian por URL en Hero y Promociones.
+
 * **Objetivo**: Centralizar todos los activos visuales (imágenes, WebP, videos).
 * **Responsabilidad**: Redimensionar, comprimir y optimizar activos a formato WebP automáticamente tras su subida.
 

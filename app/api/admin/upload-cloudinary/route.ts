@@ -28,6 +28,22 @@ export async function POST(request: Request) {
             );
         }
 
+        const MAX_SIZE = 10 * 1024 * 1024; // 10MB
+        if (file.size > MAX_SIZE) {
+            return NextResponse.json(
+                { error: "El archivo excede el tamaño máximo de 10MB." },
+                { status: 400 }
+            );
+        }
+
+        const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+        if (!ALLOWED_TYPES.includes(file.type)) {
+            return NextResponse.json(
+                { error: "Tipo de archivo no permitido. Solo JPG, PNG, WEBP, AVIF." },
+                { status: 400 }
+            );
+        }
+
         const arrayBuffer = await file.arrayBuffer();
         const buffer = Buffer.from(arrayBuffer);
 

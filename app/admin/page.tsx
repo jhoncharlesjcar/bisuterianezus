@@ -37,6 +37,12 @@ interface DashboardStats {
     averageTicket: number
     totalOrders: number
     salesHistory: { day: string; sales: number }[]
+    alerts?: {
+        activeProducts: number
+        outOfStock: number
+        lowStock: number
+        pendingReviews: number
+    }
 }
 
 export default function AdminDashboard() {
@@ -76,7 +82,7 @@ export default function AdminDashboard() {
             icon: TrendingUp, 
             color: "text-emerald-500", 
             bg: "bg-emerald-500/10",
-            trend: "+12.5%",
+            trend: "Sin cancelados",
             trendUp: true
         },
         { 
@@ -85,8 +91,8 @@ export default function AdminDashboard() {
             icon: Clock, 
             color: "text-black", 
             bg: "bg-black/5",
-            trend: "Atención!",
-            trendUp: false
+            trend: (stats?.pendingOrders || 0) > 0 ? "Por atender" : "Al día",
+            trendUp: (stats?.pendingOrders || 0) === 0
         },
         { 
             label: "Ticket Promedio", 
@@ -94,7 +100,7 @@ export default function AdminDashboard() {
             icon: ShoppingBag, 
             color: "text-blue-500", 
             bg: "bg-blue-500/10",
-            trend: "Normal",
+            trend: "Por pedido",
             trendUp: true
         },
         { 
@@ -119,8 +125,10 @@ export default function AdminDashboard() {
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
-                    <Button className="admin-btn-primary h-12">
-                        <Download className="mr-2 h-4 w-4" /> Exportar Datos
+                    <Button asChild className="admin-btn-primary h-12">
+                        <a href="/api/admin/orders/export" download>
+                            <Download className="mr-2 h-4 w-4" /> Exportar pedidos (CSV)
+                        </a>
                     </Button>
                 </div>
             </div>
@@ -207,38 +215,36 @@ export default function AdminDashboard() {
                             <div className="h-10 w-10 bg-black flex items-center justify-center text-white">
                                 <CheckCircle2 className="h-5 w-5" strokeWidth={1.5} />
                             </div>
-                            <h3 className="text-[11px] font-bold text-black uppercase tracking-[0.2em]">Estado del Negocio</h3>
+                            <h3 className="text-[11px] font-bold text-black uppercase tracking-[0.2em]">Alertas operativas</h3>
                         </div>
 
-                        <div className="space-y-8">
-                            <div className="space-y-3">
-                                <div className="flex justify-between text-[9px] uppercase font-bold tracking-widest">
-                                    <span className="text-black/40">Eficiencia de Envío</span>
-                                    <span className="text-black">94%</span>
-                                </div>
-                                <div className="h-1 w-full bg-black/5 rounded-none overflow-hidden">
-                                    <div className="h-full bg-black w-[94%]" />
-                                </div>
-                            </div>
-
-                            <div className="space-y-3">
-                                <div className="flex justify-between text-[9px] uppercase font-bold tracking-widest">
-                                    <span className="text-black/40">Satisfacción Cliente</span>
-                                    <span className="text-black">4.8/5</span>
-                                </div>
-                                <div className="h-1 w-full bg-black/5 rounded-none overflow-hidden">
-                                    <div className="h-full bg-black w-[88%]" />
-                                </div>
-                            </div>
-                        </div>
+                        <ul className="space-y-5">
+                            {[
+                                { label: "Pedidos pendientes", value: stats?.pendingOrders ?? 0, href: "/admin/pedidos" },
+                                { label: "Productos con stock bajo", value: stats?.alerts?.lowStock ?? 0, href: "/admin/productos" },
+                                { label: "Productos agotados", value: stats?.alerts?.outOfStock ?? 0, href: "/admin/productos" },
+                                { label: "Reseñas por moderar", value: stats?.alerts?.pendingReviews ?? 0, href: "/admin/resenas" },
+                            ].map((alert) => (
+                                <li key={alert.label}>
+                                    <Link
+                                        href={alert.href}
+                                        className="flex items-center justify-between text-[10px] uppercase font-bold tracking-widest group/alert"
+                                    >
+                                        <span className="text-black/60 group-hover/alert:text-black transition-colors">{alert.label}</span>
+                                        <span className={cn("tabular-nums", alert.value > 0 ? "text-black" : "text-black/30")}>
+                                            {alert.value}
+                                        </span>
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
 
                         <div className="pt-10 border-t border-black/5">
-                            <div className="bg-black/5 p-6 rounded-none border border-black/5 mb-8">
-                                <p className="text-[9px] text-black/40 uppercase font-bold mb-2 tracking-widest">Dato del Día</p>
-                                <p className="text-xs text-black leading-relaxed italic font-light">
-                                    "Las ventas han crecido un 15% comparado con el mismo periodo del mes pasado."
-                                </p>
-                            </div>
+                            <p className="text-[10px] text-black/50 leading-relaxed mb-8">
+                                {stats?.alerts
+                                    ? `${stats.alerts.activeProducts} productos activos en el catálogo.`
+                                    : "No se pudieron cargar las alertas del catálogo."}
+                            </p>
                             <Link href="/admin/config">
                                 <Button className="admin-btn-outline w-full py-7">
                                     Configuración del Sistema

@@ -4,7 +4,9 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { sanitizeString } from "@/features/studio/lib/sanitizer"
 import { checkPayloadSize } from "@/lib/security-utils"
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
-import { sendWhatsAppConfirmation } from "@/lib/whatsapp"
+import { sendWhatsAppConfirmation } from "@/lib/whatsapp-server"
+import { signOrderToken } from "@/lib/order-token"
+import { getShippingRules, calculateShipping } from "@/lib/store-settings"
 
 export async function POST(req: NextRequest) {
   try {
@@ -48,6 +50,7 @@ export async function POST(req: NextRequest) {
       payment_method,
       notes = "",
       coupon_code = null,
+      accepted_terms = false,
     } = body
 
     if (!items || items.length === 0) {
@@ -61,6 +64,13 @@ export async function POST(req: NextRequest) {
 
     if (!ALLOWED_PAYMENT_METHODS.includes(payment_method)) {
       return NextResponse.json({ error: "Método de pago inválido" }, { status: 400 })
+    }
+
+    if (accepted_terms !== true) {
+      return NextResponse.json(
+        { error: "Debes aceptar los Términos y Condiciones y la Política de Privacidad." },
+        { status: 400 }
+      )
     }
 
     // Sanitize string inputs to prevent Stored XSS in administration panel
@@ -95,17 +105,31 @@ interface InputCartItem {
 
     const supabaseAdmin = createAdminClient()
 
+    // Return stock held by card payments that were never completed, so it can be sold again.
+    // pg_cron does this every 10 min; running it here too keeps stock fresh if the cron is late.
+    const { error: releaseErr } = await supabaseAdmin.rpc("release_expired_stock_reservations")
+    if (releaseErr && releaseErr.code !== "PGRST202") {
+      console.error("[ORDERS] No se pudieron liberar reservas vencidas:", releaseErr.message)
+    }
+
     const { data: dbProducts, error: dbProductsErr } = await supabaseAdmin
       .from("products")
-      .select("id, name, price, image_url")
+      // "*" so this keeps working before and after the catalog-status migration
+      .select("*")
       .in("id", productIds)
+      .eq("is_deleted", false)
 
     if (dbProductsErr || !dbProducts) {
       console.error("Error fetching products for price verification:", dbProductsErr)
       return NextResponse.json({ error: "Error al verificar los precios de los productos." }, { status: 500 })
     }
 
-    const productMap = new Map(dbProducts.map((p) => [p.id, p]))
+    // Drafts are hidden from the store and cannot be bought, even with an old cart
+    const productMap = new Map(
+      dbProducts
+        .filter((p) => (p.status ?? "active") === "active")
+        .map((p) => [p.id, p as { id: string; name: string; price: number; image_url: string | null }])
+    )
 
     let verifiedSubtotal = 0
     const itemsPayload: Record<string, any>[] = []
@@ -129,8 +153,84 @@ interface InputCartItem {
       })
     }
 
-    const verifiedDiscount = Math.max(0, Number(discount_amount) || 0)
-    const verifiedShipping = Math.max(0, Number(shipping_cost) || 0)
+    // =====================================================
+    // SERVER-SIDE COUPON VALIDATION (BEFORE order creation)
+    // Client-provided discount_amount and shipping_cost are IGNORED.
+    // =====================================================
+    // Shipping rules come from Panel → Configuración (same values the checkout shows)
+    const { data: siteConfig } = await supabaseAdmin.from("site_config").select("*").maybeSingle()
+    const shippingRules = getShippingRules(siteConfig)
+
+    let verifiedDiscount = 0
+    let validatedCouponId: string | null = null
+
+    if (sanitizedCouponCode) {
+      const { data: coupon, error: couponErr } = await supabaseAdmin
+        .from("coupons")
+        .select("*")
+        .eq("code", sanitizedCouponCode)
+        .single()
+
+      if (couponErr || !coupon) {
+        return NextResponse.json({ error: "Cupón no encontrado" }, { status: 400 })
+      }
+
+      // Validate coupon is active
+      if (!coupon.active) {
+        return NextResponse.json({ error: "Cupón inactivo" }, { status: 400 })
+      }
+
+      // Validate coupon dates
+      const now = new Date()
+      if (coupon.starts_at && new Date(coupon.starts_at) > now) {
+        return NextResponse.json({ error: "Cupón aún no válido" }, { status: 400 })
+      }
+      if (coupon.expires_at && new Date(coupon.expires_at) < now) {
+        return NextResponse.json({ error: "Cupón expirado" }, { status: 400 })
+      }
+
+      // Validate global usage limit
+      if (coupon.usage_limit && coupon.usage_count >= coupon.usage_limit) {
+        return NextResponse.json({ error: "Cupón agotado" }, { status: 400 })
+      }
+
+      // Validate minimum purchase
+      if (verifiedSubtotal < (coupon.min_purchase || 0)) {
+        return NextResponse.json({
+          error: `Compra mínima de S/ ${Number(coupon.min_purchase).toFixed(2)} requerida`
+        }, { status: 400 })
+      }
+
+      // Validate per-user usage limit
+      if (user && coupon.user_usage_limit) {
+        const { count } = await supabaseAdmin
+          .from("coupon_usage")
+          .select("*", { count: "exact", head: true })
+          .eq("coupon_id", coupon.id)
+          .eq("user_id", user.id)
+
+        if (count && count >= coupon.user_usage_limit) {
+          return NextResponse.json({ error: "Ya usaste este cupón" }, { status: 400 })
+        }
+      }
+
+      // Calculate discount amount server-side
+      if (coupon.type === "percentage") {
+        verifiedDiscount = (verifiedSubtotal * Number(coupon.amount)) / 100
+        if (coupon.max_discount && verifiedDiscount > Number(coupon.max_discount)) {
+          verifiedDiscount = Number(coupon.max_discount)
+        }
+      } else {
+        verifiedDiscount = Number(coupon.amount)
+      }
+
+      // Discount cannot exceed subtotal
+      verifiedDiscount = Math.min(verifiedDiscount, verifiedSubtotal)
+      validatedCouponId = coupon.id
+    }
+
+    // Calculate shipping server-side based on business rules
+    const verifiedShipping = calculateShipping(verifiedSubtotal, shippingRules)
     const verifiedTotal = Math.max(0, verifiedSubtotal - verifiedDiscount + verifiedShipping)
 
     // Prepare transaction payload parameters using server-verified values
@@ -201,31 +301,52 @@ interface InputCartItem {
     const orderId = transactionResult.id
     const finalOrderNumber = transactionResult.order_number
 
-    // Register coupon usage if applied
-    if (sanitizedCouponCode && discount_amount > 0) {
+    // Signed token: lets a guest open the confirmation page, receipt and payment session
+    const guestToken = signOrderToken(orderId)
+
+    // Evidence of consent (Ley 29733). Best-effort: the column comes from 20261202_libro_reclamaciones.sql
+    const { error: termsErr } = await supabaseAdmin
+      .from("orders")
+      .update({ terms_accepted_at: new Date().toISOString() })
+      .eq("id", orderId)
+    if (termsErr && termsErr.code !== "PGRST204" && termsErr.code !== "42703") {
+      console.error("[ORDERS] No se pudo registrar la aceptación de términos:", termsErr.message)
+    }
+
+    // Register coupon usage using server-validated values
+    if (validatedCouponId && verifiedDiscount > 0) {
       try {
-        const { data: coupon } = await supabaseAdmin
-          .from("coupons")
-          .select("id, usage_count")
-          .eq("code", sanitizedCouponCode)
-          .single()
+        // Insert usage record
+        await supabaseAdmin
+          .from("coupon_usage")
+          .insert({
+            coupon_id: validatedCouponId,
+            user_id: user?.id || null,
+            order_id: orderId,
+            discount_amount: verifiedDiscount,
+          })
 
-        if (coupon) {
-          // Insert usage record
-          await supabaseAdmin
-            .from("coupon_usage")
-            .insert({
-              coupon_id: coupon.id,
-              user_id: user?.id || null,
-              order_id: orderId,
-              discount_amount: discount_amount,
-            })
-
-          // Increment usage count
-          await supabaseAdmin
-            .from("coupons")
-            .update({ usage_count: (coupon.usage_count || 0) + 1 })
-            .eq("id", coupon.id)
+        // Increment usage count atomically
+        try {
+          const { error } = await supabaseAdmin.rpc("increment_coupon_usage", { coupon_id_param: validatedCouponId })
+          
+          if (error) {
+            // Fallback to manual increment if RPC doesn't exist or fails
+            const { data } = await supabaseAdmin
+              .from("coupons")
+              .select("usage_count")
+              .eq("id", validatedCouponId)
+              .single()
+              
+            if (data) {
+              await supabaseAdmin
+                .from("coupons")
+                .update({ usage_count: (data.usage_count || 0) + 1 })
+                .eq("id", validatedCouponId)
+            }
+          }
+        } catch (err) {
+          console.error("Failed to increment coupon usage:", err)
         }
       } catch (couponUsageErr) {
         console.error("Failed to register coupon usage:", couponUsageErr)
@@ -240,7 +361,7 @@ interface InputCartItem {
         order_number: finalOrderNumber,
         shipping_full_name: sanitizedFullName,
         shipping_phone: sanitizedPhone,
-        total: total,
+        total: verifiedTotal,
       }, itemsPayload.map((i: any) => ({
         product_name: i.product_name,
         quantity: i.quantity,
@@ -253,6 +374,7 @@ interface InputCartItem {
       success: true,
       orderId,
       orderNumber: finalOrderNumber,
+      token: guestToken,
     })
   } catch (error) {
     console.error("Error in checkout api:", error)

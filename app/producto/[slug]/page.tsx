@@ -42,9 +42,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     }
   }
 
+  // SEO from the admin (Productos → Generar SEO) wins over the automatic fallback
+  const seoTitle = product.meta_title || `${product.name} | S/ ${Number(product.price).toFixed(2)}`
+  const seoDescription = product.meta_description || product.description || `${product.name} - Bisutería artesanal de alta calidad Nezus. Compara y compra online en Perú.`
+
   return {
-    title: `${product.name} | S/ ${Number(product.price).toFixed(2)}`,
-    description: product.description || `${product.name} - Bisutería artesanal de alta calidad Nezus. Compara y compra online en Perú.`,
+    title: seoTitle,
+    description: seoDescription,
     openGraph: {
       type: "website",
       locale: "es_PE",
@@ -109,7 +113,7 @@ export default async function ProductPage({ params }: PageProps) {
     <div className="min-h-screen flex flex-col pt-20 md:pt-28 bg-[#f2efe9]">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd).replace(/</g, "\\u003c") }}
       />
       <Header variant="solid" />
       <main className="flex-1">

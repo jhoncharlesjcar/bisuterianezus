@@ -14,7 +14,7 @@ import { getDrafts } from '@/features/studio/actions/draft.actions'
 import '@/styles/studio.css'
 
 export default function StudioLayout({ children }: { children: React.ReactNode }) {
-  const { setConfig, setPublishedConfig } = useStudioStore()
+  const { setConfig, setPublishedConfig, markClean } = useStudioStore()
   const [ready, setReady] = useState(false)
 
   // Bootstrap: load published config then overlay any user drafts
@@ -29,6 +29,8 @@ export default function StudioLayout({ children }: { children: React.ReactNode }
         if (Object.keys(drafts).length > 0) {
           const merged = { ...published, ...drafts }
           setConfig(merged)
+          // Drafts identical to what is live are not "unpublished changes"
+          if (JSON.stringify(merged) === JSON.stringify(published)) markClean()
         }
       } catch (err) {
         // Non-fatal: Studio opens with default config, no permanent spinner
@@ -37,7 +39,7 @@ export default function StudioLayout({ children }: { children: React.ReactNode }
         setReady(true)
       }
     })()
-  }, [setConfig, setPublishedConfig])
+  }, [setConfig, setPublishedConfig, markClean])
 
   if (!ready) {
     return (

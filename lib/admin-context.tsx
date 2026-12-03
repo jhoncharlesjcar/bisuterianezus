@@ -15,17 +15,18 @@ const AdminContext = createContext<AdminContextType | undefined>(undefined)
 
 export function AdminProvider({ children }: { children: ReactNode }) {
     const { user } = useAuth()
+    const userId = user?.id ?? null
     const [adminRole, setAdminRole] = useState<AdminRole | null>(null)
     const [loading, setLoading] = useState(true)
 
     useEffect(() => {
-        if (user) {
+        if (userId) {
             fetchAdminRole()
         } else {
             setAdminRole(null)
             setLoading(false)
         }
-    }, [user])
+    }, [userId])
 
     const fetchAdminRole = async () => {
         try {

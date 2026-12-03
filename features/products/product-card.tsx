@@ -68,15 +68,9 @@ export default function ProductCard({
     e.preventDefault()
     e.stopPropagation()
     setIsAdding(true)
-    addToCart(product)
+    addToCart(product) // confirmed by the mini-bag
 
-    toast({
-      title: "Agregado",
-      description: `${product.name} en tu bolsa.`,
-      duration: 2000,
-    })
-
-    timerRef.current = setTimeout(() => setIsAdding(false), 1500)
+    timerRef.current = setTimeout(() => setIsAdding(false), 2450)
   }
 
   const handleWishlist = async (e: React.MouseEvent) => {
@@ -118,7 +112,7 @@ export default function ProductCard({
               <Link href={`/producto/${product.slug}`} className="relative block w-full h-full shrink-0 snap-center">
                 <Image
                   src={optimizeCloudinaryUrl(product.image_url, "4:5") || "/placeholder.svg"}
-                  alt={`Joya Nezus: ${product.name}`}
+                  alt={product.image_alt || `Joya Nezus: ${product.name}`}
                   fill
                   className="object-cover object-center"
                   style={product.image_position ? { objectPosition: product.image_position } : undefined}
@@ -155,11 +149,11 @@ export default function ProductCard({
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.35, ease: "easeInOut" }}
-                    className="absolute inset-0 w-full h-full"
+                    className="absolute inset-0 w-full h-full bg-(--surface-warm) overflow-hidden"
                   >
                     <Image
                       src={optimizeCloudinaryUrl(images[currentImageIndex], "4:5")}
-                      alt={`Joya Nezus: ${product.name}`}
+                      alt={product.image_alt || `Joya Nezus: ${product.name}`}
                       fill
                       className="object-cover object-center transition-transform duration-[2s] ease-[cubic-bezier(0.25,0.4,0,1)] group-hover/image:scale-103"
                       style={product.image_position ? { objectPosition: product.image_position } : undefined}
@@ -286,11 +280,16 @@ export default function ProductCard({
               </button>
             ) : product.in_stock && (
               <button
-                className="block mt-3 bg-transparent text-black text-xs font-bold tracking-widest uppercase underline underline-offset-[5px] hover:text-black/70 active:opacity-80 transition-all duration-300 text-left w-fit opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1 focus-visible:relative focus-visible:z-40"
+                className="relative block mt-3 bg-transparent text-black text-xs font-bold tracking-widest uppercase underline underline-offset-[5px] hover:text-black/70 active:opacity-80 transition-all duration-300 text-left w-fit opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1 focus-visible:relative focus-visible:z-40"
                 onClick={handleAddToCart}
                 disabled={isAdding}
               >
                 {isAdding ? "AÑADIDO" : "AÑADIR A LA BOLSA"}
+                {isAdding && (
+                  <div className="absolute left-1/2 top-1/2 pointer-events-none cart-button-item-drop z-50">
+                    <div className="w-4 h-4 bg-[#D4AF37] rounded-full shadow-[0_0_10px_rgba(212,175,55,0.5)]" />
+                  </div>
+                )}
               </button>
             )}
           </div>

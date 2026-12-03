@@ -2,6 +2,7 @@
 // features/studio/actions/theme.actions.ts
 
 import { createClient } from '@/lib/supabase/server'
+import { requireAdmin } from '@/lib/admin-utils'
 import type { ThemeConfig } from '../types/theme.types'
 import type { StudioThemePreset } from '../types/studio.types'
 
@@ -42,6 +43,8 @@ export async function createPreset(
 ): Promise<{ success: boolean; error?: string; preset?: StudioThemePreset }> {
   try {
     const supabase = await createClient()
+    const auth = await requireAdmin(supabase)
+    if (auth.error) return { success: false, error: auth.error.message }
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { success: false, error: 'Not authenticated' }
 
@@ -86,6 +89,8 @@ export async function deletePreset(
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const supabase = await createClient()
+    const auth = await requireAdmin(supabase)
+    if (auth.error) return { success: false, error: auth.error.message }
     const { error } = await supabase
       .from('studio_themes')
       .delete()

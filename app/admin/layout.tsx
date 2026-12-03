@@ -14,8 +14,10 @@ import {
     LogOut,
     ExternalLink,
     Settings,
-    Bell,
-    Wand2
+    Wand2,
+    History,
+    Crown,
+    BookOpen
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useAdmin } from "@/lib/admin-context"
@@ -33,6 +35,9 @@ const navigation = [
     { name: "Cupones", href: "/admin/cupones", icon: Tag },
     { name: "Reseñas", href: "/admin/resenas", icon: Star },
     { name: "Usuarios", href: "/admin/usuarios", icon: Users },
+    { name: "Lista VIP", href: "/admin/lista-vip", icon: Crown },
+    { name: "Reclamaciones", href: "/admin/reclamaciones", icon: BookOpen },
+    { name: "Auditoría", href: "/admin/audit", icon: History },
 ]
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -130,7 +135,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                         })}
                     </div>                    <div className="space-y-1 pt-8 border-t border-black/5">
                         <p className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-black/55 mb-6">Soporte y Ajustes</p>
-                        <Link href="/admin/config" className="admin-nav-link">
+                        <Link href="/admin/config" className={cn("admin-nav-link", pathname === "/admin/config" && "active")}>
                             <Settings className="h-4 w-4" />
                             Configuración
                         </Link>
@@ -195,6 +200,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                                         </Link>
                                     )
                                 })}
+                                <Link
+                                    href="/admin/config"
+                                    className={cn("admin-nav-link text-lg py-4", pathname === "/admin/config" && "active")}
+                                >
+                                    <Settings className="h-5 w-5" />
+                                    Configuración
+                                </Link>
                             </nav>
                             <div className="p-8 border-t border-black/5">
                                 <Button className="admin-btn-primary w-full mb-4" onClick={() => router.push("/")}>
@@ -219,14 +231,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                                 <LayoutDashboard className="h-5 w-5 text-white" />
                             </div>
                             <h2 className="text-[10px] font-bold uppercase tracking-[0.3em] text-black/55">
-                                <Link href="/admin" className="hover:text-black transition-colors">Panel</Link> / <span className="text-black">{navigation.find(n => n.href === pathname)?.name || "Dashboard"}</span>
+                                <Link href="/admin" className="hover:text-black transition-colors">Panel</Link> / <span className="text-black">{navigation.find(n => n.href === pathname)?.name || (pathname === "/admin/config" ? "Configuración" : "Dashboard")}</span>
                             </h2>
                         </div>
                         <div className="flex items-center gap-6">
-                            <button className="relative text-black/60 hover:text-black transition-colors" aria-label="Notificaciones (próximamente)" title="Próximamente">
-                                <Bell className="h-5 w-5" strokeWidth={1.5} />
-                            </button>
-                            <div className="h-6 w-px bg-black/10" />
                             <div className="flex items-center gap-3">
                                 <div className="text-right hidden lg:block">
                                     <p className="text-[11px] font-bold uppercase tracking-widest">{profile?.full_name || "Administrador"}</p>

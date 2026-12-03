@@ -2,7 +2,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { createPublicClient } from "@/lib/supabase/server"
 import type { Category } from "@/lib/types"
-import { getPublishedConfig } from "@/features/studio/actions/config.actions"
+import { getPublishedConfig } from "@/lib/studio-config-server"
 
 import { fallbackCategories, categoryImages } from "@/lib/constants"
 import { CategoryGridContent } from "./category-grid-content"

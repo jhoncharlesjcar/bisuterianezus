@@ -61,19 +61,31 @@ export async function PUT(request: Request) {
 
         // Filtrar el body para asegurar que solo enviamos columnas reales de la base de datos
         const dbColumns = existing ? Object.keys(existing) : [
-            "whatsapp_number", "contact_email", "instagram_url", "facebook_url", 
-            "tiktok_url", "address", "shipping_policy", "return_policy", 
-            "terms_conditions", "meta_title", "meta_description", 
-            "popup_active", "popup_title", "popup_content", 
-            "popup_image_url", "popup_link"
+            "whatsapp_number", "contact_email", "instagram_url", "facebook_url",
+            "tiktok_url", "address", "shipping_policy", "return_policy",
+            "terms_conditions", "popup_active", "popup_title", "popup_content",
+            "popup_image_url", "popup_link", "announcement_messages"
         ]
+        // id/timestamps are managed by the database, never by the client
+        const protectedColumns = ["id", "created_at", "updated_at"]
 
         const filteredBody = {} as any
         Object.keys(body).forEach(key => {
-            if (dbColumns.includes(key)) {
+            if (dbColumns.includes(key) && !protectedColumns.includes(key)) {
                 filteredBody[key] = body[key]
             }
         })
+
+        // Money fields: must be a valid non-negative amount (they drive what the server charges)
+        for (const [key, label] of [["free_shipping_threshold", "El monto de envío gratis"], ["shipping_cost", "El costo de envío"]] as const) {
+            if (key in filteredBody) {
+                const amount = Number(filteredBody[key])
+                if (filteredBody[key] === "" || !Number.isFinite(amount) || amount < 0 || amount > 100000) {
+                    return NextResponse.json({ error: `${label} debe ser un número mayor o igual a 0` }, { status: 400 })
+                }
+                filteredBody[key] = Math.round(amount * 100) / 100
+            }
+        }
 
         let result;
         if (existing) {
