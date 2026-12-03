@@ -4,7 +4,6 @@
 import { useCallback } from 'react'
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import type { FooterConfig } from '@/features/studio/types/footer.types'
-import { saveDraft } from '@/features/studio/actions/draft.actions'
 import { cn } from '@/lib/utils'
 
 function SectionHeader({ children }: { children: React.ReactNode }) {
@@ -74,7 +73,6 @@ export function FooterBuilder() {
   const update = useCallback((patch: Partial<FooterConfig>) => {
     const next = { ...footer, ...patch }
     updateConfig('footer', next, 'Updated footer config')
-    saveDraft('footer', next).catch(() => null)
   }, [footer, updateConfig])
 
   return (

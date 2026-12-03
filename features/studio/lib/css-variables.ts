@@ -2,6 +2,7 @@
 // Converts a ThemeConfig into a string of CSS Custom Properties
 
 import type { StudioConfig } from '../types/studio.types'
+import { DEFAULT_STUDIO_CONFIG } from './config-defaults'
 
 /**
  * Sanitizes a CSS value to prevent CSS injection from Studio-managed content.
@@ -12,6 +13,19 @@ function sanitizeCSSValue(value: string | number | undefined): string {
   const str = String(value)
   // Strip characters that could break out of a CSS value context or inject rules
   return str.replace(/[<>"'`;{}()\\]/g, '')
+}
+
+const HEX_COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i
+const EASING = /^(?:linear|ease|ease-in|ease-out|ease-in-out|cubic-bezier\(\s*-?\d*\.?\d+\s*,\s*-?\d*\.?\d+\s*,\s*-?\d*\.?\d+\s*,\s*-?\d*\.?\d+\s*\))$/i
+
+/** Only well-formed hex colors reach the page; anything else falls back to the default. */
+function safeColor(value: string | undefined, fallback: string): string {
+  return value && HEX_COLOR.test(value.trim()) ? value.trim() : fallback
+}
+
+/** Easing curves need parentheses, which sanitizeCSSValue strips: validate the whole value instead. */
+function safeEasing(value: string | undefined): string {
+  return value && EASING.test(value.trim()) ? value.trim() : 'cubic-bezier(0.16, 1, 0.3, 1)'
 }
 
 /**
@@ -25,13 +39,13 @@ export function generateCSSVariables(config: StudioConfig): string {
   return `
     :root {
       /* Colors */
-      --studio-color-primary:    ${sanitizeCSSValue(colors.primary)};
-      --studio-color-secondary:  ${sanitizeCSSValue(colors.secondary)};
-      --studio-color-accent:     ${sanitizeCSSValue(colors.accent)};
-      --studio-color-background: ${sanitizeCSSValue(colors.background)};
-      --studio-color-foreground: ${sanitizeCSSValue(colors.foreground)};
-      --studio-color-muted:      ${sanitizeCSSValue(colors.muted)};
-      --studio-color-border:     ${sanitizeCSSValue(colors.border)};
+      --studio-color-primary:    ${safeColor(colors.primary, DEFAULT_STUDIO_CONFIG.theme.colors.primary)};
+      --studio-color-secondary:  ${safeColor(colors.secondary, DEFAULT_STUDIO_CONFIG.theme.colors.secondary)};
+      --studio-color-accent:     ${safeColor(colors.accent, DEFAULT_STUDIO_CONFIG.theme.colors.accent)};
+      --studio-color-background: ${safeColor(colors.background, DEFAULT_STUDIO_CONFIG.theme.colors.background)};
+      --studio-color-foreground: ${safeColor(colors.foreground, DEFAULT_STUDIO_CONFIG.theme.colors.foreground)};
+      --studio-color-muted:      ${safeColor(colors.muted, DEFAULT_STUDIO_CONFIG.theme.colors.muted)};
+      --studio-color-border:     ${safeColor(colors.border, DEFAULT_STUDIO_CONFIG.theme.colors.border)};
 
       /* Typography */
       --studio-font-serif:  '${sanitizeCSSValue(typography.fontSerif)}', Georgia, serif;
@@ -51,11 +65,19 @@ export function generateCSSVariables(config: StudioConfig): string {
 
       /* Animation */
       --studio-duration:    ${sanitizeCSSValue(animation.durationBase)};
-      --studio-ease-luxury: ${sanitizeCSSValue(animation.easeLuxury)};
+      --studio-ease-luxury: ${safeEasing(animation.easeLuxury)};
 
       /* Header */
       --studio-header-height: ${sanitizeCSSValue(header?.height || '72px')};
       --studio-header-blur:   ${sanitizeCSSValue(header?.blurAmount || '12px')};
+    }
+
+    /* Applied to the storefront: the accent drives highlights, focus rings and shadcn
+       accent surfaces. html:root outranks globals.css whatever the stylesheet order.
+       The rest of the storefront palette is fixed by design. */
+    html:root {
+      --accent: ${safeColor(colors.accent, '#C9A84C')};
+      --ring:   ${safeColor(colors.accent, '#C9A84C')};
     }
   `.trim()
 }

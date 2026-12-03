@@ -5,7 +5,6 @@ import { useCallback } from 'react'
 import dynamic from 'next/dynamic'
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import { SECTION_LABELS, type SectionConfig } from '@/features/studio/types/section.types'
-import { saveDraft } from '@/features/studio/actions/draft.actions'
 
 // Loaded lazily so @dnd-kit is not part of the initial Studio bundle
 const SectionOrderList = dynamic(
@@ -32,7 +31,6 @@ export function SectionBuilder() {
     )
     const next = { sections: updated }
     updateConfig('sections', next, `Updated section ${selectedSectionId}.${String(key)}`)
-    saveDraft('sections', next).catch(() => null)
   }, [selectedSectionId, config.sections, updateConfig])
 
   return (

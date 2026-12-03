@@ -1,5 +1,56 @@
 import "server-only"
 import { signOrderToken } from "@/lib/order-token"
+import { shippingMessage } from "@/lib/order-status"
+
+/**
+ * Tells the customer their order shipped, with carrier and tracking number.
+ * Business-initiated texts only reach the customer inside WhatsApp's 24-hour window
+ * (otherwise Meta requires an approved template), so the admin panel also offers a
+ * click-to-chat link with the same message. Without credentials it runs as a mock.
+ */
+export async function sendWhatsAppShippingUpdate(order: {
+    id: string
+    order_number?: string | null
+    shipping_full_name?: string | null
+    shipping_phone?: string | null
+    carrier?: string | null
+    tracking_number?: string | null
+}): Promise<{ success: boolean; mode: "mock" | "live" | "skipped"; error?: unknown }> {
+    const token = process.env.WHATSAPP_ACCESS_TOKEN
+    const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID
+
+    let to = (order.shipping_phone || "").replace(/\D/g, "")
+    if (!to) return { success: false, mode: "skipped", error: "Pedido sin teléfono" }
+    if (to.length === 9) to = "51" + to
+
+    if (!token || !phoneId) {
+        console.warn(`[WHATSAPP] Aviso de envío en modo simulación para ${order.order_number || order.id}`)
+        return { success: true, mode: "mock" }
+    }
+
+    try {
+        const response = await fetch(`https://graph.facebook.com/v18.0/${phoneId}/messages`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+            body: JSON.stringify({
+                messaging_product: "whatsapp",
+                recipient_type: "individual",
+                to,
+                type: "text",
+                text: { body: shippingMessage({ ...order, id: order.id }) },
+            }),
+        })
+        const data = await response.json().catch(() => ({}))
+        if (!response.ok) {
+            console.error("[WHATSAPP] Error de Meta API en aviso de envío:", data)
+            return { success: false, mode: "live", error: data }
+        }
+        return { success: true, mode: "live" }
+    } catch (error) {
+        console.error("[WHATSAPP] Excepción en aviso de envío:", error)
+        return { success: false, mode: "live", error: (error as Error).message }
+    }
+}
 
 /**
  * Envía una confirmación de pedido automatizada utilizando WhatsApp Business Cloud API.

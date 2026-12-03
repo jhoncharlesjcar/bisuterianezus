@@ -86,9 +86,13 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
     `Hola, me interesa el producto: ${product.name} - ${formatPrice(product.price)}`
   )
 
+  // Main photo, hover photo, then the gallery, each with the alt text written in the panel
   const images = [
-    { src: product.image_url || "/placeholder.svg", label: "Producto" },
-    ...(product.lifestyle_image_url ? [{ src: product.lifestyle_image_url, label: "Lifestyle" }] : []),
+    { src: product.image_url || "/placeholder.svg", alt: product.image_alt || product.name },
+    ...(product.lifestyle_image_url ? [{ src: product.lifestyle_image_url, alt: `${product.name} puesto` }] : []),
+    ...(Array.isArray(product.gallery) ? product.gallery : [])
+      .filter((g) => g && g.url)
+      .map((g, i) => ({ src: g.url, alt: g.alt || `${product.name}, foto ${i + 2}` })),
   ]
   const [activeImage, setActiveImage] = useState(0)
 
@@ -130,7 +134,7 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
                   >
                     <Image
                       src={optimizeCloudinaryUrl(images[activeImage].src, "2:3")}
-                      alt={`${product.name} - ${images[activeImage].label}`}
+                      alt={images[activeImage].alt}
                       fill
                       className="object-cover object-center"
                       style={activeImage === 0 && product.image_position ? { objectPosition: product.image_position } : undefined}
@@ -148,17 +152,20 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
 
               {/* Thumbnails */}
               {images.length > 1 && (
-                <div className="flex gap-3">
+                <div className="flex gap-3 overflow-x-auto pb-1">
                   {images.map((img, i) => (
                     <button
                       key={i}
+                      type="button"
                       onClick={() => setActiveImage(i)}
+                      aria-label={`Ver foto ${i + 1} de ${images.length}`}
+                      aria-pressed={activeImage === i}
                       className={cn(
-                        "relative w-20 h-24 overflow-hidden bg-white border-2 transition-all duration-300",
+                        "relative w-20 h-24 shrink-0 overflow-hidden bg-white border-2 transition-all duration-300",
                         activeImage === i ? "border-black" : "border-transparent hover:border-black/20"
                       )}
                     >
-                      <Image src={optimizeCloudinaryUrl(img.src, "2:3")} alt={img.label} fill className="object-cover" sizes="80px" />
+                      <Image src={optimizeCloudinaryUrl(img.src, "2:3")} alt="" fill className="object-cover" sizes="80px" />
                     </button>
                   ))}
                 </div>

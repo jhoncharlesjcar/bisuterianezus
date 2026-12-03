@@ -113,7 +113,7 @@ export default async function ProductPage({ params }: PageProps) {
     <div className="min-h-screen flex flex-col pt-20 md:pt-28 bg-[#f2efe9]">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd).replace(/</g, "\\u003c") }}
       />
       <Header variant="solid" />
       <main className="flex-1">

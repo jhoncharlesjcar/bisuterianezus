@@ -114,7 +114,8 @@ interface InputCartItem {
 
     const { data: dbProducts, error: dbProductsErr } = await supabaseAdmin
       .from("products")
-      .select("id, name, price, image_url")
+      // "*" so this keeps working before and after the catalog-status migration
+      .select("*")
       .in("id", productIds)
       .eq("is_deleted", false)
 
@@ -123,7 +124,12 @@ interface InputCartItem {
       return NextResponse.json({ error: "Error al verificar los precios de los productos." }, { status: 500 })
     }
 
-    const productMap = new Map(dbProducts.map((p) => [p.id, p]))
+    // Drafts are hidden from the store and cannot be bought, even with an old cart
+    const productMap = new Map(
+      dbProducts
+        .filter((p) => (p.status ?? "active") === "active")
+        .map((p) => [p.id, p as { id: string; name: string; price: number; image_url: string | null }])
+    )
 
     let verifiedSubtotal = 0
     const itemsPayload: Record<string, any>[] = []

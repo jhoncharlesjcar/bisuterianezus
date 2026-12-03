@@ -36,6 +36,20 @@ export interface Product {
   review_count?: number
   // Micro-video URL for hover preview (MP4, 3-4s, muted)
   video_url?: string
+  /** Publication state, independent of stock (migration 20261204). Missing = active. */
+  status?: ProductStatus
+  /** Alt text of the main image; falls back to the product name. */
+  image_alt?: string | null
+  /** Extra images shown on the product page, in order. */
+  gallery?: ProductImage[]
+  is_deleted?: boolean
+}
+
+export type ProductStatus = "active" | "draft" | "archived"
+
+export interface ProductImage {
+  url: string
+  alt?: string
 }
 
 export interface CartItem {
@@ -93,6 +107,10 @@ export interface Order {
   tracking_number?: string
   carrier?: string
   estimated_delivery?: string
+  shipped_at?: string | null
+  delivered_at?: string | null
+  /** Set when the order is archived from the panel (migration 20261206) */
+  archived_at?: string | null
 
   // Payment info
   payment_method?: string

@@ -19,7 +19,6 @@ import { CSS } from '@dnd-kit/utilities'
 import { Eye, EyeOff, GripVertical } from 'lucide-react'
 import { useCallback } from 'react'
 import { useStudioStore } from '@/features/studio/store/studio-store'
-import { saveDraft } from '@/features/studio/actions/draft.actions'
 import { SECTION_LABELS, type SectionConfig, type SectionId } from '@/features/studio/types/section.types'
 import { cn } from '@/lib/utils'
 
@@ -121,7 +120,6 @@ export function SectionOrderList() {
 
     const next = { sections: reordered }
     updateConfig('sections', next, 'Reordered sections')
-    saveDraft('sections', next).catch(() => null)
   }, [sections, updateConfig])
 
   const toggleVisibility = useCallback((id: SectionId) => {
@@ -130,7 +128,6 @@ export function SectionOrderList() {
     )
     const next = { sections: updated }
     updateConfig('sections', next, `Toggle visibility: ${id}`)
-    saveDraft('sections', next).catch(() => null)
   }, [config.sections, updateConfig])
 
   return (

@@ -9,6 +9,8 @@ import { STUDIO_CONFIG_KEYS } from './config-defaults'
 
 /**
  * Checks for pending scheduled publishes and executes them.
+ * pg_cron (migration 20261205) normally applies them every minute inside the database;
+ * this daily Vercel cron is the fallback and refreshes the storefront cache.
  * Called only by the Vercel cron route (Bearer CRON_SECRET). It runs without a user
  * session, so it uses the service-role client; it must never be exposed as a server action.
  */
@@ -32,7 +34,11 @@ export async function runDueScheduledPublishes(): Promise<{ success: boolean; ex
     let executedCount = 0
 
     for (const task of pending) {
-      const config = task.config_snapshot as StudioConfig
+      const config = task.config_snapshot as Partial<StudioConfig>
+      // Only the modules saved when scheduling (older rows hold the whole config)
+      const keys = STUDIO_CONFIG_KEYS.filter((key) =>
+        key in config && (!task.changed_keys || (task.changed_keys as string[]).includes(key))
+      )
 
       // 1. Create version log entry
       await supabase.from('studio_versions').insert({
@@ -44,7 +50,7 @@ export async function runDueScheduledPublishes(): Promise<{ success: boolean; ex
       })
 
       // 2. Upsert config
-      const upserts = STUDIO_CONFIG_KEYS.map((key) => ({
+      const upserts = keys.map((key) => ({
         key,
         value:        config[key],
         published_by: task.created_by,

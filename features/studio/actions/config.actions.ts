@@ -7,7 +7,7 @@ import { createClient } from '@/lib/supabase/server'
 import { requireAdmin } from '@/lib/admin-utils'
 import type { StudioConfig } from '../types/studio.types'
 import { DEFAULT_STUDIO_CONFIG, STUDIO_CONFIG_KEYS as CONFIG_KEYS, withAllSections } from '../lib/config-defaults'
-import { sanitizeObject } from '../lib/sanitizer'
+import { sanitizeObject, sanitizeString } from '../lib/sanitizer'
 
 
 /**
@@ -30,7 +30,7 @@ export async function getPublishedConfig(): Promise<StudioConfig> {
     for (const row of data) {
       const key = row.key as keyof StudioConfig
       if (CONFIG_KEYS.includes(key)) {
-        ;(config as any)[key] = row.value
+        ;(config as any)[key] = sanitizeObject(row.value)
       }
     }
     config.sections = withAllSections(config.sections)
@@ -47,7 +47,8 @@ export async function getPublishedConfig(): Promise<StudioConfig> {
  * Revalidates the storefront pages.
  */
 export async function publishConfig(
-  config: StudioConfig
+  config: StudioConfig,
+  label?: string
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const supabase = await createClient()
@@ -62,7 +63,7 @@ export async function publishConfig(
     // Create version snapshot before publishing
     await supabase.from('studio_versions').insert({
       config_snapshot: sanitizedConfig,
-      label:           null,
+      label:           sanitizeString(label ?? '').trim().slice(0, 80) || null,
       auto_saved:      false,
       created_by:      user.id,
     })
@@ -80,6 +81,15 @@ export async function publishConfig(
       .upsert(upserts, { onConflict: 'key' })
 
     if (error) return { success: false, error: error.message }
+
+    // The drafts are now live: drop them so the Studio does not reopen with stale
+    // copies that would hide later changes (another admin, a scheduled publish).
+    const { error: draftsError } = await supabase
+      .from('studio_drafts')
+      .delete()
+      .eq('created_by', user.id)
+      .in('key', CONFIG_KEYS)
+    if (draftsError) console.error('[Studio] No se pudieron limpiar los borradores:', draftsError.message)
 
     // Revalidate storefront pages so changes appear immediately
     // Root layout reads the config through a tagged cache; refresh it and every page under it

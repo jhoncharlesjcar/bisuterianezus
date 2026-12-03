@@ -9,6 +9,7 @@ import {
   STUDIO_CONFIG_KEYS as CONFIG_KEYS,
   withAllSections,
 } from "@/features/studio/lib/config-defaults"
+import { sanitizeObject } from "@/features/studio/lib/sanitizer"
 
 /**
  * Published Studio config for Server Components (root layout, metadata).
@@ -16,7 +17,9 @@ import {
  * Reads with the public (cookie-less) client and caches the result under STUDIO_CONFIG_TAG,
  * so the root layout no longer calls cookies() and storefront pages can be served from the
  * cache/CDN. Publishing in the Studio calls updateTag/revalidateTag(STUDIO_CONFIG_TAG).
- * The 5-minute revalidate is only a safety net if a publish path ever misses the tag.
+ * Scheduled publishes are applied by pg_cron inside the database, which cannot call the
+ * tag: the 5-minute revalidate is what brings them to the storefront. Keep it at 300 —
+ * the root layout's value becomes every page's ISR interval (60 made all pages 1m).
  */
 const loadPublishedConfig = unstable_cache(
   async (): Promise<StudioConfig> => {
@@ -34,7 +37,8 @@ const loadPublishedConfig = unstable_cache(
     for (const row of data) {
       const key = row.key as keyof StudioConfig
       if (CONFIG_KEYS.includes(key)) {
-        ;(config as any)[key] = row.value
+        // Also repairs text saved HTML-escaped by older versions ("&amp;" → "&")
+        ;(config as any)[key] = sanitizeObject(row.value)
       }
     }
     config.sections = withAllSections(config.sections)

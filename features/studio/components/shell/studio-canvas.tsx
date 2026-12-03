@@ -6,6 +6,17 @@ import { VIEWPORT_SIZES } from '@/features/studio/types/studio.types'
 import { cn } from '@/lib/utils'
 import { Maximize2, Minimize2, RefreshCcw, MousePointer2, Hand } from 'lucide-react'
 
+/** Pages the draft can be previewed on (header, footer, promotions and theme apply to all). */
+const PREVIEW_ROUTES = [
+  { path: '/',             label: 'Inicio' },
+  { path: '/tienda',       label: 'Tienda' },
+  { path: '/collares',     label: 'Collares' },
+  { path: '/aretes',       label: 'Aretes' },
+  { path: '/pulseras',     label: 'Pulseras' },
+  { path: '/club-nezus',   label: 'Club Nezus' },
+  { path: '/nosotros',     label: 'Nosotros' },
+] as const
+
 export function StudioCanvas() {
   const { viewport } = useStudioStore()
   const { width } = VIEWPORT_SIZES[viewport]
@@ -17,6 +28,7 @@ export function StudioCanvas() {
   const [fitToWidth,     setFitToWidth]     = useState(true)
   const [iframeLoading,  setIframeLoading]  = useState(true)
   const [interactive,    setInteractive]    = useState(false)       // ← BUG-02: scroll toggle
+  const [route,          setRoute]          = useState<string>('/')
 
   // Reload the preview frame to recover from exceptions or network drops
   const handleReload = useCallback(() => {
@@ -129,6 +141,19 @@ export function StudioCanvas() {
           </>
         )}
 
+        <label className="sr-only" htmlFor="studio-preview-route">Página de la vista previa</label>
+        <select
+          id="studio-preview-route"
+          value={route}
+          onChange={(e) => { setIframeLoading(true); setRoute(e.target.value) }}
+          className="bg-transparent text-[10px] text-white/80 font-medium focus:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF37]/50 rounded cursor-pointer"
+        >
+          {PREVIEW_ROUTES.map((r) => (
+            <option key={r.path} value={r.path} className="bg-[#161616]">{r.label}</option>
+          ))}
+        </select>
+        <div className="w-px h-3 bg-white/10" />
+
         <span className="text-[10px] text-white/50 font-mono font-medium">
           Zoom: {Math.round(scale * 100)}%
         </span>
@@ -204,7 +229,7 @@ export function StudioCanvas() {
 
           <iframe
             ref={iframeRef}
-            src="/?studio_preview=true"
+            src={`${route}?studio_preview=true`}
             title="Nezus Studio Preview"
             className="w-full h-full border-0"
             style={{

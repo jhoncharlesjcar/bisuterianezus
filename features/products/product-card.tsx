@@ -112,7 +112,7 @@ export default function ProductCard({
               <Link href={`/producto/${product.slug}`} className="relative block w-full h-full shrink-0 snap-center">
                 <Image
                   src={optimizeCloudinaryUrl(product.image_url, "4:5") || "/placeholder.svg"}
-                  alt={`Joya Nezus: ${product.name}`}
+                  alt={product.image_alt || `Joya Nezus: ${product.name}`}
                   fill
                   className="object-cover object-center"
                   style={product.image_position ? { objectPosition: product.image_position } : undefined}
@@ -153,7 +153,7 @@ export default function ProductCard({
                   >
                     <Image
                       src={optimizeCloudinaryUrl(images[currentImageIndex], "4:5")}
-                      alt={`Joya Nezus: ${product.name}`}
+                      alt={product.image_alt || `Joya Nezus: ${product.name}`}
                       fill
                       className="object-cover object-center transition-transform duration-[2s] ease-[cubic-bezier(0.25,0.4,0,1)] group-hover/image:scale-103"
                       style={product.image_position ? { objectPosition: product.image_position } : undefined}

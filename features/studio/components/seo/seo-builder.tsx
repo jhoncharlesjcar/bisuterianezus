@@ -4,7 +4,6 @@
 import { useCallback } from 'react'
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import type { SeoConfig } from '@/features/studio/types/seo.types'
-import { saveDraft } from '@/features/studio/actions/draft.actions'
 import { cn } from '@/lib/utils'
 import { DEFAULT_STUDIO_CONFIG } from '@/features/studio/lib/config-defaults'
 import { SeoScore } from './seo-score'
@@ -99,7 +98,6 @@ export function SeoBuilder() {
   const update = useCallback((patch: Partial<SeoConfig>) => {
     const next = { ...seo, ...patch }
     updateConfig('seo', next, 'Updated SEO config')
-    saveDraft('seo', next).catch(() => null)
   }, [seo, updateConfig])
 
   return (

@@ -1,33 +1,28 @@
 import { NextResponse, after } from "next/server"
+import { z } from "zod"
 import { createClient } from "@/lib/supabase/server"
 import { isUserAdmin, getCurrentUser } from "@/lib/admin-utils"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { serverCache, CACHE_KEYS } from "@/lib/cache"
+import { logAuditAction } from "@/lib/audit-utils"
+import { sendWhatsAppShippingUpdate } from "@/lib/whatsapp-server"
+import { ORDER_STATUS_LABELS, canArchive, canTransition, isOrderStatus } from "@/lib/order-status"
 
-// GET - Listar todos los pedidos
-export async function GET(request: Request) {
-    try {
-        const supabase = await createClient()
+export const dynamic = "force-dynamic"
 
-        const user = await getCurrentUser(supabase)
-        if (!user) {
-            return NextResponse.json({ error: "No autorizado" }, { status: 401 })
-        }
+const MIGRATION_HINT = "Falta actualizar la base de datos: ejecuta la migración 20261206_order_fulfillment.sql en Supabase."
+const missingColumn = (error: { code?: string } | null) => error?.code === "42703" || error?.code === "PGRST204"
 
-        const isAdmin = await isUserAdmin(supabase)
-        if (!isAdmin) {
-            return NextResponse.json({ error: "Acceso denegado" }, { status: 403 })
-        }
+async function requireAdminUser() {
+    const supabase = await createClient()
+    const user = await getCurrentUser(supabase)
+    if (!user) return { error: NextResponse.json({ error: "No autorizado" }, { status: 401 }) }
+    const isAdmin = await isUserAdmin(supabase)
+    if (!isAdmin) return { error: NextResponse.json({ error: "Acceso denegado" }, { status: 403 }) }
+    return { supabase, user }
+}
 
-        const { searchParams } = new URL(request.url)
-        const status = searchParams.get("status")
-        const page = parseInt(searchParams.get("page") || "1")
-        const limit = parseInt(searchParams.get("limit") || "20")
-        const offset = (page - 1) * limit
-
-        let query = supabase
-            .from("orders")
-            .select(`
+const ORDER_SELECT = `
         *,
         items:order_items(
           id,
@@ -37,25 +32,52 @@ export async function GET(request: Request) {
           unit_price,
           total_price
         )
-      `, { count: "exact" })
-            .order("created_at", { ascending: false })
-            .range(offset, offset + limit - 1)
+      `
 
-        if (status && status !== "all") {
-            query = query.eq("status", status)
+// GET - Listar pedidos. ?archived=1 lista los archivados.
+export async function GET(request: Request) {
+    try {
+        const auth = await requireAdminUser()
+        if ("error" in auth) return auth.error
+        const { supabase } = auth
+
+        const { searchParams } = new URL(request.url)
+        const status = searchParams.get("status")
+        const archived = searchParams.get("archived") === "1"
+        const page = Math.max(1, parseInt(searchParams.get("page") || "1") || 1)
+        const limit = Math.min(200, Math.max(1, parseInt(searchParams.get("limit") || "100") || 100))
+        const offset = (page - 1) * limit
+
+        const build = (withArchiveFilter: boolean) => {
+            let query = supabase
+                .from("orders")
+                .select(ORDER_SELECT, { count: "exact" })
+                .order("created_at", { ascending: false })
+                .range(offset, offset + limit - 1)
+            if (status && status !== "all") query = query.eq("status", status)
+            if (withArchiveFilter) {
+                query = archived ? query.not("archived_at", "is", null) : query.is("archived_at", null)
+            }
+            return query
         }
 
-        const { data: orders, error, count } = await query
+        let { data: orders, error, count } = await build(true)
+        // Before the fulfillment migration there is no archive column: list everything
+        if (missingColumn(error)) {
+            if (archived) return NextResponse.json({ orders: [], total: 0, page, totalPages: 0, needsMigration: true })
+            ;({ data: orders, error, count } = await build(false))
+        }
 
         if (error) {
-            return NextResponse.json({ error: error.message }, { status: 500 })
+            console.error("[ADMIN_ORDERS] GET:", error.message)
+            return NextResponse.json({ error: "No se pudieron cargar los pedidos" }, { status: 500 })
         }
 
         return NextResponse.json({
             orders,
             total: count,
             page,
-            totalPages: Math.ceil((count || 0) / limit)
+            totalPages: Math.ceil((count || 0) / limit),
         })
     } catch (error) {
         console.error("Error fetching orders:", error)
@@ -63,37 +85,67 @@ export async function GET(request: Request) {
     }
 }
 
-// PUT - Actualizar estado del pedido
+const updateSchema = z.object({
+    id: z.string().uuid("ID de pedido inválido"),
+    status: z.string().optional(),
+    tracking_number: z.preprocess(
+        (v) => (typeof v === "string" ? v.trim() || null : v),
+        z.string().max(100, "El número de seguimiento no puede exceder 100 caracteres").nullable()
+    ).optional(),
+    carrier: z.preprocess(
+        (v) => (typeof v === "string" ? v.trim() || null : v),
+        z.string().max(80, "El nombre de la empresa de envío es muy largo").nullable()
+    ).optional(),
+    notes: z.string().max(2000).optional(),
+    notify: z.boolean().optional(),
+})
+
+// PUT - Cambiar estado (solo transiciones válidas), seguimiento y notas
 export async function PUT(request: Request) {
     try {
-        // 1. Cliente estándar para verificar sesión
-        const supabase = await createClient()
-        const user = await getCurrentUser(supabase)
-        
-        if (!user) {
-            return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+        const auth = await requireAdminUser()
+        if ("error" in auth) return auth.error
+        const { user } = auth
+
+        const parsed = updateSchema.safeParse(await request.json())
+        if (!parsed.success) {
+            return NextResponse.json({ error: parsed.error.errors.map((e) => e.message).join(", ") }, { status: 400 })
         }
+        const { id, status, tracking_number, carrier, notes, notify = true } = parsed.data
 
-        // 2. Verificar si es admin
-        const isAdmin = await isUserAdmin(supabase)
-        if (!isAdmin) {
-            return NextResponse.json({ error: "Acceso denegado" }, { status: 403 })
-        }
-
-        const body = await request.json()
-        const { id, status, tracking_number, notes } = body
-
-        if (!id) {
-            return NextResponse.json({ error: "ID requerido" }, { status: 400 })
-        }
-
-        // 4. Cliente administrativo (Bypass RLS)
         const adminClient = createAdminClient()
 
-        const updateData: any = {}
-        if (status) updateData.status = status
+        const { data: current } = await adminClient
+            .from("orders")
+            .select("id, status")
+            .eq("id", id)
+            .single()
+
+        if (!current) {
+            return NextResponse.json({ error: "Pedido no encontrado" }, { status: 404 })
+        }
+
+        if (status !== undefined) {
+            if (!isOrderStatus(status)) {
+                return NextResponse.json({ error: "Estado inválido" }, { status: 400 })
+            }
+            if (!canTransition(current.status, status)) {
+                const from = ORDER_STATUS_LABELS[current.status as keyof typeof ORDER_STATUS_LABELS] || current.status
+                return NextResponse.json({
+                    error: `No se puede pasar de "${from}" a "${ORDER_STATUS_LABELS[status]}".`,
+                }, { status: 409 })
+            }
+        }
+
+        const updateData: Record<string, unknown> = {}
+        if (status && status !== current.status) updateData.status = status
         if (tracking_number !== undefined) updateData.tracking_number = tracking_number
+        if (carrier !== undefined) updateData.carrier = carrier
         if (notes !== undefined) updateData.notes = notes
+
+        if (Object.keys(updateData).length === 0) {
+            return NextResponse.json({ error: "No hay cambios que guardar" }, { status: 400 })
+        }
 
         const { data: order, error } = await adminClient
             .from("orders")
@@ -103,67 +155,96 @@ export async function PUT(request: Request) {
             .single()
 
         if (error) {
-            console.error("[ORDERS_PUT] DB Error:", error.message, error.details, error.hint)
-            return NextResponse.json({
-                error: "Error al actualizar el pedido. Por favor intenta de nuevo."
-            }, { status: 500 })
+            console.error("[ORDERS_PUT] DB Error:", error.code, error.message)
+            if (missingColumn(error)) return NextResponse.json({ error: MIGRATION_HINT }, { status: 500 })
+            if (error.code === "23514") {
+                return NextResponse.json({ error: "Ese cambio de estado no está permitido para este pedido." }, { status: 409 })
+            }
+            return NextResponse.json({ error: "Error al actualizar el pedido. Por favor intenta de nuevo." }, { status: 500 })
         }
 
-        // Invalidate admin stats cache in the background
-        after(() => {
+        // Shipping notice to the customer (the panel also offers a click-to-chat fallback)
+        let notification: "sent" | "mock" | "failed" | "skipped" | null = null
+        if (updateData.status === "shipped" && notify) {
+            const result = await sendWhatsAppShippingUpdate(order)
+            notification = result.mode === "mock" ? "mock" : result.mode === "skipped" ? "skipped" : result.success ? "sent" : "failed"
+        }
+
+        after(async () => {
             serverCache.invalidate(CACHE_KEYS.ADMIN_STATS)
+            if (updateData.status) {
+                await logAuditAction({
+                    action: "UPDATE",
+                    entity_type: "ORDER",
+                    entity_id: id,
+                    details: `Pedido ${order.order_number || id.slice(0, 8)}: ${current.status} → ${updateData.status}`,
+                    user_id: user.id,
+                })
+            }
         })
 
-        return NextResponse.json({ order })
+        return NextResponse.json({ order, notification })
     } catch (error: any) {
         console.error("[ORDERS_PUT] Critical Error:", error?.message)
-        return NextResponse.json({
-            error: "Error interno del servidor"
-        }, { status: 500 })
+        return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 })
     }
 }
 
-// DELETE - Eliminar pedido
+// DELETE - Archivar pedido (ya no se borran: se conserva el historial contable y de reclamos)
 export async function DELETE(request: Request) {
     try {
-        const supabase = await createClient()
-        const user = await getCurrentUser(supabase)
-        
-        if (!user) {
-            return NextResponse.json({ error: "No autorizado" }, { status: 401 })
-        }
-
-        const isAdmin = await isUserAdmin(supabase)
-        if (!isAdmin) {
-            return NextResponse.json({ error: "Acceso denegado" }, { status: 403 })
-        }
+        const auth = await requireAdminUser()
+        if ("error" in auth) return auth.error
+        const { user } = auth
 
         const { searchParams } = new URL(request.url)
         const id = searchParams.get("id")
-
-        if (!id) {
-            return NextResponse.json({ error: "ID requerido" }, { status: 400 })
+        const restore = searchParams.get("restore") === "1"
+        if (!id || !z.string().uuid().safeParse(id).success) {
+            return NextResponse.json({ error: "ID de pedido inválido" }, { status: 400 })
         }
 
         const adminClient = createAdminClient()
+        const { data: current } = await adminClient
+            .from("orders")
+            .select("id, status, order_number")
+            .eq("id", id)
+            .single()
+
+        if (!current) {
+            return NextResponse.json({ error: "Pedido no encontrado" }, { status: 404 })
+        }
+        if (!restore && !canArchive(current.status)) {
+            return NextResponse.json({
+                error: "Solo se archivan pedidos entregados o cancelados. Cancela el pedido primero si no va a continuar.",
+            }, { status: 409 })
+        }
 
         const { error } = await adminClient
             .from("orders")
-            .delete()
+            .update({ archived_at: restore ? null : new Date().toISOString() })
             .eq("id", id)
 
         if (error) {
-            return NextResponse.json({ error: error.message }, { status: 500 })
+            console.error("[ORDERS_DELETE]", error.code, error.message)
+            if (missingColumn(error)) return NextResponse.json({ error: MIGRATION_HINT }, { status: 500 })
+            return NextResponse.json({ error: "No se pudo archivar el pedido" }, { status: 500 })
         }
 
-        // Invalidate admin stats cache in the background
-        after(() => {
+        after(async () => {
             serverCache.invalidate(CACHE_KEYS.ADMIN_STATS)
+            await logAuditAction({
+                action: restore ? "UPDATE" : "DELETE",
+                entity_type: "ORDER",
+                entity_id: id,
+                details: `Pedido ${current.order_number || id.slice(0, 8)} ${restore ? "restaurado del archivo" : "archivado"}`,
+                user_id: user.id,
+            })
         })
 
         return NextResponse.json({ success: true })
     } catch (error) {
-        console.error("Error deleting order:", error)
+        console.error("Error archiving order:", error)
         return NextResponse.json({ error: "Error interno" }, { status: 500 })
     }
 }

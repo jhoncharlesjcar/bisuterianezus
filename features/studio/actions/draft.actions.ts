@@ -58,7 +58,7 @@ export async function getDrafts(): Promise<Partial<StudioConfig>> {
 
     const drafts: Partial<StudioConfig> = {}
     for (const row of data) {
-      ;(drafts as any)[row.key] = row.value
+      ;(drafts as any)[row.key] = sanitizeObject(row.value)
     }
     if (drafts.sections) drafts.sections = withAllSections(drafts.sections)
     return drafts

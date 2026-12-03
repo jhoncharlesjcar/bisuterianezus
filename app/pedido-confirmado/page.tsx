@@ -131,6 +131,18 @@ function ConfirmacionContent() {
                                     <p className="text-black/40 uppercase tracking-wider text-[9px] mb-0.5">Dirección de Entrega</p>
                                     <p className="font-medium text-black">{order.shipping_address_line1}, {order.shipping_city}</p>
                                 </div>
+                                {/* Same link works later as the order-status page: show tracking once shipped */}
+                                {(order.status === "shipped" || order.status === "delivered") && (order.tracking_number || order.carrier) && (
+                                    <div className="col-span-2">
+                                        <p className="text-black/40 uppercase tracking-wider text-[9px] mb-0.5">
+                                            {order.status === "delivered" ? "Entregado · seguimiento" : "En camino · seguimiento"}
+                                        </p>
+                                        <p className="font-medium text-black">
+                                            {order.carrier}{order.carrier && order.tracking_number ? " · " : ""}
+                                            {order.tracking_number && <span className="font-mono select-all">{order.tracking_number}</span>}
+                                        </p>
+                                    </div>
+                                )}
                             </div>
                         </motion.div>
                     )}
