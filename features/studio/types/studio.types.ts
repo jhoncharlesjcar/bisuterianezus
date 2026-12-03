@@ -22,9 +22,7 @@ export type StudioModule =
   | 'categories'
   | 'promotions'
   | 'sections'
-  | 'layout'
   | 'motion'
-  | 'media'
   | 'seo'
   | 'analytics'
   | 'footer'
@@ -98,19 +96,6 @@ export interface StudioThemePreset {
   previewColor: string
   config: ThemeConfig
   isSystem: boolean
-}
-
-// ─── Studio Permissions ───────────────────────────────────────────────────────
-export const STUDIO_PERMISSIONS: Record<string, StudioModule[]> = {
-  admin: [
-    'theme', 'header', 'hero', 'sections',
-    'layout', 'motion', 'media', 'seo', 'video-commerce',
-  ],
-  super_admin: [
-    'theme', 'header', 'hero', 'sections',
-    'layout', 'motion', 'media', 'seo',
-    'analytics', 'versions', 'publish', 'video-commerce',
-  ],
 }
 
 // ─── History Entry ────────────────────────────────────────────────────────────

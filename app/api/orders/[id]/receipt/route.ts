@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { isUserAdmin } from "@/lib/admin-utils"
-import crypto from "crypto"
+import { verifyOrderToken } from "@/lib/order-token"
 
 function generateReceiptPDF(order: any, items: any[]): Buffer {
   const lines: string[] = []
@@ -108,11 +108,6 @@ function generateReceiptPDF(order: any, items: any[]): Buffer {
  * Generates a signed token for guest order receipt access.
  * Token = HMAC-SHA256(orderId, NEXTAUTH_SECRET).slice(0, 32)
  */
-function generateReceiptToken(orderId: string): string {
-  const secret = process.env.NEXTAUTH_SECRET || ""
-  return crypto.createHmac("sha256", secret).update(orderId).digest("hex").slice(0, 32)
-}
-
 export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -153,9 +148,8 @@ export async function GET(
     if (!isOwner && !isAdmin) {
       // Check for guest token
       const token = req.nextUrl.searchParams.get("token")
-      const expectedToken = generateReceiptToken(order.id)
-      
-      if (!token || token !== expectedToken) {
+
+      if (!verifyOrderToken(order.id, token)) {
         return NextResponse.json({ error: "No autorizado para acceder a este comprobante" }, { status: 403 })
       }
     }

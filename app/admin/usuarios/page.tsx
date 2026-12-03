@@ -43,7 +43,7 @@ export default function AdminUsersPage() {
     }
 
     const toggleAdmin = async (user: User) => {
-        const newRole = user.role === "admin" ? "user" : "admin"
+        const newRole = user.role === "admin" ? "customer" : "admin"
 
         try {
             const response = await fetch("/api/admin/users", {
@@ -60,7 +60,8 @@ export default function AdminUsersPage() {
                 )
                 toast.success(`Usuario ${newRole === "admin" ? "promovido a admin" : "removido de admin"}`)
             } else {
-                toast.error("Error al actualizar")
+                const data = await response.json().catch(() => ({}))
+                toast.error(data.error || "Error al actualizar")
             }
         } catch {
             toast.error("Error de conexión")

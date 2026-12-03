@@ -14,7 +14,7 @@ export function MarketingPopup() {
   const [isOpen, setIsOpen] = useState(false)
 
   useEffect(() => {
-    if (!loading && config?.popup_active && !pathname.startsWith("/admin")) {
+    if (!loading && config?.popup_active && !pathname.startsWith("/admin") && !pathname.startsWith("/checkout")) {
       // Mostrar después de 2 segundos para no ser intrusivo
       const timer = setTimeout(() => {
         const hasSeenPopup = sessionStorage.getItem("nezus-popup-seen")

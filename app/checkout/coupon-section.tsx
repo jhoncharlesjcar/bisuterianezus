@@ -72,6 +72,9 @@ export function CouponSection({
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="Escribe tu código aquí"
+              aria-label="Código de cupón"
+              autoComplete="off"
+              autoCapitalize="characters"
               disabled={loading}
               className="flex-1 h-11 px-4 border border-black/10 focus:border-black focus:outline-none transition-colors text-sm rounded-none bg-white uppercase tracking-wider"
             />

@@ -9,7 +9,6 @@ This document details the internal runtime flows, rendering structures, and data
 When a user visits a storefront page:
 1. **Server-Side Initialization (App Router)**:
    * Next.js executes [app/layout.tsx](file:///c:/Users/Usuario/Desktop/nezus-website-main/app/layout.tsx).
-   * The server runs `checkAndRunScheduledPublishes()` to verify and deploy any pending configuration changes.
    * `getPublishedConfig()` queries the `studio_config` table in Supabase.
    * `generateCSSVariables(config)` builds theme variables and injects them as raw CSS into the document's `<head>`.
    * The page HTML is returned with pre-rendered server components.

@@ -6,12 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSiteConfig } from "@/hooks/use-site-config";
-
-const defaultMessages = [
-  "Envíos gratis a todo el Perú en compras mayores a S/100",
-  "Pago Seguro y Confirmaciones Directas vía WhatsApp",
-  "Asesoría personalizada por WhatsApp",
-];
+import { getShippingRules, formatThreshold } from "@/lib/store-settings";
 
 export function TopTicker({
   scrolled,
@@ -25,6 +20,11 @@ export function TopTicker({
   const { config } = useSiteConfig();
   const [msgIndex, setMsgIndex] = useState(0);
 
+  const defaultMessages = [
+    `Envíos gratis a todo el Perú desde ${formatThreshold(getShippingRules(config).freeShippingThreshold)}`,
+    "Pago Seguro y Confirmaciones Directas vía WhatsApp",
+    "Asesoría personalizada por WhatsApp",
+  ];
   const messages = config?.announcement_messages?.length
     ? config.announcement_messages
     : defaultMessages;

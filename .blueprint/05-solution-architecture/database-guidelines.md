@@ -25,7 +25,7 @@ Para garantizar que el storefront responda de forma veloz bajo crecimiento de in
 ## 3. Estrategia de Borrado (Soft vs Hard Delete)
 
 * **Borrado Lógico (Soft Delete)**:
-  * Aplicado obligatoriamente en productos (`products`) y cupones (`coupons`). Se añade una columna de marca temporal de inactividad o visibilidad. Al deshabilitar un artículo, no se borra de la base de datos física para preservar la integridad de facturas de pedidos anteriores; solo se oculta de las consultas del catálogo público.
+  * Aplicado obligatoriamente en productos (`products`) y cupones (`coupons`). En productos está implementado con `is_deleted` (migración `20260924_product_seo_and_archive.sql`): `DELETE /api/admin/products` archiva y libera el slug, y la política RLS de lectura oculta los archivados al público en todas las consultas (incluidos joins). El checkout rechaza productos archivados. Al deshabilitar un artículo, no se borra de la base de datos física para preservar la integridad de facturas de pedidos anteriores; solo se oculta de las consultas del catálogo público.
 * **Borrado Físico (Hard Delete)**:
   * Permitido únicamente sobre ítems temporales sin impacto contable o legal, tales como registros de favoritos (`wishlists`) e imágenes del CMS obsoletas no utilizadas.
 

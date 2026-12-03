@@ -1,13 +1,14 @@
 'use server'
 // features/studio/actions/config.actions.ts
 
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, updateTag } from 'next/cache'
+import { STUDIO_CONFIG_TAG } from '@/lib/cache-tags'
 import { createClient } from '@/lib/supabase/server'
+import { requireAdmin } from '@/lib/admin-utils'
 import type { StudioConfig } from '../types/studio.types'
-import { DEFAULT_STUDIO_CONFIG } from '../lib/config-defaults'
-import { sanitizeObject } from '../lib/sanitizer'
+import { DEFAULT_STUDIO_CONFIG, STUDIO_CONFIG_KEYS as CONFIG_KEYS, withAllSections } from '../lib/config-defaults'
+import { sanitizeObject, sanitizeString } from '../lib/sanitizer'
 
-const CONFIG_KEYS: (keyof StudioConfig)[] = ['theme', 'header', 'hero', 'categories', 'promotions', 'sections', 'motion', 'seo', 'footer', 'analytics']
 
 /**
  * Fetches the currently published Studio config from Supabase.
@@ -29,10 +30,10 @@ export async function getPublishedConfig(): Promise<StudioConfig> {
     for (const row of data) {
       const key = row.key as keyof StudioConfig
       if (CONFIG_KEYS.includes(key)) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        ;(config as any)[key] = row.value
+        ;(config as any)[key] = sanitizeObject(row.value)
       }
     }
+    config.sections = withAllSections(config.sections)
     return config
   } catch {
     return DEFAULT_STUDIO_CONFIG
@@ -46,10 +47,13 @@ export async function getPublishedConfig(): Promise<StudioConfig> {
  * Revalidates the storefront pages.
  */
 export async function publishConfig(
-  config: StudioConfig
+  config: StudioConfig,
+  label?: string
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const supabase = await createClient()
+    const auth = await requireAdmin(supabase)
+    if (auth.error) return { success: false, error: auth.error.message }
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { success: false, error: 'Not authenticated' }
 
@@ -59,7 +63,7 @@ export async function publishConfig(
     // Create version snapshot before publishing
     await supabase.from('studio_versions').insert({
       config_snapshot: sanitizedConfig,
-      label:           null,
+      label:           sanitizeString(label ?? '').trim().slice(0, 80) || null,
       auto_saved:      false,
       created_by:      user.id,
     })
@@ -78,9 +82,19 @@ export async function publishConfig(
 
     if (error) return { success: false, error: error.message }
 
+    // The drafts are now live: drop them so the Studio does not reopen with stale
+    // copies that would hide later changes (another admin, a scheduled publish).
+    const { error: draftsError } = await supabase
+      .from('studio_drafts')
+      .delete()
+      .eq('created_by', user.id)
+      .in('key', CONFIG_KEYS)
+    if (draftsError) console.error('[Studio] No se pudieron limpiar los borradores:', draftsError.message)
+
     // Revalidate storefront pages so changes appear immediately
-    revalidatePath('/')
-    revalidatePath('/tienda')
+    // Root layout reads the config through a tagged cache; refresh it and every page under it
+    updateTag(STUDIO_CONFIG_TAG)
+    revalidatePath('/', 'layout')
 
     return { success: true }
   } catch (e) {
@@ -94,6 +108,8 @@ export async function publishConfig(
 export async function resetConfigToDefaults(): Promise<{ success: boolean; error?: string }> {
   try {
     const supabase = await createClient()
+    const auth = await requireAdmin(supabase)
+    if (auth.error) return { success: false, error: auth.error.message }
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { success: false, error: 'Not authenticated' }
 
@@ -104,8 +120,9 @@ export async function resetConfigToDefaults(): Promise<{ success: boolean; error
     await supabase.from('studio_drafts').delete().in('key', CONFIG_KEYS)
 
     // Revalidate paths
-    revalidatePath('/')
-    revalidatePath('/tienda')
+    // Root layout reads the config through a tagged cache; refresh it and every page under it
+    updateTag(STUDIO_CONFIG_TAG)
+    revalidatePath('/', 'layout')
 
     return { success: true }
   } catch (e) {

@@ -12,7 +12,7 @@ import { es } from 'date-fns/locale'
 import { cn } from '@/lib/utils'
 
 export function PublishBuilder() {
-  const { config, isPublishing, setIsPublishing, setPublishedConfig, markClean } = useStudioStore()
+  const { config, isDirty, isPublishing, setIsPublishing, setPublishedConfig, markClean } = useStudioStore()
   
   const [scheduled, setScheduled] = useState<ScheduledPublish[]>([])
   const [loadingScheduled, setLoadingScheduled] = useState(true)
@@ -43,7 +43,7 @@ export function PublishBuilder() {
     setSuccessMessage('')
     setIsPublishing(true)
     try {
-      const result = await publishConfig(config)
+      const result = await publishConfig(config, labelImmediate)
       if (result.success) {
         setPublishedConfig(config)
         markClean()
@@ -137,12 +137,15 @@ export function PublishBuilder() {
 
           <button
             onClick={handleImmediatePublish}
-            disabled={isPublishing}
+            disabled={isPublishing || !isDirty}
             className="w-full flex items-center justify-center gap-2 bg-[#D4AF37] hover:bg-[#C9A84C] text-black h-9 rounded text-[10px] uppercase tracking-widest font-bold transition-all disabled:opacity-50"
           >
             <Upload className="w-3.5 h-3.5" />
             {isPublishing ? 'Publicando...' : 'Publicar Ahora'}
           </button>
+          {!isDirty && !isPublishing && (
+            <p className="text-[9px] text-white/30 text-center">No hay cambios sin publicar.</p>
+          )}
         </div>
       </div>
 
@@ -154,12 +157,13 @@ export function PublishBuilder() {
 
         <div className="mx-4 p-4 bg-white/3 border border-white/6 rounded-lg space-y-4">
           <p className="text-[10px] text-white/40 leading-normal">
-            Establece una fecha y hora futura. El sistema aplicará los cambios del borrador de manera automática cuando se cumpla el plazo.
+            Elige fecha y hora (la de tu equipo). Se publican solo los módulos que cambiaste respecto a lo publicado ahora; lo demás no se toca. Se aplica en el minuto elegido y la tienda lo muestra en un máximo de 5 minutos.
           </p>
 
           <div>
-            <label className="block text-[8px] text-white/30 uppercase tracking-widest mb-1.5 font-bold">Fecha y Hora</label>
+            <label htmlFor="schedule-date" className="block text-[8px] text-white/30 uppercase tracking-widest mb-1.5 font-bold">Fecha y Hora</label>
             <input
+              id="schedule-date"
               type="datetime-local"
               value={scheduleDate}
               onChange={(e) => setScheduleDate(e.target.value)}
@@ -223,13 +227,22 @@ export function PublishBuilder() {
                     "text-[8px] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider",
                     pub.status === 'pending' && "bg-[#D4AF37]/20 text-[#D4AF37]",
                     pub.status === 'published' && "bg-green-500/10 text-green-400",
-                    pub.status === 'cancelled' && "bg-red-500/10 text-red-400"
+                    pub.status === 'cancelled' && "bg-white/5 text-white/40",
+                    pub.status === 'failed' && "bg-red-500/10 text-red-400"
                   )}>
                     {pub.status === 'pending' && 'Pendiente'}
                     {pub.status === 'published' && 'Publicado'}
                     {pub.status === 'cancelled' && 'Cancelado'}
+                    {pub.status === 'failed' && 'Falló'}
                   </span>
                 </div>
+
+                {pub.changedModules && pub.changedModules.length > 0 && (
+                  <p className="text-[9px] text-white/40">Cambia: {pub.changedModules.join(', ')}</p>
+                )}
+                {pub.status === 'failed' && pub.lastError && (
+                  <p role="alert" className="text-[9px] text-red-400">{pub.lastError}</p>
+                )}
 
                 {pub.status === 'pending' && (
                   <div className="flex justify-end border-t border-white/4 pt-2">

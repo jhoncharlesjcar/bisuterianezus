@@ -27,6 +27,9 @@ El módulo API agrupa las rutas de backend construidas bajo la arquitectura de N
 * **Consultar Pedido (`GET /api/orders/[id]`)**: Recuperar detalles de un pedido verificado e hitos del transportista.
 * **Validar Cupón (`GET /api/coupons/validate`)**: Evaluar la vigencia de cupones promocionales sobre el subtotal de compra del carrito.
 * **Buscar Catálogo (`GET /api/search`)**: Procesar búsquedas de productos aplicando paginaciones, ordenaciones y filtros multicriterio.
+* **Iniciar Pago (`POST /api/payments/izypay/session`)**: Generar el formToken de Izypay para un pedido propio o de invitado con token firmado.
+* **Confirmar Pago (`POST /api/payments/izypay/verify` e `/ipn`)**: Validar la firma de Izypay y marcar el pedido como pagado (retorno del navegador y notificación servidor a servidor).
+* **Lista VIP (`POST /api/waitlist`)**: Registrar el correo de un cliente interesado en un producto "Próximamente".
 * **Revalidar Caché (`POST /api/revalidate`)**: Forzar a Next.js a reconstruir las páginas estáticas del storefront para mostrar cambios de diseño de forma inmediata.
 
 ---
@@ -93,10 +96,17 @@ No aplica.
 
 ## Endpoints
 * **`POST /api/orders`**: Entrada: JSON con datos de envío, notas e ítems. Salida: JSON de éxito.
-* **`GET /api/orders/[id]`**: Entrada: ID de pedido y token de seguridad. Salida: Detalle del pedido y logs de despacho.
+* **`GET /api/orders/[id]`**: Entrada: UUID o número de pedido y, para invitados, `?token=` (HMAC firmado). Salida: Detalle del pedido e ítems.
+* **`GET /api/orders/[id]/receipt`**: Entrada: UUID de pedido y `?token=` para invitados. Salida: Comprobante PDF.
+* **`POST /api/payments/izypay/session`**: Entrada: `orderId` y `token`. Salida: `formToken`, clave pública y número de pedido.
+* **`POST /api/payments/izypay/verify`**: Entrada: formulario `kr-answer`, `kr-hash`, `kr-hash-key` enviado por Izypay. Salida: redirección 303 a `/pedido-confirmado` (o a `/checkout?payment=failed`).
+* **`POST /api/payments/izypay/ipn`**: Entrada: notificación IPN de Izypay (firmada con la contraseña REST). Salida: `200 OK` en texto plano.
+* **`POST /api/waitlist`**: Entrada: `email`, `productId`, `productName`. Salida: `{ success: true }`. Rate limit 5/min por IP.
 * **`GET /api/search`**: Entrada: Parámetros query de filtrado y ordenación. Salida: Listado de joyas y conteo de páginas.
 * **`GET /api/coupons/validate`**: Entrada: Código y subtotal. Salida: Detalle de validez y descuento calculado.
-* **`GET/POST /api/revalidate`**: Entrada: Parámetro query `path` y clave secreta `secret` de validación. Salida: Confirmación de revalidación.
+* **`POST /api/revalidate`**: Entrada: payload del Database Webhook de Supabase con cabecera `x-supabase-signature` igual a `SUPABASE_WEBHOOK_SECRET`. Salida: Confirmación de revalidación.
+* **`GET /api/cron/scheduled-publishes`**: Entrada: cabecera `Authorization: Bearer CRON_SECRET` (Vercel Cron). Salida: número de publicaciones programadas ejecutadas.
+* **Panel (`/api/admin/*`)**: `stats`, `products`, `orders`, `coupons`, `reviews`, `users`, `audit`, `waitlist`, `config`, `categories`, `videos`, `generate-seo`, `upload-cloudinary`, `check`. Todos exigen `requireAdmin` (tabla `admin_roles`).
 
 ---
 
@@ -128,7 +138,7 @@ No aplica (capa de datos invisible para lectores de pantalla).
 
 ## Seguridad
 * **Protección de Credenciales**: La clave secreta de administración de Supabase (`SUPABASE_SERVICE_ROLE_KEY`) se confina al entorno de ejecución aislado del servidor, impidiendo su visibilidad en el navegador de los clientes.
-* **Validación de Token de Órdenes**: El endpoint de consulta de pedidos `/api/orders/[id]` implementa validaciones estrictas: las consultas de pedidos de usuarios registrados requieren firmas JWT válidas coincidentes; las consultas de invitados requieren un token de validación cifrado dinámico generado en el checkout.
+* **Validación de Token de Órdenes**: El endpoint de consulta de pedidos `/api/orders/[id]` implementa validaciones estrictas: las consultas de pedidos de usuarios registrados requieren la sesión del dueño o de un administrador; las de invitados requieren el token HMAC-SHA256 generado en el checkout (`lib/order-token.ts`, secreto `ORDER_TOKEN_SECRET`). El número de orden (`NZ-YYYYMMDD-XXXX`) es predecible y nunca basta por sí solo.
 
 ---
 

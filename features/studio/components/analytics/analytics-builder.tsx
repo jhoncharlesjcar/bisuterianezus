@@ -4,7 +4,6 @@
 import { useCallback } from 'react'
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import type { AnalyticsConfig } from '@/features/studio/types/analytics.types'
-import { saveDraft } from '@/features/studio/actions/draft.actions'
 import { cn } from '@/lib/utils'
 
 function SectionHeader({ children }: { children: React.ReactNode }) {
@@ -50,7 +49,6 @@ export function AnalyticsBuilder() {
   const update = useCallback((patch: Partial<AnalyticsConfig>) => {
     const next = { ...analytics, ...patch }
     updateConfig('analytics', next, 'Updated analytics config')
-    saveDraft('analytics', next).catch(() => null)
   }, [analytics, updateConfig])
 
   return (

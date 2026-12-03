@@ -42,7 +42,7 @@ The database schema is organized into three functional scopes:
   * Logout clears these cookies via `/api/auth/logout` and redirects users to `/`.
 * **Access Rules**:
   * Route middleware intercepts requests to `/admin/*` and `/perfil/*`.
-  * Middleware validates credentials and queries `admin_roles` (or falls back to `profiles.role`) to restrict admin route access.
+  * Middleware validates credentials and queries `admin_roles` to restrict admin route access. `admin_roles` is the only source of truth; `profiles.role` is deprecated and grants nothing (2026-09-23).
 
 ---
 

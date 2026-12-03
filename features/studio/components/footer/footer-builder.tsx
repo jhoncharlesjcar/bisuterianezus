@@ -4,7 +4,6 @@
 import { useCallback } from 'react'
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import type { FooterConfig } from '@/features/studio/types/footer.types'
-import { saveDraft } from '@/features/studio/actions/draft.actions'
 import { cn } from '@/lib/utils'
 
 function SectionHeader({ children }: { children: React.ReactNode }) {
@@ -74,7 +73,6 @@ export function FooterBuilder() {
   const update = useCallback((patch: Partial<FooterConfig>) => {
     const next = { ...footer, ...patch }
     updateConfig('footer', next, 'Updated footer config')
-    saveDraft('footer', next).catch(() => null)
   }, [footer, updateConfig])
 
   return (
@@ -128,39 +126,9 @@ export function FooterBuilder() {
         onChange={(v) => update({ showSocials: v })}
       />
 
-      <SectionHeader>Datos de Contacto</SectionHeader>
-
-      <div className="px-4 py-2 space-y-3">
-        <div>
-          <label className="block text-[9px] text-white/60 mb-1 uppercase tracking-wider font-semibold">Teléfono / WhatsApp</label>
-          <input
-            type="text"
-            value={footer.contactPhone}
-            onChange={(e) => update({ contactPhone: e.target.value })}
-            className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all"
-          />
-        </div>
-
-        <div>
-          <label className="block text-[9px] text-white/60 mb-1 uppercase tracking-wider font-semibold">Email de Contacto</label>
-          <input
-            type="text"
-            value={footer.contactEmail}
-            onChange={(e) => update({ contactEmail: e.target.value })}
-            className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all"
-          />
-        </div>
-
-        <div>
-          <label className="block text-[9px] text-white/60 mb-1 uppercase tracking-wider font-semibold">Dirección Física</label>
-          <input
-            type="text"
-            value={footer.contactAddress}
-            onChange={(e) => update({ contactAddress: e.target.value })}
-            className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all"
-          />
-        </div>
-      </div>
+      <p className="px-4 py-2 text-[10px] text-white/40 leading-relaxed">
+        Teléfono, email, dirección y redes se editan en Panel → Configuración → Canales y Redes.
+      </p>
 
       <SectionHeader>Copyright</SectionHeader>
 

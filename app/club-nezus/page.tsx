@@ -5,6 +5,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { motion } from "framer-motion"
 import { useState, useEffect } from "react"
+import { createClient } from "@/lib/supabase/client"
 import {
     Check,
     Plus,
@@ -103,12 +104,22 @@ export default function ClubNezus() {
     const [products, setProducts] = useState<Product[]>([])
 
     useEffect(() => {
-        fetch("/api/products?limit=4&sort=newest")
-            .then((r) => r.json())
-            .then((d) => {
-                if (d.products) setProducts(d.products.slice(0, 4))
+        createClient()
+            .from("products")
+            .select("id, name, price, slug, image_url")
+            .order("created_at", { ascending: false })
+            .limit(4)
+            .then(({ data }) => {
+                if (data) {
+                    setProducts(data.map((p) => ({
+                        id: p.id,
+                        name: p.name,
+                        price: Number(p.price),
+                        slug: p.slug,
+                        images: p.image_url ? [p.image_url] : [],
+                    })))
+                }
             })
-            .catch(() => { })
     }, [])
 
     return (

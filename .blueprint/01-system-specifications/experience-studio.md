@@ -145,7 +145,8 @@ Este módulo no consume controladores API de Next.js. Las operaciones de persist
 ---
 
 ## Limitaciones actuales
-* No posee un selector visual directo en el canvas para reordenar las secciones arrastrándolas físicamente en la pantalla (el reordenamiento se realiza numéricamente en la lista del panel lateral).
+* El reordenamiento se hace con drag & drop en la lista del módulo **Secciones** del panel lateral, no arrastrando directamente sobre el canvas.
+* Las publicaciones programadas se aplican cuando corre el cron de Vercel (una vez al día a las 00:00 UTC en el plan Hobby), no al minuto exacto.
 * No cuenta con un creador visual libre de formularios ni secciones personalizadas (limitado a secciones estandarizadas y pre-codificadas).
 
 ---
@@ -183,3 +184,23 @@ Este módulo no consume controladores API de Next.js. Las operaciones de persist
 
 ## Resumen Ejecutivo
 Nezus Experience Studio es un motor CMS visual e interactivo robusto que resuelve con éxito el reordenamiento y personalización dinámica del storefront de e-commerce mediante una arquitectura de slots desacoplada. Integra un editor responsive y un previsualizador iframe bidireccional. Sin embargo, requiere resolver vulnerabilidades de RLS en sus tablas asociadas y corregir la navegación por teclado (accesibilidad) para alcanzar calidad Enterprise.
+
+## Actualización 2026-09-23 — Módulos y fuente única de datos
+
+**Módulos del panel lateral (13):** Tema, Header, Hero, Categorías, Promociones, Video Commerce, Secciones (orden por drag & drop + visibilidad + propiedades, antes dividido en "Secciones" y "Disposición"), Animaciones, Footer, Analíticas, SEO, Publicar e Historial. El botón **Páginas** de la barra superior abre el gestor de páginas dinámicas (`/admin/studio/pages`).
+
+**Retirados:** "Disposición" (fusionado en Secciones) y "Medios" (solo mostraba "Próximamente").
+
+**Fuente única por dato:**
+
+| Dato | Se edita en | Notas |
+|---|---|---|
+| Slides del Hero | Studio → Hero | La tabla `home_banners` ya no se lee. |
+| Tarjetas de promociones | Studio → Promociones | `home_promotions` y `lib/promotions-cms.json` eliminados. |
+| Categorías destacadas | Studio → Categorías (`studio_config.categories.featuredIds`) | Se eliminó el `PUT /api/admin/categories` que escribía `categories.is_featured`. |
+| SEO global (título, descripción, OG) | Studio → SEO | Se retiró el SEO duplicado de Panel → Configuración. |
+| WhatsApp, email, dirección, redes | Panel → Configuración (`site_config`) | Se retiraron los campos de contacto del Footer del Studio. |
+
+**Seguridad:** todas las server actions que escriben (`publishConfig`, `resetConfigToDefaults`, `saveDraft`, `schedulePublish`, `cancelScheduledPublish`, páginas, presets y versiones) verifican `requireAdmin` además de las políticas RLS. Los slugs de páginas dinámicas se validan contra las rutas existentes de la tienda.
+
+**Normalización:** `withAllSections` (en `features/studio/lib/config-defaults.ts`) agrega al leer la configuración las secciones que falten en configuraciones antiguas (por ejemplo, Video Commerce), para que se puedan editar en el Studio.

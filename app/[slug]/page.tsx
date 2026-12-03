@@ -9,7 +9,6 @@ import { Lookbook } from "@/features/brand/lookbook"
 import { OctagonCollection } from "@/features/brand/octagon-collection"
 import { Testimonials } from "@/features/brand/testimonials"
 import { Contact } from "@/features/brand/contact"
-import { CookieBanner } from "@/components/layout/cookie-banner"
 import { createPublicClient } from "@/lib/supabase/server"
 import { VideoGallery } from "@/features/video-commerce/components/video-gallery"
 
@@ -117,7 +116,6 @@ export default async function DynamicPageRoute({ params }: DynamicPageProps) {
         )}
       </div>
 
-      <CookieBanner />
     </main>
   )
 }

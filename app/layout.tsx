@@ -7,6 +7,8 @@ import { PageTransition } from "@/components/animations/page-transition"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Footer } from "@/components/layout/footer"
 import { MarketingPopup } from "@/components/layout/marketing-popup"
+import { CookieBanner } from "@/components/layout/cookie-banner"
+import { MiniBag } from "@/components/layout/mini-bag"
 import { DomGuard } from "@/components/layout/dom-guard"
 import "./globals.css"
 import { getPublishedConfig } from "@/lib/studio-config-server"
@@ -129,6 +131,8 @@ export default async function RootLayout({
                 </PageTransition>
                 <Footer />
                 <MarketingPopup />
+                <CookieBanner />
+                <MiniBag />
                 <Toaster position="top-center" richColors />
                 <Analytics />
               </MotionProvider>

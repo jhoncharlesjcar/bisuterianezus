@@ -90,7 +90,9 @@ export default function AdminCouponsPage() {
             discount_value: coupon.discount_value.toString(),
             min_purchase: coupon.min_purchase?.toString() || "",
             max_uses: coupon.max_uses?.toString() || "",
-            expires_at: coupon.expires_at?.split("T")[0] || "",
+            expires_at: coupon.expires_at
+                ? new Date(coupon.expires_at).toLocaleDateString("en-CA", { timeZone: "America/Lima" })
+                : "",
             is_active: coupon.is_active,
         })
         setDialogOpen(true)
@@ -350,7 +352,7 @@ export default function AdminCouponsPage() {
                                             <div className="space-y-1">
                                                 <div className="flex items-center gap-2 text-[10px] text-black/60 uppercase tracking-wider">
                                                     <Calendar className="h-3 w-3" />
-                                                    Exp: {coupon.expires_at ? new Date(coupon.expires_at).toLocaleDateString() : "Indefinido"}
+                                                    Exp: {coupon.expires_at ? new Date(coupon.expires_at).toLocaleDateString("es-PE", { timeZone: "America/Lima" }) : "Indefinido"}
                                                 </div>
                                                 <div className="flex items-center gap-2 text-[10px] text-black/60 uppercase tracking-wider">
                                                     <Settings2 className="h-3 w-3" />

@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { getIzypayConfig, getIzypayAuthHeader } from "@/lib/izypay"
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
+import { verifyOrderToken } from "@/lib/order-token"
 
 export async function POST(req: NextRequest) {
   try {
@@ -40,13 +41,12 @@ export async function POST(req: NextRequest) {
     // AUTHORIZATION CHECK:
     // Only the order owner can initiate a session, OR a guest with a valid token
     const isOwner = user && order.user_id === user.id
-    if (!isOwner) {
-      const secret = process.env.NEXTAUTH_SECRET || ""
-      const expectedToken = require("crypto").createHmac("sha256", secret).update(order.id).digest("hex").slice(0, 32)
-      
-      if (!token || token !== expectedToken) {
-        return NextResponse.json({ error: "No autorizado para iniciar sesión de pago" }, { status: 403 })
-      }
+    if (!isOwner && !verifyOrderToken(order.id, token)) {
+      return NextResponse.json({ error: "No autorizado para iniciar sesión de pago" }, { status: 403 })
+    }
+
+    if (order.payment_status === "paid") {
+      return NextResponse.json({ error: "Este pedido ya fue pagado" }, { status: 409 })
     }
 
     // Configuración de Izypay

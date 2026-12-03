@@ -2,8 +2,10 @@
 // features/studio/actions/draft.actions.ts
 
 import { createClient } from '@/lib/supabase/server'
+import { requireAdmin } from '@/lib/admin-utils'
 import type { StudioConfig } from '../types/studio.types'
 import { sanitizeObject } from '../lib/sanitizer'
+import { withAllSections } from '../lib/config-defaults'
 
 /**
  * Auto-saves a single config key as a draft for the current user.
@@ -15,6 +17,8 @@ export async function saveDraft<K extends keyof StudioConfig>(
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const supabase = await createClient()
+    const auth = await requireAdmin(supabase)
+    if (auth.error) return { success: false, error: auth.error.message }
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { success: false, error: 'Not authenticated' }
 
@@ -54,9 +58,9 @@ export async function getDrafts(): Promise<Partial<StudioConfig>> {
 
     const drafts: Partial<StudioConfig> = {}
     for (const row of data) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      ;(drafts as any)[row.key] = row.value
+      ;(drafts as any)[row.key] = sanitizeObject(row.value)
     }
+    if (drafts.sections) drafts.sections = withAllSections(drafts.sections)
     return drafts
   } catch {
     return {}

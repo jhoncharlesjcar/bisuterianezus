@@ -4,6 +4,8 @@ export interface IzypayConfig {
   merchantId: string
   publicKey: string
   clientSecret: string
+  /** HMAC-SHA-256 key from the Back Office; signs the browser return (kr-hash-key = sha256_hmac) */
+  hmacKey: string | null
   apiUrl: string
 }
 
@@ -15,6 +17,7 @@ export function getIzypayConfig(): IzypayConfig {
   const merchantId = process.env.IZYPAY_MERCHANT_ID
   const publicKey = process.env.IZYPAY_PUBLIC_KEY
   const clientSecret = process.env.IZYPAY_CLIENT_SECRET
+  const hmacKey = process.env.IZYPAY_HMAC_KEY || null
   const apiUrl = process.env.IZYPAY_API_URL || "https://api.micuentaweb.pe"
 
   if (!merchantId || !publicKey || !clientSecret) {
@@ -23,7 +26,7 @@ export function getIzypayConfig(): IzypayConfig {
     )
   }
 
-  return { merchantId, publicKey, clientSecret, apiUrl }
+  return { merchantId, publicKey, clientSecret, hmacKey, apiUrl }
 }
 
 /**
@@ -32,6 +35,17 @@ export function getIzypayConfig(): IzypayConfig {
 export function getIzypayAuthHeader(config: IzypayConfig): string {
   const credentials = `${config.merchantId}:${config.clientSecret}`
   return `Basic ${Buffer.from(credentials).toString("base64")}`
+}
+
+/**
+ * Izypay signs with a different key depending on the channel (kr-hash-key):
+ * - "password"    → IPN server-to-server notification, signed with the REST password
+ * - "sha256_hmac" → browser return (kr-post-url-success), signed with the HMAC-SHA-256 key
+ */
+export function getIzypayHashKey(krHashKey: string | null | undefined, config: IzypayConfig): string | null {
+  if (krHashKey === "password") return config.clientSecret
+  if (krHashKey === "sha256_hmac") return config.hmacKey
+  return null
 }
 
 /**

@@ -79,7 +79,7 @@ export function TiendaContent({
   const [isSubmittingWaitlist, setIsSubmittingWaitlist] = useState(false);
   const [subscribedWaitlistIds, setSubscribedWaitlistIds] = useState<string[]>([]);
 
-  const handleWaitlistSubmit = (e: React.FormEvent) => {
+  const handleWaitlistSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!waitlistEmail || !waitlistEmail.includes("@")) {
       toast({
@@ -89,20 +89,38 @@ export function TiendaContent({
       });
       return;
     }
+    if (!selectedWaitlistProduct) return;
 
     setIsSubmittingWaitlist(true);
-    setTimeout(() => {
-      if (selectedWaitlistProduct) {
-        setSubscribedWaitlistIds((prev) => [...prev, selectedWaitlistProduct.id]);
-      }
-      setIsSubmittingWaitlist(false);
+    try {
+      const res = await fetch("/api/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: waitlistEmail,
+          productId: selectedWaitlistProduct.id,
+          productName: selectedWaitlistProduct.name,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "No pudimos registrar tu correo.");
+
+      setSubscribedWaitlistIds((prev) => [...prev, selectedWaitlistProduct.id]);
       setSelectedWaitlistProduct(null);
       setWaitlistEmail("");
       toast({
         title: "¡Lista VIP Confirmada!",
         description: "Te notificaremos en exclusiva 24 horas antes del lanzamiento público.",
       });
-    }, 800);
+    } catch (err) {
+      toast({
+        title: "No se pudo completar",
+        description: err instanceof Error ? err.message : "Intenta de nuevo en unos minutos.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmittingWaitlist(false);
+    }
   };
 
   // Initialize state from URL params or defaultCategory

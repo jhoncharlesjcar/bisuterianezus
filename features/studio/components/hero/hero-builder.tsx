@@ -5,7 +5,6 @@ import { useCallback, useState } from 'react'
 import { Plus, Trash2, ChevronDown, ChevronUp } from 'lucide-react'
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import type { HeroConfig, HeroSlide } from '@/features/studio/types/hero.types'
-import { saveDraft } from '@/features/studio/actions/draft.actions'
 import { cn } from '@/lib/utils'
 
 function SectionHeader({ children }: { children: React.ReactNode }) {
@@ -104,7 +103,6 @@ export function HeroBuilder() {
   const update = useCallback((patch: Partial<HeroConfig>) => {
     const next = { ...hero, ...patch }
     updateConfig('hero', next, 'Updated hero config')
-    saveDraft('hero', next).catch(() => null)
   }, [hero, updateConfig])
 
   const updateSlide = useCallback((index: number, patch: Partial<HeroSlide>) => {

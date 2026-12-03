@@ -5,12 +5,16 @@
 import React from 'react'
 import Script from 'next/script'
 import { useStudioConfig } from '@/features/studio/components/shell/studio-preview-provider'
+import { useCookieConsent } from '@/lib/cookie-consent'
 
 export function AnalyticsScripts() {
-  const { config } = useStudioConfig()
+  const { config, isPreview } = useStudioConfig()
+  const consent = useCookieConsent()
   const tracking = config.analytics
 
   if (!tracking || !tracking.enabled) return null
+  // Pixels only run after the visitor accepts, and never inside the Studio preview (it would count the admin)
+  if (consent !== 'accepted' || isPreview) return null
 
   // Ensure tracking IDs only contain alphanumeric characters and hyphens to prevent XSS
   const isValidId = (id: string | undefined | null) => {

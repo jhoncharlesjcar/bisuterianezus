@@ -39,12 +39,12 @@ export function Footer() {
   const footerConfig = studioConfig.footer
 
   const currentConfig = {
-    whatsapp_number: footerConfig?.contactPhone || config?.whatsapp_number || DEFAULT_CONFIG.whatsapp_number,
-    contact_email: footerConfig?.contactEmail || config?.contact_email || DEFAULT_CONFIG.contact_email,
+    whatsapp_number: config?.whatsapp_number || DEFAULT_CONFIG.whatsapp_number,
+    contact_email: config?.contact_email || DEFAULT_CONFIG.contact_email,
     instagram_url: config?.instagram_url || DEFAULT_CONFIG.instagram_url,
     facebook_url: config?.facebook_url || DEFAULT_CONFIG.facebook_url,
     tiktok_url: config?.tiktok_url || DEFAULT_CONFIG.tiktok_url,
-    address: footerConfig?.contactAddress || config?.address || DEFAULT_CONFIG.address
+    address: config?.address || DEFAULT_CONFIG.address
   }
 
   const contactMethods = [
@@ -65,7 +65,7 @@ export function Footer() {
   const footerRef = useRef<HTMLElement>(null)
   const isInView = useInView(footerRef, { once: true, margin: "-5% 0px" })
 
-  if (pathname.startsWith("/admin")) return null
+  if (pathname.startsWith("/admin") || pathname.startsWith("/checkout")) return null
 
   return (
     <>
@@ -230,6 +230,7 @@ export function Footer() {
                       {[
                         { label: "Política De Privacidad", href: "/politica-privacidad" },
                         { label: "Términos & Condiciones", href: "/terminos" },
+                        { label: "Libro de Reclamaciones", href: "/libro-reclamaciones" },
                       ].map((item, i) => (
                         <li key={i}>
                           <Link
@@ -387,6 +388,7 @@ export function Footer() {
                 {[
                   { label: "Política De Privacidad", href: "/politica-privacidad" },
                   { label: "Términos & Condiciones", href: "/terminos" },
+                        { label: "Libro de Reclamaciones", href: "/libro-reclamaciones" },
                 ].map((item, i) => (
                   <li key={i}>
                     <Link

@@ -5,8 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
 import { motion, AnimatePresence } from "framer-motion"
-import { ArrowLeft, Check, Loader2 } from "lucide-react"
-import { Header } from "@/components/layout/header"
+import { ArrowLeft, Check, Loader2, Lock } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useCart } from "@/lib/cart-context"
 import { formatPrice } from "@/lib/utils"
@@ -14,9 +13,22 @@ import { useAuth } from "@/lib/auth-context"
 import { CheckoutForm } from "./checkout-form"
 import { CouponSection } from "./coupon-section"
 import { peruLocations } from "@/lib/peru-locations"
+import { useBusinessWhatsApp, useShippingRules, useSiteConfig } from "@/hooks/use-site-config"
+import { calculateShipping, formatThreshold } from "@/lib/store-settings"
+
+const PAYMENT_METHODS = [
+  { id: "izypay", label: "Tarjeta de crédito o débito", desc: "Visa, Mastercard y American Express. Pago inmediato y seguro.", cta: "Continuar al pago con tarjeta" },
+  { id: "yape_plin", label: "Yape / Plin", desc: "Paga desde tu celular y envíanos la constancia.", cta: "Confirmar pedido y pagar con Yape" },
+  { id: "transferencia", label: "Transferencia bancaria", desc: "Depósito o transferencia a nuestras cuentas.", cta: "Confirmar pedido y transferir" },
+  { id: "whatsapp", label: "Coordinar por WhatsApp", desc: "Te atendemos por chat para cerrar el pago.", cta: "Enviar pedido por WhatsApp" },
+  { id: "contraentrega", label: "Contra entrega", desc: "Solo Lima Metropolitana. Pagas al recibir.", cta: "Confirmar pedido contra entrega" },
+] as const
 
 function CheckoutContent() {
   const router = useRouter()
+  const businessPhone = useBusinessWhatsApp()
+  const shippingRules = useShippingRules()
+  const { config: siteConfig } = useSiteConfig()
   const searchParams = useSearchParams()
   const methodParam = searchParams ? searchParams.get("method") : null
 
@@ -33,6 +45,7 @@ function CheckoutContent() {
   const [address, setAddress] = useState("")
   const [notes, setNotes] = useState("")
   const [paymentMethod, setPaymentMethod] = useState("izypay")
+  const [acceptedTerms, setAcceptedTerms] = useState(false)
 
   // Set initial payment method from query param if available
   useEffect(() => {
@@ -41,11 +54,20 @@ function CheckoutContent() {
     }
   }, [methodParam])
 
+  // Returned from Izypay with a failed or mismatched payment
+  useEffect(() => {
+    if (searchParams.get("payment") === "failed") {
+      setError("No pudimos confirmar tu pago. No se realizó ningún cargo válido; intenta nuevamente o elige otro método.")
+    }
+  }, [searchParams])
+
   // Izypay states
   const [showIzypayModal, setShowIzypayModal] = useState(false)
   const [formToken, setFormToken] = useState("")
   const [publicKey, setPublicKey] = useState("")
   const [izyOrderNumber, setIzyOrderNumber] = useState("")
+  const [izyOrder, setIzyOrder] = useState<{ id: string; token: string } | null>(null)
+  const [paymentNotice, setPaymentNotice] = useState<string | null>(null)
 
   // Cascading location states
   const [regionKey, setRegionKey] = useState("")
@@ -100,7 +122,8 @@ function CheckoutContent() {
     }
   }, [items, router, loading, isInitialized])
 
-  const shippingCost = total >= 100 ? 0 : 10
+  const shippingCost = calculateShipping(total, shippingRules)
+  const selectedMethod = PAYMENT_METHODS.find((m) => m.id === paymentMethod) ?? PAYMENT_METHODS[0]
   const orderTotal = Math.max(0, total - discountAmount + shippingCost)
 
   const handleCouponApplied = (code: string, amount: number) => {
@@ -117,11 +140,27 @@ function CheckoutContent() {
     e.preventDefault()
     setLoading(true)
     setError(null)
+    setPaymentNotice(null)
+
+    // Browsers only allow a new tab during the click itself, not after the network round-trip,
+    // so the WhatsApp tab is opened now and pointed at the chat once the order exists.
+    // If it is blocked, the confirmation page has its own WhatsApp button.
+    let whatsappWindow: Window | null = null
 
     if (!fullName || !phone || !email || !address || !regionKey || !provinciaKey || !distritoKey) {
       setError("Por favor, completa todos los campos obligatorios del envío.")
       setLoading(false)
       return
+    }
+
+    if (!acceptedTerms) {
+      setError("Para continuar, acepta los Términos y Condiciones y la Política de Privacidad.")
+      setLoading(false)
+      return
+    }
+
+    if (paymentMethod === "whatsapp") {
+      whatsappWindow = window.open("about:blank", "_blank")
     }
 
     try {
@@ -160,6 +199,7 @@ function CheckoutContent() {
           payment_method: paymentMethod,
           notes,
           coupon_code: couponCode,
+          accepted_terms: acceptedTerms,
         }),
       })
 
@@ -192,6 +232,7 @@ function CheckoutContent() {
         setFormToken(sessionData.formToken)
         setPublicKey(sessionData.publicKey)
         setIzyOrderNumber(sessionData.orderNumber)
+        setIzyOrder({ id: data.orderId, token: data.token })
         setShowIzypayModal(true)
         setLoading(false)
       } else if (paymentMethod === "whatsapp") {
@@ -210,18 +251,21 @@ function CheckoutContent() {
           items.map(item => `* ${item.product.name} (x${item.quantity}) - ${formatPrice(item.product.price * item.quantity)}`).join("\n") +
           `\n\nDeseo coordinar el pago por este medio.`
 
-        const cleanPhone = "51935128673"
-        const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`
+        const whatsappUrl = `https://wa.me/${businessPhone}?text=${encodeURIComponent(message)}`
 
         clearCart()
-        window.open(whatsappUrl, "_blank", "noopener,noreferrer")
-        router.push(`/pedido-confirmado?order=${data.orderNumber}`)
+        if (whatsappWindow) {
+          whatsappWindow.opener = null
+          whatsappWindow.location.href = whatsappUrl
+        }
+        router.push(`/pedido-confirmado?id=${data.orderId}&token=${data.token}`)
       } else {
         // Método offline tradicional (Yape, Transferencia, Contraentrega)
         clearCart()
-        router.push(`/pedido-confirmado?order=${data.orderNumber}`)
+        router.push(`/pedido-confirmado?id=${data.orderId}&token=${data.token}`)
       }
     } catch (err: any) {
+      whatsappWindow?.close()
       const msg = err.message || ""
       // CK-01: Differentiated error messages
       if (msg.toLowerCase().includes("stock") || msg.includes("409")) {
@@ -234,6 +278,31 @@ function CheckoutContent() {
       setLoading(false)
     }
   }
+
+  // Closing the card form without paying keeps the cart: the customer can retry or pick
+  // another method. The unpaid order is cancelled so its reserved stock is released at once.
+  const closeIzypayModal = () => {
+    setShowIzypayModal(false)
+    setPaymentNotice("El pago no se completó y no se realizó ningún cargo. Tu carrito sigue guardado: puedes intentarlo de nuevo o elegir otro método de pago.")
+    if (izyOrder) {
+      fetch(`/api/orders/${izyOrder.id}/cancel`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: izyOrder.token }),
+        keepalive: true,
+      }).catch(() => {})
+      setIzyOrder(null)
+    }
+  }
+
+  useEffect(() => {
+    if (!showIzypayModal) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeIzypayModal()
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  })
 
   if (items.length === 0) {
     return (
@@ -249,14 +318,24 @@ function CheckoutContent() {
 
   return (
     <main className="min-h-screen bg-[#FAFAFA] text-black">
-      <Header variant="solid" />
+      {/* Focused checkout: no navigation, promos or footer competing with the purchase */}
+      <header className="bg-white border-b border-black/5">
+        <div className="container mx-auto px-4 max-w-6xl h-16 md:h-20 grid grid-cols-3 items-center">
+          <Link href="/tienda" className="inline-flex items-center gap-2 text-[10px] md:text-xs font-bold uppercase tracking-widest text-black/60 hover:text-black transition-colors">
+            <ArrowLeft className="w-4 h-4" />
+            <span className="hidden sm:inline">Seguir comprando</span>
+          </Link>
+          <Link href="/" aria-label="Nezus, ir al inicio" className="justify-self-center font-serif font-thin text-3xl md:text-4xl leading-none tracking-normal">
+            NEZUS
+          </Link>
+          <span className="justify-self-end inline-flex items-center gap-2 text-[10px] uppercase tracking-widest text-black/60">
+            <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Compra segura</span>
+          </span>
+        </div>
+      </header>
 
-      <div className="container mx-auto px-4 py-24 md:py-32 max-w-6xl">
-        {/* Back Link */}
-        <Link href="/tienda" className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-black/60 hover:text-black transition-colors mb-8">
-          <ArrowLeft className="w-4 h-4" />
-          Volver a la tienda
-        </Link>
+      <div className="container mx-auto px-4 py-10 md:py-16 max-w-6xl">
 
         <h1 className="text-3xl md:text-4xl font-serif font-light mb-12 tracking-tight text-center md:text-left">
           Finalizar Compra
@@ -297,17 +376,11 @@ function CheckoutContent() {
                 <h2 className="text-sm font-bold uppercase tracking-widest text-black/80 border-b border-black/5 pb-3 mb-6">
                   2. Método de Pago
                 </h2>
-                <div className="grid md:grid-cols-2 gap-4">
-                  {[
-                    { id: "whatsapp", label: "Pedido por WhatsApp", desc: "Completa tus datos y coordina el pago por WhatsApp" },
-                    { id: "izypay", label: "Tarjeta de Crédito / Débito", desc: "Pago en línea con Visa, Mastercard, AMEX" },
-                    { id: "yape_plin", label: "Yape / Plin", desc: "Pago rápido vía QR o número" },
-                    { id: "transferencia", label: "Transferencia", desc: "BCP, BBVA, Interbank" },
-                    { id: "contraentrega", label: "Contra Entrega", desc: "Solo Lima Metropolitana" }
-                  ].map((method) => (
+                <div role="radiogroup" aria-label="Método de pago" className="grid md:grid-cols-2 gap-4">
+                  {PAYMENT_METHODS.map((method) => (
                     <label
                       key={method.id}
-                      className={`relative border p-4 flex flex-col justify-between cursor-pointer transition-all duration-300 select-none rounded-none ${paymentMethod === method.id
+                      className={`relative border p-4 flex flex-col justify-between cursor-pointer transition-all duration-300 select-none rounded-none has-focus-visible:outline-2 has-focus-visible:outline-black has-focus-visible:outline-offset-2 ${paymentMethod === method.id
                         ? "border-black bg-black/5"
                         : "border-black/10 hover:border-black/30"
                         }`}
@@ -318,7 +391,7 @@ function CheckoutContent() {
                         value={method.id}
                         checked={paymentMethod === method.id}
                         onChange={() => setPaymentMethod(method.id)}
-                        className="sr-only"
+                        className="sr-only peer"
                       />
                       <div className="flex justify-between items-center mb-2">
                         <span className="text-xs font-bold uppercase tracking-wider">{method.label}</span>
@@ -328,7 +401,32 @@ function CheckoutContent() {
                     </label>
                   ))}
                 </div>
+
+                <PaymentInstructions method={paymentMethod} config={siteConfig} businessPhone={businessPhone} />
               </div>
+
+              <label className="flex items-start gap-3 text-xs text-black/70 font-light leading-relaxed cursor-pointer">
+                <input
+                  type="checkbox"
+                  required
+                  checked={acceptedTerms}
+                  onChange={(e) => setAcceptedTerms(e.target.checked)}
+                  className="w-4 h-4 mt-0.5 accent-black shrink-0"
+                />
+                <span>
+                  He leído y acepto los{" "}
+                  <Link href="/terminos" target="_blank" className="underline underline-offset-2 text-black">Términos y Condiciones</Link>{" "}
+                  y la{" "}
+                  <Link href="/politica-privacidad" target="_blank" className="underline underline-offset-2 text-black">Política de Privacidad</Link>,
+                  y autorizo el uso de mis datos para procesar y entregar este pedido.
+                </span>
+              </label>
+
+              {paymentNotice && !error && (
+                <div role="status" className="p-4 bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium">
+                  <p>{paymentNotice}</p>
+                </div>
+              )}
 
               {error && (
                 <div className="p-4 bg-red-50 border border-red-200 text-red-600 text-xs font-medium space-y-3">
@@ -342,7 +440,7 @@ function CheckoutContent() {
                       Reintentar
                     </button>
                     <a
-                      href="https://wa.me/51935128673?text=Hola%2C%20tuve%20un%20problema%20al%20hacer%20mi%20pedido%20en%20la%20web."
+                      href={`https://wa.me/${businessPhone}?text=Hola%2C%20tuve%20un%20problema%20al%20hacer%20mi%20pedido%20en%20la%20web.`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-[10px] uppercase tracking-widest font-bold text-black/60 hover:text-black underline underline-offset-2 transition-colors"
@@ -365,9 +463,13 @@ function CheckoutContent() {
                     Procesando Pedido...
                   </>
                 ) : (
-                  "Realizar Pedido"
+                  selectedMethod.cta
                 )}
               </Button>
+              <p className="text-[10px] text-black/40 text-center font-light">
+                ¿Algún problema con tu compra?{" "}
+                <Link href="/libro-reclamaciones" className="underline underline-offset-2 hover:text-black">Libro de Reclamaciones</Link>
+              </p>
             </form>
           </div>
 
@@ -442,7 +544,7 @@ function CheckoutContent() {
                 </div>
                 {shippingCost > 0 && (
                   <p className="text-[10px] text-black/40 text-right leading-none font-light">
-                    * Envío gratis a todo el Perú en compras mayores a S/100
+                    * Envío gratis a todo el Perú desde {formatThreshold(shippingRules.freeShippingThreshold)}
                   </p>
                 )}
                 <div className="flex justify-between items-end border-t border-black/5 pt-4">
@@ -457,14 +559,17 @@ function CheckoutContent() {
 
       {/* Izypay Modal Overlay */}
       {showIzypayModal && (
-        <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-300">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Pago con tarjeta"
+          className="fixed inset-0 z-100 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-300"
+        >
           <div className="bg-white p-6 md:p-8 max-w-md w-full border border-black/5 shadow-2xl relative animate-in zoom-in-95 duration-300">
             <button
-              onClick={() => {
-                setShowIzypayModal(false)
-                clearCart() // El pedido ya fue creado en pending, limpiar el carrito y redirigir
-                router.push("/tienda")
-              }}
+              type="button"
+              aria-label="Cerrar sin pagar"
+              onClick={closeIzypayModal}
               className="absolute top-4 right-4 text-black/40 hover:text-black transition-colors"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -486,7 +591,6 @@ function CheckoutContent() {
                 className="kr-embedded w-full"
                 kr-form-token={formToken}
                 kr-post-url-success="/api/payments/izypay/verify"
-                kr-post-url-client={`/pedido-confirmado?order=${izyOrderNumber}`}
               >
                 {/* Los campos se inyectarán de forma segura por krypton-client */}
                 <div className="kr-pan"></div>
@@ -500,6 +604,54 @@ function CheckoutContent() {
         </div>
       )}
     </main>
+  )
+}
+
+type PaymentConfig = {
+  yape_number?: string | null
+  yape_holder?: string | null
+  bank_transfer_details?: string | null
+} | null
+
+/** What happens after confirming with an offline method, shown before the customer commits. */
+function PaymentInstructions({ method, config, businessPhone }: { method: string; config: PaymentConfig; businessPhone: string }) {
+  if (method === "izypay") {
+    return (
+      <p className="mt-4 text-[11px] text-black/60 font-light leading-relaxed">
+        Al continuar se abrirá el formulario de pago seguro. Tu pedido se confirma cuando el banco aprueba el pago.
+      </p>
+    )
+  }
+
+  let body: React.ReactNode = null
+  if (method === "yape_plin") {
+    body = config?.yape_number ? (
+      <>
+        <p>Yapea o plinea el total al <strong className="font-medium text-black">{config.yape_number}</strong>{config.yape_holder ? <> a nombre de <strong className="font-medium text-black">{config.yape_holder}</strong></> : null}.</p>
+        <p>Luego envíanos la captura por WhatsApp al {businessPhone} indicando tu número de pedido.</p>
+      </>
+    ) : (
+      <p>Al confirmar te enviaremos por WhatsApp el número de Yape/Plin para que realices el pago.</p>
+    )
+  } else if (method === "transferencia") {
+    body = config?.bank_transfer_details ? (
+      <>
+        <p className="whitespace-pre-line text-black">{config.bank_transfer_details}</p>
+        <p>Envíanos la constancia por WhatsApp al {businessPhone} indicando tu número de pedido.</p>
+      </>
+    ) : (
+      <p>Al confirmar te enviaremos por WhatsApp los datos de nuestras cuentas bancarias.</p>
+    )
+  } else if (method === "whatsapp") {
+    body = <p>Se abrirá WhatsApp con el detalle de tu pedido para coordinar el pago con nuestro equipo.</p>
+  } else if (method === "contraentrega") {
+    body = <p>Disponible solo en Lima Metropolitana. Pagas al recibir tu pedido.</p>
+  }
+
+  return (
+    <div aria-live="polite" className="mt-4 p-4 bg-[#FAFAFA] border border-black/5 text-[11px] text-black/70 font-light leading-relaxed space-y-2">
+      {body}
+    </div>
   )
 }
 

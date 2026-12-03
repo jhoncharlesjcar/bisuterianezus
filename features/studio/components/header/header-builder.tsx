@@ -4,7 +4,6 @@
 import { useCallback } from 'react'
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import type { HeaderConfig } from '@/features/studio/types/header.types'
-import { saveDraft } from '@/features/studio/actions/draft.actions'
 import { cn } from '@/lib/utils'
 
 function SectionHeader({ children }: { children: React.ReactNode }) {
@@ -102,7 +101,6 @@ export function HeaderBuilder() {
   const update = useCallback((patch: Partial<HeaderConfig>) => {
     const next = { ...header, ...patch }
     updateConfig('header', next, 'Updated header config')
-    saveDraft('header', next).catch(() => null)
   }, [header, updateConfig])
 
   // Helpers to parse sizes (e.g. '72px' -> 72)

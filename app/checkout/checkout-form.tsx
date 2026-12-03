@@ -72,20 +72,25 @@ export function CheckoutForm({
       <div className="grid md:grid-cols-2 gap-4">
         {/* Email */}
         <div className="space-y-2 md:col-span-2">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-black/60">
+          <label htmlFor="co-email" className="text-[10px] font-bold uppercase tracking-widest text-black/60">
             Correo Electrónico *
           </label>
           <input
+            id="co-email"
+            name="email"
             type="email"
+            autoComplete="email"
+            inputMode="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            disabled={!isGuest}
+            readOnly={!isGuest}
+            aria-describedby={!isGuest ? "co-email-hint" : undefined}
             placeholder="Ej. maria@example.com"
-            className="w-full h-12 px-4 border border-black/10 focus:border-black focus:outline-none disabled:bg-black/5 disabled:text-black/55 transition-colors text-sm rounded-none bg-white"
+            className="w-full h-12 px-4 border border-black/10 focus:border-black focus:outline-none read-only:bg-black/5 read-only:text-black/55 transition-colors text-sm rounded-none bg-white"
           />
           {!isGuest && (
-            <p className="text-[10px] text-black/45 italic leading-none">
+            <p id="co-email-hint" className="text-[10px] text-black/45 italic leading-none">
               Conectado como {email}
             </p>
           )}
@@ -93,11 +98,14 @@ export function CheckoutForm({
 
         {/* Full Name */}
         <div className="space-y-2 md:col-span-2">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-black/60">
+          <label htmlFor="co-name" className="text-[10px] font-bold uppercase tracking-widest text-black/60">
             Nombre Completo *
           </label>
           <input
+            id="co-name"
+            name="name"
             type="text"
+            autoComplete="name"
             required
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
@@ -108,11 +116,17 @@ export function CheckoutForm({
 
         {/* Celular / WhatsApp */}
         <div className="space-y-2 md:col-span-2">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-black/60">
+          <label htmlFor="co-phone" className="text-[10px] font-bold uppercase tracking-widest text-black/60">
             Celular / WhatsApp *
           </label>
           <input
+            id="co-phone"
+            name="tel"
             type="tel"
+            autoComplete="tel-national"
+            inputMode="tel"
+            pattern="[0-9 +()-]{6,20}"
+            title="Ingresa un número de celular válido"
             required
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
@@ -123,7 +137,7 @@ export function CheckoutForm({
 
         {/* Cascading Location Selectors */}
         <div className="space-y-2 md:col-span-2">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-black/60">
+          <label htmlFor="co-region" className="text-[10px] font-bold uppercase tracking-widest text-black/60">
             Departamento *
           </label>
           <Select
@@ -134,7 +148,7 @@ export function CheckoutForm({
               setDistritoKey("")
             }}
           >
-            <SelectTrigger className="w-full h-12 px-4 border border-black/10 rounded-none bg-white text-sm focus:ring-0 focus:border-black">
+            <SelectTrigger id="co-region" aria-required="true" className="w-full h-12 px-4 border border-black/10 rounded-none bg-white text-sm focus:ring-0 focus:border-black">
               <SelectValue placeholder="Selecciona tu departamento" />
             </SelectTrigger>
             <SelectContent className="rounded-none max-h-60">
@@ -149,7 +163,7 @@ export function CheckoutForm({
 
         {/* Province Select */}
         <div className="space-y-2">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-black/60">
+          <label htmlFor="co-province" className="text-[10px] font-bold uppercase tracking-widest text-black/60">
             Provincia *
           </label>
           <Select
@@ -160,7 +174,7 @@ export function CheckoutForm({
               setDistritoKey("")
             }}
           >
-            <SelectTrigger className="w-full h-12 px-4 border border-black/10 rounded-none bg-white text-sm focus:ring-0 focus:border-black disabled:opacity-50">
+            <SelectTrigger id="co-province" aria-required="true" className="w-full h-12 px-4 border border-black/10 rounded-none bg-white text-sm focus:ring-0 focus:border-black disabled:opacity-50">
               <SelectValue placeholder="Selecciona tu provincia" />
             </SelectTrigger>
             <SelectContent className="rounded-none max-h-60">
@@ -175,7 +189,7 @@ export function CheckoutForm({
 
         {/* District Select */}
         <div className="space-y-2">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-black/60">
+          <label htmlFor="co-district" className="text-[10px] font-bold uppercase tracking-widest text-black/60">
             Distrito *
           </label>
           <Select
@@ -183,13 +197,13 @@ export function CheckoutForm({
             disabled={!provinciaKey}
             onValueChange={setDistritoKey}
           >
-            <SelectTrigger className="w-full h-12 px-4 border border-black/10 rounded-none bg-white text-sm focus:ring-0 focus:border-black disabled:opacity-50">
+            <SelectTrigger id="co-district" aria-required="true" className="w-full h-12 px-4 border border-black/10 rounded-none bg-white text-sm focus:ring-0 focus:border-black disabled:opacity-50">
               <SelectValue placeholder="Selecciona tu distrito" />
             </SelectTrigger>
             <SelectContent className="rounded-none max-h-60">
               {distritoOptions.map((opt) => (
                 <SelectItem key={opt.code} value={opt.code} className="rounded-none">
-                  {opt.label} (UBIGEO: {opt.code})
+                  {opt.label}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -198,11 +212,14 @@ export function CheckoutForm({
 
         {/* Detailed Address Line */}
         <div className="space-y-2 md:col-span-2">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-black/60">
+          <label htmlFor="co-address" className="text-[10px] font-bold uppercase tracking-widest text-black/60">
             Dirección Completa *
           </label>
           <input
+            id="co-address"
+            name="street-address"
             type="text"
+            autoComplete="street-address"
             required
             value={address}
             onChange={(e) => setAddress(e.target.value)}
@@ -213,10 +230,13 @@ export function CheckoutForm({
 
         {/* Notes */}
         <div className="space-y-2 md:col-span-2">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-black/60">
+          <label htmlFor="co-notes" className="text-[10px] font-bold uppercase tracking-widest text-black/60">
             Notas del Pedido (Opcional)
           </label>
           <textarea
+            id="co-notes"
+            name="notes"
+            maxLength={500}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Instrucciones especiales para el repartidor o detalles del pedido."

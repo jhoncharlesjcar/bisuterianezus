@@ -18,7 +18,7 @@ This document outlines high-priority opportunities to improve performance, secur
 * **Deprecate Framer Motion & Consolidate Animations**:
   * **Opportunity**: Transition all transitions (page transitions, image reveals, line reveals) to GSAP. This will reduce JavaScript bundle size and ensure consistent easing curves across the storefront.
 * **Non-blocking Scheduled Publishing**:
-  * **Opportunity**: Move `checkAndRunScheduledPublishes` from layout page generation to an API endpoint (`/api/studio/publish-worker`) triggered by a cron job, improving Time to First Byte (TTFB).
+  * **Estado**: Implementado. `runDueScheduledPublishes` ([features/studio/lib/scheduled-publish-runner.ts](file:///c:/Users/Usuario/Desktop/nezus-website-main/features/studio/lib/scheduled-publish-runner.ts)) se ejecuta solo desde el cron de Vercel `/api/cron/scheduled-publishes` con el service role (2026-09-23).
 * **Implement Server-Side Pagination**:
   * **Opportunity**: Update the store catalog to query products in pages (e.g. 24 products per request) rather than fetching the entire inventory at once. Combine this with skeleton placeholders (`/components/ui/skeleton-gold.tsx`) to improve Cumulative Layout Shift (CLS).
 

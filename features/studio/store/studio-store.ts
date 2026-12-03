@@ -9,6 +9,8 @@ import { DEFAULT_STUDIO_CONFIG } from '../lib/config-defaults'
 
 const MAX_HISTORY = 20
 
+export type SaveState = 'idle' | 'pending' | 'saving' | 'saved' | 'error'
+
 interface StudioState {
   // ─── Config ─────────────────────────────────────────────────────────────
   config: StudioConfig
@@ -17,6 +19,9 @@ interface StudioState {
   isPublishing: boolean
   isSaving: boolean
   lastSavedAt: Date | null
+  /** Draft auto-save: 'pending' = changes waiting for the debounce, 'error' = last save failed */
+  saveState: SaveState
+  saveError: string | null
 
   // ─── History (Undo/Redo) ─────────────────────────────────────────────────
   history: HistoryEntry[]
@@ -52,6 +57,7 @@ interface StudioState {
   setIsPublishing: (v: boolean) => void
   setIsSaving:     (v: boolean) => void
   setLastSavedAt:  (d: Date)    => void
+  setSaveState:    (state: SaveState, error?: string | null) => void
   markClean:       ()            => void
 
   // ─── Actions: UI ──────────────────────────────────────────────────────────
@@ -77,6 +83,8 @@ export const useStudioStore = create<StudioState>()(
     isPublishing:    false,
     isSaving:        false,
     lastSavedAt:     null,
+    saveState:       'idle',
+    saveError:       null,
 
     history:      [],
     historyIndex: -1,
@@ -157,6 +165,7 @@ export const useStudioStore = create<StudioState>()(
     setIsPublishing: (v) => set({ isPublishing: v }),
     setIsSaving:     (v) => set({ isSaving: v }),
     setLastSavedAt:  (d) => set({ lastSavedAt: d }),
+    setSaveState:    (saveState, error = null) => set({ saveState, saveError: error }),
     markClean:       ()  => set({ isDirty: false }),
 
     // ── UI Actions ────────────────────────────────────────────────────────

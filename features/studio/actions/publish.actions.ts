@@ -2,11 +2,18 @@
 // features/studio/actions/publish.actions.ts
 
 import { createClient } from '@/lib/supabase/server'
-import { revalidatePath } from 'next/cache'
+import { requireAdmin } from '@/lib/admin-utils'
 import type { StudioConfig } from '../types/studio.types'
 import type { ScheduledPublish } from '../types/publish.types'
+import { getPublishedConfig } from './config.actions'
+import { STUDIO_CONFIG_KEYS } from '../lib/config-defaults'
+import { sanitizeObject } from '../lib/sanitizer'
 
-const CONFIG_KEYS: (keyof StudioConfig)[] = ['theme', 'header', 'hero', 'categories', 'promotions', 'sections', 'motion', 'seo', 'footer', 'analytics']
+const MODULE_LABELS: Record<string, string> = {
+  theme: 'Tema', header: 'Encabezado', hero: 'Hero', categories: 'Categorías',
+  promotions: 'Promociones', sections: 'Secciones', motion: 'Animaciones',
+  seo: 'SEO', footer: 'Pie de página', analytics: 'Analítica',
+}
 
 /**
  * Lists all scheduled publishes.
@@ -28,6 +35,8 @@ export async function getScheduledPublishes(): Promise<ScheduledPublish[]> {
       label:          row.label || '',
       status:         row.status as any,
       createdAt:      row.created_at,
+      changedModules: (row.changed_keys as string[] | null)?.map((k) => MODULE_LABELS[k] || k) ?? null,
+      lastError:      row.last_error ?? null,
     }))
   } catch {
     return []
@@ -44,20 +53,47 @@ export async function schedulePublish(
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const supabase = await createClient()
+    const auth = await requireAdmin(supabase)
+    if (auth.error) return { success: false, error: auth.error.message }
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { success: false, error: 'Not authenticated' }
+
+    const when = new Date(publishAt)
+    if (Number.isNaN(when.getTime())) return { success: false, error: 'La fecha no es válida.' }
+    if (when.getTime() < Date.now() + 60_000) {
+      return { success: false, error: 'Elige una hora al menos 1 minuto en el futuro.' }
+    }
+
+    // Store only the modules that differ from what is live now, so changes published
+    // between scheduling and the launch time are not overwritten.
+    const live = await getPublishedConfig()
+    const clean = sanitizeObject(config)
+    const changedKeys = STUDIO_CONFIG_KEYS.filter(
+      (key) => JSON.stringify(clean[key]) !== JSON.stringify(live[key])
+    )
+    if (changedKeys.length === 0) {
+      return { success: false, error: 'No hay cambios respecto a lo publicado: no hay nada que programar.' }
+    }
+    const snapshot: Partial<StudioConfig> = {}
+    for (const key of changedKeys) (snapshot as Record<string, unknown>)[key] = clean[key]
 
     const { error } = await supabase
       .from('studio_scheduled_publishes')
       .insert({
-        config_snapshot: config,
-        publish_at:      publishAt,
+        config_snapshot: snapshot,
+        changed_keys:    changedKeys,
+        publish_at:      when.toISOString(),
         label:           label || 'Publicación Programada',
         status:          'pending',
         created_by:      user.id,
       })
 
-    if (error) return { success: false, error: error.message }
+    if (error) {
+      if (error.code === 'PGRST204' || error.code === '42703') {
+        return { success: false, error: 'Falta actualizar la base de datos: ejecuta la migración 20261205_scheduled_publish_cron.sql en Supabase.' }
+      }
+      return { success: false, error: error.message }
+    }
 
     return { success: true }
   } catch (e) {
@@ -73,6 +109,8 @@ export async function cancelScheduledPublish(
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const supabase = await createClient()
+    const auth = await requireAdmin(supabase)
+    if (auth.error) return { success: false, error: auth.error.message }
     const { error } = await supabase
       .from('studio_scheduled_publishes')
       .update({ status: 'cancelled' })
@@ -83,74 +121,5 @@ export async function cancelScheduledPublish(
     return { success: true }
   } catch (e) {
     return { success: false, error: String(e) }
-  }
-}
-
-/**
- * Checks for pending scheduled publishes and executes them.
- * This is designed to be called on storefront loads or via webhook.
- */
-export async function checkAndRunScheduledPublishes(): Promise<{ success: boolean; executedCount: number }> {
-  try {
-    const supabase = await createClient()
-    const now = new Date().toISOString()
-
-    // Find pending publishes that should run
-    const { data: pending, error } = await supabase
-      .from('studio_scheduled_publishes')
-      .select('*')
-      .eq('status', 'pending')
-      .lte('publish_at', now)
-      .order('publish_at', { ascending: true })
-
-    if (error || !pending || pending.length === 0) {
-      return { success: true, executedCount: 0 }
-    }
-
-    let executedCount = 0
-
-    for (const task of pending) {
-      const config = task.config_snapshot as StudioConfig
-
-      // 1. Create version log entry
-      await supabase.from('studio_versions').insert({
-        config_snapshot: config,
-        label:           `Programado: ${task.label || 'Publicación automática'}`,
-        auto_saved:      false,
-        created_by:      task.created_by,
-        created_at:      task.publish_at, // Use the scheduled publish target date/time
-      })
-
-      // 2. Upsert config
-      const upserts = CONFIG_KEYS.map((key) => ({
-        key,
-        value:        config[key],
-        published_by: task.created_by,
-        published_at: now,
-      }))
-
-      const { error: upsertErr } = await supabase
-        .from('studio_config')
-        .upsert(upserts, { onConflict: 'key' })
-
-      if (upsertErr) continue
-
-      // 3. Mark task as published
-      await supabase
-        .from('studio_scheduled_publishes')
-        .update({ status: 'published' })
-        .eq('id', task.id)
-
-      executedCount++
-    }
-
-    if (executedCount > 0) {
-      revalidatePath('/')
-      revalidatePath('/tienda')
-    }
-
-    return { success: true, executedCount }
-  } catch {
-    return { success: false, executedCount: 0 }
   }
 }

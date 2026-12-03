@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, Suspense } from "react"
+import { useBusinessWhatsApp } from "@/hooks/use-site-config"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -32,6 +33,7 @@ type ProfileForm = z.infer<typeof profileSchema>
 
 function ProfileContent() {
   const { user, profile, loading, signOut, updateProfile } = useAuth()
+  const businessPhone = useBusinessWhatsApp()
   const searchParams = useSearchParams()
   const tabParam = searchParams ? searchParams.get("tab") : null
   const [activeTab, setActiveTab] = useState("profile")
@@ -157,16 +159,14 @@ function ProfileContent() {
       .map((item) => `• ${item.product ? item.product.name : "Producto"} - ${item.product ? formatPrice(item.product.price) : ""}`)
       .join("\n")}\n\n¿Me ayudan a coordinar el pedido?`
 
-    const cleanPhone = "51935128673"
-    const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`
+    const whatsappUrl = `https://wa.me/${businessPhone}?text=${encodeURIComponent(message)}`
     window.open(whatsappUrl, "_blank", "noopener,noreferrer")
   }
 
   const handleBuySingleViaWhatsApp = (product: any) => {
     if (!product) return
     const message = `¡Hola Nezus! ✨ Me gustaría comprar este producto de mis favoritos:\n\n• ${product.name} - ${formatPrice(product.price)}\n\n¿Me ayudan a coordinar el pago?`
-    const cleanPhone = "51935128673"
-    const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`
+    const whatsappUrl = `https://wa.me/${businessPhone}?text=${encodeURIComponent(message)}`
     window.open(whatsappUrl, "_blank", "noopener,noreferrer")
   }
 
@@ -353,6 +353,14 @@ function ProfileContent() {
                               <p className="text-sm font-light text-black/70">
                                 {order.items?.length || 0} {(order.items?.length === 1) ? 'artículo' : 'artículos'}
                               </p>
+                              {(order.status === "shipped" || order.status === "delivered") && (order.tracking_number || order.carrier) && (
+                                <p className="mt-3 text-xs text-black/70">
+                                  <span className="uppercase tracking-widest text-[10px] text-black/50 mr-2">Seguimiento</span>
+                                  {order.carrier && <span>{order.carrier}</span>}
+                                  {order.carrier && order.tracking_number && <span className="text-black/30"> · </span>}
+                                  {order.tracking_number && <span className="font-mono select-all">{order.tracking_number}</span>}
+                                </p>
+                              )}
                             </div>
                             <div className="text-left md:text-right w-full md:w-auto flex flex-row md:flex-col justify-between items-center md:items-end md:gap-4 border-t border-black/5 md:border-0 pt-4 md:pt-0">
                               <p className="font-serif text-2xl text-black">{formatPrice(order.total)}</p>

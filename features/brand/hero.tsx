@@ -10,7 +10,21 @@ import { cn } from "@/lib/utils"
 import { MagneticButton } from "@/components/ui/magnetic-button"
 import { useStudioConfig } from "@/features/studio/components/shell/studio-preview-provider"
 
-const STATIC_SLIDES = [
+interface HeroSlideView {
+  id: string | number
+  title: string
+  subtitle: string
+  description: string
+  cta: string
+  ctaLink: string
+  image: string
+  textPosition?: 'left' | 'center' | 'right'
+  overlayOpacity?: number
+  secondaryCtaText?: string
+  secondaryCtaHref?: string
+}
+
+const STATIC_SLIDES: HeroSlideView[] = [
   {
     id: 1,
     title: "Hasta el -40% en\nestilos seleccionados*",
@@ -72,60 +86,28 @@ function HeroTitle({ text, slideKey }: { text: string; slideKey: number }) {
 
 
 export function Hero() {
-  const [apiSlides, setApiSlides] = useState<any[]>([])
   const [currentSlide, setCurrentSlide] = useState(0)
   const [isAutoPlaying, setIsAutoPlaying] = useState(true)
 
   const { config: studioConfig } = useStudioConfig()
   const heroConfig = studioConfig.hero
 
-  // Dynamically compute the active slides: use database banners if defined, otherwise Studio/static config
-  const slides = (apiSlides && apiSlides.length > 0)
-    ? apiSlides
-    : (heroConfig?.slides && heroConfig.slides.length > 0)
-      ? heroConfig.slides.map(s => ({
-          id: s.id,
-          title: s.title,
-          subtitle: s.subtitle || '',
-          description: '',
-          cta: s.ctaText,
-          ctaLink: s.ctaHref,
-          image: s.image,
-          textPosition: s.textPosition || 'left',
-          overlayOpacity: s.overlayOpacity ?? 0.35,
-          secondaryCtaText: s.secondaryCtaText,
-          secondaryCtaHref: s.secondaryCtaHref,
-        }))
-      : STATIC_SLIDES
-
-  useEffect(() => {
-    async function loadBanners() {
-      try {
-        const res = await fetch("/api/admin/banners")
-        const data = await res.json()
-        if (data.banners && data.banners.length > 0) {
-          const dynamicSlides = data.banners.map((b: any) => ({
-            id: b.id,
-            title: b.title || "Nezus Bisutería",
-            subtitle: b.subtitle || "Colección Exclusiva",
-            description: "",
-            cta: b.button_text || "Ver Colección",
-            ctaLink: b.button_link || "/tienda",
-            image: b.image_url,
-            textPosition: 'left',
-            overlayOpacity: 0.35,
-          }))
-          setApiSlides(dynamicSlides)
-        } else {
-          setApiSlides([])
-        }
-      } catch (error) {
-        console.error("Error loading banners, using static:", error)
-        setApiSlides([])
-      }
-    }
-    loadBanners()
-  }, [])
+  // Single source of truth: Experience Studio → Hero. Static slides only when Studio has none.
+  const slides: HeroSlideView[] = (heroConfig?.slides && heroConfig.slides.length > 0)
+    ? heroConfig.slides.map(s => ({
+        id: s.id,
+        title: s.title,
+        subtitle: s.subtitle || '',
+        description: '',
+        cta: s.ctaText,
+        ctaLink: s.ctaHref,
+        image: s.image,
+        textPosition: s.textPosition || 'left',
+        overlayOpacity: s.overlayOpacity ?? 0.35,
+        secondaryCtaText: s.secondaryCtaText,
+        secondaryCtaHref: s.secondaryCtaHref,
+      }))
+    : STATIC_SLIDES
 
   const nextSlide = useCallback(() => {
     setCurrentSlide((prev) => (prev + 1) % slides.length)

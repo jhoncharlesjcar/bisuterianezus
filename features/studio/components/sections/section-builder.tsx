@@ -2,79 +2,25 @@
 // features/studio/components/sections/section-builder.tsx
 
 import { useCallback } from 'react'
-import { Eye, EyeOff } from 'lucide-react'
+import dynamic from 'next/dynamic'
 import { useStudioStore } from '@/features/studio/store/studio-store'
-import type { SectionConfig, SectionId } from '@/features/studio/types/section.types'
-import { saveDraft } from '@/features/studio/actions/draft.actions'
-import { cn } from '@/lib/utils'
+import { SECTION_LABELS, type SectionConfig } from '@/features/studio/types/section.types'
 
-const SECTION_LABELS: Record<SectionId, string> = {
-  hero:         'Hero',
-  about:        'Sobre Nosotros',
-  lookbook:     'Lookbook',
-  collections:  'Colecciones',
-  promotions:   'Promociones',
-  videoCommerce: 'Video Commerce',
-  products:     'Productos',
-  testimonials: 'Testimonios',
-  newsletter:   'Newsletter',
-  instagram:    'Instagram',
-  footer:       'Footer',
-}
-
-function SectionRow({
-  section,
-  onToggle,
-  onSelect,
-  isSelected,
-}: {
-  section: SectionConfig
-  onToggle: () => void
-  onSelect: () => void
-  isSelected: boolean
-}) {
-  return (
-    <div
-      className={cn(
-        "flex items-center gap-2 px-3 py-2.5 mx-2 rounded cursor-pointer transition-all group",
-        isSelected ? "bg-white/10" : "hover:bg-white/5"
-      )}
-      onClick={onSelect}
-    >
-      <div className="w-1 h-4 rounded-full bg-[#D4AF37]/40" />
-      <span className={cn(
-        "flex-1 text-[11px] font-medium tracking-wide transition-colors",
-        section.visible ? "text-white/70" : "text-white/25 line-through"
-      )}>
-        {SECTION_LABELS[section.id] ?? section.id}
-      </span>
-      <button
-        onClick={(e) => { e.stopPropagation(); onToggle() }}
-        className={cn(
-          "w-6 h-6 flex items-center justify-center rounded opacity-0 group-hover:opacity-100 transition-all",
-          section.visible ? "text-white/40 hover:text-white" : "text-white/20 hover:text-white/60"
-        )}
-        title={section.visible ? 'Ocultar sección' : 'Mostrar sección'}
-      >
-        {section.visible ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
-      </button>
-    </div>
-  )
-}
+// Loaded lazily so @dnd-kit is not part of the initial Studio bundle
+const SectionOrderList = dynamic(
+  () => import('./section-order-list').then((mod) => mod.SectionOrderList),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="p-4 text-[10px] text-white/30 tracking-wider">Cargando secciones...</div>
+    ),
+  }
+)
 
 export function SectionBuilder() {
-  const { config, updateConfig, selectedSectionId, setSelectedSection } = useStudioStore()
+  const { config, updateConfig, selectedSectionId } = useStudioStore()
   const sections = [...config.sections.sections].sort((a, b) => a.order - b.order)
   const selected = sections.find((s) => s.id === selectedSectionId)
-
-  const toggleVisibility = useCallback((id: SectionId) => {
-    const updated = config.sections.sections.map((s) =>
-      s.id === id ? { ...s, visible: !s.visible } : s
-    )
-    const next = { sections: updated }
-    updateConfig('sections', next, `Toggle visibility: ${id}`)
-    saveDraft('sections', next).catch(() => null)
-  }, [config.sections, updateConfig])
 
   const updateSelected = useCallback(<K extends keyof SectionConfig>(
     key: K, value: SectionConfig[K]
@@ -85,27 +31,12 @@ export function SectionBuilder() {
     )
     const next = { sections: updated }
     updateConfig('sections', next, `Updated section ${selectedSectionId}.${String(key)}`)
-    saveDraft('sections', next).catch(() => null)
   }, [selectedSectionId, config.sections, updateConfig])
 
   return (
     <div className="pb-8">
-      {/* Section list */}
-      <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/30">
-        Secciones del Sitio
-      </p>
-      <div className="space-y-0.5 mb-4">
-        {sections.map((section) => (
-          <SectionRow
-            key={section.id}
-            section={section}
-            isSelected={selectedSectionId === section.id}
-            onToggle={() => toggleVisibility(section.id)}
-            onSelect={() => setSelectedSection(
-              selectedSectionId === section.id ? null : section.id
-            )}
-          />
-        ))}
+      <div className="mb-4">
+        <SectionOrderList />
       </div>
 
       {/* Selected section properties */}

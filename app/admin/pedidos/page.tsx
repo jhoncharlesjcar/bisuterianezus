@@ -1,9 +1,10 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { Search, ShoppingCart, Calendar, Eye, Trash2, Package, AlertCircle, Filter } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { Search, ShoppingCart, Calendar, Eye, Archive, ArchiveRestore, Package, AlertCircle, Filter, Truck } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { OrderDetailModal } from "@/components/admin/order-detail-modal"
+import { OrderDetailModal, type OrderUpdate } from "@/components/admin/order-detail-modal"
+import { canArchive } from "@/lib/order-status"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 import type { Order } from "@/lib/types"
@@ -18,6 +19,11 @@ const statusOptions = [
     { value: "cancelled", label: "Cancelado", class: "admin-badge-error" },
 ]
 
+async function errorFrom(res: Response, fallback: string) {
+    const data = await res.json().catch(() => ({}))
+    return data.error || fallback
+}
+
 export default function AdminOrders() {
     const [orders, setOrders] = useState<Order[]>([])
     const [loading, setLoading] = useState(true)
@@ -25,10 +31,16 @@ export default function AdminOrders() {
     const [isModalOpen, setIsModalOpen] = useState(false)
     const [searchQuery, setSearchQuery] = useState("")
     const [statusFilter, setStatusFilter] = useState("all")
+    const [showArchived, setShowArchived] = useState(false)
+    const showArchivedRef = useRef(false)
+    showArchivedRef.current = showArchived
 
     useEffect(() => {
+        setLoading(true)
         fetchOrders()
+    }, [showArchived])
 
+    useEffect(() => {
         const setupRealtime = async () => {
             const { createClient } = await import("@/lib/supabase/client")
             const supabase = createClient()
@@ -65,10 +77,13 @@ export default function AdminOrders() {
 
     const fetchOrders = async () => {
         try {
-            const res = await fetch("/api/admin/orders")
+            const res = await fetch(`/api/admin/orders${showArchivedRef.current ? "?archived=1" : ""}`)
             if (res.ok) {
                 const data = await res.json()
                 setOrders(data.orders || [])
+                if (data.needsMigration) toast.error("Para archivar pedidos ejecuta la migración 20261206_order_fulfillment.sql en Supabase.")
+            } else {
+                toast.error(await errorFrom(res, "No se pudieron cargar los pedidos"))
             }
         } catch (error) {
             console.error("Error fetching orders:", error)
@@ -77,44 +92,47 @@ export default function AdminOrders() {
         }
     }
 
-    const handleStatusChange = async (orderId: string, status: Order["status"]) => {
+    const handleUpdate = async (orderId: string, update: OrderUpdate): Promise<boolean> => {
         try {
             const res = await fetch("/api/admin/orders", {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ id: orderId, status }),
+                body: JSON.stringify({ id: orderId, ...update }),
             })
 
-            if (res.ok) {
-                setOrders(orders.map(o => o.id === orderId ? { ...o, status } : o))
-                if (selectedOrder?.id === orderId) {
-                    setSelectedOrder({ ...selectedOrder, status })
-                }
-                toast.success("Estado actualizado")
-            } else {
-                const errData = await res.json()
-                console.error("API Error Detail:", errData)
-                toast.error(errData.details || errData.error || "Error al actualizar estado")
+            if (!res.ok) {
+                toast.error(await errorFrom(res, "No se pudo actualizar el pedido"))
+                return false
             }
+            const { order: saved, notification } = await res.json()
+            setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, ...saved } : o)))
+            setSelectedOrder((prev) => (prev?.id === orderId ? { ...prev, ...saved } : prev))
+
+            if (update.status === "shipped") {
+                if (notification === "sent") toast.success("Pedido enviado. Avisamos al cliente por WhatsApp.")
+                else if (notification === "mock") toast.success("Pedido enviado. WhatsApp no está configurado: usa \"Enviar seguimiento por WhatsApp\".")
+                else if (notification === "failed") toast.warning("Pedido enviado, pero WhatsApp no entregó el aviso. Usa \"Enviar seguimiento por WhatsApp\".")
+                else toast.success("Pedido marcado como enviado")
+            } else {
+                toast.success(update.status ? "Estado actualizado" : "Seguimiento guardado")
+            }
+            return true
         } catch {
             toast.error("Error de conexión")
+            return false
         }
     }
 
-    const handleDeleteOrder = async (orderId: string) => {
-        if (!confirm("¿Estás seguro de eliminar este pedido? Esta acción es irreversible.")) return
+    const handleArchive = async (order: Order, restore = false) => {
+        if (!restore && !confirm(`¿Archivar el pedido #${order.order_number || order.id.substring(0, 8)}? Dejará de verse en la lista, pero se conserva y puedes restaurarlo desde "Archivados".`)) return
 
         try {
-            const response = await fetch(`/api/admin/orders?id=${orderId}`, {
-                method: "DELETE",
-            })
-
-            if (response.ok) {
-                setOrders(orders.filter((o) => o.id !== orderId))
-                toast.success("Pedido eliminado")
+            const res = await fetch(`/api/admin/orders?id=${order.id}${restore ? "&restore=1" : ""}`, { method: "DELETE" })
+            if (res.ok) {
+                setOrders((prev) => prev.filter((o) => o.id !== order.id))
+                toast.success(restore ? "Pedido restaurado" : "Pedido archivado")
             } else {
-                const error = await response.json()
-                toast.error(error.error || "Error al eliminar")
+                toast.error(await errorFrom(res, restore ? "No se pudo restaurar" : "No se pudo archivar"))
             }
         } catch {
             toast.error("Error de conexión")
@@ -173,6 +191,10 @@ export default function AdminOrders() {
                     </select>
                 </div>
             </div>
+            <label className="inline-flex items-center gap-2 text-[11px] text-black/60 cursor-pointer">
+                <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} className="accent-black" />
+                Ver pedidos archivados
+            </label>
 
             {/* Orders List */}
             <div className="bg-white border border-black/5 rounded-none shadow-sm overflow-hidden">
@@ -201,7 +223,7 @@ export default function AdminOrders() {
                                 <tr>
                                     <td colSpan={6} className="px-6 py-24 text-center">
                                         <AlertCircle className="h-14 w-14 text-black/5 mx-auto mb-6" strokeWidth={1} />
-                                        <p className="text-[10px] text-black/40 uppercase tracking-[0.3em] font-bold">No se encontraron pedidos</p>
+                                        <p className="text-[10px] text-black/40 uppercase tracking-[0.3em] font-bold">{showArchived ? "No hay pedidos archivados" : "No se encontraron pedidos"}</p>
                                     </td>
                                 </tr>
                             ) : (
@@ -241,6 +263,11 @@ export default function AdminOrders() {
                                                 <Badge className={cn("text-[9px] uppercase tracking-tighter", currentStatus.class)}>
                                                     {currentStatus.label}
                                                 </Badge>
+                                                {order.status === "shipped" && order.tracking_number && (
+                                                    <p className="mt-1 flex items-center gap-1 text-[10px] text-black/50 font-mono">
+                                                        <Truck className="h-3 w-3" aria-hidden="true" /> {order.tracking_number}
+                                                    </p>
+                                                )}
                                             </td>
                                             <td className="px-6 py-6 text-right">
                                                 <div className="flex items-center justify-end gap-3">
@@ -248,18 +275,35 @@ export default function AdminOrders() {
                                                         variant="ghost"
                                                         size="icon"
                                                         onClick={() => { setSelectedOrder(order); setIsModalOpen(true); }}
+                                                        aria-label={`Ver pedido ${order.order_number || order.id.substring(0, 8)}`}
+                                                        title="Ver detalle"
                                                         className="h-10 w-10 rounded-none bg-black/5 border border-black/5 hover:bg-black hover:text-white text-black/60 transition-all"
                                                     >
                                                         <Eye className="h-4 w-4" strokeWidth={1.5} />
                                                     </Button>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        onClick={() => handleDeleteOrder(order.id)}
-                                                        className="h-10 w-10 rounded-none bg-red-50 border border-red-100 hover:bg-red-600 hover:text-white text-red-600 transition-all"
-                                                    >
-                                                        <Trash2 className="h-4 w-4" strokeWidth={1.5} />
-                                                    </Button>
+                                                    {showArchived ? (
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            onClick={() => handleArchive(order, true)}
+                                                            aria-label={`Restaurar pedido ${order.order_number || order.id.substring(0, 8)}`}
+                                                            title="Restaurar"
+                                                            className="h-10 w-10 rounded-none bg-black/5 border border-black/5 hover:bg-black hover:text-white text-black/60 transition-all"
+                                                        >
+                                                            <ArchiveRestore className="h-4 w-4" strokeWidth={1.5} />
+                                                        </Button>
+                                                    ) : canArchive(order.status) ? (
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            onClick={() => handleArchive(order)}
+                                                            aria-label={`Archivar pedido ${order.order_number || order.id.substring(0, 8)}`}
+                                                            title="Archivar"
+                                                            className="h-10 w-10 rounded-none bg-black/5 border border-black/5 hover:bg-black hover:text-white text-black/60 transition-all"
+                                                        >
+                                                            <Archive className="h-4 w-4" strokeWidth={1.5} />
+                                                        </Button>
+                                                    ) : null}
                                                 </div>
                                             </td>
                                         </tr>
@@ -276,7 +320,7 @@ export default function AdminOrders() {
                     order={selectedOrder}
                     isOpen={isModalOpen}
                     onClose={() => { setIsModalOpen(false); setSelectedOrder(null); }}
-                    onStatusChange={(id, status) => handleStatusChange(id, status as Order["status"])}
+                    onUpdate={handleUpdate}
                 />
             )}
         </div>

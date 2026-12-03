@@ -6,9 +6,9 @@ Este documento detalla los endpoints de API y Server Actions del backend de Next
 
 ## 1. Endpoints de API (Route Handlers)
 
-### `GET /api/videos` (Público)
-* **Objetivo**: Extraer la lista de videos publicados (`published`) con sus joyas vinculadas de forma optimizada.
-* **Caché**: Cacheado a nivel de CDN perimetral por 5 minutos (Stale-While-Revalidate).
+### Lectura pública (Server Components)
+* **Objetivo**: Los videos publicados (`published`) con sus joyas vinculadas se leen directamente en el servidor desde `app/page.tsx` y `app/[slug]/page.tsx`.
+* **Nota 2026-09-23**: el endpoint `GET /api/videos` se eliminó porque ningún cliente lo usaba.
 
 ### `POST /api/admin/videos` (Privado)
 * **Objetivo**: Guardar o editar videos de campaña.

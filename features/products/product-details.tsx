@@ -1,6 +1,8 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
+import { useBusinessWhatsApp, useShippingRules } from "@/hooks/use-site-config"
+import { formatThreshold } from "@/lib/store-settings"
 import Image from "next/image"
 import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
@@ -31,6 +33,8 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
   const [stickyVisible, setStickyVisible] = useState(false)
   const { addToCart } = useCart()
   const { user } = useAuth()
+  const businessPhone = useBusinessWhatsApp()
+  const { freeShippingThreshold } = useShippingRules()
   const { isInWishlist, addToWishlist, removeFromWishlist } = useWishlist()
   const { toast } = useToast()
   const ctaRef = useRef<HTMLDivElement>(null)
@@ -52,15 +56,8 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
 
   const handleAddToCart = () => {
     setIsAdding(true)
-    for (let i = 0; i < quantity; i++) {
-      addToCart({
-        ...product,
-        category: product.category,
-      })
-    }
-
-    // Instead of Toast, let the cart sheet handle the feedback for a more frictionless experience
-    // The cart sheet will auto-open due to the context state change 
+    // The mini-bag (components/layout/mini-bag.tsx) confirms the add with the piece and a checkout shortcut
+    addToCart({ ...product, category: product.category }, quantity)
 
     setTimeout(() => {
       setIsAdding(false)
@@ -89,9 +86,13 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
     `Hola, me interesa el producto: ${product.name} - ${formatPrice(product.price)}`
   )
 
+  // Main photo, hover photo, then the gallery, each with the alt text written in the panel
   const images = [
-    { src: product.image_url || "/placeholder.svg", label: "Producto" },
-    ...(product.lifestyle_image_url ? [{ src: product.lifestyle_image_url, label: "Lifestyle" }] : []),
+    { src: product.image_url || "/placeholder.svg", alt: product.image_alt || product.name },
+    ...(product.lifestyle_image_url ? [{ src: product.lifestyle_image_url, alt: `${product.name} puesto` }] : []),
+    ...(Array.isArray(product.gallery) ? product.gallery : [])
+      .filter((g) => g && g.url)
+      .map((g, i) => ({ src: g.url, alt: g.alt || `${product.name}, foto ${i + 2}` })),
   ]
   const [activeImage, setActiveImage] = useState(0)
 
@@ -133,7 +134,7 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
                   >
                     <Image
                       src={optimizeCloudinaryUrl(images[activeImage].src, "2:3")}
-                      alt={`${product.name} - ${images[activeImage].label}`}
+                      alt={images[activeImage].alt}
                       fill
                       className="object-cover object-center"
                       style={activeImage === 0 && product.image_position ? { objectPosition: product.image_position } : undefined}
@@ -151,17 +152,20 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
 
               {/* Thumbnails */}
               {images.length > 1 && (
-                <div className="flex gap-3">
+                <div className="flex gap-3 overflow-x-auto pb-1">
                   {images.map((img, i) => (
                     <button
                       key={i}
+                      type="button"
                       onClick={() => setActiveImage(i)}
+                      aria-label={`Ver foto ${i + 1} de ${images.length}`}
+                      aria-pressed={activeImage === i}
                       className={cn(
-                        "relative w-20 h-24 overflow-hidden bg-white border-2 transition-all duration-300",
+                        "relative w-20 h-24 shrink-0 overflow-hidden bg-white border-2 transition-all duration-300",
                         activeImage === i ? "border-black" : "border-transparent hover:border-black/20"
                       )}
                     >
-                      <Image src={optimizeCloudinaryUrl(img.src, "2:3")} alt={img.label} fill className="object-cover" sizes="80px" />
+                      <Image src={optimizeCloudinaryUrl(img.src, "2:3")} alt="" fill className="object-cover" sizes="80px" />
                     </button>
                   ))}
                 </div>
@@ -261,7 +265,7 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
                       </AnimatePresence>
                     </AnimatedAddToCartButton>
                     <a
-                      href={`https://wa.me/51935128673?text=${encodeURIComponent(`¡Hola! Quiero comprar:\n\n• ${product.name}\n• Cantidad: ${quantity}\n• Precio: ${formatPrice(product.price * quantity)}`)}`}
+                      href={`https://wa.me/${businessPhone}?text=${encodeURIComponent(`¡Hola! Quiero comprar:\n\n• ${product.name}\n• Cantidad: ${quantity}\n• Precio: ${formatPrice(product.price * quantity)}`)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="block w-full"
@@ -297,7 +301,7 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
                     <Truck className="w-4 h-4 text-black/40 shrink-0 mt-0.5" strokeWidth={1} />
                     <div>
                       <h4 className="text-[10px] uppercase tracking-[0.2em] font-light mb-0.5">Envíos</h4>
-                      <p className="text-[11px] font-light text-black/70 leading-relaxed">Envíos seguros a nivel nacional en Perú. Envío gratuito en compras superiores a S/ 100.</p>
+                      <p className="text-[11px] font-light text-black/70 leading-relaxed">Envíos seguros a nivel nacional en Perú. Envío gratuito en compras desde {formatThreshold(freeShippingThreshold)}.</p>
                     </div>
                   </li>
                   <li className="flex gap-3">
