@@ -3,6 +3,10 @@
     {
       "path": "/api/cron/scheduled-publishes",
       "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/cron/tiktok-sync",
+      "schedule": "0 10 * * *"
     }
   ]
 }

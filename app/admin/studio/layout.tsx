@@ -14,8 +14,15 @@ import { getDrafts } from '@/features/studio/actions/draft.actions'
 import '@/styles/studio.css'
 
 export default function StudioLayout({ children }: { children: React.ReactNode }) {
-  const { setConfig, setPublishedConfig, markClean } = useStudioStore()
+  const { setConfig, setPublishedConfig, markClean, setActiveModule } = useStudioStore()
   const [ready, setReady] = useState(false)
+
+  // ?module=video-commerce opens that module (used when coming back from TikTok)
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('module') === 'video-commerce') {
+      setActiveModule('video-commerce')
+    }
+  }, [setActiveModule])
 
   // Bootstrap: load published config then overlay any user drafts
   // BUG-06 FIX: always reach ready=true even when Supabase calls fail
