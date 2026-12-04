@@ -1,35 +1,13 @@
 import { SupabaseClient } from "@supabase/supabase-js"
-import { serverCache, CACHE_KEYS, CACHE_TTL } from "@/lib/cache"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { resolveAccess, type AdminAccess, type AdminCapability } from "@/lib/admin-access"
 
-/**
- * Verifica si el usuario actual es admin.
- * Busca en admin_roles O en profiles.role.
- * Results are cached for 5 minutes per user.
+/*
+ * No cache here on purpose. Vercel runs several server instances and a copy in one
+ * instance's memory cannot be cleared from another: a removed admin or a narrowed role kept
+ * working for up to a minute on the instances that had it cached. Both queries are a lookup
+ * by key and run in parallel.
  */
-export async function isUserAdmin(supabase: SupabaseClient): Promise<boolean> {
-    const { data: { user } } = await supabase.auth.getUser()
-
-    if (!user) return false
-
-    // Check cache first
-    const cacheKey = CACHE_KEYS.ADMIN_ROLE(user.id)
-    const cached = serverCache.get<boolean>(cacheKey)
-    if (cached !== null) return cached
-
-    // Only admin_roles is the source of truth for authorization.
-    // profiles.role is DEPRECATED and locked via RLS to prevent self-escalation.
-    const { data: adminRole } = await supabase
-        .from("admin_roles")
-        .select("role")
-        .eq("user_id", user.id)
-        .single()
-
-    const isAdmin = !!adminRole
-    serverCache.set(cacheKey, isAdmin, CACHE_TTL.ADMIN_ROLE)
-    return isAdmin
-}
 
 /**
  * Obtiene el usuario actual autenticado.
@@ -39,57 +17,38 @@ export async function getCurrentUser(supabase: SupabaseClient) {
     return user
 }
 
-const ACCESS_TTL = 60
-const SUPER_ADMIN_KEY = "store_has_super_admin"
-
 /** Whether anyone has the super_admin role yet (see lib/admin-access.ts) */
 async function storeHasSuperAdmin(): Promise<boolean> {
-    const cached = serverCache.get<boolean>(SUPER_ADMIN_KEY)
-    if (cached !== null) return cached
     try {
         const { count } = await createAdminClient()
             .from("admin_roles")
             .select("user_id", { count: "exact", head: true })
             .eq("role", "super_admin")
-        const has = (count ?? 0) > 0
-        serverCache.set(SUPER_ADMIN_KEY, has, ACCESS_TTL)
-        return has
+        return (count ?? 0) > 0
     } catch {
         // Without the service key roles cannot be told apart: keep the old behaviour
         return false
     }
 }
 
-/** Role and areas of the signed-in admin, or null for anyone else. Cached for a minute. */
-export async function getAdminAccess(supabase: SupabaseClient): Promise<AdminAccess | null> {
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return null
-    const key = `admin_access:${user.id}`
-    const cached = serverCache.get<AdminAccess | false>(key)
-    if (cached !== null) return cached || null
-
+async function accessFor(supabase: SupabaseClient, userId: string): Promise<AdminAccess | null> {
     const [{ data: row }, hasSuper] = await Promise.all([
-        supabase.from("admin_roles").select("role, permissions").eq("user_id", user.id).maybeSingle(),
+        supabase.from("admin_roles").select("role, permissions").eq("user_id", userId).maybeSingle(),
         storeHasSuperAdmin(),
     ])
-    const access = resolveAccess(row, hasSuper)
-    serverCache.set(key, access ?? false, ACCESS_TTL)
-    return access
+    return resolveAccess(row, hasSuper)
+}
+
+/** Role and areas of the signed-in admin, or null for anyone else */
+export async function getAdminAccess(supabase: SupabaseClient): Promise<AdminAccess | null> {
+    const user = await getCurrentUser(supabase)
+    return user ? accessFor(supabase, user.id) : null
 }
 
 /** true when the signed-in user is an admin allowed in any of `areas` */
 export async function hasAdminArea(supabase: SupabaseClient, ...areas: AdminCapability[]): Promise<boolean> {
     const access = await getAdminAccess(supabase)
     return !!access && (areas.length === 0 || areas.some((a) => access.capabilities.includes(a)))
-}
-
-/** Forget cached roles after the team changes (this instance; others refresh within a minute) */
-export function invalidateAdminAccess(userId?: string) {
-    serverCache.invalidate(SUPER_ADMIN_KEY)
-    if (userId) {
-        serverCache.invalidate(`admin_access:${userId}`)
-        serverCache.invalidate(CACHE_KEYS.ADMIN_ROLE(userId))
-    }
 }
 
 /**
@@ -108,7 +67,7 @@ export async function requireAdmin(supabase: SupabaseClient, area?: AdminCapabil
         }
     }
 
-    const access = await getAdminAccess(supabase)
+    const access = await accessFor(supabase, user.id)
 
     if (!access) {
         return {

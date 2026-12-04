@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { serverCache, CACHE_KEYS, CACHE_TTL } from "@/lib/cache"
 import { createClient } from "@/lib/supabase/server"
 import { requireAdmin } from "@/lib/admin-utils"
 
@@ -48,11 +47,8 @@ export async function GET() {
     return NextResponse.json({ error: authError.message }, { status: authError.status })
   }
 
-  // Revisar caché solo DESPUÉS de validar auth
-  const cached = serverCache.get(CACHE_KEYS.ADMIN_STATS)
-  if (cached) {
-    return NextResponse.json({ stats: cached })
-  }
+  // No cache: a copy in one server's memory showed old figures after an order changed on
+  // another server. The dashboard is opened by a few admins; the queries are aggregates.
 
   const supabaseService = createAdminClient()
 
@@ -84,7 +80,6 @@ export async function GET() {
       const alerts = await getOperationalAlerts(supabaseService)
 
       const fallbackStats = { totalSales, pendingOrders, averageTicket, totalOrders: totalOrdersCount, salesHistory, alerts }
-      serverCache.set(CACHE_KEYS.ADMIN_STATS, fallbackStats, CACHE_TTL.ADMIN_STATS)
 
       return NextResponse.json({
         stats: fallbackStats
@@ -114,7 +109,6 @@ export async function GET() {
         salesHistory,
         alerts,
       }
-    serverCache.set(CACHE_KEYS.ADMIN_STATS, computedStats, CACHE_TTL.ADMIN_STATS)
 
     return NextResponse.json({
       stats: computedStats

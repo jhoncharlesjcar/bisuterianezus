@@ -12,7 +12,7 @@ import { motion, AnimatePresence, useInView } from "framer-motion"
 import { useRef } from "react"
 import { createClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
-import { useSiteConfig } from "@/hooks/use-site-config"
+import { useStoreContact } from "@/hooks/use-site-config"
 import { useStudioConfig } from "@/features/studio/components/shell/studio-preview-provider"
 import {
   Accordion,
@@ -21,49 +21,23 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion"
 
-const DEFAULT_CONFIG = {
-  whatsapp_number: "+51935128673",
-  contact_email: "bisuterianezus@gmail.com",
-  instagram_url: "https://instagram.com/bisuterianezus",
-  facebook_url: "https://www.facebook.com/share/1GAMLHfNR1/",
-  tiktok_url: "https://tiktok.com/@bisuteria.nezus",
-  address: "Jr. José Gálvez 444 stand N°25 Magdalena del Mar, Lima, Perú"
-}
+const SOCIAL_ICONS = { facebook: Facebook, instagram: Instagram, tiktok: SiTiktok } as const
 
 // TODO: Refactor — split into FooterNewsletter, FooterLinks, FooterContact, FooterSocial (ST-02)
 export function Footer() {
   const pathname = usePathname()
   const supabase = createClient()
-  const { config } = useSiteConfig()
   const { config: studioConfig } = useStudioConfig()
   const footerConfig = studioConfig.footer
 
-  const currentConfig = {
-    whatsapp_number: config?.whatsapp_number || DEFAULT_CONFIG.whatsapp_number,
-    contact_email: config?.contact_email || DEFAULT_CONFIG.contact_email,
-    instagram_url: config?.instagram_url || DEFAULT_CONFIG.instagram_url,
-    facebook_url: config?.facebook_url || DEFAULT_CONFIG.facebook_url,
-    tiktok_url: config?.tiktok_url || DEFAULT_CONFIG.tiktok_url,
-    address: config?.address || DEFAULT_CONFIG.address
-  }
+  // Panel → Configuración, with the brand values for empty fields (lib/store-contact.ts)
+  const contact = useStoreContact()
 
-  const contactMethods = [
-    {
-      icon: Facebook,
-      label: "Nezus en Facebook (se abre en otra pestaña)",
-      href: currentConfig.facebook_url,
-    },
-    {
-      icon: Instagram,
-      label: "Nezus en Instagram (se abre en otra pestaña)",
-      href: currentConfig.instagram_url,
-    },
-    {
-      icon: SiTiktok,
-      label: "Nezus en TikTok (se abre en otra pestaña)",
-      href: currentConfig.tiktok_url,
-    },
-  ]
+  const contactMethods = contact.socials.map((s) => ({
+    icon: SOCIAL_ICONS[s.network],
+    label: `Nezus en ${s.label} (se abre en otra pestaña)`,
+    href: s.url,
+  }))
 
   const footerRef = useRef<HTMLElement>(null)
   const isInView = useInView(footerRef, { once: true, margin: "-5% 0px" })
@@ -267,7 +241,7 @@ export function Footer() {
                   <AccordionContent>
                     <div className="flex flex-col space-y-6 pb-4 pt-2">
                       <a
-                        href={`https://wa.me/${currentConfig.whatsapp_number.replace(/\D/g, "")}`}
+                        href={contact.whatsappUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="group flex items-start gap-3.5 transition-all duration-300"
@@ -284,12 +258,12 @@ export function Footer() {
                           <span className={cn(
                             "text-[13px] font-medium mt-0.5",
                             footerConfig?.background === 'white' ? "text-black/90" : "text-white/90"
-                          )}>{currentConfig.whatsapp_number}</span>
+                          )}>{contact.phoneDisplay}</span>
                         </div>
                       </a>
 
                       <a
-                        href={`mailto:${currentConfig.contact_email}`}
+                        href={`mailto:${contact.email}`}
                         className="group flex items-start gap-3.5 transition-all duration-300"
                       >
                         <Mail className={cn(
@@ -304,7 +278,7 @@ export function Footer() {
                           <span className={cn(
                             "text-[13px] font-medium mt-0.5",
                             footerConfig?.background === 'white' ? "text-black/90" : "text-white/90"
-                          )}>{currentConfig.contact_email}</span>
+                          )}>{contact.email}</span>
                         </div>
                       </a>
 
@@ -321,7 +295,7 @@ export function Footer() {
                           <span className={cn(
                             "text-[13px] font-medium mt-0.5 leading-relaxed",
                             footerConfig?.background === 'white' ? "text-black/90" : "text-white/90"
-                          )}>{currentConfig.address}</span>
+                          )}>{contact.address}</span>
                         </div>
                       </div>
 
@@ -416,7 +390,7 @@ export function Footer() {
               </h3>
               <div className="flex flex-col space-y-5">
                 <a
-                  href={`https://wa.me/${currentConfig.whatsapp_number.replace(/\D/g, "")}`}
+                  href={contact.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group flex items-start gap-3.5 transition-all duration-300"
@@ -424,18 +398,18 @@ export function Footer() {
                   <SiWhatsapp className="w-5 h-5 shrink-0 text-white mt-0.5" />
                   <div className="flex flex-col">
                     <span className="font-swarovski font-bold text-sm text-white leading-tight">Asesoría Via WhatsApp</span>
-                    <span className="text-[13px] text-white/90 font-medium mt-0.5">{currentConfig.whatsapp_number}</span>
+                    <span className="text-[13px] text-white/90 font-medium mt-0.5">{contact.phoneDisplay}</span>
                   </div>
                 </a>
 
                 <a
-                  href={`mailto:${currentConfig.contact_email}`}
+                  href={`mailto:${contact.email}`}
                   className="group flex items-start gap-3.5 transition-all duration-300"
                 >
                   <Mail className="w-5 h-5 shrink-0 text-white mt-0.5" />
                   <div className="flex flex-col">
                     <span className="font-swarovski font-bold text-sm text-white leading-tight">Correo</span>
-                    <span className="text-[13px] text-white/90 font-medium mt-0.5">{currentConfig.contact_email}</span>
+                    <span className="text-[13px] text-white/90 font-medium mt-0.5">{contact.email}</span>
                   </div>
                 </a>
 
@@ -443,7 +417,7 @@ export function Footer() {
                   <MapPin className="w-5 h-5 shrink-0 text-white mt-0.5" strokeWidth={1.5} />
                   <div className="flex flex-col">
                     <span className="font-swarovski font-bold text-sm text-white leading-tight">Ubicación</span>
-                    <span className="text-[13px] text-white/90 font-medium mt-0.5 leading-relaxed">{currentConfig.address}</span>
+                    <span className="text-[13px] text-white/90 font-medium mt-0.5 leading-relaxed">{contact.address}</span>
                   </div>
                 </div>
 

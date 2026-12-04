@@ -1,9 +1,12 @@
 "use client"
 
 import { MapPin, Phone, Clock, Navigation } from "lucide-react"
+import { useStoreContact } from "@/hooks/use-site-config"
 
 export function StoreMap() {
-  const storeAddress = "Jr. José Gálvez 444 stand N°25, Magdalena del Mar, Lima, Perú"
+  // Same address and phone as the footer (Panel → Configuración, brand values as fallback)
+  const contact = useStoreContact()
+  const storeAddress = contact.address
   const googleMapsDirectionsUrl = "https://www.google.com/maps/dir/?api=1&destination=-12.0917,-77.0722&destination_place_id=Magdalena+del+Mar"
 
   return (
@@ -35,7 +38,7 @@ export function StoreMap() {
               </div>
               <div className="flex items-center gap-3 text-black/80">
                 <Phone className="w-4 h-4 text-black shrink-0" strokeWidth={1.5} />
-                <span>+51 935 128 673</span>
+                <a href={`tel:${contact.phoneE164}`} className="hover:underline underline-offset-4">{contact.phoneDisplay}</a>
               </div>
             </div>
           </div>

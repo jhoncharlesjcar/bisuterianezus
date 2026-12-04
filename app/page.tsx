@@ -12,29 +12,14 @@ import { createPublicClient } from "@/lib/supabase/server"
 import { VideoGallery } from "@/features/video-commerce/components/video-gallery"
 import { getFallbackVideos } from "@/lib/fallback-videos"
 import { HomepageSnap } from "@/components/layout/homepage-snap"
+import { getStoreContact } from "@/lib/store-contact-server"
+import { organizationJsonLd } from "@/lib/store-contact"
 
 export const revalidate = 300 // 5 minutes — faster Studio content propagation (PF-02)
 
 export default async function Home() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "Nezus Bisutería",
-    "url": "https://nezusbisuteria.com",
-    "logo": "https://nezusbisuteria.com/icon.png",
-    "sameAs": [
-      "https://instagram.com/bisuterianezus",
-      "https://www.facebook.com/share/1GAMLHfNR1/",
-      "https://tiktok.com/@bisuteria.nezus"
-    ],
-    "contactPoint": {
-      "@type": "ContactPoint",
-      "telephone": "+51935128673",
-      "contactType": "customer service",
-      "areaServed": "PE",
-      "availableLanguage": "Spanish"
-    }
-  }
+  // Same contact details as the footer (Panel → Configuración, brand values as fallback)
+  const jsonLd = organizationJsonLd(await getStoreContact())
 
   let formattedVideos: any[] = []
   try {

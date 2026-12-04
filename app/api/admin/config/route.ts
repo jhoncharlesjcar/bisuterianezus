@@ -1,8 +1,9 @@
-import { NextResponse, after } from "next/server"
+import { NextResponse } from "next/server"
+import { revalidateTag } from "next/cache"
 import { createClient } from "@/lib/supabase/server"
 import { hasAdminArea, getCurrentUser } from "@/lib/admin-utils"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { serverCache, CACHE_KEYS } from "@/lib/cache"
+import { SITE_CONFIG_TAG } from "@/lib/cache-tags"
 
 // GET - Obtener configuración del sitio
 export async function GET() {
@@ -112,10 +113,8 @@ export async function PUT(request: Request) {
             return NextResponse.json({ error: result.error.message }, { status: 500 })
         }
 
-        // Invalidate cache in the background
-        after(() => {
-            serverCache.invalidate(CACHE_KEYS.SITE_CONFIG)
-        })
+        // Contact details on server-rendered pages (all instances share this cache)
+        revalidateTag(SITE_CONFIG_TAG, { expire: 0 })
 
         return NextResponse.json({ config: result.data })
     } catch (error: any) {

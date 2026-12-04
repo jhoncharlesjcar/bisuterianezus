@@ -9,7 +9,6 @@ import { HeaderMobile } from "./header-mobile";
 import { useAuth } from "@/lib/auth-context";
 import { useWishlist } from "@/lib/wishlist-context";
 import { useAdmin } from "@/lib/admin-context";
-import { useSiteConfig } from "@/hooks/use-site-config";
 import { useStudioConfig } from "@/features/studio/components/shell/studio-preview-provider";
 import { fallbackCategories } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -24,7 +23,6 @@ export function Header({
 }) {
   const { user, profile, loading, signOut } = useAuth();
   const { isAdmin } = useAdmin();
-  const { config } = useSiteConfig();
   const { config: studioConfig } = useStudioConfig();
   const headerConfig = studioConfig.header;
   const { itemCount: wishlistCount } = useWishlist();
@@ -160,7 +158,6 @@ export function Header({
           profile={profile}
           isAdmin={isAdmin}
           categories={categories}
-          config={config}
           handleSignOut={handleSignOut}
           searchOpen={searchOpen}
           setSearchOpen={setSearchOpen}

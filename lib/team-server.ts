@@ -1,6 +1,5 @@
 import "server-only"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { invalidateAdminAccess } from "@/lib/admin-utils"
 import { logAuditAction } from "@/lib/audit-utils"
 import {
     ADMIN_AREAS,
@@ -106,7 +105,6 @@ export async function applyTeamChange(params: {
                 : `${target ? "Permisos actualizados" : "Acceso de administrador concedido"}: ${labels.join(", ") || "sin secciones"}`
     }
 
-    invalidateAdminAccess(params.targetId)
     await logAuditAction({
         action: "UPDATE",
         entity_type: "AUTH",
