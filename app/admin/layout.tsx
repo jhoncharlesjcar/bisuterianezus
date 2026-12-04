@@ -43,7 +43,7 @@ const navigation = [
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
     const router = useRouter()
     const pathname = usePathname()
-    const { isAdmin, loading } = useAdmin()
+    const { isAdmin, isSuperAdmin, loading } = useAdmin()
     const { signOut, profile } = useAuth()
     const [mounted, setMounted] = useState(false)
     const [mobileOpen, setMobileOpen] = useState(false)
@@ -153,7 +153,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                         </div>
                         <div className="flex flex-col min-w-0">
                             <p className="text-xs font-bold truncate tracking-tight">{profile?.full_name || "Admin"}</p>
-                            <p className="text-[9px] text-black/60 uppercase tracking-[0.2em] font-bold">Super Admin</p>
+                            <p className="text-[9px] text-black/60 uppercase tracking-[0.2em] font-bold">{isSuperAdmin ? "Super Admin" : "Administrador"}</p>
                         </div>
                     </div>
                     <button 

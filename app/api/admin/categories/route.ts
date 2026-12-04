@@ -10,13 +10,19 @@ export async function GET() {
             return NextResponse.json({ error: "No autorizado" }, { status: 401 })
         }
 
-        const { data, error } = await supabase
-            .from("categories")
-            .select("*")
-            .order("name", { ascending: true })
+        const [{ data, error }, { data: products }] = await Promise.all([
+            supabase.from("categories").select("*").order("name", { ascending: true }),
+            supabase.from("products").select("category_id, collection_id").eq("is_deleted", false),
+        ])
 
         if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-        return NextResponse.json({ categories: data })
+        // How each row is used, so the panel can offer it as a category, a collection or both
+        const categories = (data ?? []).map((c) => ({
+            ...c,
+            as_category: (products ?? []).filter((p) => p.category_id === c.id).length,
+            as_collection: (products ?? []).filter((p) => p.collection_id === c.id).length,
+        }))
+        return NextResponse.json({ categories })
     } catch (error) {
         return NextResponse.json({ error: "Error interno" }, { status: 500 })
     }

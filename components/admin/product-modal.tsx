@@ -113,7 +113,8 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
 
     const fetchCategories = async () => {
         try {
-            const res = await fetch("/api/categories")
+            // Admin list: every category, also the ones without products yet
+            const res = await fetch("/api/admin/categories")
             if (res.ok) {
                 const data = await res.json()
                 setCategories(data.categories || [])
@@ -309,8 +310,10 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
         ? [...safeCategories, ...fallbackCategories.filter(f => Boolean(f) && !safeCategories.some(c => c && (c.slug || "").toLowerCase() === (f.slug || "").toLowerCase()))]
         : fallbackCategories;
 
-    const baseCategories = allAvailableCategories.filter(isBaseCategory);
-    const collections = allAvailableCategories.filter(c => !isBaseCategory(c));
+    // A row used as a collection stays a collection; an unused one can be either
+    const usage = (c: Category) => c as Category & { as_category?: number; as_collection?: number }
+    const baseCategories = allAvailableCategories.filter(c => isBaseCategory(c) || (usage(c).as_collection ?? 1) === 0);
+    const collections = allAvailableCategories.filter(c => !isBaseCategory(c) && (usage(c).as_category ?? 0) === 0);
 
     if (!isOpen) return null
 
