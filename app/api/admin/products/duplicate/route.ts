@@ -6,7 +6,7 @@ import { dbErrorMessage, requireAdminUser, toSlug, uniqueSlug } from "../_shared
 export const dynamic = "force-dynamic"
 
 // Columns that identify a product or its history: never copied
-const NOT_COPIED = ["id", "slug", "sku", "created_at", "updated_at", "is_deleted", "category", "collection"]
+const NOT_COPIED = ["id", "slug", "sku", "created_at", "updated_at", "is_deleted", "category", "collection", "has_variants"]
 
 // POST - Duplica un producto como borrador ("Copia de …", sin SKU, enlace nuevo)
 export async function POST(request: Request) {
@@ -34,6 +34,18 @@ export async function POST(request: Request) {
 
         const { data: product, error } = await supabase.from("products").insert(copy).select("*").single()
         if (error) return NextResponse.json({ error: dbErrorMessage(error, "duplicar") }, { status: 500 })
+
+        // The options come too (without SKU, which must stay unique); the database adds up the stock
+        const { data: variants } = await supabase
+            .from("product_variants")
+            .select("name, price, stock_quantity, position, is_active")
+            .eq("product_id", source.id)
+        if (variants?.length) {
+            const { error: varErr } = await supabase
+                .from("product_variants")
+                .insert(variants.map((v) => ({ ...v, product_id: product.id, sku: null })))
+            if (varErr) console.error("[ADMIN_PRODUCTS_DUPLICATE] Opciones no copiadas:", varErr.message)
+        }
 
         after(async () => {
             await logAuditAction({

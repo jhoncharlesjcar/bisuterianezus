@@ -8,6 +8,7 @@ import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
 import { sendWhatsAppConfirmation } from "@/lib/whatsapp-server"
 import { signOrderToken } from "@/lib/order-token"
 import { getShippingRules, calculateShipping, getGiftWrap, cleanGiftMessage } from "@/lib/store-settings"
+import { lineName } from "@/lib/variants"
 
 export async function POST(req: NextRequest) {
   try {
@@ -104,6 +105,8 @@ export async function POST(req: NextRequest) {
 interface InputCartItem {
   product_id?: string
   product?: { id?: string; name?: string }
+  variant_id?: string | null
+  variant?: { id?: string } | null
   quantity: number | string
 }
 
@@ -138,25 +141,52 @@ interface InputCartItem {
     const productMap = new Map(
       dbProducts
         .filter((p) => (p.status ?? "active") === "active")
-        .map((p) => [p.id, p as { id: string; name: string; price: number; image_url: string | null }])
+        .map((p) => [p.id, p as { id: string; name: string; price: number; image_url: string | null; has_variants?: boolean }])
     )
+
+    // Options chosen in the bag (migration 20261209). Without the table nothing has variants.
+    const variantIds = (items as InputCartItem[])
+      .map((item) => item.variant?.id || item.variant_id)
+      .filter((id): id is string => typeof id === "string" && id.length > 0)
+    const variantMap = new Map<string, { id: string; product_id: string; name: string; price: number | null; is_active: boolean }>()
+    if (variantIds.length > 0) {
+      const { data: dbVariants, error: variantsErr } = await supabaseAdmin
+        .from("product_variants")
+        .select("id, product_id, name, price, is_active")
+        .in("id", variantIds)
+      if (variantsErr && variantsErr.code !== "42P01" && variantsErr.code !== "PGRST205") {
+        console.error("Error fetching variants:", variantsErr)
+        return NextResponse.json({ error: "Error al verificar las opciones de los productos." }, { status: 500 })
+      }
+      for (const v of dbVariants ?? []) variantMap.set(v.id, v)
+    }
 
     let verifiedSubtotal = 0
     const itemsPayload: Record<string, any>[] = []
 
-    for (const item of items) {
-      const pId = item.product?.id || item.product_id
+    for (const item of items as InputCartItem[]) {
+      const pId = (item.product?.id || item.product_id) as string
       const dbProduct = productMap.get(pId)
       if (!dbProduct) {
         return NextResponse.json({ error: `El producto ${item.product?.name || pId} ya no está disponible.` }, { status: 400 })
       }
-      const qty = Math.max(1, parseInt(item.quantity, 10) || 1)
-      const realUnitPrice = Number(dbProduct.price) || 0
+      const vId = item.variant?.id || item.variant_id || null
+      const variant = vId ? variantMap.get(vId) : undefined
+      if (vId && (!variant || variant.product_id !== dbProduct.id || !variant.is_active)) {
+        return NextResponse.json({ error: `La opción elegida de "${dbProduct.name}" ya no está disponible. Vuelve a elegirla en su ficha.` }, { status: 400 })
+      }
+      if (!variant && dbProduct.has_variants) {
+        return NextResponse.json({ error: `Elige una opción de "${dbProduct.name}" en su ficha antes de comprar.` }, { status: 400 })
+      }
+      const qty = Math.max(1, parseInt(String(item.quantity), 10) || 1)
+      const realUnitPrice = Number(variant?.price ?? dbProduct.price) || 0
       verifiedSubtotal += realUnitPrice * qty
 
       itemsPayload.push({
         product_id: dbProduct.id,
-        product_name: dbProduct.name,
+        variant_id: variant?.id ?? null,
+        variant_name: variant?.name ?? null,
+        product_name: lineName(dbProduct.name, variant?.name),
         product_image: dbProduct.image_url || null,
         quantity: qty,
         unit_price: realUnitPrice,
@@ -268,6 +298,10 @@ interface InputCartItem {
       payment_method,
       notes: sanitizedNotes,
       coupon_code: sanitizedCouponCode,
+      // Read by create_order_transactional from migration 20261209 (ignored before it)
+      gift_wrap: wantsGift,
+      gift_message: giftMessage || null,
+      gift_wrap_price: giftCost,
     }
 
     // Execute atomic transaction via RPC

@@ -206,7 +206,9 @@ export function planProductImport(rows: string[][], products: Product[]): Import
             const raw = cell(idx.stock)
             const v = Number(raw)
             if (!/^\d+$/.test(raw) || v > 100000) rowErrors.push(`stock "${raw}" no válido (número entero, 0 o más)`)
-            else if (v !== product.stock_quantity) {
+            else if (v !== product.stock_quantity && product.has_variants) {
+                rowErrors.push("tiene opciones (variantes): cambia el stock de cada opción en el panel")
+            } else if (v !== product.stock_quantity) {
                 change.changes.push({ field: "stock_quantity", label: "Stock", from: String(product.stock_quantity), to: String(v) })
                 change.update.stock_quantity = v
             }

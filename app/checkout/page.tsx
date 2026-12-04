@@ -15,6 +15,7 @@ import { CouponSection } from "./coupon-section"
 import { peruLocations } from "@/lib/peru-locations"
 import { CASH_ON_DELIVERY_AREA_LABEL, cashOnDeliveryAvailable } from "@/lib/payment-rules"
 import { useBusinessWhatsApp, useShippingRules, useSiteConfig } from "@/hooks/use-site-config"
+import { cartLineKey, cartLineName, cartLinePrice } from "@/lib/variants"
 import { calculateShipping, formatThreshold, getGiftWrap } from "@/lib/store-settings"
 
 const PAYMENT_METHODS = [
@@ -267,7 +268,7 @@ function CheckoutContent() {
           (giftWrap && giftRules.enabled ? `• *Empaque de regalo:* Sí${giftMessage.trim() ? ` — tarjeta: "${giftMessage.trim()}"` : ""}\n` : "") +
           `• *Total:* ${formatPrice(orderTotal)}\n\n` +
           `🛍️ *Productos:*\n` +
-          items.map(item => `* ${item.product.name} (x${item.quantity}) - ${formatPrice(item.product.price * item.quantity)}`).join("\n") +
+          items.map(item => `* ${cartLineName(item)} (x${item.quantity}) - ${formatPrice(cartLinePrice(item) * item.quantity)}`).join("\n") +
           `\n\nDeseo coordinar el pago por este medio.`
 
         const whatsappUrl = `https://wa.me/${businessPhone}?text=${encodeURIComponent(message)}`
@@ -546,7 +547,7 @@ function CheckoutContent() {
               {/* Items List */}
               <div className="divide-y divide-black/5 max-h-72 overflow-y-auto pr-2">
                 {items.map((item) => (
-                  <div key={item.product.id} className="flex gap-4 py-4 first:pt-0 last:pb-0">
+                  <div key={cartLineKey(item)} className="flex gap-4 py-4 first:pt-0 last:pb-0">
                     <div className="relative w-16 h-20 bg-[#FAFAFA] overflow-hidden shrink-0 border border-black/5">
                       <Image
                         src={item.product.image_url || "/placeholder.svg"}
@@ -559,9 +560,12 @@ function CheckoutContent() {
                     <div className="flex-1 flex flex-col justify-between py-1 text-xs">
                       <div>
                         <h4 className="font-serif text-sm font-medium text-black leading-tight mb-1">{item.product.name}</h4>
+                        {item.variant && (
+                          <p className="text-black/70">{item.product.variant_label || "Opción"}: {item.variant.name}</p>
+                        )}
                         <p className="text-black/60 font-light">Cantidad: {item.quantity}</p>
                       </div>
-                      <span className="font-medium text-black">{formatPrice(item.product.price * item.quantity)}</span>
+                      <span className="font-medium text-black">{formatPrice(cartLinePrice(item) * item.quantity)}</span>
                     </div>
                   </div>
                 ))}

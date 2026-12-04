@@ -2,7 +2,21 @@ import { NextResponse, after } from "next/server"
 import { normalizeSpecs } from "@/lib/product-specs"
 import { logAuditAction } from "@/lib/audit-utils"
 import { z } from "zod"
-import { ARCHIVE_SUFFIX, dbErrorMessage, refreshStorefront, requireAdminUser, skuTaken, toSlug, uniqueSlug } from "./_shared"
+import { cleanVariantsInput } from "@/lib/variants"
+import {
+    ARCHIVE_SUFFIX,
+    VARIANTS_MIGRATION_HINT,
+    dbErrorMessage,
+    isMissingVariants,
+    refreshStorefront,
+    requireAdminUser,
+    saveVariants,
+    selectProductsWithVariants,
+    skuTaken,
+    toSlug,
+    uniqueSlug,
+    type Supabase,
+} from "./_shared"
 
 export const dynamic = 'force-dynamic'
 
@@ -56,6 +70,10 @@ const productFields = z.object({
     meta_title: z.string().max(200, "El meta título no puede exceder 200 caracteres").optional().nullable(),
     meta_description: z.string().max(500, "La meta descripción no puede exceder 500 caracteres").optional().nullable(),
     details: z.unknown().transform((v) => normalizeSpecs(v)).optional(),
+    /** "Largo", "Talla"… (migration 20261209) */
+    variant_label: optionalText(30, "El nombre de la opción"),
+    /** Full list of options; checked with cleanVariantsInput */
+    variants: z.array(z.unknown()).optional(),
 })
 
 /** Before migration 20261208 the products table has no details column */
@@ -73,6 +91,19 @@ function firstErrors(error: z.ZodError) {
     return error.errors.map((err) => err.message).join(", ")
 }
 
+/** The product as the panel lists it, with category, collection and options */
+async function reloadProduct(supabase: Supabase, id: string) {
+    const { data } = await selectProductsWithVariants((select) => supabase.from("products").select(select).eq("id", id).single())
+    return data
+}
+
+/** Saving without variant columns works until the migration, as long as no options are used */
+const dropVariantColumn = (row: Record<string, unknown>) => {
+    const { variant_label: _omit, ...rest } = row
+    void _omit
+    return rest
+}
+
 // GET - Listar productos del panel. ?view=archived lista los archivados (para restaurarlos).
 export async function GET(request: Request) {
     try {
@@ -81,15 +112,13 @@ export async function GET(request: Request) {
 
         const archived = new URL(request.url).searchParams.get("view") === "archived"
 
-        const { data: dbProducts, error } = await auth.supabase
-            .from("products")
-            .select(`
-        *,
-        category:categories!products_category_id_fkey(id, name, slug),
-        collection:categories!products_collection_id_fkey(id, name, slug)
-      `)
-            .eq("is_deleted", archived)
-            .order(archived ? "updated_at" : "created_at", { ascending: false })
+        const { data: dbProducts, error } = await selectProductsWithVariants((select) =>
+            auth.supabase
+                .from("products")
+                .select(select)
+                .eq("is_deleted", archived)
+                .order(archived ? "updated_at" : "created_at", { ascending: false }),
+        )
 
         if (error) {
             return NextResponse.json({ error: dbErrorMessage(error, "cargar") }, { status: 500 })
@@ -114,6 +143,8 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: firstErrors(result.error) }, { status: 400 })
         }
         const p = result.data
+        const cleaned = cleanVariantsInput(p.variants ?? [], p.price)
+        if ("error" in cleaned) return NextResponse.json({ error: cleaned.error }, { status: 400 })
 
         if (p.sku && await skuTaken(supabase, p.sku)) {
             return NextResponse.json({ error: `El SKU ${p.sku} ya lo usa otro producto` }, { status: 409 })
@@ -144,16 +175,32 @@ export async function POST(request: Request) {
             meta_title: p.meta_title || null,
             meta_description: p.meta_description || null,
             details: p.details ?? {},
+            variant_label: p.variant_label ?? null,
         }
         let { data: product, error } = await supabase.from("products").insert(row).select().single()
+        if (isMissingVariants(error)) {
+            if (cleaned.variants.length || row.variant_label) {
+                return NextResponse.json({ error: VARIANTS_MIGRATION_HINT }, { status: 409 })
+            }
+            ;({ data: product, error } = await supabase.from("products").insert(dropVariantColumn(row)).select().single())
+        }
         if (isMissingDetails(error) && !hasSpecs(row.details)) {
-            const { details: _omit, ...withoutDetails } = row
+            const { details: _omit, ...withoutDetails } = dropVariantColumn(row)
             void _omit
             ;({ data: product, error } = await supabase.from("products").insert(withoutDetails).select().single())
         }
 
         if (error) {
             return NextResponse.json({ error: dbErrorMessage(error, "crear") }, { status: error.code === "23505" ? 409 : 500 })
+        }
+
+        if (cleaned.variants.length) {
+            const variantError = await saveVariants(supabase, product.id, cleaned.variants)
+            if (variantError) {
+                // The piece exists: say so, so the admin finishes it from the list
+                return NextResponse.json({ error: `Producto creado, pero sus opciones no: ${variantError}`, product }, { status: 207 })
+            }
+            product = (await reloadProduct(supabase, product.id)) ?? product
         }
 
         after(async () => {
@@ -190,7 +237,7 @@ export async function PUT(request: Request) {
             return NextResponse.json({ error: firstErrors(result.error) }, { status: 400 })
         }
 
-        const { id, ...updateData } = result.data
+        const { id, variants: rawVariants, ...updateData } = result.data
 
         const { data: current } = await supabase
             .from("products")
@@ -212,7 +259,15 @@ export async function PUT(request: Request) {
             return NextResponse.json({ error: `El SKU ${updateData.sku} ya lo usa otro producto` }, { status: 409 })
         }
 
+        const cleaned = rawVariants === undefined ? null : cleanVariantsInput(rawVariants, effectivePrice)
+        if (cleaned && "error" in cleaned) return NextResponse.json({ error: cleaned.error }, { status: 400 })
+
         const changes: Record<string, unknown> = { ...updateData, updated_at: new Date().toISOString() }
+        // With options, the piece's stock is the sum of theirs (the database keeps it)
+        if (cleaned && cleaned.variants.some((v) => v.is_active !== false)) {
+            delete changes.stock_quantity
+            delete changes.in_stock
+        }
 
         const restoring = current.is_deleted && updateData.status !== undefined
         if (restoring) {
@@ -224,9 +279,23 @@ export async function PUT(request: Request) {
         }
 
         let { data: product, error } = await supabase.from("products").update(changes).eq("id", id).select().single()
+        if (isMissingVariants(error)) {
+            if ((cleaned && cleaned.variants.length) || changes.variant_label) {
+                return NextResponse.json({ error: VARIANTS_MIGRATION_HINT }, { status: 409 })
+            }
+            delete changes.variant_label
+            ;({ data: product, error } = await supabase.from("products").update(changes).eq("id", id).select().single())
+        }
         if (isMissingDetails(error) && !hasSpecs(changes.details)) {
             delete changes.details
+            delete changes.variant_label
             ;({ data: product, error } = await supabase.from("products").update(changes).eq("id", id).select().single())
+        }
+
+        if (!error && cleaned) {
+            const variantError = await saveVariants(supabase, id, cleaned.variants)
+            if (variantError) return NextResponse.json({ error: variantError }, { status: 409 })
+            product = (await reloadProduct(supabase, id)) ?? product
         }
 
         if (error) {

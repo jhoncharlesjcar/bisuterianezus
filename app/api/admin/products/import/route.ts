@@ -37,7 +37,8 @@ export async function POST(request: Request) {
 
         const { data: products, error } = await supabase
             .from("products")
-            .select("id, name, sku, price, compare_at_price, stock_quantity, status, is_deleted, low_stock_threshold")
+            // "*" so has_variants is read when it exists (migration 20261209)
+            .select("*")
             .eq("is_deleted", false)
         if (error) return NextResponse.json({ error: dbErrorMessage(error, "cargar") }, { status: 500 })
 

@@ -45,6 +45,23 @@ export interface Product {
   is_deleted?: boolean
   /** Technical sheet shown on the product page (migration 20261208) */
   details?: ProductSpecs | null
+  /** Name of the option the variants vary in: "Largo", "Talla"… (migration 20261209) */
+  variant_label?: string | null
+  /** Kept by the database: true while the piece has active variants */
+  has_variants?: boolean
+  variants?: ProductVariant[]
+}
+
+/** One option of a piece (migration 20261209). price null = the piece's price. */
+export interface ProductVariant {
+  id: string
+  product_id: string
+  name: string
+  sku?: string | null
+  price?: number | null
+  stock_quantity: number
+  position?: number
+  is_active?: boolean
 }
 
 /** Ficha técnica: every field is optional free text written in the panel */
@@ -67,6 +84,8 @@ export interface ProductImage {
 export interface CartItem {
   product: Product
   quantity: number
+  /** Chosen option, for pieces with variants */
+  variant?: ProductVariant | null
 }
 
 export interface Profile {
@@ -151,6 +170,9 @@ export interface OrderItem {
   unit_price: number
   total_price: number
   created_at: string
+  /** Option bought (migration 20261209); product_name already includes it */
+  variant_id?: string | null
+  variant_name?: string | null
 }
 
 export interface OrderTracking {

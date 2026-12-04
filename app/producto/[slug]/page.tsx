@@ -8,6 +8,7 @@ import { ProductReviews } from "@/features/products/product-reviews"
 import { WriteReviewForm } from "@/features/products/write-review-form"
 import { Separator } from "@/components/ui/separator"
 import { Suspense } from "react"
+import { priceRange } from "@/lib/variants"
 import { categoryHref } from "@/lib/catalog"
 
 export const revalidate = 300 // 5 minutes
@@ -78,11 +79,18 @@ export default async function ProductPage({ params }: PageProps) {
     .eq("slug", slug)
     .single()
 
-  const product = dbProduct
-
-  if (!product) {
+  if (!dbProduct) {
     notFound()
   }
+
+  // Options of the piece (migration 20261209); without the table there are none
+  const { data: variants } = await supabase
+    .from("product_variants")
+    .select("id, product_id, name, sku, price, stock_quantity, position, is_active")
+    .eq("product_id", dbProduct.id)
+    .eq("is_active", true)
+    .order("position")
+  const product = { ...dbProduct, variants: variants ?? [] }
 
   const { data: dbRelated } = await supabase
     .from("products")
@@ -116,6 +124,7 @@ export default async function ProductPage({ params }: PageProps) {
     ],
   }
 
+  const priceSpan = priceRange(product)
   const productJsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -124,11 +133,20 @@ export default async function ProductPage({ params }: PageProps) {
     "brand": { "@type": "Brand", "name": "Nezus" },
     "description": product.description || `${product.name} - Bisutería artesanal de alta calidad`,
     "sku": product.sku || product.slug,
-    "offers": {
+    // With options of different prices Google gets the range
+    "offers": priceSpan.min !== priceSpan.max ? {
+      "@type": "AggregateOffer",
+      "url": `https://nezusbisuteria.com/producto/${product.slug}`,
+      "priceCurrency": "PEN",
+      "lowPrice": priceSpan.min,
+      "highPrice": priceSpan.max,
+      "offerCount": product.variants.length,
+      "availability": product.in_stock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock"
+    } : {
       "@type": "Offer",
       "url": `https://nezusbisuteria.com/producto/${product.slug}`,
       "priceCurrency": "PEN",
-      "price": product.price,
+      "price": priceSpan.min,
       "itemCondition": "https://schema.org/NewCondition",
       "availability": product.in_stock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock"
     },

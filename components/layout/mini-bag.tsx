@@ -9,6 +9,7 @@ import { Check, X } from "lucide-react"
 import { useCart } from "@/lib/cart-context"
 import { useShippingRules } from "@/hooks/use-site-config"
 import { formatPrice } from "@/lib/utils"
+import { variantPrice } from "@/lib/variants"
 import { formatThreshold } from "@/lib/store-settings"
 
 const AUTO_CLOSE_MS = 6000
@@ -97,8 +98,11 @@ export function MiniBag() {
                         </div>
                         <div className="flex-1 min-w-0 text-xs">
                             <p className="font-serif text-sm leading-tight text-black truncate">{lastAdded.product.name}</p>
+                            {lastAdded.variant && (
+                                <p className="text-black/70 mt-0.5">{lastAdded.product.variant_label || "Opción"}: {lastAdded.variant.name}</p>
+                            )}
                             <p className="text-black/60 font-light mt-1">
-                                {lastAdded.quantity > 1 ? `${lastAdded.quantity} × ` : ""}{formatPrice(lastAdded.product.price)}
+                                {lastAdded.quantity > 1 ? `${lastAdded.quantity} × ` : ""}{formatPrice(variantPrice(lastAdded.product, lastAdded.variant))}
                             </p>
                             <p className="text-black/60 font-light mt-2">
                                 Bolsa: {itemCount} {itemCount === 1 ? "pieza" : "piezas"} · <span className="text-black font-medium">{formatPrice(total)}</span>
