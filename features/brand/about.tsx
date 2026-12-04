@@ -14,14 +14,19 @@ if (typeof window !== "undefined") {
 }
 
 import { useStudioConfig } from "@/features/studio/components/shell/studio-preview-provider"
+import { useSection } from "@/features/studio/components/shell/use-section"
+import { aboutContent } from "@/features/studio/lib/section-content"
 
-export function About({ title, subtitle }: { title?: string; subtitle?: string }) {
+export function About() {
   const sectionRef = useRef<HTMLDivElement>(null)
   const imageContainerRef = useRef<HTMLDivElement>(null)
   const imageRef = useRef<HTMLDivElement>(null)
 
   const { config: studioConfig } = useStudioConfig()
   const motionConfig = studioConfig.motion
+  // Texts and image edited in Studio → Secciones → Sobre Nosotros
+  const { section, title, subtitle } = useSection("about")
+  const content = aboutContent(section)
 
   useGSAP(
     () => {
@@ -80,11 +85,11 @@ export function About({ title, subtitle }: { title?: string; subtitle?: string }
             transition={{ duration: 0.6, delay: 0.1 }}
             className="text-[10px] font-medium tracking-[0.4em] uppercase text-black/60 block"
           >
-            {subtitle || "Nuestra Filosofía"}
+            {subtitle}
           </motion.span>
 
           <AnimatedTitle
-            text={title || "Maestros del Brillo desde 2024"}
+            text={title}
             theme="light"
             className="text-3xl md:text-4xl lg:text-5xl font-normal text-black tracking-wide leading-tight text-center"
             duration={1.1}
@@ -97,9 +102,9 @@ export function About({ title, subtitle }: { title?: string; subtitle?: string }
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.3 }}
-            className="text-sm md:text-base text-black/60 font-light leading-relaxed max-w-2xl mx-auto tracking-wide"
+            className="text-sm md:text-base text-black/60 font-light leading-relaxed max-w-2xl mx-auto tracking-wide whitespace-pre-line"
           >
-            Desde nuestra fundación, nos impulsa la pasión por el diseño y la maestría artesanal, convirtiendo la bisutería fina en piezas memorables cargadas de luz y elegancia.
+            {content.intro}
           </motion.p>
         </div>
       </div>
@@ -115,8 +120,8 @@ export function About({ title, subtitle }: { title?: string; subtitle?: string }
         >
           <div ref={imageRef} className="absolute inset-[-10%] w-[120%] h-[120%]">
             <Image
-              src="https://res.cloudinary.com/dn36m0jer/image/upload/v1771386096/nezus/products/img-20251121-wa0240.jpg"
-              alt="Nezus Campaign Showcase"
+              src={content.image}
+              alt={content.imageAlt}
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover"
@@ -132,18 +137,18 @@ export function About({ title, subtitle }: { title?: string; subtitle?: string }
           transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
           className="bg-[#FAFAFA] p-10 md:p-20 lg:p-24 flex flex-col justify-center items-start text-left space-y-6 lg:space-y-8 min-h-137.5 lg:min-h-205"
         >
-          <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-black/60" style={{ fontFamily: '"ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", "Novarese", serif' }}>Curaduría Exclusiva</span>
+          <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-black/60" style={{ fontFamily: '"ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", "Novarese", serif' }}>{content.label}</span>
           <h3 className="text-3xl md:text-4xl lg:text-5xl font-bold text-black tracking-wide leading-snug" style={{ fontFamily: '"ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", "Novarese", serif' }}>
-            Brillo casual
+            {content.heading}
           </h3>
-          <p className="text-sm md:text-base text-black/80 font-bold leading-relaxed tracking-wide" style={{ fontFamily: '"ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", "Novarese", serif' }}>
-            Nuestras piezas redefinen la sofisticación diaria. Con un tallado meticuloso y una selección rigurosa de gemas y cristales, cada accesorio está diseñado para jugar con la luz de forma mágica, realzando tu magnetismo en cualquier ocasión.
+          <p className="text-sm md:text-base text-black/80 font-bold leading-relaxed tracking-wide whitespace-pre-line" style={{ fontFamily: '"ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", "Novarese", serif' }}>
+            {content.body}
           </p>
           <Link
-            href="/tienda"
+            href={content.ctaHref}
             className="inline-flex items-center gap-2 text-black text-xs font-semibold uppercase tracking-[0.15em] border-b border-black pb-1 hover:opacity-75 transition-all mt-4"
           >
-            Descubre la colección
+            {content.ctaLabel}
           </Link>
         </motion.div>
 

@@ -5,17 +5,21 @@ import Image from "next/image"
 import { motion } from "framer-motion"
 import type { Category } from "@/lib/types"
 import { AnimatedTitle } from "@/components/ui/animated-title"
+import { useSection } from "@/features/studio/components/shell/use-section"
 
 import { fallbackCategories, categoryImages } from "@/lib/constants"
 import { TextReveal, RevealWrapper, AnimatedLine } from "@/components/ui/text-reveal"
 
 export function CategoryGridContent({ categories }: { categories: Category[] }) {
+    // Title edited in Studio → Secciones → Colecciones
+    const { title, subtitle } = useSection("collections")
     return (
         <section className="py-16 md:py-24 lg:py-28 bg-white relative overflow-hidden">
             <div className="container mx-auto px-4 max-w-7xl">
                 <div className="text-center mb-10 md:mb-16">
+                    {subtitle && <p className="text-[10px] font-medium tracking-[0.4em] uppercase text-black/60 mb-3">{subtitle}</p>}
                     <AnimatedTitle
-                        text="Comprar por categoría"
+                        text={title}
                         theme="light"
                         className="text-3xl md:text-4xl lg:text-5xl font-serif text-black font-normal tracking-wide text-center"
                         duration={1.1}

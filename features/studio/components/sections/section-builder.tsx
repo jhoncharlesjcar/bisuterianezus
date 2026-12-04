@@ -5,6 +5,8 @@ import { useCallback } from 'react'
 import dynamic from 'next/dynamic'
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import { SECTION_LABELS, type SectionConfig } from '@/features/studio/types/section.types'
+import { SECTION_TEXT_DEFAULTS, SECTION_TEXT_ELSEWHERE } from '@/features/studio/lib/section-content'
+import { AboutContentEditor, LookbookContentEditor, TestimonialsContentEditor } from './section-content-editors'
 
 // Loaded lazily so @dnd-kit is not part of the initial Studio bundle
 const SectionOrderList = dynamic(
@@ -33,6 +35,19 @@ export function SectionBuilder() {
     updateConfig('sections', next, `Updated section ${selectedSectionId}.${String(key)}`)
   }, [selectedSectionId, config.sections, updateConfig])
 
+  // Content of the section (texts, images, lists) lives in customProps
+  const updateContent = useCallback((patch: Record<string, unknown>) => {
+    if (!selectedSectionId) return
+    const updated = config.sections.sections.map((s) =>
+      s.id === selectedSectionId ? { ...s, customProps: { ...(s.customProps ?? {}), ...patch } } : s
+    )
+    updateConfig('sections', { sections: updated }, `Updated section ${selectedSectionId} content`)
+  }, [selectedSectionId, config.sections, updateConfig])
+
+  const textDefaults = selected ? SECTION_TEXT_DEFAULTS[selected.id] : undefined
+  const textElsewhere = selected ? SECTION_TEXT_ELSEWHERE[selected.id] : undefined
+  const isNewsletter = selected?.id === 'newsletter'
+
   return (
     <div className="pb-8">
       <div className="mb-4">
@@ -47,29 +62,69 @@ export function SectionBuilder() {
             Propiedades: {SECTION_LABELS[selected.id]}
           </p>
 
-          {/* Title */}
-          <div className="px-4 py-2">
-            <label className="block text-[10px] text-white/40 mb-1.5 uppercase tracking-wider">Título personalizado</label>
-            <input
-              type="text"
-              placeholder="(usa el título predeterminado)"
-              value={selected.title ?? ''}
-              onChange={(e) => updateSelected('title', e.target.value || undefined)}
-              className="w-full bg-white/5 border border-white/10 rounded px-3 py-2 text-[11px] text-white/80 placeholder:text-white/20 focus:outline-none focus:border-white/20"
-            />
-          </div>
+          {textElsewhere ? (
+            <p className="px-4 py-2 text-[11px] text-white/60 leading-relaxed">
+              Los textos de esta sección se editan en el módulo <strong className="text-white/85">{textElsewhere}</strong>.
+            </p>
+          ) : textDefaults ? (
+            <>
+              {/* Title */}
+              <div className="px-4 py-2">
+                <label htmlFor="section-title" className="block text-[10px] text-white/60 mb-1.5 uppercase tracking-wider">Título</label>
+                <input
+                  id="section-title"
+                  type="text"
+                  maxLength={120}
+                  placeholder={textDefaults.title}
+                  value={selected.title ?? ''}
+                  onChange={(e) => updateSelected('title', e.target.value || undefined)}
+                  className="w-full bg-white/5 border border-white/10 rounded px-3 py-2 text-[11px] text-white/85 placeholder:text-white/35 focus:outline-none focus:border-white/40"
+                />
+              </div>
 
-          {/* Subtitle */}
-          <div className="px-4 py-2">
-            <label className="block text-[10px] text-white/40 mb-1.5 uppercase tracking-wider">Subtítulo</label>
-            <input
-              type="text"
-              placeholder="(opcional)"
-              value={selected.subtitle ?? ''}
-              onChange={(e) => updateSelected('subtitle', e.target.value || undefined)}
-              className="w-full bg-white/5 border border-white/10 rounded px-3 py-2 text-[11px] text-white/80 placeholder:text-white/20 focus:outline-none focus:border-white/20"
-            />
-          </div>
+              {/* Subtitle: small line above the title (the paragraph in the newsletter) */}
+              <div className="px-4 py-2">
+                <label htmlFor="section-subtitle" className="block text-[10px] text-white/60 mb-1.5 uppercase tracking-wider">
+                  {isNewsletter ? 'Texto' : 'Antetítulo'}
+                </label>
+                {isNewsletter ? (
+                  <textarea
+                    id="section-subtitle"
+                    rows={5}
+                    maxLength={600}
+                    placeholder={textDefaults.subtitle ?? ''}
+                    value={selected.subtitle ?? ''}
+                    onChange={(e) => updateSelected('subtitle', e.target.value || undefined)}
+                    className="w-full bg-white/5 border border-white/10 rounded px-3 py-2 text-[11px] text-white/85 placeholder:text-white/35 focus:outline-none focus:border-white/40 resize-y leading-relaxed"
+                    aria-describedby="section-subtitle-hint"
+                  />
+                ) : (
+                  <input
+                    id="section-subtitle"
+                    type="text"
+                    maxLength={120}
+                    placeholder={textDefaults.subtitle ?? '(sin antetítulo)'}
+                    value={selected.subtitle ?? ''}
+                    onChange={(e) => updateSelected('subtitle', e.target.value || undefined)}
+                    className="w-full bg-white/5 border border-white/10 rounded px-3 py-2 text-[11px] text-white/85 placeholder:text-white/35 focus:outline-none focus:border-white/40"
+                    aria-describedby="section-subtitle-hint"
+                  />
+                )}
+                <p id="section-subtitle-hint" className="mt-1 text-[10px] text-white/45 leading-snug">
+                  {isNewsletter
+                    ? 'El enlace a los términos y condiciones se añade siempre al final.'
+                    : 'Línea pequeña sobre el título. Vacío: el texto de ejemplo en gris.'}
+                </p>
+              </div>
+            </>
+          ) : null}
+
+          {selected.id === 'about' && <AboutContentEditor props={selected.customProps ?? {}} onChange={updateContent} />}
+          {selected.id === 'lookbook' && <LookbookContentEditor props={selected.customProps ?? {}} onChange={updateContent} />}
+          {selected.id === 'testimonials' && <TestimonialsContentEditor props={selected.customProps ?? {}} onChange={updateContent} />}
+
+          <div className="mx-3 h-px bg-white/6 my-4" />
+          <p className="px-4 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/50">Estilo</p>
 
           {/* Background */}
           <div className="px-4 py-2">

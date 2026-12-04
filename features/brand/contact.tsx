@@ -22,9 +22,12 @@ import { peruLocations } from "@/lib/peru-locations"
 import { useAuth } from "@/lib/auth-context"
 import { createClient } from "@/lib/supabase/client"
 import { useStudioConfig } from "@/features/studio/components/shell/studio-preview-provider"
+import { useSection } from "@/features/studio/components/shell/use-section"
 
 export function Contact() {
   const { toast } = useToast()
+  // Title and text edited in Studio → Secciones → Newsletter
+  const { title, subtitle } = useSection("newsletter")
   const { signUp } = useAuth()
   const supabase = useMemo(() => createClient(), [])
 
@@ -209,14 +212,11 @@ export function Contact() {
               className="text-black mb-6 md:mb-8 text-center tracking-wide font-medium font-serif newsletter-title opacity-0"
               style={{ fontSize: "1.6rem" }}
             >
-              Regístrate y consigue un 10 % de descuento
+              {title}
             </h3>
 
-            <p className="text-black font-semibold text-[15px] md:text-[18px] mb-8 md:mb-10 leading-relaxed text-center max-w-2xl newsletter-text opacity-0">
-              Entérate antes que nadie de todas las actualizaciones sobre nuevas
-              colecciones, ideas de estilo y de regalo y acceso exclusivo. Regístrate hoy en
-              el Nezus Club y recibe un 10 % de descuento* en tu próxima compra
-              online (solo en artículos sin descuento). <Link href="/terminos" className="underline underline-offset-2 hover:text-black font-bold transition-colors">* Se aplican términos y condiciones</Link>
+            <p className="text-black font-semibold text-[15px] md:text-[18px] mb-8 md:mb-10 leading-relaxed text-center max-w-2xl newsletter-text opacity-0 whitespace-pre-line">
+              {subtitle} <Link href="/terminos" className="underline underline-offset-2 hover:text-black font-bold transition-colors">* Se aplican términos y condiciones</Link>
             </p>
 
             <Button

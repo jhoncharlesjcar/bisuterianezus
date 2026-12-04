@@ -2,6 +2,7 @@
 
 import { VideoCard } from './video-card'
 import { AnimatedTitle } from '@/components/ui/animated-title'
+import { useSection } from '@/features/studio/components/shell/use-section'
 import {
   Carousel,
   CarouselContent,
@@ -15,6 +16,8 @@ interface VideoGalleryProps {
 }
 
 export function VideoGallery({ videos }: VideoGalleryProps) {
+    // Title edited in Studio → Secciones → Video Commerce
+    const { title, subtitle } = useSection('videoCommerce')
     if (!videos || videos.length === 0) return null
 
     return (
@@ -22,8 +25,9 @@ export function VideoGallery({ videos }: VideoGalleryProps) {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 {/* Single Unique Title */}
                 <div className="text-center mb-10 md:mb-14">
+                    {subtitle && <p className="text-[10px] font-medium tracking-[0.4em] uppercase text-black/60 mb-3">{subtitle}</p>}
                     <AnimatedTitle
-                        text="NEZUS REELS"
+                        text={title}
                         theme="light"
                         className="text-3xl md:text-4xl lg:text-5xl font-serif text-black font-normal tracking-wide text-center uppercase"
                         duration={1.1}
