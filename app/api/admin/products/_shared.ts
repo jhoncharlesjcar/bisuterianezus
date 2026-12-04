@@ -79,3 +79,72 @@ export async function requireAdminUser() {
     return { supabase, user }
 }
 
+
+export const VARIANTS_MIGRATION_HINT =
+    "Falta actualizar la base de datos para las variantes: ejecuta la migración 20261209_product_variants.sql en Supabase."
+
+/** Before migration 20261209 there is no product_variants table (or relation) */
+export const isMissingVariants = (error: { code?: string; message?: string } | null) =>
+    !!error &&
+    (["42P01", "PGRST205", "PGRST200"].includes(error.code ?? "") ||
+        ((error.code === "PGRST204" || error.code === "42703") && /variant/.test(error.message || "")))
+
+const LIST_SELECT = `
+        *,
+        category:categories!products_category_id_fkey(id, name, slug),
+        collection:categories!products_collection_id_fkey(id, name, slug)`
+
+/** Admin product query with its variants; falls back to no variants before the migration */
+export async function selectProductsWithVariants<T>(
+    build: (select: string) => PromiseLike<{ data: T | null; error: { code?: string; message?: string } | null }>,
+) {
+    const withVariants = await build(`${LIST_SELECT},\n        variants:product_variants(*)`)
+    if (!isMissingVariants(withVariants.error)) return withVariants
+    return build(LIST_SELECT)
+}
+
+/**
+ * Replaces a product's options with the list typed in the panel: removes the missing ones,
+ * updates the rest and adds the new ones. The database then recomputes the piece's stock.
+ * Returns an error message, or null.
+ */
+export async function saveVariants(
+    supabase: Supabase,
+    productId: string,
+    variants: { id?: string; name: string; sku?: string | null; price?: number | null; stock_quantity: number; is_active?: boolean; position: number }[],
+): Promise<string | null> {
+    const { data: existing, error } = await supabase.from("product_variants").select("id").eq("product_id", productId)
+    if (error) {
+        if (isMissingVariants(error)) return variants.length ? VARIANTS_MIGRATION_HINT : null
+        return "No se pudieron leer las opciones del producto."
+    }
+    const keep = new Set(variants.map((v) => v.id).filter(Boolean))
+    const remove = (existing ?? []).map((v) => v.id).filter((id) => !keep.has(id))
+    if (remove.length) {
+        const { error: delErr } = await supabase.from("product_variants").delete().in("id", remove)
+        if (delErr) return "No se pudieron quitar las opciones eliminadas."
+    }
+    const known = new Set((existing ?? []).map((v) => v.id))
+    for (const v of variants) {
+        const row = {
+            product_id: productId,
+            name: v.name,
+            sku: v.sku || null,
+            price: v.price ?? null,
+            stock_quantity: v.stock_quantity,
+            is_active: v.is_active !== false,
+            position: v.position,
+            updated_at: new Date().toISOString(),
+        }
+        const { error: saveErr } =
+            v.id && known.has(v.id)
+                ? await supabase.from("product_variants").update(row).eq("id", v.id).eq("product_id", productId)
+                : await supabase.from("product_variants").insert(row)
+        if (saveErr) {
+            if (saveErr.code === "23505") return `La opción "${v.name}" o su SKU ya existe. Usa otro nombre o SKU.`
+            console.error("[ADMIN_PRODUCTS] Error al guardar variante:", saveErr.code, saveErr.message)
+            return `No se pudo guardar la opción "${v.name}".`
+        }
+    }
+    return null
+}

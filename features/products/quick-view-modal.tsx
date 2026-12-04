@@ -18,6 +18,7 @@ import { useCart } from "@/lib/cart-context"
 import { useAuth } from "@/lib/auth-context"
 import { useWishlist } from "@/lib/wishlist-context"
 import { useToast } from "@/hooks/use-toast"
+import { useRouter } from "next/navigation"
 import Link from "next/link"
 
 interface QuickViewModalProps {
@@ -35,8 +36,15 @@ export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) 
   const { toast } = useToast()
 
   const inWishlist = isInWishlist(product.id)
+  const router = useRouter()
 
   const handleAddToCart = () => {
+    // Pieces with options (largo, talla…) are chosen on their page
+    if (product.has_variants) {
+      onClose()
+      router.push(`/producto/${product.slug}`)
+      return
+    }
     setIsAdding(true)
     addToCart(product, quantity) // confirmed by the mini-bag
 
@@ -184,7 +192,7 @@ export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) 
                 disabled={!product.in_stock || isAdding}
                 onClick={handleAddToCart}
               >
-                {isAdding ? "Añadido" : "Añadir"}
+                {isAdding ? "Añadido" : product.has_variants ? "Elegir opción" : "Añadir"}
               </Button>
               <Button
                 size="icon"

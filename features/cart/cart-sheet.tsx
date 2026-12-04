@@ -16,6 +16,7 @@ import { formatThreshold } from "@/lib/store-settings"
 import { maxQuantityFor } from "@/lib/cart-utils"
 import { toast } from "sonner"
 
+import { cartLineKey, cartLinePrice, cartLineStock } from "@/lib/variants"
 import { useRouter } from "next/navigation"
 
 interface CartSheetProps {
@@ -30,9 +31,9 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
     const freeShippingProgress = freeShippingThreshold > 0 ? Math.min((total / freeShippingThreshold) * 100, 100) : 100
 
     // Removing is instant and can be undone from the notice for a few seconds
-    const removeWithUndo = (productId: string, name: string) => {
+    const removeWithUndo = (lineKey: string, name: string) => {
         const previous = items
-        removeFromCart(productId)
+        removeFromCart(lineKey)
         toast(`Quitaste ${name}`, { action: { label: "Deshacer", onClick: () => restoreItems(previous) }, duration: 6000 })
     }
     const clearWithUndo = () => {
@@ -99,12 +100,14 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
                             <div className="space-y-6">
                                 <AnimatePresence initial={false}>
                                     {items.map((item) => {
-                                        const max = maxQuantityFor(item.product)
+                                        const key = cartLineKey(item)
+                                        const max = maxQuantityFor(cartLineStock(item))
                                         const atMax = item.quantity >= max
                                         const href = `/producto/${item.product.slug}`
+                                        const fullName = item.variant ? `${item.product.name} (${item.variant.name})` : item.product.name
                                         return (
                                         <motion.div
-                                            key={item.product.id}
+                                            key={key}
                                             initial={{ opacity: 0, height: 0 }}
                                             animate={{ opacity: 1, height: "auto" }}
                                             exit={{ opacity: 0, height: 0 }}
@@ -128,24 +131,29 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
                                                                 {item.product.name}
                                                             </Link>
                                                         </h4>
-                                                        <p className="text-sm font-medium text-black/80">{formatPrice(item.product.price)}</p>
+                                                        {item.variant && (
+                                                            <p className="text-xs text-black/70 mb-1">
+                                                                {item.product.variant_label || "Opción"}: {item.variant.name}
+                                                            </p>
+                                                        )}
+                                                        <p className="text-sm font-medium text-black/80">{formatPrice(cartLinePrice(item))}</p>
                                                     </div>
                                                     <button
                                                         type="button"
-                                                        onClick={() => removeWithUndo(item.product.id, item.product.name)}
-                                                        aria-label={`Quitar ${item.product.name} de la bolsa`}
+                                                        onClick={() => removeWithUndo(key, fullName)}
+                                                        aria-label={`Quitar ${fullName} de la bolsa`}
                                                         className="text-black/60 hover:text-black transition-colors p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1 rounded-sm"
                                                     >
                                                         <X className="h-4 w-4" strokeWidth={1} aria-hidden="true" />
                                                     </button>
                                                 </div>
                                                 <div className="flex items-center gap-4 mt-4">
-                                                    <div className="flex items-center border border-black/10" role="group" aria-label={`Cantidad de ${item.product.name}`}>
+                                                    <div className="flex items-center border border-black/10" role="group" aria-label={`Cantidad de ${fullName}`}>
                                                         <button
                                                             type="button"
                                                             className="w-9 h-9 flex items-center justify-center text-black hover:bg-black/5 transition-colors disabled:opacity-30"
-                                                            onClick={() => item.quantity > 1 ? updateQuantity(item.product.id, item.quantity - 1) : removeWithUndo(item.product.id, item.product.name)}
-                                                            aria-label={item.quantity > 1 ? "Quitar una unidad" : `Quitar ${item.product.name} de la bolsa`}
+                                                            onClick={() => item.quantity > 1 ? updateQuantity(key, item.quantity - 1) : removeWithUndo(key, fullName)}
+                                                            aria-label={item.quantity > 1 ? "Quitar una unidad" : `Quitar ${fullName} de la bolsa`}
                                                         >
                                                             <Minus className="h-3 w-3" strokeWidth={1} aria-hidden="true" />
                                                         </button>
@@ -153,7 +161,7 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
                                                         <button
                                                             type="button"
                                                             className="w-9 h-9 flex items-center justify-center text-black hover:bg-black/5 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                                                            onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
+                                                            onClick={() => updateQuantity(key, item.quantity + 1)}
                                                             disabled={atMax}
                                                             aria-label="Añadir una unidad"
                                                         >

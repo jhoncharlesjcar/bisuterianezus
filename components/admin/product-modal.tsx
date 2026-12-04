@@ -18,6 +18,8 @@ import { cn } from "@/lib/utils"
 import { fallbackCategories } from "@/lib/constants"
 import { SPEC_FIELDS, normalizeSpecs } from "@/lib/product-specs"
 import { useConfirm } from "@/components/admin/confirm-dialog"
+import { VariantsEditor, type VariantRow } from "@/components/admin/variants-editor"
+import { cleanVariantsInput } from "@/lib/variants"
 
 const GALLERY_MAX = 8
 
@@ -48,6 +50,17 @@ function formFromProduct(product?: Product | null) {
         details: Object.fromEntries(
             SPEC_FIELDS.map(({ key }) => [key, normalizeSpecs(product?.details)[key] ?? ""])
         ) as Record<(typeof SPEC_FIELDS)[number]["key"], string>,
+        variant_label: product?.variant_label || "",
+        variants: [...(product?.variants ?? [])]
+            .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+            .map((v): VariantRow => ({
+                id: v.id,
+                name: v.name,
+                sku: v.sku || "",
+                price: v.price != null ? String(v.price) : "",
+                stock_quantity: String(v.stock_quantity ?? 0),
+                is_active: v.is_active !== false,
+            })),
     }
 }
 
@@ -94,6 +107,9 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
     }, [product, isOpen])
 
     const isDirty = initialSnapshot !== "" && JSON.stringify(formData) !== initialSnapshot
+    // With active options the piece's stock is their sum (kept by the database)
+    const activeRows = formData.variants.filter((v) => v.is_active)
+    const variantStock = activeRows.length ? String(activeRows.reduce((sum, v) => sum + (parseInt(v.stock_quantity, 10) || 0), 0)) : null
 
     // Escape inside the "discard changes?" dialog must not ask again
     const confirming = useRef(false)
@@ -151,6 +167,22 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
             setSubmitError("El precio antes de la oferta debe ser mayor que el precio actual.")
             return
         }
+        const variantsCheck = cleanVariantsInput(
+            formData.variants.map((v) => ({
+                ...v,
+                price: v.price.trim() === "" ? null : Number(v.price),
+                stock_quantity: v.stock_quantity.trim() === "" ? 0 : Number(v.stock_quantity),
+            })),
+            price,
+        )
+        if ("error" in variantsCheck) {
+            setSubmitError(`Variantes: ${variantsCheck.error}`)
+            return
+        }
+        if (variantsCheck.variants.length > 0 && !formData.variant_label.trim()) {
+            setSubmitError("Variantes: escribe qué cambia entre opciones (Largo, Talla…).")
+            return
+        }
         setImageError("")
         setLoading(true)
         try {
@@ -165,6 +197,8 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                 collection_id: formData.collection_id || null,
                 gallery: formData.gallery.filter((g) => g.url),
                 details: normalizeSpecs(formData.details),
+                variant_label: formData.variant_label.trim() || null,
+                variants: variantsCheck.variants,
             } as unknown as Partial<Product>)
             onClose()
         } catch (error) {
@@ -446,12 +480,17 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                                 id="stock"
                                 type="number"
                                 min="0"
-                                value={formData.stock_quantity}
+                                value={variantStock ?? formData.stock_quantity}
                                 onChange={(e) => setFormData({ ...formData, stock_quantity: e.target.value })}
                                 required
-                                className="admin-input h-14 font-bold"
+                                readOnly={variantStock !== null}
+                                aria-describedby={variantStock !== null ? "stock-from-variants" : undefined}
+                                className={cn("admin-input h-14 font-bold", variantStock !== null && "bg-black/5 text-black/60")}
                                 placeholder="10"
                             />
+                            {variantStock !== null && (
+                                <p id="stock-from-variants" className={hintClass}>Suma del stock de sus variantes activas.</p>
+                            )}
                         </div>
 
                         <div className="space-y-2">
@@ -488,6 +527,13 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                             />
                             <p className={hintClass}>El panel avisa cuando quedan estas unidades o menos.</p>
                         </div>
+
+                        <VariantsEditor
+                            label={formData.variant_label}
+                            rows={formData.variants}
+                            basePrice={formData.price}
+                            onChange={({ label, rows }) => setFormData({ ...formData, variant_label: label, variants: rows })}
+                        />
 
                         <div className="space-y-2 col-span-full">
                             <Label htmlFor="sku" className={labelClass}>SKU (código interno)</Label>

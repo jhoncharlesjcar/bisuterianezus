@@ -24,6 +24,7 @@ import { useWishlist } from "@/lib/wishlist-context"
 import { useToast } from "@/hooks/use-toast"
 import { SiWhatsapp } from "@icons-pack/react-simple-icons"
 import ProductCard from "@/features/products/product-card"
+import { activeVariants, defaultVariant, variantPrice } from "@/lib/variants"
 
 interface ProductDetailsProps {
   product: Product
@@ -56,7 +57,22 @@ export function ProductDetails({ product, relatedProducts = [], rating = null }:
   const ctaRef = useRef<HTMLDivElement>(null)
 
   const inWishlist = isInWishlist(product.id)
-  const isLowStock = product.in_stock && product.stock_quantity <= (product.low_stock_threshold || 5) && product.stock_quantity > 0
+
+  // Options (largo, talla…): price and stock follow the one chosen
+  const variants = activeVariants(product)
+  const [variantId, setVariantId] = useState<string | null>(() => defaultVariant(product)?.id ?? null)
+  const selected = variants.find((v) => v.id === variantId) ?? null
+  const unitPrice = variantPrice(product, selected)
+  const stock = selected ? selected.stock_quantity : product.stock_quantity
+  const inStock = selected ? selected.stock_quantity > 0 : variants.length > 0 ? false : product.in_stock
+  const displayName = selected ? `${product.name} (${selected.name})` : product.name
+  const isLowStock = inStock && stock <= (product.low_stock_threshold || 5) && stock > 0
+  const optionLabel = product.variant_label || "Opción"
+
+  const chooseVariant = (id: string) => {
+    setVariantId(id)
+    setQuantity(1)
+  }
 
 
 
@@ -73,7 +89,7 @@ export function ProductDetails({ product, relatedProducts = [], rating = null }:
   const handleAddToCart = () => {
     setIsAdding(true)
     // The mini-bag (components/layout/mini-bag.tsx) confirms the add with the piece and a checkout shortcut
-    addToCart({ ...product, category: product.category }, quantity)
+    addToCart({ ...product, category: product.category }, quantity, selected)
 
     setTimeout(() => {
       setIsAdding(false)
@@ -95,7 +111,7 @@ export function ProductDetails({ product, relatedProducts = [], rating = null }:
   }
 
   const whatsappMessage = encodeURIComponent(
-    `Hola, me interesa el producto: ${product.name} - ${formatPrice(product.price)}`
+    `Hola, me interesa el producto: ${displayName} - ${formatPrice(unitPrice)}`
   )
 
   // Main photo, hover photo, then the gallery, each with the alt text written in the panel
@@ -106,7 +122,7 @@ export function ProductDetails({ product, relatedProducts = [], rating = null }:
       .filter((g) => g && g.url)
       .map((g, i) => ({ src: g.url, alt: g.alt || `${product.name}, foto ${i + 2}` })),
   ]
-  const onSale = Boolean(product.compare_at_price && product.compare_at_price > product.price)
+  const onSale = Boolean(product.compare_at_price && product.compare_at_price > unitPrice)
   const categoryHref = product.category
     ? CATEGORY_ROUTES.has(product.category.slug) ? `/${product.category.slug}` : `/tienda?category=${product.category.slug}`
     : null
@@ -177,8 +193,8 @@ export function ProductDetails({ product, relatedProducts = [], rating = null }:
               )}
 
               <div className="flex items-end gap-3 mb-8">
-                <span className="text-2xl font-light tracking-wide text-black">
-                  {formatPrice(product.price)}
+                <span className="text-2xl font-light tracking-wide text-black" aria-live="polite">
+                  {formatPrice(unitPrice)}
                 </span>
                 {onSale && (
                   <span className="text-sm text-black/60 line-through mb-1">
@@ -195,15 +211,50 @@ export function ProductDetails({ product, relatedProducts = [], rating = null }:
                 </p>
               )}
 
+              {/* Options: largo, talla, baño… */}
+              {variants.length > 0 && (
+                <fieldset className="mb-8">
+                  <legend className="text-xs uppercase tracking-[0.2em] text-black/70 mb-3">
+                    {optionLabel}: <span className="text-black normal-case tracking-normal">{selected?.name ?? "elige una opción"}</span>
+                  </legend>
+                  <div className="flex flex-wrap gap-2">
+                    {variants.map((v) => {
+                      const soldOut = v.stock_quantity <= 0
+                      const checked = v.id === variantId
+                      const price = variantPrice(product, v)
+                      return (
+                        <button
+                          key={v.id}
+                          type="button"
+                          aria-pressed={checked}
+                          onClick={() => chooseVariant(v.id)}
+                          className={cn(
+                            "min-h-11 min-w-11 px-4 border text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2",
+                            checked ? "border-black bg-black text-white" : "border-black/20 text-black hover:border-black",
+                            soldOut && !checked && "text-black/40 line-through decoration-black/30",
+                          )}
+                        >
+                          {v.name}
+                          {price !== Number(product.price) && <span className="ml-1.5 text-xs opacity-80">{formatPrice(price)}</span>}
+                          {soldOut && <span className="sr-only"> (agotado)</span>}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </fieldset>
+              )}
+
               {/* Stock Indicator */}
               {isLowStock ? (
-                <p className="mb-8 flex items-center gap-2.5 text-sm text-black/80">
+                <p className="mb-8 flex items-center gap-2.5 text-sm text-black/80" aria-live="polite">
                   <span className="w-1.5 h-1.5 rounded-full bg-warning shrink-0" aria-hidden="true" />
-                  {product.stock_quantity === 1 ? "Última pieza disponible." : `Quedan ${product.stock_quantity} piezas.`}
+                  {stock === 1 ? "Última pieza disponible." : `Quedan ${stock} piezas.`}
                 </p>
-              ) : !product.in_stock && (
-                <div className="mb-8 p-4 bg-black/5 text-center">
-                  <p className="text-sm text-black">Agotado por ahora. Escríbenos por WhatsApp y te avisamos cuando vuelva.</p>
+              ) : !inStock && (
+                <div className="mb-8 p-4 bg-black/5 text-center" aria-live="polite">
+                  <p className="text-sm text-black">
+                    {selected ? `${optionLabel} ${selected.name} agotado por ahora.` : "Agotado por ahora."} Escríbenos por WhatsApp y te avisamos cuando vuelva.
+                  </p>
                 </div>
               )}
 
@@ -215,7 +266,7 @@ export function ProductDetails({ product, relatedProducts = [], rating = null }:
                     <button
                       className="h-full w-10 sm:w-12 flex items-center justify-center text-black/70 hover:text-black transition-colors disabled:opacity-30"
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                      disabled={quantity <= 1 || !product.in_stock}
+                      disabled={quantity <= 1 || !inStock}
                       aria-label="Reducir cantidad"
                     >
                       <Minus className="h-3 w-3" />
@@ -225,8 +276,8 @@ export function ProductDetails({ product, relatedProducts = [], rating = null }:
                     </span>
                     <button
                       className="h-full w-10 sm:w-12 flex items-center justify-center text-black/70 hover:text-black transition-colors disabled:opacity-30"
-                      onClick={() => setQuantity(Math.min(product.stock_quantity, quantity + 1))}
-                      disabled={quantity >= product.stock_quantity || !product.in_stock}
+                      onClick={() => setQuantity(Math.min(stock, quantity + 1))}
+                      disabled={quantity >= stock || !inStock}
                       aria-label="Aumentar cantidad"
                     >
                       <Plus className="h-3 w-3" />
@@ -236,7 +287,7 @@ export function ProductDetails({ product, relatedProducts = [], rating = null }:
                   <div ref={ctaRef} className="flex-1 flex flex-col gap-2">
                     <AnimatedAddToCartButton
                       className="w-full h-14 bg-black text-white border border-black hover:bg-white hover:text-black rounded-none uppercase tracking-widest text-xs font-medium transition-all duration-700 group"
-                      disabled={!product.in_stock || isAdding}
+                      disabled={!inStock || isAdding}
                       onClick={handleAddToCart}
                       isAdding={isAdding}
                     >
@@ -250,18 +301,18 @@ export function ProductDetails({ product, relatedProducts = [], rating = null }:
                           <motion.div key="default" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-3">
                             <span className="flex-1 text-center">Añadir a la bolsa</span>
                             <span className="w-px h-4 bg-white/30 group-hover:bg-black/20 transition-colors" />
-                            <span>{formatPrice(product.price * quantity)}</span>
+                            <span>{formatPrice(unitPrice * quantity)}</span>
                           </motion.div>
                         )}
                       </AnimatePresence>
                     </AnimatedAddToCartButton>
-                    {product.in_stock ? (
+                    {inStock ? (
                       <Button
                         asChild
                         className="w-full h-14 bg-transparent text-black border border-black/15 hover:border-black/40 hover:bg-black/5 rounded-none uppercase tracking-widest text-xs font-medium transition-all duration-300 group flex items-center justify-center gap-3"
                       >
                         <a
-                          href={`https://wa.me/${businessPhone}?text=${encodeURIComponent(`¡Hola! Quiero comprar:\n\n• ${product.name}\n• Cantidad: ${quantity}\n• Precio: ${formatPrice(product.price * quantity)}`)}`}
+                          href={`https://wa.me/${businessPhone}?text=${encodeURIComponent(`¡Hola! Quiero comprar:\n\n• ${displayName}\n• Cantidad: ${quantity}\n• Precio: ${formatPrice(unitPrice * quantity)}`)}`}
                           target="_blank"
                           rel="noopener noreferrer"
                         >
@@ -400,7 +451,7 @@ export function ProductDetails({ product, relatedProducts = [], rating = null }:
 
       {/* Sticky Mobile CTA */}
       <AnimatePresence>
-        {stickyVisible && product.in_stock && (
+        {stickyVisible && inStock && (
           <motion.div
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
@@ -410,8 +461,8 @@ export function ProductDetails({ product, relatedProducts = [], rating = null }:
           >
             <div className="flex items-center gap-4 max-w-lg mx-auto">
               <div className="flex-1 min-w-0">
-                <p className="font-serif text-sm truncate leading-tight">{product.name}</p>
-                <p className="text-xs text-black/60 tracking-widest">{formatPrice(product.price)}</p>
+                <p className="font-serif text-sm truncate leading-tight">{displayName}</p>
+                <p className="text-xs text-black/60 tracking-widest">{formatPrice(unitPrice)}</p>
               </div>
               <Button
                 className="h-12 px-8 bg-black text-white border border-black hover:bg-white hover:text-black rounded-none uppercase tracking-widest text-[10px] font-medium transition-all duration-300"

@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { ShoppingBag, ChevronRight, Check, Play, Volume2, VolumeX } from 'lucide-react'
 import Image from 'next/image'
 import { useCart } from '@/lib/cart-context'
+import { useRouter } from "next/navigation"
 import type { Product } from '@/lib/types'
 
 interface VideoCardProps {
@@ -171,8 +172,15 @@ export function VideoCard({ video }: VideoCardProps) {
     const [showProducts, setShowProducts] = useState(false)
     const [isPlaying, setIsPlaying] = useState(false)
 
+    const router = useRouter()
+
     const handleAddToCart = (product: Product, e: React.MouseEvent) => {
         e.stopPropagation()
+        // Pieces with options (largo, talla…) are chosen on their page
+        if (product.has_variants) {
+            router.push(`/producto/${product.slug}`)
+            return
+        }
         addToCart(product)
         setAddedProductId(product.id)
         setTimeout(() => setAddedProductId(null), 2000)
@@ -352,7 +360,9 @@ export function VideoCard({ video }: VideoCardProps) {
                                             ? `Joya ${product.name} añadida`
                                             : !product.in_stock
                                                 ? `Joya ${product.name} agotada`
-                                                : `Llevar joya ${product.name} al carrito`
+                                                : product.has_variants
+                                                    ? `Elegir opción de ${product.name}`
+                                                    : `Llevar joya ${product.name} al carrito`
                                     }
                                     className={`h-8 px-3 rounded-lg flex items-center justify-center gap-1.5 transition-all text-xs font-medium shrink-0 ${!product.in_stock
                                             ? 'bg-white/5 text-white/30 border border-white/5 cursor-not-allowed'

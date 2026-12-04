@@ -13,6 +13,7 @@ import { useAuth } from "@/lib/auth-context"
 import { useWishlist } from "@/lib/wishlist-context"
 import { useToast } from "@/hooks/use-toast"
 import { QuickViewModal } from "@/features/products/quick-view-modal"
+import { useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 
 interface ProductCardProps {
@@ -58,6 +59,7 @@ export default function ProductCard({
   }
 
   const inWishlist = isInWishlist(product.id)
+  const router = useRouter()
 
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
 
@@ -67,6 +69,11 @@ export default function ProductCard({
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
+    // Pieces with options (largo, talla…) are chosen on their page
+    if (product.has_variants) {
+      router.push(`/producto/${product.slug}`)
+      return
+    }
     setIsAdding(true)
     addToCart(product) // confirmed by the mini-bag
 
@@ -280,7 +287,7 @@ export default function ProductCard({
                 onClick={handleAddToCart}
                 disabled={isAdding}
               >
-                {isAdding ? "AÑADIDO" : "AÑADIR A LA BOLSA"}
+                {isAdding ? "AÑADIDO" : product.has_variants ? "ELEGIR OPCIÓN" : "AÑADIR A LA BOLSA"}
                 {isAdding && (
                   <div className="absolute left-1/2 top-1/2 pointer-events-none cart-button-item-drop z-50">
                     <div className="w-4 h-4 bg-[#D4AF37] rounded-full shadow-[0_0_10px_rgba(212,175,55,0.5)]" />

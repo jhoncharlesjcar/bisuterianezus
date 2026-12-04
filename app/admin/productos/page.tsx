@@ -262,7 +262,13 @@ function AdminProducts() {
                 body: JSON.stringify(formData),
             })
 
-            if (res.ok) {
+            if (res.status === 207) {
+                // Saved, but something (the options) was not: keep the admin informed
+                toast.warning(await errorFrom(res, "Producto guardado con avisos"))
+                fetchProducts()
+                fetchCategories()
+                setIsModalOpen(false)
+            } else if (res.ok) {
                 const isDraft = formData.status === "draft"
                 toast.success(
                     formData.id
@@ -699,6 +705,12 @@ function AdminProducts() {
                                                             )}
                                                         </p>
                                                         <p className="text-[9px] text-black/60 uppercase tracking-[0.2em] font-bold mt-1">SKU: {product.sku || '—'}</p>
+                                                        {(product.variants?.length ?? 0) > 0 && (
+                                                            <p className="text-[10px] text-black/70 mt-1">
+                                                                {product.variants!.length} {product.variants!.length === 1 ? "opción" : "opciones"}
+                                                                {product.variant_label ? ` de ${product.variant_label.toLowerCase()}` : ""}
+                                                            </p>
+                                                        )}
                                                     </div>
                                                 </div>
                                             </td>
