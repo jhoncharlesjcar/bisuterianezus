@@ -1,4 +1,5 @@
 import { NextResponse, after } from "next/server"
+import { normalizeSpecs } from "@/lib/product-specs"
 import { revalidatePath } from "next/cache"
 import { createClient } from "@/lib/supabase/server"
 import { isUserAdmin, getCurrentUser } from "@/lib/admin-utils"
@@ -23,6 +24,9 @@ function dbErrorMessage(error: { code?: string; message?: string }, action: stri
             return "Algún dato tiene un formato no válido. Revisa precio, stock y categoría."
         case "42703":
         case "PGRST204":
+            if (/details/.test(error.message || "")) {
+                return "Falta actualizar la base de datos para la ficha técnica: ejecuta la migración 20261208_luxury_details.sql en Supabase."
+            }
             return "Falta actualizar la base de datos: ejecuta la migración 20261204_catalog_status.sql en Supabase."
         default:
             return `No se pudo ${action} el producto. Inténtalo de nuevo en unos segundos.`
@@ -128,7 +132,13 @@ const productFields = z.object({
     featured: z.boolean().optional().default(false),
     meta_title: z.string().max(200, "El meta título no puede exceder 200 caracteres").optional().nullable(),
     meta_description: z.string().max(500, "La meta descripción no puede exceder 500 caracteres").optional().nullable(),
+    details: z.unknown().transform((v) => normalizeSpecs(v)).optional(),
 })
+
+/** Before migration 20261208 the products table has no details column */
+const isMissingDetails = (error: { code?: string; message?: string } | null) =>
+    !!error && (error.code === "PGRST204" || error.code === "42703") && /details/.test(error.message || "")
+const hasSpecs = (d: unknown) => !!d && typeof d === "object" && Object.keys(d).length > 0
 
 const offerIsValid = (p: { price?: number; compare_at_price?: number | null }) =>
     p.compare_at_price == null || p.price === undefined || p.compare_at_price > p.price
@@ -188,33 +198,36 @@ export async function POST(request: Request) {
 
         const slug = await uniqueSlug(supabase, p.slug || toSlug(p.name))
 
-        const { data: product, error } = await supabase
-            .from("products")
-            .insert({
-                name: p.name,
-                slug,
-                status: p.status ?? "active",
-                description: p.description,
-                short_description: p.short_description ?? null,
-                price: p.price,
-                compare_at_price: p.compare_at_price ?? null,
-                sku: p.sku ?? null,
-                category_id: p.category_id || null,
-                collection_id: p.collection_id || null,
-                image_url: p.image_url,
-                image_alt: p.image_alt ?? null,
-                lifestyle_image_url: p.lifestyle_image_url,
-                gallery: p.gallery ?? [],
-                video_url: p.video_url ?? null,
-                stock_quantity: p.stock_quantity,
-                low_stock_threshold: p.low_stock_threshold ?? 5,
-                in_stock: p.in_stock,
-                featured: p.featured,
-                meta_title: p.meta_title || null,
-                meta_description: p.meta_description || null,
-            })
-            .select()
-            .single()
+        const row = {
+            name: p.name,
+            slug,
+            status: p.status ?? "active",
+            description: p.description,
+            short_description: p.short_description ?? null,
+            price: p.price,
+            compare_at_price: p.compare_at_price ?? null,
+            sku: p.sku ?? null,
+            category_id: p.category_id || null,
+            collection_id: p.collection_id || null,
+            image_url: p.image_url,
+            image_alt: p.image_alt ?? null,
+            lifestyle_image_url: p.lifestyle_image_url,
+            gallery: p.gallery ?? [],
+            video_url: p.video_url ?? null,
+            stock_quantity: p.stock_quantity,
+            low_stock_threshold: p.low_stock_threshold ?? 5,
+            in_stock: p.in_stock,
+            featured: p.featured,
+            meta_title: p.meta_title || null,
+            meta_description: p.meta_description || null,
+            details: p.details ?? {},
+        }
+        let { data: product, error } = await supabase.from("products").insert(row).select().single()
+        if (isMissingDetails(error) && !hasSpecs(row.details)) {
+            const { details: _omit, ...withoutDetails } = row
+            void _omit
+            ;({ data: product, error } = await supabase.from("products").insert(withoutDetails).select().single())
+        }
 
         if (error) {
             return NextResponse.json({ error: dbErrorMessage(error, "crear") }, { status: error.code === "23505" ? 409 : 500 })
@@ -287,12 +300,11 @@ export async function PUT(request: Request) {
             changes.slug = await uniqueSlug(supabase, updateData.slug, id)
         }
 
-        const { data: product, error } = await supabase
-            .from("products")
-            .update(changes)
-            .eq("id", id)
-            .select()
-            .single()
+        let { data: product, error } = await supabase.from("products").update(changes).eq("id", id).select().single()
+        if (isMissingDetails(error) && !hasSpecs(changes.details)) {
+            delete changes.details
+            ;({ data: product, error } = await supabase.from("products").update(changes).eq("id", id).select().single())
+        }
 
         if (error) {
             return NextResponse.json({ error: dbErrorMessage(error, "actualizar") }, { status: error.code === "23505" ? 409 : 500 })

@@ -16,6 +16,7 @@ import {
 import type { Product, Category } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { fallbackCategories } from "@/lib/constants"
+import { SPEC_FIELDS, normalizeSpecs } from "@/lib/product-specs"
 
 const GALLERY_MAX = 8
 
@@ -43,6 +44,9 @@ function formFromProduct(product?: Product | null) {
         meta_title: product?.meta_title || "",
         meta_description: product?.meta_description || "",
         collection_id: product?.collection_id || "",
+        details: Object.fromEntries(
+            SPEC_FIELDS.map(({ key }) => [key, normalizeSpecs(product?.details)[key] ?? ""])
+        ) as Record<(typeof SPEC_FIELDS)[number]["key"], string>,
     }
 }
 
@@ -149,6 +153,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                 low_stock_threshold: parseInt(formData.low_stock_threshold || "5"),
                 collection_id: formData.collection_id || null,
                 gallery: formData.gallery.filter((g) => g.url),
+                details: normalizeSpecs(formData.details),
             } as unknown as Partial<Product>)
             onClose()
         } catch (error) {
@@ -548,6 +553,46 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                             </div>
                         </div>
                     </div>
+
+                    {/* Ficha técnica — shown on the product page */}
+                    <fieldset className="space-y-5 pt-6 border-t border-black/5">
+                        <legend className="text-[9px] uppercase tracking-[0.3em] text-black/40 font-bold">Ficha técnica</legend>
+                        <p className={hintClass}>Se muestra en la página del producto. Deja vacío lo que no aplique.</p>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {SPEC_FIELDS.map((field) => {
+                                const id = `spec-${field.key}`
+                                const value = formData.details[field.key]
+                                const onChange = (v: string) =>
+                                    setFormData({ ...formData, details: { ...formData.details, [field.key]: v.slice(0, field.max) } })
+                                return field.key === "care" ? (
+                                    <div key={field.key} className="space-y-2 col-span-full">
+                                        <Label htmlFor={id} className={labelClass}>{field.label}</Label>
+                                        <textarea
+                                            id={id}
+                                            value={value}
+                                            onChange={(e) => onChange(e.target.value)}
+                                            maxLength={field.max}
+                                            rows={3}
+                                            className="admin-input py-3 text-xs min-h-[84px]"
+                                            placeholder={field.placeholder}
+                                        />
+                                    </div>
+                                ) : (
+                                    <div key={field.key} className="space-y-2">
+                                        <Label htmlFor={id} className={labelClass}>{field.label}</Label>
+                                        <input
+                                            id={id}
+                                            value={value}
+                                            onChange={(e) => onChange(e.target.value)}
+                                            maxLength={field.max}
+                                            className="admin-input h-12 text-xs"
+                                            placeholder={field.placeholder}
+                                        />
+                                    </div>
+                                )
+                            })}
+                        </div>
+                    </fieldset>
 
                     {/* Media — Cloudinary Upload Flow */}
                     <div className="space-y-5 pt-6 border-t border-black/5">

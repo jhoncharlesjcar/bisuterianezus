@@ -186,7 +186,7 @@ export function HeaderDesktop({
                   <DropdownMenuSeparator className="bg-black/5" />
                   <DropdownMenuItem
                     onClick={handleSignOut}
-                    className="rounded-none focus:bg-black/5 cursor-pointer py-2.5 text-red-600 focus:text-red-700"
+                    className="rounded-none focus:bg-black/5 cursor-pointer py-2.5 text-danger focus:text-danger"
                   >
                     <span className="text-xs uppercase tracking-wider font-medium">
                       Cerrar Sesión
@@ -210,11 +210,12 @@ export function HeaderDesktop({
           {headerConfig.showWishlist && (
             <Link
               href="/perfil?tab=wishlist"
+              aria-label={wishlistCount > 0 ? `Favoritos (${wishlistCount})` : "Favoritos"}
               className={cn("transition-colors relative", hoverColor)}
             >
-              <Heart className="h-4 w-4" strokeWidth={1.5} />
+              <Heart className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               {wishlistCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 flex items-center justify-center bg-black text-white text-[8px] rounded-full">
+                <span aria-hidden="true" className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 flex items-center justify-center bg-black text-white text-[8px] rounded-full">
                   {wishlistCount}
                 </span>
               )}

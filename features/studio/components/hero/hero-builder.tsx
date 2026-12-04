@@ -95,6 +95,37 @@ function SelectRow({ label, value, options, onChange }: {
   )
 }
 
+const FOCAL_POINTS = [
+  ['0% 0%', 'arriba a la izquierda'], ['50% 0%', 'arriba'], ['100% 0%', 'arriba a la derecha'],
+  ['0% 50%', 'izquierda'], ['50% 50%', 'centro'], ['100% 50%', 'derecha'],
+  ['0% 100%', 'abajo a la izquierda'], ['50% 100%', 'abajo'], ['100% 100%', 'abajo a la derecha'],
+] as const
+
+/** 3×3 grid: the part of the photo that must stay in frame when the screen crops it */
+function FocalPicker({ label, value, onChange }: { label: string; value?: string; onChange: (v: string) => void }) {
+  const current = value || '50% 50%'
+  return (
+    <fieldset>
+      <legend className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">{label}</legend>
+      <div className="grid grid-cols-3 gap-0.5 w-16 h-16 p-0.5 rounded bg-[#1c1c1e] border border-white/6">
+        {FOCAL_POINTS.map(([pos, name]) => (
+          <button
+            key={pos}
+            type="button"
+            onClick={() => onChange(pos)}
+            aria-label={`Mantener ${name}`}
+            aria-pressed={current === pos}
+            className={cn(
+              'rounded-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF37]',
+              current === pos ? 'bg-[#D4AF37]' : 'bg-white/10 hover:bg-white/25'
+            )}
+          />
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
 export function HeroBuilder() {
   const { config, updateConfig } = useStudioStore()
   const [errorMessage, setErrorMessage] = useState('')
@@ -255,6 +286,38 @@ export function HeroBuilder() {
                     placeholder="/images/hero-1.jpg"
                     className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 placeholder:text-white/30 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all font-mono"
                   />
+                </div>
+
+                <div>
+                  <label htmlFor={`hero-mobile-${slide.id}`} className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Imagen para móvil (opcional)</label>
+                  <input
+                    id={`hero-mobile-${slide.id}`}
+                    type="text"
+                    value={slide.mobileImage ?? ''}
+                    onChange={(e) => updateSlide(idx, { mobileImage: e.target.value || undefined })}
+                    placeholder="Vertical 4:5 o 9:16 — si falta, se recorta la de escritorio"
+                    className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 placeholder:text-white/30 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor={`hero-alt-${slide.id}`} className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Texto alternativo</label>
+                  <input
+                    id={`hero-alt-${slide.id}`}
+                    type="text"
+                    value={slide.imageAlt ?? ''}
+                    onChange={(e) => updateSlide(idx, { imageAlt: e.target.value || undefined })}
+                    placeholder="Ej. Modelo con aretes de cristal dorado"
+                    maxLength={160}
+                    className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 placeholder:text-white/30 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all"
+                  />
+                  <p className="text-[9px] text-white/35 mt-1">Describe la foto para quien no puede verla. Déjalo vacío si es solo decorativa.</p>
+                </div>
+
+                <div className="flex gap-6">
+                  <FocalPicker label="Punto focal" value={slide.focalPoint} onChange={(v) => updateSlide(idx, { focalPoint: v })} />
+                  <FocalPicker label="En móvil" value={slide.mobileFocalPoint ?? slide.focalPoint} onChange={(v) => updateSlide(idx, { mobileFocalPoint: v })} />
+                  <p className="text-[9px] text-white/35 self-end leading-snug">La zona elegida (p. ej. el rostro o la joya) queda siempre a la vista al recortar.</p>
                 </div>
 
                 <div>

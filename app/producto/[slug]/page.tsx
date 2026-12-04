@@ -92,11 +92,35 @@ export default async function ProductPage({ params }: PageProps) {
 
   const relatedProducts = dbRelated || []
 
+  // Approved reviews summary: shown next to the name and in Google's rich results
+  const { data: ratings } = await supabase
+    .from("reviews")
+    .select("rating")
+    .eq("product_id", product.id)
+    .eq("status", "approved")
+  const ratingValues = (ratings || []).map((r: { rating: number }) => Number(r.rating)).filter((n) => n >= 1 && n <= 5)
+  const rating = ratingValues.length > 0
+    ? { average: ratingValues.reduce((a, b) => a + b, 0) / ratingValues.length, count: ratingValues.length }
+    : null
+
+  const SITE = "https://nezusbisuteria.com"
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Inicio", "item": SITE },
+      { "@type": "ListItem", "position": 2, "name": "Tienda", "item": `${SITE}/tienda` },
+      ...(product.category ? [{ "@type": "ListItem", "position": 3, "name": product.category.name, "item": `${SITE}/tienda?category=${product.category.slug}` }] : []),
+      { "@type": "ListItem", "position": product.category ? 4 : 3, "name": product.name, "item": `${SITE}/producto/${product.slug}` },
+    ],
+  }
+
   const productJsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     "name": product.name,
-    "image": product.image_url ? [product.image_url] : [],
+    "image": [product.image_url, ...((product.gallery || []) as { url: string }[]).map((g) => g.url)].filter(Boolean),
+    "brand": { "@type": "Brand", "name": "Nezus" },
     "description": product.description || `${product.name} - Bisutería artesanal de alta calidad`,
     "sku": product.sku || product.slug,
     "offers": {
@@ -106,7 +130,14 @@ export default async function ProductPage({ params }: PageProps) {
       "price": product.price,
       "itemCondition": "https://schema.org/NewCondition",
       "availability": product.in_stock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock"
-    }
+    },
+    ...(rating ? {
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": Number(rating.average.toFixed(1)),
+        "reviewCount": rating.count,
+      },
+    } : {}),
   }
 
   return (
@@ -115,27 +146,32 @@ export default async function ProductPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd).replace(/</g, "\\u003c") }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c") }}
+      />
       <Header variant="solid" />
       <main className="flex-1">
-        <ProductDetails product={product} relatedProducts={relatedProducts} />
+        <ProductDetails product={product} relatedProducts={relatedProducts} rating={rating} />
 
-        {/* Reviews Section */}
-        <section className="container mx-auto px-4 py-12">
+        {/* Reviews first, then the form to write one */}
+        <section id="resenas" aria-labelledby="resenas-titulo" className="container mx-auto px-4 py-12 scroll-mt-28">
           <div className="max-w-4xl mx-auto space-y-8">
+            <h2 id="resenas-titulo" className="sr-only">Reseñas</h2>
             <div>
-              <h2 className="text-2xl font-light mb-4">Escribe una Reseña</h2>
-              <Suspense fallback={<div>Cargando formulario...</div>}>
-                <WriteReviewForm
-                  productId={product.id}
-                />
+              <Suspense fallback={<div>Cargando reseñas…</div>}>
+                <ProductReviews productId={product.id} />
               </Suspense>
             </div>
 
             <Separator />
 
             <div>
-              <Suspense fallback={<div>Cargando reseñas...</div>}>
-                <ProductReviews productId={product.id} />
+              <h3 className="text-2xl font-light mb-4">Escribe una reseña</h3>
+              <Suspense fallback={<div>Cargando formulario…</div>}>
+                <WriteReviewForm
+                  productId={product.id}
+                />
               </Suspense>
             </div>
           </div>

@@ -111,7 +111,7 @@ export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) 
               </AnimatePresence>
               
               {product.compare_at_price && product.compare_at_price > product.price && (
-                <div className="absolute top-3 left-3 bg-red-600 text-white px-2 py-0.5 text-[8px] font-bold uppercase tracking-widest rounded-none z-10">
+                <div className="absolute top-3 left-3 bg-black text-white px-2 py-0.5 text-[8px] font-bold uppercase tracking-widest rounded-none z-10">
                   -{Math.round((1 - product.price / product.compare_at_price) * 100)}%
                 </div>
               )}
@@ -160,7 +160,7 @@ export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) 
 
             <div className="mt-4">
               <p className="text-[8px] uppercase tracking-widest flex items-center gap-2">
-                <span className={product.in_stock ? "text-green-500/80" : "text-red-500/80"}>
+                <span className={product.in_stock ? "text-success" : "text-danger"}>
                   {product.in_stock ? `Disponible (${product.stock_quantity})` : "Agotado"}
                 </span>
               </p>
@@ -199,7 +199,7 @@ export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) 
                 className="h-10 w-10 rounded-none bg-transparent text-white border border-white/10 hover:bg-white hover:text-black transition-all duration-500"
                 onClick={handleWishlist}
               >
-                <Heart className={`h-3.5 w-3.5 ${inWishlist ? "fill-red-500 text-red-500" : ""}`} />
+                <Heart className={`h-3.5 w-3.5 ${inWishlist ? "fill-favorite text-favorite" : ""}`} />
               </Button>
             </div>
 

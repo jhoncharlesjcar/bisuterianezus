@@ -31,18 +31,18 @@ export default function LibroReclamacionesPage() {
                             Datos del proveedor
                         </h2>
                         <dl className="grid sm:grid-cols-[140px_1fr] gap-x-4 gap-y-2 font-light">
-                            <dt className="text-black/50">Razón social</dt>
+                            <dt className="text-black/60">Razón social</dt>
                             <dd>{provider.businessName || "—"}</dd>
-                            <dt className="text-black/50">RUC</dt>
+                            <dt className="text-black/60">RUC</dt>
                             <dd>{provider.ruc || "—"}</dd>
-                            <dt className="text-black/50">Domicilio</dt>
+                            <dt className="text-black/60">Domicilio</dt>
                             <dd>{provider.address || "—"}</dd>
                         </dl>
                     </section>
 
                     <ComplaintForm provider={provider} />
 
-                    <div className="mt-10 text-xs text-black/50 font-light leading-relaxed space-y-2">
+                    <div className="mt-10 text-xs text-black/60 font-light leading-relaxed space-y-2">
                         <p>
                             <strong className="font-medium text-black/70">Reclamo:</strong> disconformidad relacionada con los productos o servicios.{" "}
                             <strong className="font-medium text-black/70">Queja:</strong> disconformidad no relacionada con los productos o servicios, o malestar respecto a la atención al público.

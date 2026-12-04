@@ -14,7 +14,7 @@ import { CheckoutForm } from "./checkout-form"
 import { CouponSection } from "./coupon-section"
 import { peruLocations } from "@/lib/peru-locations"
 import { useBusinessWhatsApp, useShippingRules, useSiteConfig } from "@/hooks/use-site-config"
-import { calculateShipping, formatThreshold } from "@/lib/store-settings"
+import { calculateShipping, formatThreshold, getGiftWrap } from "@/lib/store-settings"
 
 const PAYMENT_METHODS = [
   { id: "izypay", label: "Tarjeta de crédito o débito", desc: "Visa, Mastercard y American Express. Pago inmediato y seguro.", cta: "Continuar al pago con tarjeta" },
@@ -46,6 +46,8 @@ function CheckoutContent() {
   const [notes, setNotes] = useState("")
   const [paymentMethod, setPaymentMethod] = useState("izypay")
   const [acceptedTerms, setAcceptedTerms] = useState(false)
+  const [giftWrap, setGiftWrap] = useState(false)
+  const [giftMessage, setGiftMessage] = useState("")
 
   // Set initial payment method from query param if available
   useEffect(() => {
@@ -124,7 +126,9 @@ function CheckoutContent() {
 
   const shippingCost = calculateShipping(total, shippingRules)
   const selectedMethod = PAYMENT_METHODS.find((m) => m.id === paymentMethod) ?? PAYMENT_METHODS[0]
-  const orderTotal = Math.max(0, total - discountAmount + shippingCost)
+  const giftRules = getGiftWrap(siteConfig)
+  const giftCost = giftWrap && giftRules.enabled ? giftRules.price : 0
+  const orderTotal = Math.max(0, total - discountAmount + shippingCost + giftCost)
 
   const handleCouponApplied = (code: string, amount: number) => {
     setCouponCode(code)
@@ -200,6 +204,8 @@ function CheckoutContent() {
           notes,
           coupon_code: couponCode,
           accepted_terms: acceptedTerms,
+          gift_wrap: giftWrap && giftRules.enabled,
+          gift_message: giftWrap && giftRules.enabled ? giftMessage : "",
         }),
       })
 
@@ -246,6 +252,7 @@ function CheckoutContent() {
           `• *Dirección:* ${address}\n` +
           `• *Ciudad/Distrito:* ${shippingCity}, ${regionLabel}\n` +
           `• *Notas/Referencia:* ${notes || "Ninguna"}\n` +
+          (giftWrap && giftRules.enabled ? `• *Empaque de regalo:* Sí${giftMessage.trim() ? ` — tarjeta: "${giftMessage.trim()}"` : ""}\n` : "") +
           `• *Total:* ${formatPrice(orderTotal)}\n\n` +
           `🛍️ *Productos:*\n` +
           items.map(item => `* ${item.product.name} (x${item.quantity}) - ${formatPrice(item.product.price * item.quantity)}`).join("\n") +
@@ -369,6 +376,43 @@ function CheckoutContent() {
                   distritoKey={distritoKey}
                   setDistritoKey={setDistritoKey}
                 />
+
+                {giftRules.enabled && (
+                  <div className="mt-8 border border-black/10 bg-white p-5 space-y-4">
+                    <label htmlFor="co-gift" className="flex items-start gap-3 cursor-pointer">
+                      <input
+                        id="co-gift"
+                        type="checkbox"
+                        checked={giftWrap}
+                        onChange={(e) => setGiftWrap(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 accent-black"
+                      />
+                      <span>
+                        <span className="block text-sm text-black">
+                          Empaque de regalo {giftRules.price > 0 ? `(${formatPrice(giftRules.price)})` : "sin costo"}
+                        </span>
+                        <span className="block text-xs text-black/60 mt-0.5">Con una tarjeta con tu mensaje.</span>
+                      </span>
+                    </label>
+                    {giftWrap && (
+                      <div className="space-y-1.5">
+                        <label htmlFor="co-gift-message" className="text-xs text-black/70">Mensaje para la tarjeta (opcional)</label>
+                        <textarea
+                          id="co-gift-message"
+                          name="gift_message"
+                          value={giftMessage}
+                          onChange={(e) => setGiftMessage(e.target.value.slice(0, 200))}
+                          maxLength={200}
+                          rows={3}
+                          aria-describedby="co-gift-count"
+                          placeholder="Ej. Feliz aniversario, con todo mi cariño."
+                          className="w-full border border-black/15 bg-transparent p-3 text-sm focus:outline-none focus:border-black"
+                        />
+                        <p id="co-gift-count" className="text-[11px] text-black/60 text-right tabular-nums">{giftMessage.length}/200</p>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* Payment Method Section */}
@@ -429,13 +473,13 @@ function CheckoutContent() {
               )}
 
               {error && (
-                <div className="p-4 bg-red-50 border border-red-200 text-red-600 text-xs font-medium space-y-3">
-                  <p className="uppercase tracking-wider">{error}</p>
+                <div role="alert" className="p-4 bg-danger/5 border border-danger/20 text-danger text-sm space-y-3">
+                  <p>{error}</p>
                   <div className="flex flex-wrap gap-3">
                     <button
                       type="button"
                       onClick={() => { setError(null); setLoading(false) }}
-                      className="text-[10px] uppercase tracking-widest font-bold text-red-700 hover:text-red-900 underline underline-offset-2 transition-colors"
+                      className="text-[10px] uppercase tracking-widest font-bold text-danger hover:text-black underline underline-offset-2 transition-colors"
                     >
                       Reintentar
                     </button>
@@ -466,7 +510,7 @@ function CheckoutContent() {
                   selectedMethod.cta
                 )}
               </Button>
-              <p className="text-[10px] text-black/40 text-center font-light">
+              <p className="text-[10px] text-black/60 text-center font-light">
                 ¿Algún problema con tu compra?{" "}
                 <Link href="/libro-reclamaciones" className="underline underline-offset-2 hover:text-black">Libro de Reclamaciones</Link>
               </p>
@@ -528,7 +572,7 @@ function CheckoutContent() {
                       animate={{ opacity: 1, height: "auto" }}
                       exit={{ opacity: 0, height: 0 }}
                       transition={{ duration: 0.3, ease: "easeInOut" }}
-                      className="flex justify-between text-emerald-600 font-medium overflow-hidden"
+                      className="flex justify-between text-success font-medium overflow-hidden"
                     >
                       <span className="uppercase tracking-wider">Descuento ({couponCode})</span>
                       <span>-{formatPrice(discountAmount)}</span>
@@ -542,8 +586,14 @@ function CheckoutContent() {
                     {shippingCost === 0 ? "Gratis" : formatPrice(shippingCost)}
                   </span>
                 </div>
+                {giftCost > 0 && (
+                  <div className="flex justify-between text-black/60">
+                    <span className="uppercase tracking-wider">Empaque de regalo</span>
+                    <span className="font-medium">{formatPrice(giftCost)}</span>
+                  </div>
+                )}
                 {shippingCost > 0 && (
-                  <p className="text-[10px] text-black/40 text-right leading-none font-light">
+                  <p className="text-[10px] text-black/60 text-right leading-none font-light">
                     * Envío gratis a todo el Perú desde {formatThreshold(shippingRules.freeShippingThreshold)}
                   </p>
                 )}
@@ -570,7 +620,7 @@ function CheckoutContent() {
               type="button"
               aria-label="Cerrar sin pagar"
               onClick={closeIzypayModal}
-              className="absolute top-4 right-4 text-black/40 hover:text-black transition-colors"
+              className="absolute top-4 right-4 text-black/60 hover:text-black transition-colors"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
@@ -659,7 +709,7 @@ export default function CheckoutPage() {
   return (
     <Suspense fallback={
       <div className="min-h-screen flex items-center justify-center bg-[#FAFAFA]">
-        <Loader2 className="h-8 w-8 animate-spin text-black/50" strokeWidth={1} />
+        <Loader2 className="h-8 w-8 animate-spin text-black/60" strokeWidth={1} />
       </div>
     }>
       <CheckoutContent />

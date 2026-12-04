@@ -7,6 +7,14 @@
   --font-sans: var(--font-novarese), "ITC Novarese Pro Medium", serif;
   --font-serif: var(--font-novarese), "ITC Novarese Pro Medium", serif;
   --z-100: 100;
+
+  /* State colors in the brand palette (gold, black, sand): calm, never neon.
+     Text colors pass WCAG AA (4.5:1) on white, the page beige and sand. */
+  --color-success: #4a5a2f;   /* olive: confirmations, applied coupon, discount line */
+  --color-danger: #8f2d26;    /* garnet: errors and destructive actions */
+  --color-warning: #765812;   /* bronze: few pieces left, pending */
+  --color-favorite: #9c7a2b;  /* gold: favorite heart and rating stars (icons: 3:1 is enough) */
+  --color-sand: #e8decf;      /* text selection and quiet highlights */
 }
 
 
@@ -156,7 +164,8 @@
     @apply font-serif font-light tracking-normal;
   }
 
-  img, button, .cursor-pointer {
+  /* Only real controls show the hand: images are not clickable unless wrapped in one */
+  button:not(:disabled), [role="button"], .cursor-pointer {
     cursor: pointer;
   }
 }

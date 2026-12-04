@@ -197,7 +197,7 @@ function CollectionItem({ collection, index }: { collection: any, index: number 
             >
                 <div className="space-y-4">
                     <span 
-                        className="text-[10px] font-bold tracking-[0.3em] uppercase text-black/50" 
+                        className="text-[10px] font-bold tracking-[0.3em] uppercase text-black/60" 
                         style={{ fontFamily: '"ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", "Novarese", serif' }}
                     >
                         {collection.subtitle}

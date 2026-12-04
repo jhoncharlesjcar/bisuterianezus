@@ -77,7 +77,9 @@ export async function PUT(request: Request) {
         })
 
         // Money fields: must be a valid non-negative amount (they drive what the server charges)
-        for (const [key, label] of [["free_shipping_threshold", "El monto de envío gratis"], ["shipping_cost", "El costo de envío"]] as const) {
+        if ("gift_wrap_enabled" in filteredBody) filteredBody.gift_wrap_enabled = filteredBody.gift_wrap_enabled === true
+
+        for (const [key, label] of [["free_shipping_threshold", "El monto de envío gratis"], ["shipping_cost", "El costo de envío"], ["gift_wrap_price", "El precio del empaque de regalo"]] as const) {
             if (key in filteredBody) {
                 const amount = Number(filteredBody[key])
                 if (filteredBody[key] === "" || !Number.isFinite(amount) || amount < 0 || amount > 100000) {

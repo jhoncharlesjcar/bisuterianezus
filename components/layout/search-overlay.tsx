@@ -142,7 +142,7 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
             >
               <div className="text-center space-y-3">
                 <h2 className="text-4xl md:text-5xl lg:text-6xl font-serif font-light text-black">Buscar en la tienda</h2>
-                <p className="text-black/50 text-xs uppercase tracking-[0.3em] font-sans">Encuentra tu próximo favorito</p>
+                <p className="text-black/60 text-xs uppercase tracking-[0.3em] font-sans">Encuentra tu próximo favorito</p>
               </div>
 
               <div className="relative border-b-2 border-black/10 focus-within:border-black transition-colors">
@@ -159,7 +159,7 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full py-5 pl-10 pr-10 bg-transparent text-2xl md:text-4xl font-light focus:outline-none placeholder:text-black/25 text-center text-black font-sans"
                 />
-                {loading && <Loader2 className="absolute right-0 top-1/2 -translate-y-1/2 w-5 h-5 animate-spin text-black/40" aria-hidden="true" />}
+                {loading && <Loader2 className="absolute right-0 top-1/2 -translate-y-1/2 w-5 h-5 animate-spin text-black/60" aria-hidden="true" />}
               </div>
 
               <div aria-live="polite">
@@ -204,7 +204,7 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
 
               {results.length === 0 && (
                 <div className="flex flex-col items-center gap-6">
-                  <span className="text-[10px] uppercase tracking-[0.2em] text-black/50 font-sans">Sugerencias</span>
+                  <span className="text-[10px] uppercase tracking-[0.2em] text-black/60 font-sans">Sugerencias</span>
                   <div className="flex flex-wrap justify-center gap-4">
                     {SUGGESTIONS.map((tag) => (
                       <button

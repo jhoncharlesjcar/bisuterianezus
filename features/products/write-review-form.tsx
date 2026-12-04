@@ -129,7 +129,7 @@ export function WriteReviewForm({ productId, onSuccess }: WriteReviewFormProps) 
                                         />
                                     </div>
                                 </FormControl>
-                                <FormMessage className="text-xs text-red-500 font-light" />
+                                <FormMessage className="text-xs text-danger" />
                             </FormItem>
                         )}
                     />
@@ -147,7 +147,7 @@ export function WriteReviewForm({ productId, onSuccess }: WriteReviewFormProps) 
                                         className="h-12 bg-white border-black/10 rounded-none focus-visible:ring-0 focus-visible:border-black font-light"
                                     />
                                 </FormControl>
-                                <FormMessage className="text-xs text-red-500 font-light" />
+                                <FormMessage className="text-xs text-danger" />
                             </FormItem>
                         )}
                     />
@@ -165,7 +165,7 @@ export function WriteReviewForm({ productId, onSuccess }: WriteReviewFormProps) 
                                         {...field}
                                     />
                                 </FormControl>
-                                <FormMessage className="text-xs text-red-500 font-light" />
+                                <FormMessage className="text-xs text-danger" />
                             </FormItem>
                         )}
                     />

@@ -6,7 +6,7 @@ import { checkPayloadSize } from "@/lib/security-utils"
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
 import { sendWhatsAppConfirmation } from "@/lib/whatsapp-server"
 import { signOrderToken } from "@/lib/order-token"
-import { getShippingRules, calculateShipping } from "@/lib/store-settings"
+import { getShippingRules, calculateShipping, getGiftWrap, cleanGiftMessage } from "@/lib/store-settings"
 
 export async function POST(req: NextRequest) {
   try {
@@ -51,6 +51,8 @@ export async function POST(req: NextRequest) {
       notes = "",
       coupon_code = null,
       accepted_terms = false,
+      gift_wrap = false,
+      gift_message = "",
     } = body
 
     if (!items || items.length === 0) {
@@ -160,6 +162,11 @@ interface InputCartItem {
     // Shipping rules come from Panel → Configuración (same values the checkout shows)
     const { data: siteConfig } = await supabaseAdmin.from("site_config").select("*").maybeSingle()
     const shippingRules = getShippingRules(siteConfig)
+    // Gift wrap only when the store offers it; the price always comes from the settings
+    const giftRules = getGiftWrap(siteConfig)
+    const wantsGift = gift_wrap === true && giftRules.enabled
+    const giftCost = wantsGift ? giftRules.price : 0
+    const giftMessage = wantsGift ? cleanGiftMessage(gift_message) : ""
 
     let verifiedDiscount = 0
     let validatedCouponId: string | null = null
@@ -231,7 +238,7 @@ interface InputCartItem {
 
     // Calculate shipping server-side based on business rules
     const verifiedShipping = calculateShipping(verifiedSubtotal, shippingRules)
-    const verifiedTotal = Math.max(0, verifiedSubtotal - verifiedDiscount + verifiedShipping)
+    const verifiedTotal = Math.max(0, verifiedSubtotal - verifiedDiscount + verifiedShipping + giftCost)
 
     // Prepare transaction payload parameters using server-verified values
     const orderPayload: Record<string, any> = {
@@ -311,6 +318,22 @@ interface InputCartItem {
       .eq("id", orderId)
     if (termsErr && termsErr.code !== "PGRST204" && termsErr.code !== "42703") {
       console.error("[ORDERS] No se pudo registrar la aceptación de términos:", termsErr.message)
+    }
+
+    // Gift wrap (columns from 20261208_luxury_details.sql). The total already includes it.
+    if (wantsGift) {
+      const { error: giftErr } = await supabaseAdmin
+        .from("orders")
+        .update({ gift_wrap: true, gift_message: giftMessage || null, gift_wrap_price: giftCost })
+        .eq("id", orderId)
+      if (giftErr) {
+        // Never lose the request: keep it in the order notes
+        const giftNote = `Empaque de regalo${giftMessage ? ` — tarjeta: "${giftMessage}"` : ""}`
+        await supabaseAdmin
+          .from("orders")
+          .update({ notes: sanitizedNotes ? `${sanitizedNotes}\n${giftNote}` : giftNote })
+          .eq("id", orderId)
+      }
     }
 
     // Register coupon usage using server-validated values

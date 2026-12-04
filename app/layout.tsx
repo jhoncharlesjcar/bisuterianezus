@@ -114,7 +114,7 @@ export default async function RootLayout({
       <head>
         <style id="nezus-studio-tokens" dangerouslySetInnerHTML={{ __html: cssVariables }} />
       </head>
-      <body suppressHydrationWarning className="bg-white text-black selection:bg-pink-200 selection:text-pink-900 font-sans">
+      <body suppressHydrationWarning className="bg-white text-black selection:bg-sand selection:text-black font-sans">
         <DomGuard />
         <StudioPreviewProvider initialConfig={config}>
           <ThemeProvider

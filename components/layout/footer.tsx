@@ -50,14 +50,17 @@ export function Footer() {
   const contactMethods = [
     {
       icon: Facebook,
+      label: "Nezus en Facebook (se abre en otra pestaña)",
       href: currentConfig.facebook_url,
     },
     {
       icon: Instagram,
+      label: "Nezus en Instagram (se abre en otra pestaña)",
       href: currentConfig.instagram_url,
     },
     {
       icon: SiTiktok,
+      label: "Nezus en TikTok (se abre en otra pestaña)",
       href: currentConfig.tiktok_url,
     },
   ]
@@ -117,7 +120,7 @@ export function Footer() {
                 )}>
                   <span className={cn(
                     "text-[9px] uppercase tracking-[0.2em] font-semibold font-swarovski leading-relaxed max-w-xs",
-                    footerConfig?.background === 'white' ? "text-black/50" : "text-white"
+                    footerConfig?.background === 'white' ? "text-black/60" : "text-white"
                   )}>
                     SÍGUENOS EN NUESTRAS REDES SOCIALES PARA NO PERDERTE DE LAS NOVEDADES.
                   </span>
@@ -129,6 +132,7 @@ export function Footer() {
                       <a
                         key={i}
                         href={method.href}
+                        aria-label={method.label}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="group relative flex items-center justify-center"
@@ -463,7 +467,7 @@ export function Footer() {
             <div className="flex flex-col md:flex-row justify-between items-center gap-8">
               <p className={cn(
                 "text-[8px] uppercase tracking-[0.25em] font-light text-center md:text-left leading-relaxed max-w-md font-swarovski",
-                footerConfig?.background === 'white' ? "text-black/50" : "text-white/50"
+                footerConfig?.background === 'white' ? "text-black/60" : "text-white/50"
               )}>
                 {footerConfig?.copyrightText || `© ${new Date().getFullYear()} Nezus Bisutería Artesanal Fina. Todos los derechos reservados. Diseñado por Jcar Labs.`}
               </p>
