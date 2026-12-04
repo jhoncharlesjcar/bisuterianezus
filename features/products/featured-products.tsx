@@ -1,35 +1,27 @@
 import { createPublicClient } from "@/lib/supabase/server"
 import type { Product } from "@/lib/types"
 import { FeaturedProductsContent } from "./featured-products-content"
-import { serverCache, CACHE_KEYS, CACHE_TTL } from "@/lib/cache"
 
+/**
+ * The home page is pre-rendered (ISR) and refreshed when the catalog changes
+ * (refreshStorefront), so this reads the database directly: a cache in one server's memory
+ * could put stale products back into a page regenerated on that server.
+ */
 export async function FeaturedProducts() {
-  // Check server-side cache first
-  const cached = serverCache.get<Product[]>(CACHE_KEYS.FEATURED_PRODUCTS)
-  if (cached) {
-    return <FeaturedProductsContent products={cached} />
-  }
-
-  const supabase = createPublicClient()
-
   let products: Product[] = []
 
   try {
-    const { data } = await supabase
+    const { data } = await createPublicClient()
       .from("products")
       .select("*")
       .eq("featured", true)
       .eq("in_stock", true)
       .limit(8)
 
-    if (data) {
-      products = data
-      serverCache.set(CACHE_KEYS.FEATURED_PRODUCTS, products, CACHE_TTL.FEATURED_PRODUCTS)
-    }
+    if (data) products = data
   } catch (err) {
     console.error("Error fetching featured products", err)
   }
 
   return <FeaturedProductsContent products={products} />
 }
-

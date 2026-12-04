@@ -10,7 +10,6 @@ import { ShoppingBag, Minus, Plus, Trash2, X, ChevronRight, Truck, ShieldCheck, 
 import { useCart } from "@/lib/cart-context"
 import { formatPrice, cn } from "@/lib/utils"
 import { SiWhatsapp } from "@icons-pack/react-simple-icons"
-import { getBusinessWhatsAppLink } from "@/lib/whatsapp"
 import { useShippingRules } from "@/hooks/use-site-config"
 import { formatThreshold } from "@/lib/store-settings"
 import { maxQuantityFor } from "@/lib/cart-utils"

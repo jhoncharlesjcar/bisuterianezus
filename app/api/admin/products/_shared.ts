@@ -3,7 +3,6 @@ import { NextResponse } from "next/server"
 import { revalidatePath } from "next/cache"
 import { createClient } from "@/lib/supabase/server"
 import { hasAdminArea, getCurrentUser } from "@/lib/admin-utils"
-import { serverCache, CACHE_KEYS } from "@/lib/cache"
 
 export type Supabase = Awaited<ReturnType<typeof createClient>>
 
@@ -67,7 +66,6 @@ export const ARCHIVE_SUFFIX = /-archivado-[0-9a-f]{8}$/
 /** Product pages are pre-rendered (ISR): refresh them as soon as the catalog changes. */
 export function refreshStorefront() {
     revalidatePath("/", "layout")
-    serverCache.invalidate(CACHE_KEYS.FEATURED_PRODUCTS)
 }
 
 export async function requireAdminUser() {

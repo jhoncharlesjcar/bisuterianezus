@@ -26,12 +26,16 @@ import {
   SiTiktok,
   SiWhatsapp,
   SiInstagram,
+  SiFacebook,
 } from "@icons-pack/react-simple-icons";
 import { CartSheet } from "@/features/cart/cart-sheet";
 import { cn } from "@/lib/utils";
+import { useStoreContact } from "@/hooks/use-site-config";
 import type { Category, Profile } from "@/lib/types";
 import { categoryHref, splitMenuCategories } from "@/lib/catalog";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
+
+const SOCIAL_ICONS = { instagram: SiInstagram, facebook: SiFacebook, tiktok: SiTiktok } as const;
 
 interface HeaderMobileProps {
   mobileMenuOpen: boolean;
@@ -45,7 +49,6 @@ interface HeaderMobileProps {
   profile: Profile | null;
   isAdmin: boolean;
   categories: Category[];
-  config: any;
   handleSignOut: () => Promise<void>;
   searchOpen: boolean;
   setSearchOpen: (open: boolean) => void;
@@ -63,11 +66,12 @@ export function HeaderMobile({
   profile,
   isAdmin,
   categories,
-  config,
   handleSignOut,
   searchOpen,
   setSearchOpen,
 }: HeaderMobileProps) {
+  // Panel → Configuración, with the brand values for empty fields (lib/store-contact.ts)
+  const contact = useStoreContact();
   return (
     <div
       className={cn(
@@ -236,36 +240,30 @@ export function HeaderMobile({
                 )}
 
                 <div className="mt-12 flex justify-center gap-8">
-                  {config?.instagram_url && (
-                    <a
-                      href={config.instagram_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-black hover:opacity-70 transition-all"
-                    >
-                      <SiInstagram className="w-4 h-4" />
-                    </a>
-                  )}
-                  {config?.tiktok_url && (
-                    <a
-                      href={config.tiktok_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-black hover:opacity-70 transition-all"
-                    >
-                      <SiTiktok className="w-4 h-4" />
-                    </a>
-                  )}
-                  {config?.whatsapp_number && (
-                    <a
-                      href={`https://wa.me/${config.whatsapp_number.replace(/\+/g, "")}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-black hover:opacity-70 transition-all"
-                    >
-                      <SiWhatsapp className="w-4 h-4" />
-                    </a>
-                  )}
+                  {contact.socials.map((s) => {
+                    const Icon = SOCIAL_ICONS[s.network]
+                    return (
+                      <a
+                        key={s.network}
+                        href={s.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Nezus en ${s.label} (se abre en otra pestaña)`}
+                        className="text-black hover:opacity-70 transition-all"
+                      >
+                        <Icon className="w-4 h-4" />
+                      </a>
+                    )
+                  })}
+                  <a
+                    href={contact.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Escríbenos por WhatsApp (se abre en otra pestaña)"
+                    className="text-black hover:opacity-70 transition-all"
+                  >
+                    <SiWhatsapp className="w-4 h-4" />
+                  </a>
                 </div>
               </div>
             </div>

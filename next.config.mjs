@@ -61,7 +61,7 @@ const nextConfig = {
               "font-src 'self' https://fonts.gstatic.com https://api.micuentaweb.pe https://*.micuentaweb.pe",
               "connect-src 'self' https://*.supabase.co https://res.cloudinary.com https://va.vercel-scripts.com https://vitals.vercel-insights.com https://www.google-analytics.com https://stats.g.doubleclick.net https://connect.facebook.net https://api.micuentaweb.pe https://*.micuentaweb.pe",
               "media-src 'self' https://res.cloudinary.com",
-              "frame-src 'self' https://www.google.com https://*.google.com https://www.tiktok.com https://*.tiktok.com https://www.instagram.com https://*.instagram.com https://www.youtube.com https://*.youtube.com https://*.youtube-nocookie.com https://api.micuentaweb.pe https://*.micuentaweb.pe",
+              "frame-src 'self' https://www.openstreetmap.org https://www.google.com https://*.google.com https://www.tiktok.com https://*.tiktok.com https://www.instagram.com https://*.instagram.com https://www.youtube.com https://*.youtube.com https://*.youtube-nocookie.com https://api.micuentaweb.pe https://*.micuentaweb.pe",
               "frame-ancestors 'self'",
               "base-uri 'self'",
               "form-action 'self'",

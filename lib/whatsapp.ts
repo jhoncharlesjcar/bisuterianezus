@@ -2,9 +2,10 @@
  * Utilidades para integración con WhatsApp
  */
 
-// Fallback when Panel → Configuración has no WhatsApp number yet
-export const DEFAULT_BUSINESS_PHONE = "51935128673"
-const BUSINESS_PHONE = DEFAULT_BUSINESS_PHONE
+import { BRAND_CONTACT } from "@/lib/store-contact"
+
+// Fallback when Panel → Configuración has no WhatsApp number yet (see lib/store-contact.ts)
+export const DEFAULT_BUSINESS_PHONE = BRAND_CONTACT.whatsapp
 
 /**
  * Genera un link de WhatsApp para web
@@ -16,10 +17,11 @@ export function getWhatsAppLink(phone: string, message: string): string {
 }
 
 /**
- * Genera link para contactar al negocio
+ * Genera link para contactar al negocio. Pasa el número de useBusinessWhatsApp() para usar
+ * el de Panel → Configuración; sin él, el de la marca.
  */
-export function getBusinessWhatsAppLink(message: string): string {
-    return getWhatsAppLink(BUSINESS_PHONE, message)
+export function getBusinessWhatsAppLink(message: string, phone: string = DEFAULT_BUSINESS_PHONE): string {
+    return getWhatsAppLink(phone, message)
 }
 
 /**

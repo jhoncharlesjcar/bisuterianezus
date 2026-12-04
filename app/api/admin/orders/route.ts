@@ -3,7 +3,6 @@ import { z } from "zod"
 import { createClient } from "@/lib/supabase/server"
 import { hasAdminArea, getCurrentUser } from "@/lib/admin-utils"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { serverCache, CACHE_KEYS } from "@/lib/cache"
 import { logAuditAction } from "@/lib/audit-utils"
 import { sendWhatsAppShippingUpdate } from "@/lib/whatsapp-server"
 import { ORDER_STATUS_LABELS, canArchive, canTransition, isOrderStatus } from "@/lib/order-status"
@@ -203,10 +202,6 @@ export async function PUT(request: Request) {
             })
         }
 
-        after(() => {
-            serverCache.invalidate(CACHE_KEYS.ADMIN_STATS)
-        })
-
         return NextResponse.json({ order, notification })
     } catch (error: any) {
         console.error("[ORDERS_PUT] Critical Error:", error?.message)
@@ -256,7 +251,6 @@ export async function DELETE(request: Request) {
         }
 
         after(async () => {
-            serverCache.invalidate(CACHE_KEYS.ADMIN_STATS)
             await logAuditAction({
                 action: restore ? "UPDATE" : "DELETE",
                 entity_type: "ORDER",

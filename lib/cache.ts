@@ -1,5 +1,5 @@
 /**
- * Simple in-memory TTL cache for client-side and server-side use.
+ * Simple in-memory TTL cache for the browser.
  * Avoids redundant Supabase calls for data that changes infrequently.
  */
 
@@ -60,36 +60,23 @@ class TTLCache {
   }
 }
 
-// Singleton instances — one for client, one for server
-// In Next.js, server modules persist across requests in the same process
-
-/** Client-side cache (persists across React re-renders within the same SPA session) */
+/**
+ * Browser-only cache (persists across re-renders within one tab). There is deliberately no
+ * server-side instance: on Vercel each server instance would keep its own copy that the
+ * others cannot clear. Server data that needs caching uses unstable_cache with a tag
+ * (lib/cache-tags.ts), which every instance shares.
+ */
 export const clientCache = new TTLCache()
-
-/** Server-side cache (persists across requests in the same Next.js process) */
-export const serverCache = new TTLCache()
 
 // ============================================
 // Cache Keys & TTLs (centralized for easy tuning)
 // ============================================
 
 export const CACHE_KEYS = {
-  CATEGORIES: "categories",
   SITE_CONFIG: "site_config",
-  FEATURED_PRODUCTS: "featured_products",
-  ADMIN_ROLE: (userId: string) => `admin_role:${userId}`,
-  ADMIN_STATS: "admin_stats",
 } as const
 
 export const CACHE_TTL = {
-  /** Categories almost never change — 5 minutes */
-  CATEGORIES: 5 * 60,
   /** Site config (single row) — 10 minutes */
   SITE_CONFIG: 10 * 60,
-  /** Featured products — 3 minutes */
-  FEATURED_PRODUCTS: 3 * 60,
-  /** Admin role per user — 5 minutes */
-  ADMIN_ROLE: 5 * 60,
-  /** Admin dashboard stats — 2 minutes */
-  ADMIN_STATS: 2 * 60,
 } as const

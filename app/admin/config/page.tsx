@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { clientCache, CACHE_KEYS } from "@/lib/cache"
 import { 
     Settings, 
     Save, 
@@ -140,6 +141,8 @@ export default function ConfigPage() {
             })
 
             if (res.ok) {
+                // The storefront in this tab reads the new values instead of its 10-minute copy
+                clientCache.invalidate(CACHE_KEYS.SITE_CONFIG)
                 toast.success("Configuración actualizada correctamente")
             } else {
                 const data = await res.json().catch(() => ({}))

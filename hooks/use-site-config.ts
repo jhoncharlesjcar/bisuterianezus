@@ -1,9 +1,9 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { createClient } from "@/lib/supabase/client"
 import { clientCache, CACHE_KEYS, CACHE_TTL } from "@/lib/cache"
-import { DEFAULT_BUSINESS_PHONE } from "@/lib/whatsapp"
+import { resolveStoreContact, type StoreContact } from "@/lib/store-contact"
 import { getShippingRules, type ShippingRules } from "@/lib/store-settings"
 
 export interface SiteConfig {
@@ -75,11 +75,15 @@ export function useSiteConfig() {
 }
 
 
+/** Contact details from Panel → Configuración, with the brand values for empty fields (lib/store-contact.ts). */
+export function useStoreContact(): StoreContact {
+  const { config } = useSiteConfig()
+  return useMemo(() => resolveStoreContact(config), [config])
+}
+
 /** Business WhatsApp number (digits only) from Panel → Configuración, with a safe fallback. */
 export function useBusinessWhatsApp(): string {
-  const { config } = useSiteConfig()
-  const digits = (config?.whatsapp_number || "").replace(/\D/g, "")
-  return digits || DEFAULT_BUSINESS_PHONE
+  return useStoreContact().whatsapp
 }
 
 /** Free-shipping threshold and shipping cost from Panel → Configuración (same rules the server applies). */
