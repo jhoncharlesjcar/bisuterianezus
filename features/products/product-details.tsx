@@ -81,20 +81,16 @@ export function ProductDetails({ product, relatedProducts = [], rating = null }:
   }
 
   const handleWishlist = async () => {
-    if (!user) {
-      toast({
-        title: "Inicia sesión",
-        description: "Necesitas una cuenta para guardar favoritos",
-      })
-      return
-    }
-
+    // Guests keep favorites in this browser; they join the account when signing in
     if (inWishlist) {
       await removeFromWishlist(product.id)
-      toast({ title: "Guardado actualizado", description: "Producto eliminado de favoritos" })
+      toast({ title: "Quitado de favoritos", description: product.name })
     } else {
       await addToWishlist(product)
-      toast({ title: "Guardado exitoso", description: "Producto añadido a favoritos" })
+      toast({
+        title: "Guardado en favoritos",
+        description: user ? product.name : "Inicia sesión cuando quieras para verlos en todos tus dispositivos.",
+      })
     }
   }
 

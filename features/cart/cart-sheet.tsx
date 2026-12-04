@@ -13,6 +13,8 @@ import { SiWhatsapp } from "@icons-pack/react-simple-icons"
 import { getBusinessWhatsAppLink } from "@/lib/whatsapp"
 import { useShippingRules } from "@/hooks/use-site-config"
 import { formatThreshold } from "@/lib/store-settings"
+import { maxQuantityFor } from "@/lib/cart-utils"
+import { toast } from "sonner"
 
 import { useRouter } from "next/navigation"
 
@@ -21,11 +23,23 @@ interface CartSheetProps {
 }
 
 export function CartSheet({ scrolled = true }: CartSheetProps) {
-    const { items, removeFromCart, updateQuantity, clearCart, itemCount, total } = useCart()
+    const { items, removeFromCart, updateQuantity, clearCart, restoreItems, itemCount, total } = useCart()
     const [isOpen, setIsOpen] = useState(false)
     const router = useRouter()
     const { freeShippingThreshold } = useShippingRules()
     const freeShippingProgress = freeShippingThreshold > 0 ? Math.min((total / freeShippingThreshold) * 100, 100) : 100
+
+    // Removing is instant and can be undone from the notice for a few seconds
+    const removeWithUndo = (productId: string, name: string) => {
+        const previous = items
+        removeFromCart(productId)
+        toast(`Quitaste ${name}`, { action: { label: "Deshacer", onClick: () => restoreItems(previous) }, duration: 6000 })
+    }
+    const clearWithUndo = () => {
+        const previous = items
+        clearCart()
+        toast("Vaciaste tu bolsa", { action: { label: "Deshacer", onClick: () => restoreItems(previous) }, duration: 8000 })
+    }
 
     const handleWhatsAppCheckout = () => {
         if (items.length === 0) return
@@ -51,10 +65,11 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
                         <span>Tu Bolsa</span>
                         {items.length > 0 && (
                             <button
-                                onClick={clearCart}
+                                type="button"
+                                onClick={clearWithUndo}
                                 className="text-xs font-medium tracking-widest uppercase text-black/60 hover:text-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1 rounded-sm"
                             >
-                                Limpiar Bolsa
+                                Vaciar bolsa
                             </button>
                         )}
                     </SheetTitle>
@@ -68,7 +83,7 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
                         <ShoppingBag className="h-10 w-10 text-black/20" strokeWidth={1} />
                         <div className="space-y-1">
                             <h3 className="font-serif text-xl font-light text-black">Tu bolsa está vacía</h3>
-                            <p className="text-xs text-black/45 uppercase tracking-widest">Descubre nuestras piezas de bisutería artesanal</p>
+                            <p className="text-xs text-black/60 uppercase tracking-widest">Descubre nuestras piezas de bisutería artesanal</p>
                         </div>
                         <Button
                             onClick={() => setIsOpen(false)}
@@ -83,7 +98,11 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
                         <div className="flex-1 overflow-y-auto p-6 scrollbar-thin">
                             <div className="space-y-6">
                                 <AnimatePresence initial={false}>
-                                    {items.map((item) => (
+                                    {items.map((item) => {
+                                        const max = maxQuantityFor(item.product)
+                                        const atMax = item.quantity >= max
+                                        const href = `/producto/${item.product.slug}`
+                                        return (
                                         <motion.div
                                             key={item.product.id}
                                             initial={{ opacity: 0, height: 0 }}
@@ -92,48 +111,65 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
                                             transition={{ duration: 0.3 }}
                                             className="flex gap-6 pb-6 border-b border-black/5"
                                         >
-                                            <div className="relative w-24 h-32 bg-[#FAFAFA] overflow-hidden shrink-0 group">
+                                            <Link href={href} onClick={() => setIsOpen(false)} tabIndex={-1} aria-hidden="true" className="relative w-24 h-32 bg-[#FAFAFA] overflow-hidden shrink-0 group">
                                                 <Image
                                                     src={item.product.image_url || "/placeholder.svg"}
-                                                    alt={item.product.name}
+                                                    alt=""
                                                     fill
                                                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                                                     sizes="96px"
                                                 />
-                                            </div>
+                                            </Link>
                                             <div className="flex-1 flex flex-col justify-between py-1">
                                                 <div className="flex justify-between items-start">
                                                     <div>
-                                                        <h4 className="font-serif text-lg leading-tight text-black mb-1 pr-4">{item.product.name}</h4>
+                                                        <h4 className="font-serif text-lg leading-tight text-black mb-1 pr-4">
+                                                            <Link href={href} onClick={() => setIsOpen(false)} className="hover:underline underline-offset-4">
+                                                                {item.product.name}
+                                                            </Link>
+                                                        </h4>
                                                         <p className="text-sm font-medium text-black/80">{formatPrice(item.product.price)}</p>
                                                     </div>
                                                     <button
-                                                        onClick={() => removeFromCart(item.product.id)}
+                                                        type="button"
+                                                        onClick={() => removeWithUndo(item.product.id, item.product.name)}
+                                                        aria-label={`Quitar ${item.product.name} de la bolsa`}
                                                         className="text-black/60 hover:text-black transition-colors p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1 rounded-sm"
                                                     >
-                                                        <X className="h-4 w-4" strokeWidth={1} />
+                                                        <X className="h-4 w-4" strokeWidth={1} aria-hidden="true" />
                                                     </button>
                                                 </div>
                                                 <div className="flex items-center gap-4 mt-4">
-                                                    <div className="flex items-center border border-black/10">
+                                                    <div className="flex items-center border border-black/10" role="group" aria-label={`Cantidad de ${item.product.name}`}>
                                                         <button
-                                                            className="w-8 h-8 flex items-center justify-center text-black hover:bg-black/5 transition-colors"
-                                                            onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
+                                                            type="button"
+                                                            className="w-9 h-9 flex items-center justify-center text-black hover:bg-black/5 transition-colors disabled:opacity-30"
+                                                            onClick={() => item.quantity > 1 ? updateQuantity(item.product.id, item.quantity - 1) : removeWithUndo(item.product.id, item.product.name)}
+                                                            aria-label={item.quantity > 1 ? "Quitar una unidad" : `Quitar ${item.product.name} de la bolsa`}
                                                         >
-                                                            <Minus className="h-3 w-3" strokeWidth={1} />
+                                                            <Minus className="h-3 w-3" strokeWidth={1} aria-hidden="true" />
                                                         </button>
-                                                        <span className="text-xs font-medium w-8 text-center text-black">{item.quantity}</span>
+                                                        <span className="text-xs font-medium w-8 text-center text-black tabular-nums" aria-live="polite">{item.quantity}</span>
                                                         <button
-                                                            className="w-8 h-8 flex items-center justify-center text-black hover:bg-black/5 transition-colors"
+                                                            type="button"
+                                                            className="w-9 h-9 flex items-center justify-center text-black hover:bg-black/5 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                                                             onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
+                                                            disabled={atMax}
+                                                            aria-label="Añadir una unidad"
                                                         >
-                                                            <Plus className="h-3 w-3" strokeWidth={1} />
+                                                            <Plus className="h-3 w-3" strokeWidth={1} aria-hidden="true" />
                                                         </button>
                                                     </div>
+                                                    {atMax && max > 0 && (
+                                                        <span className="text-[11px] text-black/60">
+                                                            {max === 1 ? "Pieza única" : `Máximo ${max} disponibles`}
+                                                        </span>
+                                                    )}
                                                 </div>
                                             </div>
                                         </motion.div>
-                                    ))}
+                                        )
+                                    })}
                                 </AnimatePresence>
                             </div>
                         </div>

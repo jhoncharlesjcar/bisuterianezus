@@ -13,6 +13,7 @@ import { useAuth } from "@/lib/auth-context"
 import { CheckoutForm } from "./checkout-form"
 import { CouponSection } from "./coupon-section"
 import { peruLocations } from "@/lib/peru-locations"
+import { CASH_ON_DELIVERY_AREA_LABEL, cashOnDeliveryAvailable } from "@/lib/payment-rules"
 import { useBusinessWhatsApp, useShippingRules, useSiteConfig } from "@/hooks/use-site-config"
 import { calculateShipping, formatThreshold, getGiftWrap } from "@/lib/store-settings"
 
@@ -75,6 +76,11 @@ function CheckoutContent() {
   const [regionKey, setRegionKey] = useState("")
   const [provinciaKey, setProvinciaKey] = useState("")
   const [distritoKey, setDistritoKey] = useState("")
+  const codAvailable = cashOnDeliveryAvailable({
+    regionKey,
+    provinceCode: peruLocations.regions[regionKey]?.provincias[provinciaKey]?.code,
+    ubigeo: distritoKey,
+  })
 
   // Coupon states
   const [couponCode, setCouponCode] = useState<string | null>(null)
@@ -153,6 +159,12 @@ function CheckoutContent() {
 
     if (!fullName || !phone || !email || !address || !regionKey || !provinciaKey || !distritoKey) {
       setError("Por favor, completa todos los campos obligatorios del envío.")
+      setLoading(false)
+      return
+    }
+
+    if (paymentMethod === "contraentrega" && !codAvailable) {
+      setError(`El pago contra entrega solo está disponible en ${CASH_ON_DELIVERY_AREA_LABEL}. Elige otro método de pago.`)
       setLoading(false)
       return
     }
@@ -421,12 +433,14 @@ function CheckoutContent() {
                   2. Método de Pago
                 </h2>
                 <div role="radiogroup" aria-label="Método de pago" className="grid md:grid-cols-2 gap-4">
-                  {PAYMENT_METHODS.map((method) => (
+                  {PAYMENT_METHODS.map((method) => {
+                    const unavailable = method.id === "contraentrega" && !codAvailable
+                    return (
                     <label
                       key={method.id}
-                      className={`relative border p-4 flex flex-col justify-between cursor-pointer transition-all duration-300 select-none rounded-none has-focus-visible:outline-2 has-focus-visible:outline-black has-focus-visible:outline-offset-2 ${paymentMethod === method.id
-                        ? "border-black bg-black/5"
-                        : "border-black/10 hover:border-black/30"
+                      className={`relative border p-4 flex flex-col justify-between transition-all duration-300 select-none rounded-none has-focus-visible:outline-2 has-focus-visible:outline-black has-focus-visible:outline-offset-2 ${unavailable ? "cursor-not-allowed opacity-60 border-black/10" : paymentMethod === method.id
+                        ? "cursor-pointer border-black bg-black/5"
+                        : "cursor-pointer border-black/10 hover:border-black/30"
                         }`}
                     >
                       <input
@@ -435,15 +449,20 @@ function CheckoutContent() {
                         value={method.id}
                         checked={paymentMethod === method.id}
                         onChange={() => setPaymentMethod(method.id)}
+                        disabled={unavailable && paymentMethod !== method.id}
+                        aria-describedby={`pm-${method.id}-desc`}
                         className="sr-only peer"
                       />
                       <div className="flex justify-between items-center mb-2">
                         <span className="text-xs font-bold uppercase tracking-wider">{method.label}</span>
                         {paymentMethod === method.id && <Check className="w-4 h-4 text-black" />}
                       </div>
-                      <span className="text-[10px] text-black/60 font-light leading-snug">{method.desc}</span>
+                      <span id={`pm-${method.id}-desc`} className={`text-[10px] font-light leading-snug ${unavailable ? "text-danger" : "text-black/60"}`}>
+                        {unavailable ? `No disponible para tu dirección: solo ${CASH_ON_DELIVERY_AREA_LABEL}.` : method.desc}
+                      </span>
                     </label>
-                  ))}
+                    )
+                  })}
                 </div>
 
                 <PaymentInstructions method={paymentMethod} config={siteConfig} businessPhone={businessPhone} />

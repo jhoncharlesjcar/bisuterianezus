@@ -7,7 +7,7 @@ import { requireAdmin } from "@/lib/admin-utils"
 export async function GET() {
     try {
         const supabase = await createClient()
-        const { error: authError } = await requireAdmin(supabase)
+        const { error: authError } = await requireAdmin(supabase, "customers")
         if (authError) {
             return NextResponse.json({ error: authError.message }, { status: authError.status })
         }

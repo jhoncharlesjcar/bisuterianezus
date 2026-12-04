@@ -7,8 +7,10 @@ import { listPresets, createPreset, deletePreset } from '@/features/studio/actio
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import type { StudioThemePreset } from '@/features/studio/types/studio.types'
 import { cn } from '@/lib/utils'
+import { useConfirm } from "@/components/admin/confirm-dialog"
 
 export function ThemePresets() {
+  const [confirm, confirmDialog] = useConfirm()
   const [presets, setPresets] = useState<StudioThemePreset[]>([])
   const [loading, setLoading] = useState(true)
   const [newPresetName, setNewPresetName] = useState('')
@@ -46,7 +48,7 @@ export function ThemePresets() {
   }, [newPresetName, config.theme, activeColors.primary, load])
 
   const handleDelete = useCallback(async (id: string, name: string) => {
-    if (!confirm(`¿Eliminar el preset personalizado "${name}"?`)) return
+    if (!(await confirm({ title: `¿Eliminar el preset "${name}"?`, confirmLabel: "Eliminar preset", tone: "danger" }))) return
     const res = await deletePreset(id)
     if (res.success) {
       await load()
@@ -152,6 +154,7 @@ export function ThemePresets() {
           </button>
         </div>
       </div>
+      {confirmDialog}
     </div>
   )
 }

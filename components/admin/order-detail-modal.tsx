@@ -14,6 +14,7 @@ import { getAdminContactLink, getWhatsAppLink } from "@/lib/whatsapp"
 import { cn } from "@/lib/utils"
 import type { Order } from "@/lib/types"
 import { ORDER_STATUS_LABELS, ORDER_TRANSITIONS, SHIPPING_CARRIERS, isOrderStatus, shippingMessage } from "@/lib/order-status"
+import { useConfirm } from "@/components/admin/confirm-dialog"
 
 export interface OrderUpdate {
     status?: string
@@ -45,6 +46,7 @@ const STATUS_HINTS: Record<string, string> = {
 }
 
 export function OrderDetailModal({ order, isOpen, onClose, onUpdate }: OrderDetailModalProps) {
+    const [confirm, confirmDialog] = useConfirm()
     const [localStatus, setLocalStatus] = useState<string>(order?.status || "pending")
     const [carrier, setCarrier] = useState(order?.carrier || "")
     const [tracking, setTracking] = useState(order?.tracking_number || "")
@@ -69,7 +71,7 @@ export function OrderDetailModal({ order, isOpen, onClose, onUpdate }: OrderDeta
     const canSave = localStatus !== order.status || (showShipping && trackingChanged)
 
     const handleSave = async () => {
-        if (localStatus === "cancelled" && !confirm("¿Cancelar este pedido? El stock volverá a estar disponible y no se puede deshacer.")) return
+        if (localStatus === "cancelled" && !(await confirm({ title: "¿Cancelar este pedido?", description: "El stock volverá a estar disponible. No se puede deshacer.", confirmLabel: "Cancelar pedido", cancelLabel: "Volver", tone: "danger" }))) return
         setIsUpdating(true)
         try {
             const update: OrderUpdate = {}
@@ -368,6 +370,7 @@ export function OrderDetailModal({ order, isOpen, onClose, onUpdate }: OrderDeta
                     </Button>
                 </div>
             </div>
+            {confirmDialog}
         </div>
     )
 }

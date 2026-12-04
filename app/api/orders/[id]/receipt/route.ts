@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { isUserAdmin } from "@/lib/admin-utils"
+import { hasAdminArea } from "@/lib/admin-utils"
 import { verifyOrderToken } from "@/lib/order-token"
 
 function generateReceiptPDF(order: any, items: any[]): Buffer {
@@ -143,7 +143,7 @@ export async function GET(
     // 2. Admin can access any receipt
     // 3. Guest orders require a valid signed token in query params
     const isOwner = user && order.user_id === user.id
-    const isAdmin = user ? await isUserAdmin(supabase) : false
+    const isAdmin = user ? await hasAdminArea(supabase, "orders") : false
     
     if (!isOwner && !isAdmin) {
       // Check for guest token

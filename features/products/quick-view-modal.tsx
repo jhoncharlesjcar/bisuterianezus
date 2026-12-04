@@ -48,15 +48,7 @@ export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) 
   }
 
   const handleWishlist = async () => {
-    if (!user) {
-      toast({
-        title: "Inicia sesión",
-        description: "Necesitas una cuenta para guardar favoritos",
-        variant: "destructive",
-      })
-      return
-    }
-
+    // Guests keep favorites in this browser; they join the account when signing in
     if (inWishlist) {
       await removeFromWishlist(product.id)
       toast({

@@ -13,6 +13,7 @@ import { Star, Check, X, Trash2, MessageSquare, User, Package, Calendar, ShieldC
 import { toast } from "sonner"
 import Image from "next/image"
 import { cn } from "@/lib/utils"
+import { useConfirm } from "@/components/admin/confirm-dialog"
 
 interface Review {
     id: string
@@ -42,6 +43,7 @@ const statusOptions = [
 ]
 
 export default function AdminReviewsPage() {
+    const [confirm, confirmDialog] = useConfirm()
     const [reviews, setReviews] = useState<Review[]>([])
     const [loading, setLoading] = useState(true)
     const [statusFilter, setStatusFilter] = useState("all")
@@ -90,7 +92,7 @@ export default function AdminReviewsPage() {
     }
 
     const handleDelete = async (id: string) => {
-        if (!confirm("¿Eliminar esta reseña?")) return
+        if (!(await confirm({ title: "¿Eliminar esta reseña?", description: "Dejará de mostrarse en la tienda. Esta acción no se puede deshacer.", confirmLabel: "Eliminar reseña", tone: "danger" }))) return
 
         try {
             const response = await fetch(`/api/admin/reviews?id=${id}`, {
@@ -236,6 +238,7 @@ export default function AdminReviewsPage() {
                     })
                 )}
             </div>
+            {confirmDialog}
         </div>
     )
 }

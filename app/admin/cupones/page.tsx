@@ -21,6 +21,7 @@ import { Label } from "@/components/ui/label"
 import { Plus, Trash2, Pencil, Tag, Percent, Calendar, Settings2, Sparkles } from "lucide-react"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
+import { useConfirm } from "@/components/admin/confirm-dialog"
 
 interface Coupon {
     id: string
@@ -36,6 +37,7 @@ interface Coupon {
 }
 
 export default function AdminCouponsPage() {
+    const [confirm, confirmDialog] = useConfirm()
     const [coupons, setCoupons] = useState<Coupon[]>([])
     const [loading, setLoading] = useState(true)
     const [dialogOpen, setDialogOpen] = useState(false)
@@ -128,7 +130,7 @@ export default function AdminCouponsPage() {
     }
 
     const handleDelete = async (id: string) => {
-        if (!confirm("¿Eliminar este cupón?")) return
+        if (!(await confirm({ title: "¿Eliminar este cupón?", description: "Los clientes ya no podrán usarlo. Esta acción no se puede deshacer.", confirmLabel: "Eliminar cupón", tone: "danger" }))) return
 
         try {
             const response = await fetch(`/api/admin/coupons?id=${id}`, {
@@ -402,6 +404,7 @@ export default function AdminCouponsPage() {
                     </table>
                 </div>
             </div>
+            {confirmDialog}
         </div>
     )
 }

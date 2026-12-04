@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Loader, RefreshCw, Unplug, Eye, Heart, Check, ExternalLink, AlertCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useConfirm } from "@/components/admin/confirm-dialog"
 
 export interface TikTokCandidate {
     id: string
@@ -51,6 +52,7 @@ export function TikTokImportPanel({
     shownIds: string[]
     onUse: (video: TikTokCandidate) => void
 }) {
+    const [confirm, confirmDialog] = useConfirm()
     const [status, setStatus] = useState<Status | null>(null)
     const [sort, setSort] = useState<Sort>('views')
     const [visible, setVisible] = useState(PAGE)
@@ -98,7 +100,7 @@ export function TikTokImportPanel({
     }
 
     const disconnect = async () => {
-        if (!confirm('¿Desconectar la cuenta de TikTok? Los videos que ya están en Nezus Reels se quedan.')) return
+        if (!(await confirm({ title: "¿Desconectar la cuenta de TikTok?", description: "Los videos que ya están en Nezus Reels se quedan.", confirmLabel: "Desconectar" }))) return
         setBusy('disconnect'); setNotice(null)
         try {
             const res = await fetch('/api/admin/tiktok', { method: 'DELETE' })
@@ -282,6 +284,7 @@ export function TikTokImportPanel({
                     )}
                 </>
             )}
+            {confirmDialog}
         </div>
     )
 }

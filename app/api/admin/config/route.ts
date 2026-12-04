@@ -1,6 +1,6 @@
 import { NextResponse, after } from "next/server"
 import { createClient } from "@/lib/supabase/server"
-import { isUserAdmin, getCurrentUser } from "@/lib/admin-utils"
+import { hasAdminArea, getCurrentUser } from "@/lib/admin-utils"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { serverCache, CACHE_KEYS } from "@/lib/cache"
 
@@ -10,7 +10,7 @@ export async function GET() {
         const supabase = await createClient()
         
         // Verificar admin
-        const isAdmin = await isUserAdmin(supabase)
+        const isAdmin = await hasAdminArea(supabase, "content")
         if (!isAdmin) {
             return NextResponse.json({ error: "No autorizado" }, { status: 401 })
         }
@@ -43,7 +43,7 @@ export async function PUT(request: Request) {
             return NextResponse.json({ error: "No autorizado" }, { status: 401 })
         }
 
-        const isAdmin = await isUserAdmin(supabase)
+        const isAdmin = await hasAdminArea(supabase, "content")
         if (!isAdmin) {
             return NextResponse.json({ error: "Acceso denegado" }, { status: 403 })
         }

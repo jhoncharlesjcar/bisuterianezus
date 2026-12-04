@@ -30,6 +30,7 @@ import {
 import { CartSheet } from "@/features/cart/cart-sheet";
 import { cn } from "@/lib/utils";
 import type { Category, Profile } from "@/lib/types";
+import { categoryHref, splitMenuCategories } from "@/lib/catalog";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
 
 interface HeaderMobileProps {
@@ -148,10 +149,10 @@ export function HeaderMobile({
                     Categorías
                   </h4>
                   <div className="space-y-4">
-                    {categories.filter(c => c && c.slug && ["aretes", "collares", "pulseras", "carteras"].includes(c.slug)).map((category) => (
+                    {splitMenuCategories(categories).main.map((category) => (
                       <Link
                         key={category.id}
-                        href={`/${category.slug}`}
+                        href={categoryHref(category.slug)}
                         onClick={() => setMobileMenuOpen(false)}
                         className="block py-2 text-sm sm:text-base font-bold uppercase tracking-[0.2em] text-black hover:text-black/70 transition-colors"
                       >
@@ -164,10 +165,10 @@ export function HeaderMobile({
                     Colecciones Especiales
                   </h4>
                   <div className="space-y-4">
-                    {categories.filter(c => c && c.slug && !["aretes", "collares", "pulseras", "carteras"].includes(c.slug)).map((category) => (
+                    {splitMenuCategories(categories).collections.map((category) => (
                       <Link
                         key={category.id}
-                        href={`/tienda?category=${category.slug}`}
+                        href={categoryHref(category.slug)}
                         onClick={() => setMobileMenuOpen(false)}
                         className="block py-2 text-sm sm:text-base font-normal text-black hover:text-black/70 transition-colors"
                       >
@@ -182,7 +183,7 @@ export function HeaderMobile({
                 {user ? (
                   <div className="space-y-4 text-center">
                     <Link
-                      href="/perfil?tab=wishlist"
+                      href="/favoritos"
                       onClick={() => setMobileMenuOpen(false)}
                       className="block text-sm font-medium tracking-[0.2em] uppercase text-black hover:opacity-60"
                     >
@@ -219,7 +220,7 @@ export function HeaderMobile({
                 ) : (
                   <div className="flex flex-col gap-4 text-center">
                     <Link
-                      href="/perfil?tab=wishlist"
+                      href="/favoritos"
                       onClick={() => setMobileMenuOpen(false)}
                       className="block text-sm font-medium tracking-[0.2em] uppercase text-black hover:opacity-60 mb-2"
                     >
@@ -324,7 +325,7 @@ export function HeaderMobile({
             )}
           >
             <Link
-              href="/perfil?tab=wishlist"
+              href="/favoritos"
               aria-label={wishlistCount > 0 ? `Favoritos (${wishlistCount})` : "Favoritos"}
             >
               <Heart className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
@@ -431,7 +432,7 @@ export function HeaderMobile({
                 className="rounded-none focus:bg-black/5 cursor-pointer py-2.5"
               >
                 <Link
-                  href="/perfil?tab=wishlist"
+                  href="/favoritos"
                   className="text-xs uppercase tracking-wider font-medium"
                 >
                   Favoritos

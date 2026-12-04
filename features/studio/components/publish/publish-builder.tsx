@@ -10,8 +10,10 @@ import type { ScheduledPublish } from '@/features/studio/types/publish.types'
 import { formatDistanceToNow, format } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { cn } from '@/lib/utils'
+import { useConfirm } from "@/components/admin/confirm-dialog"
 
 export function PublishBuilder() {
+  const [confirm, confirmDialog] = useConfirm()
   const { config, isDirty, isPublishing, setIsPublishing, setPublishedConfig, markClean } = useStudioStore()
   
   const [scheduled, setScheduled] = useState<ScheduledPublish[]>([])
@@ -89,7 +91,7 @@ export function PublishBuilder() {
   }
 
   const handleCancelPublish = async (id: string) => {
-    if (!confirm('¿Estás seguro de que deseas cancelar esta publicación programada?')) return
+    if (!(await confirm({ title: "¿Cancelar esta publicación programada?", description: "Los cambios no se publicarán en la fecha prevista. Tus borradores no se pierden.", confirmLabel: "Cancelar publicación", cancelLabel: "Mantener", tone: "danger" }))) return
     const result = await cancelScheduledPublish(id)
     if (result.success) {
       loadScheduled()
@@ -260,6 +262,7 @@ export function PublishBuilder() {
           )}
         </div>
       </div>
+      {confirmDialog}
     </div>
   )
 }

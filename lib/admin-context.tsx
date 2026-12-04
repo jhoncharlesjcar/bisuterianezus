@@ -1,55 +1,59 @@
 "use client"
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react"
 import { useAuth } from "@/lib/auth-context"
-import type { AdminRole } from "@/lib/types"
+import type { AdminAccess, AdminCapability } from "@/lib/admin-access"
 
 interface AdminContextType {
     isAdmin: boolean
     isSuperAdmin: boolean
+    /** Role and sections of the panel this user may open */
+    access: AdminAccess | null
+    can: (capability: AdminCapability) => boolean
     permissions: string[]
     loading: boolean
+    refresh: () => Promise<void>
 }
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined)
 
 export function AdminProvider({ children }: { children: ReactNode }) {
-    const { user } = useAuth()
+    const { user, loading: authLoading } = useAuth()
     const userId = user?.id ?? null
-    const [adminRole, setAdminRole] = useState<AdminRole | null>(null)
+    const [access, setAccess] = useState<AdminAccess | null>(null)
     const [loading, setLoading] = useState(true)
+    const requestId = useRef(0)
 
-    useEffect(() => {
-        if (userId) {
-            fetchAdminRole()
-        } else {
-            setAdminRole(null)
-            setLoading(false)
-        }
-    }, [userId])
-
-    const fetchAdminRole = async () => {
+    // The server reads the session cookie, so it is asked even before (or without) the
+    // browser client knowing the user: no "Acceso denegado" while the session loads.
+    const fetchAccess = useCallback(async () => {
+        const id = ++requestId.current
+        setLoading(true)
         try {
-            const response = await fetch("/api/admin/check")
-            if (response.ok) {
-                const data = await response.json()
-                setAdminRole(data.role || null)
-            } else {
-                setAdminRole(null)
-            }
+            const response = await fetch("/api/admin/check", { cache: "no-store" })
+            const data = response.ok ? await response.json() : null
+            if (id === requestId.current) setAccess(data?.access ?? null)
         } catch (error) {
             console.error("Error checking admin role:", error)
-            setAdminRole(null)
+            if (id === requestId.current) setAccess(null)
         } finally {
-            setLoading(false)
+            if (id === requestId.current) setLoading(false)
         }
-    }
+    }, [])
+
+    useEffect(() => {
+        if (authLoading) return
+        fetchAccess()
+    }, [authLoading, userId, fetchAccess])
 
     const value: AdminContextType = {
-        isAdmin: !!adminRole,
-        isSuperAdmin: adminRole?.role === "super_admin",
-        permissions: adminRole?.permissions || [],
-        loading,
+        isAdmin: !!access,
+        isSuperAdmin: !!access?.isSuperAdmin,
+        access,
+        can: (capability) => !!access && access.capabilities.includes(capability),
+        permissions: access?.capabilities ?? [],
+        loading: loading || authLoading,
+        refresh: fetchAccess,
     }
 
     return <AdminContext.Provider value={value}>{children}</AdminContext.Provider>

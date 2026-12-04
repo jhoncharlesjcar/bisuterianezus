@@ -6,6 +6,7 @@ import type { StudioVideo } from '@/features/studio/types/studio.types'
 import { Plus, Trash2, ShoppingBag, Loader, Film, Sparkles, Check, Link } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { TikTokImportPanel, type TikTokCandidate } from './tiktok-import-panel'
+import { useConfirm } from "@/components/admin/confirm-dialog"
 
 function SectionHeader({ children }: { children: React.ReactNode }) {
     return (
@@ -16,6 +17,7 @@ function SectionHeader({ children }: { children: React.ReactNode }) {
 }
 
 export function VideoCommerceBuilder() {
+    const [confirm, confirmDialog] = useConfirm()
     const { studioVideos, setStudioVideos, addStudioVideo, deleteStudioVideo } = useStudioStore()
     const [products, setProducts] = useState<any[]>([])
     const [loadingVideos, setLoadingVideos] = useState(true)
@@ -143,7 +145,7 @@ export function VideoCommerceBuilder() {
 
     // Delete video action
     const handleDelete = async (id: string) => {
-        if (!confirm("¿Está seguro de eliminar este video?")) return
+        if (!(await confirm({ title: "¿Eliminar este video?", description: "Dejará de mostrarse en Nezus Reels. Esta acción no se puede deshacer.", confirmLabel: "Eliminar video", tone: "danger" }))) return
 
         try {
             const res = await fetch(`/api/admin/videos?id=${id}`, {
@@ -373,6 +375,7 @@ export function VideoCommerceBuilder() {
                     ))
                 )}
             </div>
+            {confirmDialog}
         </div>
     )
 }
