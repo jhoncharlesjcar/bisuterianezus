@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { FolderHeart, Loader2 } from 'lucide-react'
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import { cn } from '@/lib/utils'
+import { toast } from 'sonner'
 
 interface Category {
   id: string
@@ -56,7 +57,7 @@ export function CategoriesBuilder() {
       nextFeaturedIds = nextFeaturedIds.filter(item => item !== id)
     } else {
       if (nextFeaturedIds.length >= 3) {
-        alert('El escaparate de la Home está optimizado para exactamente 3 categorías destacadas.')
+        toast.info('La portada muestra exactamente 3 categorías destacadas: quita una antes de añadir otra.')
         return
       }
       nextFeaturedIds.push(id)

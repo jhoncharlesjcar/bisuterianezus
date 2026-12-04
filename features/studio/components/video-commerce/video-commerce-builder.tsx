@@ -5,6 +5,7 @@ import { useStudioStore } from '@/features/studio/store/studio-store'
 import type { StudioVideo } from '@/features/studio/types/studio.types'
 import { Plus, Trash2, ShoppingBag, Loader, Film, Sparkles, Check, Link } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { toast } from 'sonner'
 import { TikTokImportPanel, type TikTokCandidate } from './tiktok-import-panel'
 import { useConfirm } from "@/components/admin/confirm-dialog"
 
@@ -155,7 +156,7 @@ export function VideoCommerceBuilder() {
                 deleteStudioVideo(id)
             } else {
                 const data = await res.json()
-                alert(data.error || "No se pudo eliminar el video.")
+                toast.error(data.error || "No se pudo eliminar el video.")
             }
         } catch (err) {
             console.error("Error deleting video:", err)
@@ -168,7 +169,7 @@ export function VideoCommerceBuilder() {
                 return prev.filter(id => id !== productId)
             }
             if (prev.length >= 5) {
-                alert("Puedes vincular un máximo de 5 joyas por video.")
+                toast.error("Puedes vincular un máximo de 5 joyas por video.")
                 return prev
             }
             return [...prev, productId]

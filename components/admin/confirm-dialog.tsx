@@ -8,7 +8,7 @@
 //   ...
 //   return <>{...}{confirmDialog}</>
 
-import { useCallback, useRef, useState, type ReactNode } from "react"
+import { useCallback, useId, useRef, useState, type ReactNode } from "react"
 import * as AlertDialog from "@radix-ui/react-alert-dialog"
 import { cn } from "@/lib/utils"
 
@@ -18,14 +18,19 @@ export interface ConfirmOptions {
     confirmLabel?: string
     cancelLabel?: string
     tone?: "default" | "danger"
+    /** For actions that are hard to undo: the confirm button stays off until this is typed */
+    requireText?: string
 }
 
 export function useConfirm(): [(options: ConfirmOptions) => Promise<boolean>, ReactNode] {
     const [options, setOptions] = useState<ConfirmOptions | null>(null)
+    const [typed, setTyped] = useState("")
+    const inputId = useId()
     const resolver = useRef<((value: boolean) => void) | null>(null)
 
     const confirm = useCallback((next: ConfirmOptions) => {
         resolver.current?.(false)
+        setTyped("")
         setOptions(next)
         return new Promise<boolean>((resolve) => {
             resolver.current = resolve
@@ -51,6 +56,21 @@ export function useConfirm(): [(options: ConfirmOptions) => Promise<boolean>, Re
                     ) : (
                         <AlertDialog.Description className="sr-only">Confirma o cancela la acción</AlertDialog.Description>
                     )}
+                    {options?.requireText && (
+                        <div className="mt-6">
+                            <label htmlFor={inputId} className="block text-xs text-black/70 mb-2">
+                                Para confirmar, escribe <strong className="font-semibold text-black">{options.requireText}</strong>
+                            </label>
+                            <input
+                                id={inputId}
+                                value={typed}
+                                onChange={(e) => setTyped(e.target.value)}
+                                autoComplete="off"
+                                spellCheck={false}
+                                className="w-full h-11 px-3 border border-black/20 text-sm focus:outline-none focus:border-black"
+                            />
+                        </div>
+                    )}
                     <div className="flex flex-wrap justify-end gap-3 mt-8">
                         <AlertDialog.Cancel
                             className="h-11 px-5 text-[10px] uppercase tracking-widest font-bold border border-black/15 hover:border-black focus-visible:outline-2 focus-visible:outline-black"
@@ -59,8 +79,9 @@ export function useConfirm(): [(options: ConfirmOptions) => Promise<boolean>, Re
                         </AlertDialog.Cancel>
                         <AlertDialog.Action
                             onClick={() => close(true)}
+                            disabled={!!options?.requireText && typed.trim() !== options.requireText}
                             className={cn(
-                                "h-11 px-5 text-[10px] uppercase tracking-widest font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2",
+                                "h-11 px-5 text-[10px] uppercase tracking-widest font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40 disabled:cursor-not-allowed",
                                 options?.tone === "danger" ? "bg-red-700 hover:bg-red-800 focus-visible:outline-red-700" : "bg-black hover:bg-black/85 focus-visible:outline-black",
                             )}
                         >

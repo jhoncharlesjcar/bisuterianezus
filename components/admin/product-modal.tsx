@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select"
 import type { Product, Category } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { toast } from "sonner"
 import { fallbackCategories } from "@/lib/constants"
 import { SPEC_FIELDS, normalizeSpecs } from "@/lib/product-specs"
 import { useConfirm } from "@/components/admin/confirm-dialog"
@@ -233,11 +234,11 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                 }
             } else {
                 const errorData = await res.json();
-                alert(errorData.error || "Error al subir la imagen");
+                toast.error(errorData.error || "Error al subir la imagen");
             }
         } catch (error) {
             console.error("Error uploading image:", error);
-            alert("Error al subir la imagen");
+            toast.error("Error al subir la imagen");
         } finally {
             if (isMain) setUploadingMain(false);
             else setUploadingHover(false);
@@ -304,7 +305,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
 
     const handleGenerateSEO = async () => {
         if (!formData.name || !formData.description) {
-            alert("Por favor ingresa un nombre y una descripción comercial primero.");
+            toast.error("Escribe primero el nombre y la descripción del producto.");
             return;
         }
 
@@ -331,11 +332,11 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                 }));
             } else {
                 const err = await res.json();
-                alert(err.error || "Error al generar el SEO.");
+                toast.error(err.error || "Error al generar el SEO.");
             }
         } catch (error) {
             console.error("Error generating SEO:", error);
-            alert("Error al generar el SEO con IA.");
+            toast.error("Error al generar el SEO con IA.");
         } finally {
             setGeneratingSeo(false);
         }

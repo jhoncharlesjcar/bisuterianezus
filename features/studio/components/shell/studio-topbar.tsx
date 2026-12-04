@@ -141,29 +141,29 @@ export function StudioTopbar() {
     ) router.push(href)
   }, [hasUnsaved, flush, router, confirm])
 
-  // ─── BUG-14 FIX ────────────────────────────────────────────────────────────
-  // Two-step destructive reset: first confirm, then type keyword to proceed
+  // Reset publishes the factory defaults, keeping what is live as a version to restore
   const handleReset = useCallback(async () => {
-    const firstConfirm = window.confirm(
-      '⚠️ ATENCIÓN: Esta acción eliminará todos tus borradores y la configuración activa, restableciendo el Studio a los valores de fábrica.\n\n¿Deseas continuar?'
-    )
-    if (!firstConfirm) return
-
-    const keyword = window.prompt(
-      'Para confirmar, escribe exactamente: RESTABLECER'
-    )
-    if (keyword !== 'RESTABLECER') {
-      alert('Acción cancelada. La clave no coincide.')
-      return
-    }
-
+    const ok = await confirm({
+      title: '¿Restablecer el Studio a los valores de fábrica?',
+      description: (
+        <>
+          La tienda mostrará el diseño original en unos segundos y se borrarán tus borradores.
+          El diseño actual queda guardado en Historial de versiones como «Antes de restablecer»,
+          desde donde puedes restaurarlo.
+        </>
+      ),
+      confirmLabel: 'Restablecer',
+      tone: 'danger',
+      requireText: 'RESTABLECER',
+    })
+    if (!ok) return
     const result = await resetConfigToDefaults()
     if (result.success) {
       window.location.reload()
     } else {
-      alert('Error al restablecer la configuración.')
+      toast.error(result.error || 'No se pudo restablecer el Studio.')
     }
-  }, [])
+  }, [confirm])
 
   // ─── BUG-05 FIX ────────────────────────────────────────────────────────────
   // Global keyboard shortcuts: Ctrl+Z → undo, Ctrl+Y / Ctrl+Shift+Z → redo
@@ -262,11 +262,12 @@ export function StudioTopbar() {
         {/* BUG-04 FIX: always-visible status */}
         <StatusBadge saveState={saveState} saveError={saveError} isDirty={isDirty} lastSavedAt={lastSavedAt} onRetry={handleSaveDraft} />
 
-        {/* Reset Defaults — BUG-14: two-step confirm */}
+        {/* Reset to factory defaults: dialog with typed confirmation, backup version first */}
         <button
           onClick={handleReset}
+          aria-label="Restablecer el Studio a los valores de fábrica"
           className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-red-400/80 hover:text-red-400 active:scale-[0.96] transition-all focus-visible:ring-1 focus-visible:ring-red-400 focus-visible:outline-none font-semibold mr-2"
-          title="Restablecer Studio a la configuración inicial"
+          title="Restablecer el Studio a los valores de fábrica"
         >
           <RotateCcw className="w-3 h-3" />
           <span className="hidden md:inline">Restablecer</span>
