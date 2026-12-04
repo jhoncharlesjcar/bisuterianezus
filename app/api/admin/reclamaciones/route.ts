@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic"
 // GET - Lista las hojas de reclamación (más recientes primero)
 export async function GET() {
     const supabase = await createClient()
-    const { error: authError } = await requireAdmin(supabase)
+    const { error: authError } = await requireAdmin(supabase, "claims")
     if (authError) return NextResponse.json({ error: authError.message }, { status: authError.status })
 
     const { data, error } = await supabase
@@ -41,7 +41,7 @@ const updateSchema = z.object({
 // PUT - Registra la respuesta o el avance de una hoja
 export async function PUT(request: Request) {
     const supabase = await createClient()
-    const { user, error: authError } = await requireAdmin(supabase)
+    const { user, error: authError } = await requireAdmin(supabase, "claims")
     if (authError || !user) {
         return NextResponse.json({ error: authError?.message || "No autorizado" }, { status: authError?.status || 401 })
     }

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { createClient } from "@/lib/supabase/server"
-import { isUserAdmin, getCurrentUser } from "@/lib/admin-utils"
+import { hasAdminArea, getCurrentUser } from "@/lib/admin-utils"
 
 /*
  * The admin form speaks in `discount_type / discount_value / max_uses / is_active / current_uses`.
@@ -88,7 +88,7 @@ async function requireAdminClient() {
     const supabase = await createClient()
     const user = await getCurrentUser(supabase)
     if (!user) return { error: NextResponse.json({ error: "No autorizado" }, { status: 401 }) }
-    const isAdmin = await isUserAdmin(supabase)
+    const isAdmin = await hasAdminArea(supabase, "coupons")
     if (!isAdmin) return { error: NextResponse.json({ error: "Acceso denegado" }, { status: 403 }) }
     return { supabase, user }
 }

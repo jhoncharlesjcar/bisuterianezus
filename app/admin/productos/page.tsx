@@ -22,6 +22,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { ProductModal } from "@/components/admin/product-modal"
 import { ProductImportDialog } from "@/components/admin/product-import-dialog"
+import { useConfirm } from "@/components/admin/confirm-dialog"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 import type { Category, Product, ProductStatus } from "@/lib/types"
@@ -127,6 +128,7 @@ function AdminProducts() {
     const [busyId, setBusyId] = useState<string | null>(null)
     const [selected, setSelected] = useState<Set<string>>(new Set())
     const [bulkBusy, setBulkBusy] = useState(false)
+    const [confirm, confirmDialog] = useConfirm()
 
     const fetchProducts = useCallback(async () => {
         try {
@@ -280,7 +282,13 @@ function AdminProducts() {
     }
 
     const handleArchive = async (product: Product) => {
-        if (!confirm(`¿Archivar "${product.name}"? Dejará de mostrarse en la tienda. Podrás restaurarlo desde "Archivados" y los pedidos conservan su historial.`)) return
+        const ok = await confirm({
+            title: `¿Archivar "${product.name}"?`,
+            description: 'Dejará de mostrarse en la tienda. Podrás restaurarlo desde "Archivados" y los pedidos conservan su historial.',
+            confirmLabel: "Archivar",
+            tone: "danger",
+        })
+        if (!ok) return
 
         setBusyId(product.id)
         try {
@@ -375,8 +383,19 @@ function AdminProducts() {
         if (ids.length === 0) return
         const n = ids.length
         const plural = n === 1 ? "producto" : "productos"
-        if (action === "archive" && !confirm(`¿Archivar ${n} ${plural}? Dejarán de mostrarse en la tienda. Podrás restaurarlos desde "Archivados".`)) return
-        if (action === "publish" && !confirm(`¿Publicar ${n} ${plural} en la tienda?`)) return
+        if (
+            action === "archive" &&
+            !(await confirm({
+                title: `¿Archivar ${n} ${plural}?`,
+                description: 'Dejarán de mostrarse en la tienda. Podrás restaurarlos desde "Archivados".',
+                confirmLabel: `Archivar ${n}`,
+                tone: "danger",
+            }))
+        ) return
+        if (
+            action === "publish" &&
+            !(await confirm({ title: `¿Publicar ${n} ${plural} en la tienda?`, description: "Se verán en la tienda en unos segundos.", confirmLabel: `Publicar ${n}` }))
+        ) return
 
         setBulkBusy(true)
         try {
@@ -819,6 +838,7 @@ function AdminProducts() {
                 />
             )}
 
+            {confirmDialog}
             <ProductImportDialog open={importOpen} onOpenChange={setImportOpen} onApplied={reloadAll} />
         </div>
     )

@@ -7,8 +7,10 @@ import { listPages, deletePage, togglePageStatus } from '@/features/studio/actio
 import type { StudioPage } from '@/features/studio/actions/pages.actions'
 import { useRouter } from 'next/navigation'
 import { cn } from '@/lib/utils'
+import { useConfirm } from "@/components/admin/confirm-dialog"
 
 export function PageList() {
+  const [confirm, confirmDialog] = useConfirm()
   const [pages, setPages] = useState<StudioPage[]>([])
   const [loading, setLoading] = useState(true)
   const router = useRouter()
@@ -25,7 +27,7 @@ export function PageList() {
   useEffect(() => { load() }, [load])
 
   const handleDelete = async (id: string) => {
-    if (!confirm('¿Estás seguro de que deseas eliminar esta página?')) return
+    if (!(await confirm({ title: "¿Eliminar esta página?", description: "Su enlace dejará de funcionar. Esta acción no se puede deshacer.", confirmLabel: "Eliminar página", tone: "danger" }))) return
     await deletePage(id)
     load()
   }
@@ -109,6 +111,7 @@ export function PageList() {
           ))}
         </div>
       )}
+      {confirmDialog}
     </div>
   )
 }

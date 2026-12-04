@@ -17,7 +17,7 @@ export async function saveDraft<K extends keyof StudioConfig>(
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const supabase = await createClient()
-    const auth = await requireAdmin(supabase)
+    const auth = await requireAdmin(supabase, "content")
     if (auth.error) return { success: false, error: auth.error.message }
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { success: false, error: 'Not authenticated' }

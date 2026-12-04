@@ -1,7 +1,7 @@
 import { NextResponse, after } from "next/server"
 import { z } from "zod"
 import { createClient } from "@/lib/supabase/server"
-import { isUserAdmin, getCurrentUser } from "@/lib/admin-utils"
+import { hasAdminArea, getCurrentUser } from "@/lib/admin-utils"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { serverCache, CACHE_KEYS } from "@/lib/cache"
 import { logAuditAction } from "@/lib/audit-utils"
@@ -17,7 +17,7 @@ async function requireAdminUser() {
     const supabase = await createClient()
     const user = await getCurrentUser(supabase)
     if (!user) return { error: NextResponse.json({ error: "No autorizado" }, { status: 401 }) }
-    const isAdmin = await isUserAdmin(supabase)
+    const isAdmin = await hasAdminArea(supabase, "orders")
     if (!isAdmin) return { error: NextResponse.json({ error: "Acceso denegado" }, { status: 403 }) }
     return { supabase, user }
 }

@@ -6,7 +6,7 @@ export async function POST(request: Request) {
     try {
         // A01: Solo admins pueden usar la API de Gemini
         const supabase = await createClient();
-        const { error: authError } = await requireAdmin(supabase);
+        const { error: authError } = await requireAdmin(supabase, "products");
         if (authError) {
             return NextResponse.json({ error: authError.message }, { status: authError.status });
         }

@@ -17,7 +17,9 @@ import {
     Wand2,
     History,
     Crown,
-    BookOpen
+    BookOpen,
+    UserCog,
+    ShieldOff,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useAdmin } from "@/lib/admin-context"
@@ -25,25 +27,40 @@ import { useAuth } from "@/lib/auth-context"
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { areaForPath, type AdminCapability } from "@/lib/admin-access"
 import "@/styles/admin.css"
 
-const navigation = [
-    { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
-    { name: "✦ Experience Studio", href: "/admin/studio", icon: Wand2 },
-    { name: "Productos", href: "/admin/productos", icon: Package },
-    { name: "Pedidos", href: "/admin/pedidos", icon: ShoppingCart },
-    { name: "Cupones", href: "/admin/cupones", icon: Tag },
-    { name: "Reseñas", href: "/admin/resenas", icon: Star },
-    { name: "Usuarios", href: "/admin/usuarios", icon: Users },
-    { name: "Lista VIP", href: "/admin/lista-vip", icon: Crown },
-    { name: "Reclamaciones", href: "/admin/reclamaciones", icon: BookOpen },
-    { name: "Auditoría", href: "/admin/audit", icon: History },
+const navigation: { name: string; href: string; icon: typeof LayoutDashboard; area: AdminCapability | null }[] = [
+    { name: "Dashboard", href: "/admin", icon: LayoutDashboard, area: null },
+    { name: "✦ Experience Studio", href: "/admin/studio", icon: Wand2, area: "content" },
+    { name: "Productos", href: "/admin/productos", icon: Package, area: "products" },
+    { name: "Pedidos", href: "/admin/pedidos", icon: ShoppingCart, area: "orders" },
+    { name: "Cupones", href: "/admin/cupones", icon: Tag, area: "coupons" },
+    { name: "Reseñas", href: "/admin/resenas", icon: Star, area: "reviews" },
+    { name: "Usuarios", href: "/admin/usuarios", icon: Users, area: "customers" },
+    { name: "Lista VIP", href: "/admin/lista-vip", icon: Crown, area: "customers" },
+    { name: "Reclamaciones", href: "/admin/reclamaciones", icon: BookOpen, area: "claims" },
+    { name: "Auditoría", href: "/admin/audit", icon: History, area: "audit" },
+    { name: "Equipo", href: "/admin/equipo", icon: UserCog, area: "team" },
 ]
+
+function NoSectionAccess() {
+    return (
+        <div className="max-w-lg mx-auto text-center py-24 space-y-5" role="alert">
+            <ShieldOff className="h-12 w-12 mx-auto text-black/30" strokeWidth={1.25} aria-hidden="true" />
+            <h1 className="text-2xl font-serif font-light uppercase tracking-tight">Sección no disponible</h1>
+            <p className="text-sm text-black/70 leading-relaxed">
+                Tu usuario no tiene permiso para esta sección del panel. Si la necesitas, pide a un Super Admin que la active en Equipo.
+            </p>
+            <Link href="/admin" className="inline-block text-xs uppercase tracking-widest font-bold underline underline-offset-4">Volver al panel</Link>
+        </div>
+    )
+}
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
     const router = useRouter()
     const pathname = usePathname()
-    const { isAdmin, isSuperAdmin, loading } = useAdmin()
+    const { isAdmin, isSuperAdmin, loading, can } = useAdmin()
     const { signOut, profile } = useAuth()
     const [mounted, setMounted] = useState(false)
     const [mobileOpen, setMobileOpen] = useState(false)
@@ -99,8 +116,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         router.push("/")
     }
 
+    const pageArea = areaForPath(pathname)
+    const allowed = !pageArea || can(pageArea)
+    const visibleNav = navigation.filter((item) => !item.area || can(item.area))
+    const isActiveLink = (href: string) => (href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`))
+
     if (pathname.startsWith("/admin/studio")) {
-        return <>{children}</>
+        return allowed ? <>{children}</> : <div className="min-h-screen bg-white admin-panel p-8"><NoSectionAccess /></div>
     }
 
     return (
@@ -117,8 +139,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <div className="flex-1 px-4 space-y-10 overflow-y-auto" data-lenis-prevent>
                     <div className="space-y-1">
                         <p className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-black/55 mb-6">Menú Principal</p>
-                        {navigation.map((item) => {
-                            const isActive = pathname === item.href
+                        {visibleNav.map((item) => {
+                            const isActive = isActiveLink(item.href)
                             return (
                                 <Link
                                     key={item.name}
@@ -135,10 +157,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                         })}
                     </div>                    <div className="space-y-1 pt-8 border-t border-black/5">
                         <p className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-black/55 mb-6">Soporte y Ajustes</p>
-                        <Link href="/admin/config" className={cn("admin-nav-link", pathname === "/admin/config" && "active")}>
-                            <Settings className="h-4 w-4" />
-                            Configuración
-                        </Link>
+                        {can("content") && (
+                            <Link href="/admin/config" className={cn("admin-nav-link", pathname === "/admin/config" && "active")}>
+                                <Settings className="h-4 w-4" />
+                                Configuración
+                            </Link>
+                        )}
                         <Link href="/" target="_blank" className="admin-nav-link text-black hover:underline">
                             <ExternalLink className="h-4 w-4" />
                             Ver Tienda
@@ -184,8 +208,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                                 <span className="font-serif text-2xl text-black">Nezus Admin</span>
                             </div>
                             <nav className="flex-1 p-4 space-y-2 mt-4">
-                                {navigation.map((item) => {
-                                    const isActive = pathname === item.href
+                                {visibleNav.map((item) => {
+                                    const isActive = isActiveLink(item.href)
                                     return (
                                         <Link
                                             key={item.name}
@@ -200,13 +224,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                                         </Link>
                                     )
                                 })}
-                                <Link
-                                    href="/admin/config"
-                                    className={cn("admin-nav-link text-lg py-4", pathname === "/admin/config" && "active")}
-                                >
-                                    <Settings className="h-5 w-5" />
-                                    Configuración
-                                </Link>
+                                {can("content") && (
+                                    <Link
+                                        href="/admin/config"
+                                        className={cn("admin-nav-link text-lg py-4", pathname === "/admin/config" && "active")}
+                                    >
+                                        <Settings className="h-5 w-5" />
+                                        Configuración
+                                    </Link>
+                                )}
                             </nav>
                             <div className="p-8 border-t border-black/5">
                                 <Button className="admin-btn-primary w-full mb-4" onClick={() => router.push("/")}>
@@ -231,7 +257,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                                 <LayoutDashboard className="h-5 w-5 text-white" />
                             </div>
                             <h2 className="text-[10px] font-bold uppercase tracking-[0.3em] text-black/55">
-                                <Link href="/admin" className="hover:text-black transition-colors">Panel</Link> / <span className="text-black">{navigation.find(n => n.href === pathname)?.name || (pathname === "/admin/config" ? "Configuración" : "Dashboard")}</span>
+                                <Link href="/admin" className="hover:text-black transition-colors">Panel</Link> / <span className="text-black">{navigation.find(n => n.href !== "/admin" && isActiveLink(n.href))?.name || (pathname === "/admin/config" ? "Configuración" : "Dashboard")}</span>
                             </h2>
                         </div>
                         <div className="flex items-center gap-6">
@@ -244,7 +270,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                         </div>
                     </div>
 
-                    {children}
+                    {allowed ? children : <NoSectionAccess />}
                 </div>
             </main>
         </div>

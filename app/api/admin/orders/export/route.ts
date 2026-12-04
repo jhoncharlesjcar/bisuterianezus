@@ -33,7 +33,7 @@ function limaDateTime(iso: string): string {
 // GET - Descarga todos los pedidos como CSV (para contabilidad y seguimiento)
 export async function GET() {
     const supabase = await createClient()
-    const { error: authError } = await requireAdmin(supabase)
+    const { error: authError } = await requireAdmin(supabase, "orders")
     if (authError) {
         return NextResponse.json({ error: authError.message }, { status: authError.status })
     }

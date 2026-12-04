@@ -24,7 +24,7 @@ const RESERVED_SLUGS = new Set([
 
 export async function listPages(): Promise<{ success: boolean; data?: StudioPage[]; error?: string }> {
   const supabase = await createClient()
-  const auth = await requireAdmin(supabase)
+  const auth = await requireAdmin(supabase, "content")
   if (auth.error) return { success: false, error: auth.error.message }
   try {
     const { data, error } = await supabase
@@ -53,7 +53,7 @@ export async function createPage(params: {
   template: StudioPage['template']
 }): Promise<{ success: boolean; data?: StudioPage; error?: string }> {
   const supabase = await createClient()
-  const auth = await requireAdmin(supabase)
+  const auth = await requireAdmin(supabase, "content")
   if (auth.error) return { success: false, error: auth.error.message }
   const slug = params.slug.trim().toLowerCase()
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
@@ -112,7 +112,7 @@ export async function getPageBySlug(slug: string): Promise<{ success: boolean; d
 
 export async function deletePage(id: string): Promise<{ success: boolean; error?: string }> {
   const supabase = await createClient()
-  const auth = await requireAdmin(supabase)
+  const auth = await requireAdmin(supabase, "content")
   if (auth.error) return { success: false, error: auth.error.message }
   try {
     const { error } = await supabase
@@ -129,7 +129,7 @@ export async function deletePage(id: string): Promise<{ success: boolean; error?
 
 export async function togglePageStatus(id: string, currentStatus: string): Promise<{ success: boolean; error?: string }> {
   const supabase = await createClient()
-  const auth = await requireAdmin(supabase)
+  const auth = await requireAdmin(supabase, "content")
   if (auth.error) return { success: false, error: auth.error.message }
   try {
     const nextStatus = currentStatus === 'draft' ? 'published' : 'draft'

@@ -9,6 +9,7 @@ import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 import type { Order } from "@/lib/types"
 import { Badge } from "@/components/ui/badge"
+import { useConfirm } from "@/components/admin/confirm-dialog"
 
 const statusOptions = [
     { value: "all", label: "Todos", class: "admin-badge-info" },
@@ -25,6 +26,7 @@ async function errorFrom(res: Response, fallback: string) {
 }
 
 export default function AdminOrders() {
+    const [confirm, confirmDialog] = useConfirm()
     const [orders, setOrders] = useState<Order[]>([])
     const [loading, setLoading] = useState(true)
     const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
@@ -124,7 +126,7 @@ export default function AdminOrders() {
     }
 
     const handleArchive = async (order: Order, restore = false) => {
-        if (!restore && !confirm(`¿Archivar el pedido #${order.order_number || order.id.substring(0, 8)}? Dejará de verse en la lista, pero se conserva y puedes restaurarlo desde "Archivados".`)) return
+        if (!restore && !(await confirm({ title: `¿Archivar el pedido #${order.order_number || order.id.substring(0, 8)}?`, description: 'Dejará de verse en la lista, pero se conserva y puedes restaurarlo desde "Archivados".', confirmLabel: "Archivar pedido" }))) return
 
         try {
             const res = await fetch(`/api/admin/orders?id=${order.id}${restore ? "&restore=1" : ""}`, { method: "DELETE" })
@@ -323,6 +325,7 @@ export default function AdminOrders() {
                     onUpdate={handleUpdate}
                 />
             )}
+            {confirmDialog}
         </div>
     )
 }

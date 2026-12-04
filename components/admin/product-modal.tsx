@@ -17,6 +17,7 @@ import type { Product, Category } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { fallbackCategories } from "@/lib/constants"
 import { SPEC_FIELDS, normalizeSpecs } from "@/lib/product-specs"
+import { useConfirm } from "@/components/admin/confirm-dialog"
 
 const GALLERY_MAX = 8
 
@@ -61,6 +62,7 @@ interface ProductModalProps {
 }
 
 export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalProps) {
+    const [confirm, confirmDialog] = useConfirm()
     const [loading, setLoading] = useState(false)
     const [uploadingMain, setUploadingMain] = useState(false)
     const [uploadingHover, setUploadingHover] = useState(false)
@@ -93,9 +95,17 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
 
     const isDirty = initialSnapshot !== "" && JSON.stringify(formData) !== initialSnapshot
 
-    const requestClose = () => {
-        if (loading) return
-        if (isDirty && !confirm("Tienes cambios sin guardar. ¿Cerrar y descartarlos?")) return
+    // Escape inside the "discard changes?" dialog must not ask again
+    const confirming = useRef(false)
+    const requestClose = async () => {
+        if (loading || confirming.current) return
+        if (isDirty) {
+            confirming.current = true
+            const discard = await confirm({ title: "¿Descartar los cambios?", description: "Tienes cambios sin guardar en este producto.", confirmLabel: "Descartar", cancelLabel: "Seguir editando", tone: "danger" })
+            // let the Escape that closed the dialog finish before listening again
+            setTimeout(() => { confirming.current = false }, 0)
+            if (!discard) return
+        }
         onClose()
     }
 
@@ -878,6 +888,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                     </Button>
                 </div>
             </div>
+            {confirmDialog}
         </div>
     )
 }

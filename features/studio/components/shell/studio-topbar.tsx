@@ -14,6 +14,7 @@ import { useDraftAutosave } from '@/features/studio/lib/use-draft-autosave'
 import { cn } from '@/lib/utils'
 import type { ViewportSize } from '@/features/studio/types/studio.types'
 import Link from 'next/link'
+import { useConfirm } from '@/components/admin/confirm-dialog'
 
 const VIEWPORT_BUTTONS: { id: ViewportSize; icon: React.ElementType; label: string }[] = [
   { id: 'desktop', icon: Monitor,    label: 'Desktop (1440px)' },
@@ -88,6 +89,7 @@ export function StudioTopbar() {
     undo, redo, canUndo, canRedo,
   } = useStudioStore()
   const { flush, markSaved } = useDraftAutosave()
+  const [confirm, confirmDialog] = useConfirm()
   const hasUnsaved = saveState === 'pending' || saveState === 'saving' || saveState === 'error'
 
   const handleSaveDraft = useCallback(async () => {
@@ -97,7 +99,12 @@ export function StudioTopbar() {
   }, [flush])
 
   const handlePublish = useCallback(async () => {
-    if (!window.confirm('¿Publicar los cambios? Se verán en la tienda para todos los visitantes en unos segundos.')) return
+    const ok = await confirm({
+      title: '¿Publicar los cambios?',
+      description: 'Se verán en la tienda para todos los visitantes en unos segundos.',
+      confirmLabel: 'Publicar',
+    })
+    if (!ok) return
     setIsPublishing(true)
     try {
       const snapshot = useStudioStore.getState().config
@@ -115,15 +122,24 @@ export function StudioTopbar() {
     } finally {
       setIsPublishing(false)
     }
-  }, [setIsPublishing, setPublishedConfig, markClean, markSaved])
+  }, [confirm, setIsPublishing, setPublishedConfig, markClean, markSaved])
 
   /** In-app links do not fire beforeunload: save first, and ask if saving fails. */
   const leaveTo = useCallback(async (e: React.MouseEvent, href: string) => {
     if (!hasUnsaved) return
     e.preventDefault()
     const ok = await flush()
-    if (ok || window.confirm('Hay cambios que no se pudieron guardar. ¿Salir y perderlos?')) router.push(href)
-  }, [hasUnsaved, flush, router])
+    if (
+      ok ||
+      (await confirm({
+        title: '¿Salir sin guardar?',
+        description: 'Hay cambios que no se pudieron guardar y se perderán.',
+        confirmLabel: 'Salir y perderlos',
+        cancelLabel: 'Quedarme',
+        tone: 'danger',
+      }))
+    ) router.push(href)
+  }, [hasUnsaved, flush, router, confirm])
 
   // ─── BUG-14 FIX ────────────────────────────────────────────────────────────
   // Two-step destructive reset: first confirm, then type keyword to proceed
@@ -309,6 +325,7 @@ export function StudioTopbar() {
           <span>{isPublishing ? 'Publicando…' : 'Publicar'}</span>
         </button>
       </div>
+      {confirmDialog}
     </header>
   )
 }

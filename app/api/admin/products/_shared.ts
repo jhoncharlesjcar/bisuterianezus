@@ -2,7 +2,7 @@
 import { NextResponse } from "next/server"
 import { revalidatePath } from "next/cache"
 import { createClient } from "@/lib/supabase/server"
-import { isUserAdmin, getCurrentUser } from "@/lib/admin-utils"
+import { hasAdminArea, getCurrentUser } from "@/lib/admin-utils"
 import { serverCache, CACHE_KEYS } from "@/lib/cache"
 
 export type Supabase = Awaited<ReturnType<typeof createClient>>
@@ -74,7 +74,7 @@ export async function requireAdminUser() {
     const supabase = await createClient()
     const user = await getCurrentUser(supabase)
     if (!user) return { error: NextResponse.json({ error: "No autorizado" }, { status: 401 }) }
-    const isAdmin = await isUserAdmin(supabase)
+    const isAdmin = await hasAdminArea(supabase, "products")
     if (!isAdmin) return { error: NextResponse.json({ error: "Acceso denegado" }, { status: 403 }) }
     return { supabase, user }
 }

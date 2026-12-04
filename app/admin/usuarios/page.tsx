@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
+import { useConfirm } from "@/components/admin/confirm-dialog"
+import Link from "next/link"
 import { Search, Users, Mail, Phone, Calendar, Shield, UserCircle, SearchX } from "lucide-react"
 import { toast } from "sonner"
 import Image from "next/image"
@@ -23,6 +25,8 @@ export default function AdminUsersPage() {
     const [users, setUsers] = useState<User[]>([])
     const [search, setSearch] = useState("")
     const [loading, setLoading] = useState(true)
+    const [canManageTeam, setCanManageTeam] = useState(false)
+    const [confirm, confirmDialog] = useConfirm()
 
     useEffect(() => {
         fetchUsers()
@@ -34,6 +38,7 @@ export default function AdminUsersPage() {
             if (response.ok) {
                 const data = await response.json()
                 setUsers(data.users || [])
+                setCanManageTeam(!!data.canManageTeam)
             }
         } catch (error) {
             console.error("Error fetching users:", error)
@@ -44,6 +49,22 @@ export default function AdminUsersPage() {
 
     const toggleAdmin = async (user: User) => {
         const newRole = user.role === "admin" ? "customer" : "admin"
+        const who = user.full_name || user.email || "este usuario"
+        const ok = await confirm(
+            newRole === "admin"
+                ? {
+                      title: `¿Dar acceso al panel a ${who}?`,
+                      description: "Entrará con Productos y Pedidos. Puedes cambiar sus secciones en Equipo.",
+                      confirmLabel: "Dar acceso",
+                  }
+                : {
+                      title: `¿Quitar el acceso al panel a ${who}?`,
+                      description: "Seguirá pudiendo comprar con su cuenta, pero no entrará al panel.",
+                      confirmLabel: "Quitar acceso",
+                      tone: "danger",
+                  },
+        )
+        if (!ok) return
 
         try {
             const response = await fetch("/api/admin/users", {
@@ -58,7 +79,7 @@ export default function AdminUsersPage() {
                         u.id === user.id ? { ...u, role: newRole } : u
                     )
                 )
-                toast.success(`Usuario ${newRole === "admin" ? "promovido a admin" : "removido de admin"}`)
+                toast.success(newRole === "admin" ? "Acceso al panel concedido" : "Acceso al panel retirado")
             } else {
                 const data = await response.json().catch(() => ({}))
                 toast.error(data.error || "Error al actualizar")
@@ -180,6 +201,9 @@ export default function AdminUsersPage() {
                                                     <span className="text-[8px] font-bold text-black/40 uppercase tracking-[0.2em]">Acceso Admin</span>
                                                     <Switch
                                                         checked={user.role === "admin"}
+                                                        disabled={!canManageTeam}
+                                                        title={canManageTeam ? undefined : "Solo un Super Admin gestiona el acceso al panel"}
+                                                        aria-label={`Acceso al panel de ${user.full_name || user.email}`}
                                                         onCheckedChange={() => toggleAdmin(user)}
                                                         className="data-[state=checked]:bg-black"
                                                     />
@@ -196,6 +220,12 @@ export default function AdminUsersPage() {
                     </table>
                 </div>
             </div>
+            {canManageTeam && (
+                <p className="text-xs text-black/60">
+                    Las secciones que ve cada administrador se eligen en <Link href="/admin/equipo" className="underline underline-offset-4 text-black">Equipo</Link>.
+                </p>
+            )}
+            {confirmDialog}
         </div>
     )
 }

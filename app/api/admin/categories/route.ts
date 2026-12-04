@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
-import { isUserAdmin } from "@/lib/admin-utils"
+import { hasAdminArea } from "@/lib/admin-utils"
 
 // GET - Categorías para el selector del Studio (las destacadas se guardan en studio_config.categories)
 export async function GET() {
     try {
         const supabase = await createClient()
-        if (!(await isUserAdmin(supabase))) {
+        if (!(await hasAdminArea(supabase, "products", "content"))) {
             return NextResponse.json({ error: "No autorizado" }, { status: 401 })
         }
 
