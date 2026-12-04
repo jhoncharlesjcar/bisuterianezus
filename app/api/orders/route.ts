@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
+import { CASH_ON_DELIVERY_AREA_LABEL, isCashOnDeliveryUbigeo } from "@/lib/payment-rules"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { sanitizeString } from "@/features/studio/lib/sanitizer"
 import { checkPayloadSize } from "@/lib/security-utils"
@@ -84,6 +85,13 @@ export async function POST(req: NextRequest) {
     const sanitizedCity = shipping_city ? sanitizeString(shipping_city) : ""
     const sanitizedState = shipping_state ? sanitizeString(shipping_state) : ""
     const sanitizedPostalCode = shipping_postal_code ? sanitizeString(shipping_postal_code) : ""
+
+    if (payment_method === "contraentrega" && !isCashOnDeliveryUbigeo(sanitizedPostalCode)) {
+      return NextResponse.json(
+        { error: `El pago contra entrega solo está disponible en ${CASH_ON_DELIVERY_AREA_LABEL}. Elige otro método de pago.` },
+        { status: 400 }
+      )
+    }
     const sanitizedCountry = shipping_country ? sanitizeString(shipping_country) : "Perú"
     const sanitizedNotes = notes ? sanitizeString(notes) : ""
     const sanitizedCouponCode = coupon_code ? sanitizeString(coupon_code).toUpperCase() : null

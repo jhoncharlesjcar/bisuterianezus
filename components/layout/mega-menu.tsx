@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Category } from "@/lib/types";
 import { categoryImages } from "@/lib/constants";
+import { categoryHref, splitMenuCategories } from "@/lib/catalog";
 
 interface MegaMenuProps {
   isOpen: boolean;
@@ -13,6 +14,7 @@ interface MegaMenuProps {
 }
 
 export function MegaMenu({ isOpen, categories, onLinkClick }: MegaMenuProps) {
+  const { main, collections } = splitMenuCategories(categories);
   return (
     <AnimatePresence>
       {isOpen && (
@@ -29,10 +31,10 @@ export function MegaMenu({ isOpen, categories, onLinkClick }: MegaMenuProps) {
                 Explorar
               </h3>
               <ul className="space-y-4">
-                {categories.filter(c => ["aretes", "collares", "pulseras", "carteras"].includes(c.slug)).map((category) => (
+                {main.map((category) => (
                   <li key={category.id}>
                     <Link
-                      href={`/${category.slug}`}
+                      href={categoryHref(category.slug)}
                       className="text-black hover:text-black/80 transition-all flex items-center gap-3 group/item text-sm font-bold uppercase tracking-widest"
                       onClick={onLinkClick}
                     >
@@ -40,13 +42,15 @@ export function MegaMenu({ isOpen, categories, onLinkClick }: MegaMenuProps) {
                     </Link>
                   </li>
                 ))}
+                {collections.length > 0 && (
                 <li className="pt-4 mt-4 border-t border-black/5">
                   <span className="text-[10px] uppercase font-bold tracking-widest text-black/60">Colecciones</span>
                 </li>
-                {categories.filter(c => !["aretes", "collares", "pulseras", "carteras"].includes(c.slug)).map((category) => (
+                )}
+                {collections.map((category) => (
                   <li key={category.id}>
                     <Link
-                      href={`/tienda?category=${category.slug}`}
+                      href={categoryHref(category.slug)}
                       className="text-black hover:text-black/80 transition-all flex items-center gap-3 group/item text-sm font-normal"
                       onClick={onLinkClick}
                     >
@@ -75,7 +79,7 @@ export function MegaMenu({ isOpen, categories, onLinkClick }: MegaMenuProps) {
                 .map((category) => (
                   <Link
                     key={category.id}
-                    href={`/tienda?category=${category.slug}`}
+                    href={categoryHref(category.slug)}
                     className="group flex flex-col gap-4"
                     onClick={onLinkClick}
                   >

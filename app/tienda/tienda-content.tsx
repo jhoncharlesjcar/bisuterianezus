@@ -1,6 +1,12 @@
 "use client";
 
+// Shop grid for /tienda and the base category pages. The filters live in the URL
+// (category, search, sort, min, max): links can be shared, Back restores them and the
+// first page comes from the server. More pieces load on demand ("Ver más piezas").
+
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import Link from "next/link";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
@@ -10,68 +16,69 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, useGSAP);
 }
 import { createClient } from "@/lib/supabase/client";
-import type { Product, Category } from "@/lib/types";
-import { fallbackCategories, categoryImages, upcomingCarterasProducts } from "@/lib/constants";
+import type { Product } from "@/lib/types";
+import { upcomingCarterasProducts } from "@/lib/constants";
+import {
+  PAGE_SIZE,
+  SORT_OPTIONS,
+  parseShopParams,
+  searchFilter,
+  shopHref,
+  type ShopCategory,
+  type ShopFilters,
+} from "@/lib/catalog";
 import ProductCard from "@/features/products/product-card";
 import { CategoryBanner } from "@/features/brand/category-banner";
 import { Header } from "@/components/layout/header";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
-import {
-  Search,
-  Loader2,
-  Settings2,
-  X,
-  ArrowRight,
-  ArrowDownUp,
-  Check,
-  Sparkles,
-} from "lucide-react";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
+import { Search, Loader2, Settings2, X, ArrowRight, ArrowDownUp, Check, Sparkles } from "lucide-react";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { useSearchParams } from "next/navigation";
 import { useStudioConfig } from "@/features/studio/components/shell/studio-preview-provider";
 
 interface TiendaContentProps {
-  initialProducts: Product[]
-  initialCategories: Category[]
-  defaultCategory?: string
+  initialProducts: Product[];
+  initialCount: number;
+  initialCategories: ShopCategory[];
+  defaultCategory?: string;
 }
+
+const PRODUCT_SELECT = "*, category:categories!products_category_id_fkey(*)";
+
+const sameFilters = (a: ShopFilters, b: ShopFilters) =>
+  a.search === b.search && a.category === b.category && a.sort === b.sort && a.min === b.min && a.max === b.max;
 
 export function TiendaContent({
   initialProducts,
+  initialCount,
   initialCategories,
   defaultCategory,
 }: TiendaContentProps) {
+  const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
-  
-  const [products, setProducts] = useState<Product[]>(initialProducts);
-  const [categories, setCategories] = useState<Category[]>(initialCategories.length > 0 ? initialCategories : fallbackCategories);
-  const [loading, setLoading] = useState(initialProducts.length === 0);
-  const [totalCount, setTotalCount] = useState(initialProducts.length);
+  const supabase = useMemo(() => createClient(), []);
   const containerRef = useRef<HTMLDivElement>(null);
+  const categories = initialCategories;
+
+  const filters = useMemo(() => parseShopParams(searchParams, defaultCategory), [searchParams, defaultCategory]);
+  const serverFilters = useMemo<ShopFilters>(
+    () => ({ search: "", category: defaultCategory || "todos", sort: "featured", min: null, max: null }),
+    [defaultCategory],
+  );
+
+  const [products, setProducts] = useState<Product[]>(initialProducts);
+  const [totalCount, setTotalCount] = useState(initialCount);
+  const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [sortOpen, setSortOpen] = useState(false);
+  const requestId = useRef(0);
 
   const { toast } = useToast();
   const [selectedWaitlistProduct, setSelectedWaitlistProduct] = useState<Product | null>(null);
@@ -123,234 +130,184 @@ export function TiendaContent({
     }
   };
 
-  // Initialize state from URL params or defaultCategory
-  const [searchTerm, setSearchTerm] = useState(
-    searchParams.get("search") || "",
+  // Highest price for the slider: from the first page, then the real one from the catalog
+  const [maxPrice, setMaxPrice] = useState(() =>
+    Math.max(200, ...initialProducts.map((p) => Math.ceil(Number(p.price) || 0))),
   );
-  const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm);
-  const [category, setCategory] = useState(
-    searchParams.get("category") || defaultCategory || "todos",
+  useEffect(() => {
+    let alive = true;
+    supabase
+      .from("products")
+      .select("price")
+      .order("price", { ascending: false })
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (alive && data?.price) setMaxPrice(Math.ceil(Number(data.price)));
+      });
+    return () => {
+      alive = false;
+    };
+  }, [supabase]);
+
+  /** Moves to another shop state: same page → replace (no scroll jump); other page → push */
+  const navigate = useCallback(
+    (patch: Partial<ShopFilters>) => {
+      const href = shopHref({ ...filters, ...patch });
+      if (href.split("?")[0] === pathname) router.replace(href, { scroll: false });
+      else router.push(href);
+    },
+    [filters, pathname, router],
+  );
+  const hrefFor = useCallback((patch: Partial<ShopFilters>) => shopHref({ ...filters, ...patch }), [filters]);
+
+  // Search box: typed locally, written to the URL after a pause
+  const [localSearch, setLocalSearch] = useState(filters.search);
+  useEffect(() => setLocalSearch(filters.search), [filters.search]);
+  useEffect(() => {
+    const next = localSearch.trim();
+    if (next === filters.search) return;
+    const t = setTimeout(() => navigate({ search: next }), 450);
+    return () => clearTimeout(t);
+  }, [localSearch, filters.search, navigate]);
+
+  // Price slider: same idea
+  const urlRange = useMemo<[number, number]>(
+    () => [filters.min ?? 0, Math.min(filters.max ?? maxPrice, maxPrice)],
+    [filters.min, filters.max, maxPrice],
+  );
+  const [priceRange, setPriceRange] = useState<number[]>(urlRange);
+  useEffect(() => setPriceRange(urlRange), [urlRange]);
+  useEffect(() => {
+    const [lo, hi] = priceRange;
+    const min = lo > 0 ? lo : null;
+    const max = hi < maxPrice ? hi : null;
+    if (min === filters.min && max === filters.max) return;
+    const t = setTimeout(() => navigate({ min, max }), 400);
+    return () => clearTimeout(t);
+  }, [priceRange, maxPrice, filters.min, filters.max, navigate]);
+
+  const activeCategory = useMemo(
+    () => (filters.category === "todos" ? null : categories.find((c) => c.slug === filters.category || c.id === filters.category) ?? null),
+    [filters.category, categories],
   );
 
-  // Calculate max price from initial products
-  const defaultMaxPrice = useMemo(() => {
-    if (initialProducts.length === 0) return 200;
-    return Math.max(...initialProducts.map(p => Number(p.price)), 200);
-  }, [initialProducts]);
-
-  const [priceRange, setPriceRange] = useState([0, defaultMaxPrice]);
-  const [maxPrice, setMaxPrice] = useState(defaultMaxPrice);
-  const [sortOrder, setSortOrder] = useState("featured");
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const [sortOpen, setSortOpen] = useState(false);
-  const [maxPriceLoaded, setMaxPriceLoaded] = useState(false);
-  const [loadError, setLoadError] = useState(false);
-
-  const isFirstLoad = useRef(true);
-
-  // Debounce search term
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setSearchTerm(localSearchTerm);
-    }, 400);
-    return () => clearTimeout(timer);
-  }, [localSearchTerm]);
-
-  const supabase = useMemo(() => createClient(), []);
-
-  // Sync when searchParams change (if navigated via internal links)
-  useEffect(() => {
-    const catParam = searchParams.get("category");
-    if (catParam) {
-      setCategory(catParam);
-    }
-  }, [searchParams]);
-
-  // Load categories and dynamic maxPrice
-  const loadCategories = useCallback(async () => {
-    try {
-      const { data, error } = await supabase
-        .from("categories")
-        .select("*")
-        .in("slug", [
-          "aretes",
-          "collares",
-          "pulseras",
-          "carteras",
-          "resplandor-estival",
-          "elegancia-nocturna",
-          "geometria-del-lujo",
-          "coleccion-estelar",
-          "edicion-limitada",
-        ])
-        .order("name");
-
-      if (error) throw error;
-
-      const dbCategories: Category[] = ((data as unknown as Category[]) || []).filter(Boolean).map(c => ({
-        ...c,
-        image_url: categoryImages[c.slug] || c.image_url
-      }));
-      const mergedCategories = [
-        ...dbCategories,
-        ...fallbackCategories.filter(f => Boolean(f) && !dbCategories.some(c => c && (c.slug || "").toLowerCase() === (f.slug || "").toLowerCase()))
-      ];
-      setCategories(mergedCategories);
-
-      // Load max price for the slider (one-time)
-      if (!maxPriceLoaded) {
-        const { data: priceData } = await supabase
-          .from("products")
-          .select("price")
-          .order("price", { ascending: false })
-          .limit(1)
-          .single();
-
-        if (priceData) {
-          const max = Math.ceil(priceData.price);
-          setMaxPrice(max);
-          setPriceRange([0, max]);
-        }
-        setMaxPriceLoaded(true);
+  const fetchPage = useCallback(
+    async (f: ShopFilters, from: number) => {
+      let query = supabase.from("products").select(PRODUCT_SELECT, { count: "exact" });
+      const search = searchFilter(f.search);
+      if (search) query = query.or(search);
+      if (f.category !== "todos") {
+        const cat = categories.find((c) => c.slug === f.category || c.id === f.category);
+        // Unknown category, or a base page without a database row: nothing to list
+        if (!cat || !/^[0-9a-f-]{36}$/i.test(cat.id)) return { rows: [] as Product[], count: 0 };
+        query = cat.kind === "collection" ? query.eq("collection_id", cat.id) : query.eq("category_id", cat.id);
       }
-    } catch (err) {
-      console.error("[TIENDA] Error loading categories:", err);
-      setMaxPriceLoaded(true); // Unblock product loading even on error
-    }
-  }, [supabase, maxPriceLoaded]);
-
-  // Load products dynamically on filter changes
-  const loadProducts = useCallback(async () => {
-    setLoading(true);
-    setLoadError(false);
-
-    try {
-      let query = supabase
-        .from("products")
-        .select("*, category:categories!products_category_id_fkey(*)", { count: "exact" });
-
-      if (searchTerm) {
-        query = query.or(
-          `name.ilike.%${searchTerm}%,description.ilike.%${searchTerm}%`,
-        );
-      }
-
-      if (category !== "todos") {
-        const matchedCat = categories.find(
-          (c) => c.slug === category || c.id === category,
-        );
-        if (matchedCat) {
-          if (["aretes", "collares", "pulseras", "carteras"].includes(matchedCat.slug)) {
-            query = query.eq("category_id", matchedCat.id);
-          } else {
-            query = query.eq("collection_id", matchedCat.id);
-          }
-        }
-      }
-
-      if (maxPriceLoaded) {
-        query = query.gte("price", priceRange[0]).lte("price", priceRange[1]);
-      }
-
-      switch (sortOrder) {
+      if (f.min != null) query = query.gte("price", f.min);
+      if (f.max != null) query = query.lte("price", f.max);
+      switch (f.sort) {
         case "price-asc":
           query = query.order("price", { ascending: true });
           break;
         case "price-desc":
           query = query.order("price", { ascending: false });
           break;
-        case "name-asc":
-          query = query.order("name", { ascending: true });
-          break;
-        case "name-desc":
-          query = query.order("name", { ascending: false });
-          break;
         case "newest":
           query = query.order("created_at", { ascending: false });
           break;
         default:
-          query = query
-            .order("featured", { ascending: false })
-            .order("created_at", { ascending: false });
-          break;
+          query = query.order("featured", { ascending: false }).order("created_at", { ascending: false });
       }
-
-      const { data, count, error } = await query;
+      const { data, count, error } = await query.order("id").range(from, from + PAGE_SIZE - 1);
       if (error) throw error;
+      return { rows: (data as unknown as Product[]) ?? [], count: count ?? 0 };
+    },
+    [supabase, categories],
+  );
 
-      const fetched = (data as unknown as Product[]) || [];
-      if (category === "carteras" && fetched.length === 0) {
-        const fallbackCarteras = initialProducts.length > 0 ? initialProducts : upcomingCarterasProducts;
-        setProducts(fallbackCarteras as Product[]);
-        setTotalCount(fallbackCarteras.length);
+  const loadFirstPage = useCallback(async () => {
+    const id = ++requestId.current;
+    if (sameFilters(filters, serverFilters)) {
+      setProducts(initialProducts);
+      setTotalCount(initialCount);
+      setLoadError(false);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setLoadError(false);
+    try {
+      const { rows, count } = await fetchPage(filters, 0);
+      if (id !== requestId.current) return;
+      const onlyCarteras = filters.category === "carteras" && !filters.search && filters.min == null && filters.max == null;
+      if (onlyCarteras && rows.length === 0) {
+        setProducts(upcomingCarterasProducts as Product[]);
+        setTotalCount(upcomingCarterasProducts.length);
       } else {
-        setProducts(fetched);
-        setTotalCount(count || 0);
+        setProducts(rows);
+        setTotalCount(count);
       }
     } catch (err) {
+      if (id !== requestId.current) return;
       console.error("[TIENDA] Error loading products:", err);
       setLoadError(true);
       setProducts([]);
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
-  }, [supabase, searchTerm, category, sortOrder, maxPriceLoaded, priceRange, categories]);
-
-  // Effects
-  useEffect(() => {
-    loadCategories();
-  }, [loadCategories]);
+  }, [filters, serverFilters, fetchPage, initialProducts, initialCount]);
 
   useEffect(() => {
-    if (maxPriceLoaded) {
-      // Skip duplicate initial load if page was pre-populated by ISR server-side
-      if (isFirstLoad.current) {
-        isFirstLoad.current = false;
-        return;
-      }
-      loadProducts();
+    loadFirstPage();
+  }, [loadFirstPage]);
+
+  const isPlaceholderList = products.length > 0 && products.every((p) => !/^[0-9a-f-]{36}$/i.test(p.id));
+  const hasMore = !isPlaceholderList && products.length < totalCount;
+
+  const loadMore = async () => {
+    const id = requestId.current;
+    setLoadingMore(true);
+    try {
+      const { rows, count } = await fetchPage(filters, products.length);
+      if (id !== requestId.current) return;
+      setProducts((prev) => [...prev, ...rows.filter((r) => !prev.some((p) => p.id === r.id))]);
+      setTotalCount(count);
+    } catch (err) {
+      console.error("[TIENDA] Error loading more products:", err);
+      toast({ title: "No se pudieron cargar más piezas", description: "Inténtalo de nuevo en unos segundos.", variant: "destructive" });
+    } finally {
+      setLoadingMore(false);
     }
-  }, [loadProducts, maxPriceLoaded]);
-
-  // Debounce price range changes
-  useEffect(() => {
-    if (!maxPriceLoaded) return;
-    const timer = setTimeout(() => {
-      // Skip duplicate initial load on mount
-      if (isFirstLoad.current) {
-        return;
-      }
-      loadProducts();
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [priceRange]);
-
-  const activeCategory = useMemo(() => {
-    if (category === "todos") return null;
-    return categories.find((c) => c.slug === category || c.id === category);
-  }, [category, categories]);
+  };
 
   const pageTitle = activeCategory
     ? activeCategory.name
-    : category !== "todos"
-    ? category.charAt(0).toUpperCase() + category.slice(1)
-    : "Tienda";
+    : filters.category !== "todos"
+      ? filters.category.charAt(0).toUpperCase() + filters.category.slice(1).replace(/-/g, " ")
+      : "Tienda";
   const pageDescription =
     activeCategory?.description ||
     "Explora nuestra cuidada selección de joyería artesanal. Cada pieza es diseñada para realzar tu estilo con elegancia discreta.";
 
   const { config: studioConfig } = useStudioConfig();
   const motionConfig = studioConfig.motion;
+  const animatedCount = useRef(0);
 
-  useGSAP(() => {
-    if (products.length > 0) {
+  // Reveal only the cards that were not on screen yet (a new filter starts over)
+  useEffect(() => {
+    animatedCount.current = 0;
+  }, [filters]);
+  useGSAP(
+    () => {
+      const cards = gsap.utils.toArray<HTMLElement>(".product-card-gsap").slice(animatedCount.current);
+      animatedCount.current = products.length;
+      if (cards.length === 0) return;
       if (!motionConfig.enabled) {
-        gsap.set(".product-card-gsap", { opacity: 1, clipPath: "inset(0% 0% 0% 0%)" });
+        gsap.set(cards, { opacity: 1, clipPath: "inset(0% 0% 0% 0%)" });
         return;
       }
-
       gsap.fromTo(
-        ".product-card-gsap",
+        cards,
         { opacity: 0, clipPath: "inset(15% 0 0 0)" },
         {
           opacity: 1,
@@ -358,158 +315,127 @@ export function TiendaContent({
           duration: motionConfig.defaultDuration,
           stagger: motionConfig.staggerDelay,
           ease: "power4.out",
-          scrollTrigger: motionConfig.scrollTrigger ? {
-            trigger: ".products-grid-gsap",
-            start: "top 85%",
-          } : undefined
-        }
+          scrollTrigger: motionConfig.scrollTrigger ? { trigger: cards[0], start: "top 90%" } : undefined,
+        },
       );
-    }
-  }, { dependencies: [products, motionConfig], scope: containerRef });
+    },
+    { dependencies: [products, motionConfig], scope: containerRef },
+  );
 
-  const resetFilters = () => {
-    setCategory("todos");
-    setPriceRange([0, maxPrice]);
-    setSortOrder("featured");
-    setLocalSearchTerm("");
-    setSearchTerm("");
-  };
+  const hasActiveFilters =
+    filters.category !== (defaultCategory || "todos") || !!filters.search || filters.min != null || filters.max != null || filters.sort !== "featured";
+  const resetHref = shopHref({ search: "", category: "todos", sort: "featured", min: null, max: null });
 
   return (
     <div ref={containerRef} className="min-h-screen flex flex-col bg-[#f2efe9]">
       <Header variant="transparent" />
       <main className="flex-1">
-        <CategoryBanner
-          title={pageTitle}
-          description={pageDescription}
-          breadcrumbCategory="Tienda"
-        />
+        <CategoryBanner title={pageTitle} description={pageDescription} breadcrumbCategory="Tienda" />
         <div className="container mx-auto px-1 md:px-4 pt-2 pb-12 lg:pt-2 lg:pb-16 max-w-[1600px]">
-          {loading ? (
-            <div className="flex flex-col justify-center items-center py-32 opacity-50">
-              <Loader2
-                className="h-8 w-8 animate-spin text-black mb-4"
-                strokeWidth={1}
-              />
-              <span className="text-xs uppercase tracking-widest font-medium text-black">
-                Cargando Colección...
-              </span>
-            </div>
-          ) : loadError ? (
-            <div className="flex flex-col items-center justify-center py-24 text-center">
-              <div className="w-16 h-16 rounded-full bg-black/5 flex items-center justify-center mb-6">
-                <X className="w-6 h-6 text-black/60" strokeWidth={1} aria-hidden="true" />
-              </div>
-              <h3 className="text-2xl font-serif font-light mb-2">Error al cargar productos</h3>
-              <p className="text-black/60 font-light max-w-md mb-8">
-                No pudimos conectarnos. Por favor verifica tu conexión e inténtalo de nuevo.
-              </p>
-              <Button
-                onClick={() => loadProducts()}
-                className="h-12 px-8 bg-black text-white border border-black hover:bg-white hover:text-black rounded-none uppercase tracking-widest text-[10px] font-medium transition-all duration-300"
-              >
-                Intentar de nuevo
-              </Button>
-            </div>
-          ) : (
-            <div className="w-full">
-              <div className="flex flex-col w-full min-w-0">
-                {/* Filters Toolbar */}
-                <div className="flex flex-row justify-between items-center mb-0 pb-0">
-                  <div className="text-[13px] md:text-sm font-medium text-black whitespace-nowrap">
-                    {totalCount} resultados
-                  </div>
+          <div className="w-full">
+            <div className="flex flex-col w-full min-w-0">
+              {/* Filters Toolbar */}
+              <div className="flex flex-row justify-between items-center mb-0 pb-0 gap-3">
+                <p className="text-[13px] md:text-sm font-medium text-black whitespace-nowrap" aria-live="polite">
+                  {loading ? "Buscando…" : `${totalCount} ${totalCount === 1 ? "pieza" : "piezas"}`}
+                </p>
 
-                  <div className="flex items-center gap-2 md:gap-3">
-                    <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
-                      <SheetTrigger asChild>
-                        <Button
-                          variant="outline"
-                          className="h-12 md:h-13 px-6 md:px-10 rounded-full border border-black/20 hover:bg-[#f2efe9] bg-white text-black font-medium gap-2 md:gap-3 text-sm md:text-[17px] shadow-none transition-all duration-300"
-                        >
-                          <Settings2
-                            className="h-4.5 w-4.5 md:h-5 md:w-5"
-                            strokeWidth={1.5}
-                          />
-                          Filtros
-                        </Button>
-                      </SheetTrigger>
-                      <SheetContent
-                        side="left"
-                        className="w-75 sm:w-100 border-r-0 bg-white p-8"
+                <div className="flex items-center gap-2 md:gap-3">
+                  <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
+                    <SheetTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="h-12 md:h-13 px-6 md:px-10 rounded-full border border-black/20 hover:bg-[#f2efe9] bg-white text-black font-medium gap-2 md:gap-3 text-sm md:text-[17px] shadow-none transition-all duration-300"
                       >
-                        <SheetHeader className="mb-8 text-left">
-                          <SheetTitle className="font-serif text-3xl font-light">
-                            Filtros
-                          </SheetTitle>
-                        </SheetHeader>
-                        <FiltersContent
-                          searchTerm={localSearchTerm}
-                          setSearchTerm={setLocalSearchTerm}
-                          category={category}
-                          setCategory={setCategory}
-                          categories={categories}
-                          priceRange={priceRange}
-                          setPriceRange={setPriceRange}
-                          maxPrice={maxPrice}
-                          resetFilters={resetFilters}
-                        />
-                      </SheetContent>
-                    </Sheet>
+                        <Settings2 className="h-4.5 w-4.5 md:h-5 md:w-5" strokeWidth={1.5} aria-hidden="true" />
+                        Filtros
+                      </Button>
+                    </SheetTrigger>
+                    <SheetContent side="left" className="w-75 sm:w-100 border-r-0 bg-white p-8 overflow-y-auto">
+                      <SheetHeader className="mb-8 text-left">
+                        <SheetTitle className="font-serif text-3xl font-light">Filtros</SheetTitle>
+                      </SheetHeader>
+                      <FiltersContent
+                        searchTerm={localSearch}
+                        setSearchTerm={setLocalSearch}
+                        category={filters.category}
+                        categories={categories}
+                        hrefFor={hrefFor}
+                        onNavigate={() => setFiltersOpen(false)}
+                        priceRange={priceRange}
+                        setPriceRange={setPriceRange}
+                        maxPrice={maxPrice}
+                        showReset={hasActiveFilters}
+                        resetHref={resetHref}
+                      />
+                    </SheetContent>
+                  </Sheet>
 
-                    <Sheet open={sortOpen} onOpenChange={setSortOpen}>
-                      <SheetTrigger asChild>
-                        <Button
-                          variant="outline"
-                          className="h-12 md:h-13 px-8 md:px-10 rounded-full border border-black/20 hover:bg-[#f2efe9] bg-white text-black font-medium gap-2 md:gap-3 text-sm md:text-[17px] shadow-none transition-all duration-300"
-                        >
-                          <ArrowDownUp className="h-4.5 w-4.5 md:h-5 md:w-5" strokeWidth={1.5} />
-                          Ordenar
-                        </Button>
-                      </SheetTrigger>
-                      <SheetContent
-                        side="right"
-                        className="w-75 sm:w-100 border-l-0 bg-white p-8"
+                  <Sheet open={sortOpen} onOpenChange={setSortOpen}>
+                    <SheetTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="h-12 md:h-13 px-8 md:px-10 rounded-full border border-black/20 hover:bg-[#f2efe9] bg-white text-black font-medium gap-2 md:gap-3 text-sm md:text-[17px] shadow-none transition-all duration-300"
                       >
-                        <SheetHeader className="mb-8 text-left">
-                          <SheetTitle className="font-serif text-3xl font-light">
-                            Ordenar
-                          </SheetTitle>
-                        </SheetHeader>
-                        <div className="flex flex-col gap-4">
-                          {[
-                            { value: "featured", label: "Relevancia" },
-                            { value: "newest", label: "Novedades" },
-                            { value: "price-asc", label: "Precio (ascendente)" },
-                            { value: "price-desc", label: "Precio (decreciente)" },
-                          ].map((option) => (
-                            <button
-                              key={option.value}
-                              onClick={() => {
-                                setSortOrder(option.value);
-                                setSortOpen(false);
-                              }}
-                              className="flex items-center justify-between text-left py-3 text-sm font-normal text-black/80 hover:text-black transition-colors"
-                            >
-                              <span>{option.label}</span>
-                              {sortOrder === option.value && (
-                                <Check className="h-4 w-4 text-black" strokeWidth={1.5} />
-                              )}
-                            </button>
-                          ))}
-                        </div>
-                      </SheetContent>
-                    </Sheet>
-                  </div>
+                        <ArrowDownUp className="h-4.5 w-4.5 md:h-5 md:w-5" strokeWidth={1.5} aria-hidden="true" />
+                        Ordenar
+                      </Button>
+                    </SheetTrigger>
+                    <SheetContent side="right" className="w-75 sm:w-100 border-l-0 bg-white p-8">
+                      <SheetHeader className="mb-8 text-left">
+                        <SheetTitle className="font-serif text-3xl font-light">Ordenar</SheetTitle>
+                      </SheetHeader>
+                      <div className="flex flex-col gap-4" role="group" aria-label="Ordenar por">
+                        {SORT_OPTIONS.map((option) => (
+                          <button
+                            key={option.value}
+                            type="button"
+                            aria-pressed={filters.sort === option.value}
+                            onClick={() => {
+                              navigate({ sort: option.value });
+                              setSortOpen(false);
+                            }}
+                            className="flex items-center justify-between text-left py-3 text-sm font-normal text-black/80 hover:text-black transition-colors"
+                          >
+                            <span>{option.label}</span>
+                            {filters.sort === option.value && <Check className="h-4 w-4 text-black" strokeWidth={1.5} aria-hidden="true" />}
+                          </button>
+                        ))}
+                      </div>
+                    </SheetContent>
+                  </Sheet>
                 </div>
+              </div>
 
-                {/* Product Grid */}
-                {products.length > 0 ? (
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 md:gap-6 lg:gap-8 products-grid-gsap">
+              {loadError ? (
+                <div className="flex flex-col items-center justify-center py-24 text-center">
+                  <div className="w-16 h-16 rounded-full bg-black/5 flex items-center justify-center mb-6">
+                    <X className="w-6 h-6 text-black/60" strokeWidth={1} aria-hidden="true" />
+                  </div>
+                  <h2 className="text-2xl font-serif font-light mb-2">No pudimos cargar las piezas</h2>
+                  <p className="text-black/60 font-light max-w-md mb-8">Revisa tu conexión e inténtalo de nuevo.</p>
+                  <Button
+                    onClick={() => loadFirstPage()}
+                    className="h-12 px-8 bg-black text-white border border-black hover:bg-white hover:text-black rounded-none uppercase tracking-widest text-[10px] font-medium transition-all duration-300"
+                  >
+                    Intentar de nuevo
+                  </Button>
+                </div>
+              ) : loading && products.length === 0 ? (
+                <div className="flex flex-col justify-center items-center py-32 opacity-60" role="status">
+                  <Loader2 className="h-8 w-8 animate-spin text-black mb-4" strokeWidth={1} aria-hidden="true" />
+                  <span className="text-xs uppercase tracking-widest font-medium text-black">Cargando colección…</span>
+                </div>
+              ) : products.length > 0 ? (
+                <>
+                  <div
+                    className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 md:gap-6 lg:gap-8 products-grid-gsap transition-opacity duration-300 mt-4"
+                    style={{ opacity: loading ? 0.5 : 1 }}
+                    aria-busy={loading}
+                  >
                     {products.map((product, index) => {
                       const isSubscribed = subscribedWaitlistIds.includes(product.id);
-                      const isCartera = category === "carteras" || product.category?.slug === "carteras";
-
+                      const isCartera = filters.category === "carteras" || product.category?.slug === "carteras";
                       return (
                         <div key={product.id}>
                           <ProductCard
@@ -527,37 +453,56 @@ export function TiendaContent({
                       );
                     })}
                   </div>
-                ) : (
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="flex flex-col items-center justify-center py-24 text-center border border-black/5 bg-white p-8"
-                  >
-                    <div className="w-16 h-16 rounded-full bg-black/5 flex items-center justify-center mb-6">
-                      <Search
-                        className="w-6 h-6 text-black/60"
-                        strokeWidth={1}
-                      />
+
+                  {(hasMore || products.length > PAGE_SIZE) && (
+                    <div className="flex flex-col items-center gap-4 pt-12">
+                      <p className="text-xs text-black/60 tabular-nums">
+                        Viendo {products.length} de {totalCount} piezas
+                      </p>
+                      <div className="w-40 h-px bg-black/10 relative overflow-hidden" aria-hidden="true">
+                        <div className="absolute inset-y-0 left-0 bg-black" style={{ width: `${Math.min(100, (products.length / Math.max(totalCount, 1)) * 100)}%` }} />
+                      </div>
+                      {hasMore && (
+                        <Button
+                          onClick={loadMore}
+                          disabled={loadingMore}
+                          className="h-12 px-10 bg-black text-white border border-black hover:bg-white hover:text-black rounded-none uppercase tracking-widest text-[10px] font-medium transition-all duration-300"
+                        >
+                          {loadingMore ? <Loader2 className="w-4 h-4 animate-spin mr-2" aria-hidden="true" /> : null}
+                          {loadingMore ? "Cargando…" : "Ver más piezas"}
+                        </Button>
+                      )}
                     </div>
-                    <h3 className="text-2xl font-serif font-light mb-2">
-                      Ninguna pieza encontrada
-                    </h3>
-                    <p className="text-black/60 font-light max-w-md mb-8">
-                      Intenta ajustar tus filtros de búsqueda o explora otras
-                      categorías para encontrar lo que buscas.
-                    </p>
-                    <Button
-                      onClick={resetFilters}
-                      className="h-12 px-8 bg-black text-white border border-black hover:bg-white hover:text-black rounded-none uppercase tracking-widest text-[10px] font-medium transition-all duration-300 group"
-                    >
+                  )}
+                </>
+              ) : (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="flex flex-col items-center justify-center py-24 text-center border border-black/5 bg-white p-8 mt-4"
+                >
+                  <div className="w-16 h-16 rounded-full bg-black/5 flex items-center justify-center mb-6">
+                    <Search className="w-6 h-6 text-black/60" strokeWidth={1} aria-hidden="true" />
+                  </div>
+                  <h2 className="text-2xl font-serif font-light mb-2">
+                    {filters.search ? `Sin resultados para “${filters.search}”` : "Ninguna pieza encontrada"}
+                  </h2>
+                  <p className="text-black/60 font-light max-w-md mb-8">
+                    Prueba con otra palabra, amplía el rango de precios o explora otra categoría.
+                  </p>
+                  <Button
+                    asChild
+                    className="h-12 px-8 bg-black text-white border border-black hover:bg-white hover:text-black rounded-none uppercase tracking-widest text-[10px] font-medium transition-all duration-300 group"
+                  >
+                    <Link href={resetHref}>
                       Ver la colección completa
-                      <ArrowRight className="w-4 h-4 ml-2 opacity-0 -mr-6 group-hover:opacity-100 group-hover:mr-0 transition-all duration-300" />
-                    </Button>
-                  </motion.div>
-                )}
-              </div>
+                      <ArrowRight className="w-4 h-4 ml-2 opacity-0 -mr-6 group-hover:opacity-100 group-hover:mr-0 transition-all duration-300" aria-hidden="true" />
+                    </Link>
+                  </Button>
+                </motion.div>
+              )}
             </div>
-          )}
+          </div>
         </div>
       </main>
 
@@ -620,85 +565,95 @@ function FiltersContent({
   searchTerm,
   setSearchTerm,
   category,
-  setCategory,
   categories,
+  hrefFor,
+  onNavigate,
   priceRange,
   setPriceRange,
   maxPrice,
-  resetFilters,
+  showReset,
+  resetHref,
 }: {
   searchTerm: string;
   setSearchTerm: (val: string) => void;
   category: string;
-  setCategory: (val: string) => void;
-  categories: Category[];
+  categories: ShopCategory[];
+  hrefFor: (patch: Partial<ShopFilters>) => string;
+  onNavigate: () => void;
   priceRange: number[];
   setPriceRange: (val: number[]) => void;
   maxPrice: number;
-  resetFilters: () => void;
+  showReset: boolean;
+  resetHref: string;
 }) {
-  const baseCategories = categories.filter((c) =>
-    ["aretes", "collares", "pulseras", "carteras"].includes(c.slug),
-  );
-  const collections = categories.filter(
-    (c) => !["aretes", "collares", "pulseras", "carteras"].includes(c.slug),
-  );
+  const baseCategories = categories.filter((c) => c.kind === "category");
+  const collections = categories.filter((c) => c.kind === "collection");
+  const linkClass = (active: boolean) =>
+    `text-left text-sm transition-colors ${active ? "text-black font-semibold" : "text-black/80 hover:text-black font-normal"}`;
 
   return (
     <div className="space-y-10">
       <div className="space-y-4">
-        <h3 className="font-serif text-lg font-light text-black">Buscar</h3>
+        <label htmlFor="shop-search" className="font-serif text-lg font-light text-black block">
+          Buscar
+        </label>
         <div className="relative">
           <input
-            type="text"
-            placeholder="Buscar piezas..."
+            id="shop-search"
+            type="search"
+            enterKeyHint="search"
+            placeholder="Buscar piezas…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full text-base font-normal border-0 border-b border-black/30 rounded-none px-0 py-2 bg-white text-black placeholder:text-black/30 focus:outline-none focus:border-black transition-colors"
+            maxLength={80}
+            className="w-full text-base font-normal border-0 border-b border-black/30 rounded-none px-0 py-2 pr-6 bg-white text-black placeholder:text-black/40 focus:outline-none focus:border-black transition-colors"
           />
-          <Search className="absolute right-0 top-1/2 -translate-y-1/2 h-4 w-4 text-black" />
+          <Search className="absolute right-0 top-1/2 -translate-y-1/2 h-4 w-4 text-black" aria-hidden="true" />
         </div>
       </div>
 
-      <div className="space-y-4">
+      <nav aria-label="Categorías" className="space-y-4">
         <h3 className="font-serif text-lg font-light text-black">Categoría</h3>
-        <div className="flex flex-col gap-3">
-          <button
-            onClick={() => setCategory("todos")}
-            className={`text-left text-sm font-normal transition-colors ${category === "todos" ? "text-black font-semibold" : "text-black/80 hover:text-black"}`}
-          >
-            Todas las piezas
-          </button>
-          {baseCategories.map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => setCategory(cat.slug || cat.id)}
-              className={`text-left text-sm font-normal transition-colors ${category === cat.slug || category === cat.id ? "text-black font-semibold" : "text-black/80 hover:text-black"}`}
-            >
-              {cat.name}
-            </button>
-          ))}
-        </div>
-      </div>
+        <ul className="flex flex-col gap-3">
+          <li>
+            <Link href={hrefFor({ category: "todos" })} onClick={onNavigate} className={linkClass(category === "todos")} aria-current={category === "todos" ? "page" : undefined}>
+              Todas las piezas
+            </Link>
+          </li>
+          {baseCategories.map((cat) => {
+            const active = category === cat.slug || category === cat.id;
+            return (
+              <li key={cat.id}>
+                <Link href={hrefFor({ category: cat.slug })} onClick={onNavigate} className={linkClass(active)} aria-current={active ? "page" : undefined}>
+                  {cat.name}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
 
-      <div className="space-y-4">
-        <h3 className="font-serif text-lg font-light text-black">Colecciones Especiales</h3>
-        <div className="flex flex-col gap-3">
-          {collections.map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => setCategory(cat.slug || cat.id)}
-              className={`text-left text-sm font-normal transition-colors ${category === cat.slug || category === cat.id ? "text-black font-semibold" : "text-black/80 hover:text-black"}`}
-            >
-              {cat.name}
-            </button>
-          ))}
-        </div>
-      </div>
+      {collections.length > 0 && (
+        <nav aria-label="Colecciones" className="space-y-4">
+          <h3 className="font-serif text-lg font-light text-black">Colecciones especiales</h3>
+          <ul className="flex flex-col gap-3">
+            {collections.map((cat) => {
+              const active = category === cat.slug || category === cat.id;
+              return (
+                <li key={cat.id}>
+                  <Link href={hrefFor({ category: cat.slug })} onClick={onNavigate} className={linkClass(active)} aria-current={active ? "page" : undefined}>
+                    {cat.name}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      )}
 
       <div className="space-y-6">
-        <h3 className="font-serif text-lg font-light text-black">
-          Rango de Precios
+        <h3 className="font-serif text-lg font-light text-black" id="price-range-label">
+          Rango de precios
         </h3>
         <Slider
           min={0}
@@ -706,6 +661,7 @@ function FiltersContent({
           step={1}
           value={priceRange}
           onValueChange={setPriceRange}
+          aria-labelledby="price-range-label"
           className="w-full"
         />
         <div className="flex justify-between text-[11px] font-semibold tracking-widest text-black/80">
@@ -714,17 +670,16 @@ function FiltersContent({
         </div>
       </div>
 
-      {(category !== "todos" ||
-        searchTerm !== "" ||
-        priceRange[0] !== 0 ||
-        priceRange[1] !== maxPrice) && (
-          <Button
-            className="w-full h-12 bg-black text-white border border-black hover:bg-white hover:text-black rounded-none uppercase tracking-widest text-[10px] font-medium transition-all duration-300"
-            onClick={resetFilters}
-          >
-            Limpiar Filtros
-          </Button>
-        )}
+      {showReset && (
+        <Button
+          asChild
+          className="w-full h-12 bg-black text-white border border-black hover:bg-white hover:text-black rounded-none uppercase tracking-widest text-[10px] font-medium transition-all duration-300"
+        >
+          <Link href={resetHref} onClick={onNavigate}>
+            Limpiar filtros
+          </Link>
+        </Button>
+      )}
     </div>
   );
 }

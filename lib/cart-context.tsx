@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, useEffect, ReactNode } from "react"
 import type { Product, CartItem } from "@/lib/types"
+import { clampQuantity } from "@/lib/cart-utils"
 
 export interface LastAddedItem {
   product: Product
@@ -18,6 +19,8 @@ interface CartContextType {
   removeFromCart: (productId: string) => void
   updateQuantity: (productId: string, quantity: number) => void
   clearCart: () => void
+  /** Puts back a previous bag (undo after removing or emptying) */
+  restoreItems: (items: CartItem[]) => void
   itemCount: number
   total: number
   isInitialized: boolean
@@ -54,13 +57,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const existingItem = currentItems.find((item) => item.product.id === product.id)
 
       if (existingItem) {
+        // Never more than the stock: the extra units are simply not added
         return currentItems.map((item) =>
           item.product.id === product.id
-            ? { ...item, quantity: item.quantity + qty }
+            ? { ...item, product, quantity: Math.max(item.quantity, clampQuantity(product, item.quantity + qty)) }
             : item
         )
       } else {
-        return [...currentItems, { product, quantity: qty }]
+        return [...currentItems, { product, quantity: Math.max(1, clampQuantity(product, qty)) }]
       }
     })
     setLastAdded({ product, quantity: qty, at: Date.now() })
@@ -80,13 +84,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
     setItems((currentItems) =>
       currentItems.map((item) =>
-        item.product.id === productId ? { ...item, quantity } : item
+        item.product.id === productId
+          ? { ...item, quantity: Math.max(1, clampQuantity(item.product, quantity)) }
+          : item
       )
     )
   }
 
   const clearCart = () => {
     setItems([])
+  }
+
+  const restoreItems = (previous: CartItem[]) => {
+    setItems(previous)
   }
 
   const itemCount = items.reduce((total, item) => total + item.quantity, 0)
@@ -103,6 +113,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         removeFromCart,
         updateQuantity,
         clearCart,
+        restoreItems,
         itemCount,
         total,
         isInitialized,

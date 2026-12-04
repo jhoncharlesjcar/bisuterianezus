@@ -77,19 +77,15 @@ export default function ProductCard({
     e.preventDefault()
     e.stopPropagation()
 
-    if (!user) {
-      toast({
-        title: "Ingresa a tu cuenta",
-        description: "Inicia sesión para guardar favoritos.",
-        variant: "destructive",
-      })
-      return
-    }
-
+    // Guests keep favorites in this browser; they join the account when signing in
     if (inWishlist) {
       await removeFromWishlist(product.id)
     } else {
       await addToWishlist(product)
+      toast({
+        title: "Guardado en favoritos",
+        description: user ? product.name : "Inicia sesión cuando quieras para verlos en todos tus dispositivos.",
+      })
     }
   }
 

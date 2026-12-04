@@ -14,6 +14,8 @@ interface WishlistContextType {
   itemCount: number
 }
 
+const GUEST_KEY = "nezus_guest_wishlist"
+
 const WishlistContext = createContext<WishlistContextType | undefined>(undefined)
 
 export function WishlistProvider({ children }: { children: ReactNode }) {
@@ -27,23 +29,38 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     if (userId) {
       syncGuestWishlist(userId)
     } else {
-      const local = localStorage.getItem("nezus_guest_wishlist")
-      if (local) {
-        try {
-          setItems(JSON.parse(local))
-        } catch {
-          setItems([])
-        }
-      } else {
-        setItems([])
-      }
-      setLoading(false)
+      loadGuestWishlist()
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId])
+
+  /** Guest favorites live in this browser; prices, stock and archived pieces are refreshed */
+  const loadGuestWishlist = async () => {
+    let local: WishlistItem[] = []
+    try {
+      const parsed = JSON.parse(localStorage.getItem(GUEST_KEY) || "[]")
+      if (Array.isArray(parsed)) local = parsed.filter((i) => i && typeof i.product_id === "string")
+    } catch {
+      local = []
+    }
+    setItems(local)
+    setLoading(false)
+    if (local.length === 0) return
+    const { data } = await supabase
+      .from("products")
+      .select("*")
+      .in("id", local.map((i) => i.product_id))
+    if (!data) return
+    const fresh = local
+      .filter((i) => data.some((p) => p.id === i.product_id))
+      .map((i) => ({ ...i, product: data.find((p) => p.id === i.product_id) as Product }))
+    setItems(fresh)
+    localStorage.setItem(GUEST_KEY, JSON.stringify(fresh))
+  }
 
   const syncGuestWishlist = async (userId: string) => {
     setLoading(true)
-    const local = localStorage.getItem("nezus_guest_wishlist")
+    const local = localStorage.getItem(GUEST_KEY)
     if (local) {
       try {
         const localItems: WishlistItem[] = JSON.parse(local)
@@ -58,7 +75,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
               }, { onConflict: "user_id,product_id" })
           )
           await Promise.all(insertPromises)
-          localStorage.removeItem("nezus_guest_wishlist")
+          localStorage.removeItem(GUEST_KEY)
         }
       } catch (e) {
         console.error("Failed to sync guest wishlist:", e)
@@ -111,12 +128,14 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
         created_at: new Date().toISOString(),
         product: product
       }
+      if (items.some((i) => i.product_id === product.id)) return
       const nextItems = [...items, newItem]
       setItems(nextItems)
-      localStorage.setItem("nezus_guest_wishlist", JSON.stringify(nextItems))
+      localStorage.setItem(GUEST_KEY, JSON.stringify(nextItems))
       return
     }
 
+    if (items.some((i) => i.product_id === product.id)) return
     const { data, error } = await supabase
       .from("wishlists")
       .insert({
@@ -140,7 +159,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
       // Guest Mode: Remove locally
       const nextItems = items.filter(item => item.product_id !== productId)
       setItems(nextItems)
-      localStorage.setItem("nezus_guest_wishlist", JSON.stringify(nextItems))
+      localStorage.setItem(GUEST_KEY, JSON.stringify(nextItems))
       return
     }
 

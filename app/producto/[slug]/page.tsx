@@ -8,6 +8,7 @@ import { ProductReviews } from "@/features/products/product-reviews"
 import { WriteReviewForm } from "@/features/products/write-review-form"
 import { Separator } from "@/components/ui/separator"
 import { Suspense } from "react"
+import { categoryHref } from "@/lib/catalog"
 
 export const revalidate = 300 // 5 minutes
 
@@ -110,7 +111,7 @@ export default async function ProductPage({ params }: PageProps) {
     "itemListElement": [
       { "@type": "ListItem", "position": 1, "name": "Inicio", "item": SITE },
       { "@type": "ListItem", "position": 2, "name": "Tienda", "item": `${SITE}/tienda` },
-      ...(product.category ? [{ "@type": "ListItem", "position": 3, "name": product.category.name, "item": `${SITE}/tienda?category=${product.category.slug}` }] : []),
+      ...(product.category ? [{ "@type": "ListItem", "position": 3, "name": product.category.name, "item": `${SITE}${categoryHref(product.category.slug)}` }] : []),
       { "@type": "ListItem", "position": product.category ? 4 : 3, "name": product.name, "item": `${SITE}/producto/${product.slug}` },
     ],
   }

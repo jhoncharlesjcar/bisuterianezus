@@ -85,8 +85,10 @@ export function AnimatedTitle({
       )}
       style={{ perspective: "1000px" }} // Enables genuine tridimensional Y-rotation depth
     >
+      {/* Screen readers and search engines get the sentence; the letter animation is decorative */}
+      <span className="sr-only">{lines.join(" ")}</span>
       {lines.map((line, lineIdx) => (
-        <span key={lineIdx} className="block overflow-hidden py-1">
+        <span key={lineIdx} className="block overflow-hidden py-1" aria-hidden="true">
           {line.split(" ").map((word, wordIdx) => (
             <span key={wordIdx} className="inline-block whitespace-nowrap mr-[0.25em]">
               {Array.from(word).map((char, charIdx) => (

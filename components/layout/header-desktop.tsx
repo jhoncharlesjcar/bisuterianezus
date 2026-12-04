@@ -209,7 +209,7 @@ export function HeaderDesktop({
           )}
           {headerConfig.showWishlist && (
             <Link
-              href="/perfil?tab=wishlist"
+              href="/favoritos"
               aria-label={wishlistCount > 0 ? `Favoritos (${wishlistCount})` : "Favoritos"}
               className={cn("transition-colors relative", hoverColor)}
             >
