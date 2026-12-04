@@ -1,0 +1,4 @@
+# Los hooks de git los ejecuta sh: con CRLF fallan ("$'\r': command not found").
+# Se guardan y se descargan siempre con LF, también en Windows con core.autocrlf=true.
+.githooks/* text eol=lf
+*.sh text eol=lf
