@@ -5,30 +5,53 @@ import { createClient } from '@/lib/supabase/server'
 import { requireAdmin } from '@/lib/admin-utils'
 import { revalidatePath, updateTag } from 'next/cache'
 import { STUDIO_CONFIG_TAG } from '@/lib/cache-tags'
+import { createAdminClient } from '@/lib/supabase/admin'
 import type { StudioConfig, StudioVersion } from '../types/studio.types'
+import { STUDIO_CONFIG_KEYS } from '../lib/config-defaults'
+import { changedModules } from '../lib/version-diff'
+import { sanitizeString } from '../lib/sanitizer'
+
+const LIST_LIMIT = 30
 
 /**
- * Lists the last 30 versions (both auto-saved and manual).
+ * Lists the last 30 versions with who published each one and which modules it changed.
+ * One extra (older) row is read so the 30th version can be compared too.
  */
 export async function listVersions(): Promise<StudioVersion[]> {
   try {
     const supabase = await createClient()
+    const auth = await requireAdmin(supabase, "content")
+    if (auth.error) return []
+
     const { data, error } = await supabase
       .from('studio_versions')
       .select('*')
       .order('created_at', { ascending: false })
-      .limit(30)
+      .limit(LIST_LIMIT + 1)
 
     if (error || !data) return []
 
-    return data.map((row) => ({
-      id:             row.id,
-      configSnapshot: row.config_snapshot as StudioConfig,
-      label:          row.label,
-      autoSaved:      row.auto_saved,
-      createdBy:      row.created_by,
-      createdAt:      row.created_at,
-    }))
+    const ids = [...new Set(data.map((row) => row.created_by).filter(Boolean))] as string[]
+    const { data: profiles } = ids.length
+      ? await createAdminClient().from('profiles').select('id, full_name, email').in('id', ids)
+      : { data: [] as { id: string; full_name: string | null; email: string | null }[] }
+    const names = new Map((profiles ?? []).map((p) => [p.id, p.full_name || p.email || 'Administrador']))
+
+    return data.slice(0, LIST_LIMIT).map((row, i) => {
+      const previous = data[i + 1]
+      return {
+        id:             row.id,
+        configSnapshot: row.config_snapshot as StudioConfig,
+        label:          row.label,
+        autoSaved:      row.auto_saved,
+        createdBy:      row.created_by,
+        createdAt:      row.created_at,
+        authorName:     row.created_by ? names.get(row.created_by) ?? 'Administrador' : 'Sistema',
+        changes:        previous
+          ? changedModules(row.config_snapshot as StudioConfig, previous.config_snapshot as StudioConfig)
+          : null,
+      }
+    })
   } catch {
     return []
   }
@@ -54,7 +77,7 @@ export async function rollbackToVersion(
       .eq('id', versionId)
       .single()
 
-    if (vErr || !version) return { success: false, error: 'Version not found' }
+    if (vErr || !version) return { success: false, error: 'No se encontró esa versión.' }
 
     const config = version.config_snapshot as StudioConfig
     const keys = Object.keys(config) as (keyof StudioConfig)[]
@@ -70,7 +93,16 @@ export async function rollbackToVersion(
       .from('studio_config')
       .upsert(upserts, { onConflict: 'key' })
 
-    if (error) return { success: false, error: error.message }
+    if (error) return { success: false, error: 'No se pudo restaurar la versión. Inténtalo de nuevo.' }
+
+    // Same as publishing: the restored version is now live, so this admin's drafts must not
+    // reopen on top of it in the Studio
+    const { error: draftsError } = await supabase
+      .from('studio_drafts')
+      .delete()
+      .eq('created_by', user.id)
+      .in('key', STUDIO_CONFIG_KEYS)
+    if (draftsError) console.error('[Studio] No se pudieron limpiar los borradores al restaurar:', draftsError.message)
 
     // Record the rollback as a new version
     await supabase.from('studio_versions').insert({
@@ -101,9 +133,11 @@ export async function labelVersion(
     const supabase = await createClient()
     const auth = await requireAdmin(supabase, "content")
     if (auth.error) return { success: false, error: auth.error.message }
+    const clean = sanitizeString(label ?? '').trim().slice(0, 80)
+    if (!clean) return { success: false, error: 'Escribe un nombre para la versión.' }
     const { error } = await supabase
       .from('studio_versions')
-      .update({ label })
+      .update({ label: clean })
       .eq('id', versionId)
 
     if (error) return { success: false, error: error.message }

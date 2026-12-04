@@ -7,7 +7,8 @@ export async function logAuditAction({
     details,
     user_id
 }: {
-    action: 'CREATE' | 'UPDATE' | 'DELETE' | 'LOGIN'
+    // NOTE: internal note of the team on an order (shown in the order's history)
+    action: 'CREATE' | 'UPDATE' | 'DELETE' | 'LOGIN' | 'NOTE'
     entity_type: 'PRODUCT' | 'COUPON' | 'CATEGORY' | 'CONFIG' | 'ORDER' | 'AUTH'
     entity_id?: string
     details?: string

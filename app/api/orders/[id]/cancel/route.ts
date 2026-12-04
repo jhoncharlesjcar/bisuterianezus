@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { verifyOrderToken } from "@/lib/order-token"
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
+import { logAuditAction } from "@/lib/audit-utils"
 
 /**
  * The customer closed the card payment window without paying.
@@ -63,6 +64,15 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         if (error) {
             console.error("[ORDER_CANCEL] Error:", error.message)
             return NextResponse.json({ error: "No se pudo cancelar el pedido" }, { status: 500 })
+        }
+
+        if (updated) {
+            await logAuditAction({
+                action: "UPDATE",
+                entity_type: "ORDER",
+                entity_id: order.id,
+                details: "Cancelación: el cliente cerró la ventana de pago con tarjeta sin pagar",
+            })
         }
 
         return NextResponse.json({ cancelled: !!updated })

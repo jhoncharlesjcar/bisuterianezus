@@ -86,6 +86,10 @@ export interface StudioVersion {
   autoSaved: boolean
   createdBy?: string
   createdAt: string
+  /** Name of the admin who published it */
+  authorName?: string
+  /** Modules that changed against the previous version; null for the oldest one listed */
+  changes?: string[] | null
 }
 
 // ─── Studio Theme Preset ──────────────────────────────────────────────────────

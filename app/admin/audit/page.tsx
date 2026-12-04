@@ -21,7 +21,7 @@ import { toast } from "sonner"
 
 interface AuditLog {
     id: string
-    action: 'CREATE' | 'UPDATE' | 'DELETE' | 'LOGIN'
+    action: 'CREATE' | 'UPDATE' | 'DELETE' | 'LOGIN' | 'NOTE'
     entity_type: 'PRODUCT' | 'COUPON' | 'CATEGORY' | 'CONFIG' | 'ORDER' | 'AUTH'
     entity_id: string | null
     details: string | null
@@ -34,6 +34,15 @@ const ACTION_BADGE: Record<string, string> = {
     CREATE: "bg-green-50 text-green-700 border-green-200",
     UPDATE: "bg-blue-50 text-blue-700 border-blue-200",
     DELETE: "bg-red-50 text-red-700 border-red-200",
+    NOTE: "bg-amber-50 text-amber-800 border-amber-200",
+}
+
+const ACTION_LABEL: Record<string, string> = {
+    CREATE: "Creación",
+    UPDATE: "Cambio",
+    DELETE: "Eliminación",
+    LOGIN: "Acceso",
+    NOTE: "Nota interna",
 }
 
 function EntityIcon({ type }: { type: string }) {
@@ -123,7 +132,7 @@ export default function AuditPage() {
                                 <td className="px-6 py-5 text-xs font-medium text-black">{log.user_name}</td>
                                 <td className="px-6 py-5">
                                     <span className={cn("px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest border", ACTION_BADGE[log.action] ?? "bg-black/5 text-black/60 border-black/10")}>
-                                        {log.action}
+                                        {ACTION_LABEL[log.action] ?? log.action}
                                     </span>
                                 </td>
                                 <td className="px-6 py-5">

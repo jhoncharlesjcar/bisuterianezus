@@ -43,12 +43,16 @@ export default function AdminOrders() {
     }, [showArchived])
 
     useEffect(() => {
+        let cancelled = false
         const setupRealtime = async () => {
             const { createClient } = await import("@/lib/supabase/client")
+            if (cancelled) return () => {}
             const supabase = createClient()
-            
+
+            // One channel per mount: the client is shared, and reusing a name returns the
+            // channel that is still subscribed (remount, React dev mode), which then throws
             const channel = supabase
-                .channel('admin-orders')
+                .channel(`admin-orders-${Math.random().toString(36).slice(2)}`)
                 .on(
                     'postgres_changes',
                     { event: 'INSERT', schema: 'public', table: 'orders' },
@@ -73,6 +77,7 @@ export default function AdminOrders() {
         
         const cleanup = setupRealtime()
         return () => {
+            cancelled = true
             cleanup.then(fn => fn())
         }
     }, [])

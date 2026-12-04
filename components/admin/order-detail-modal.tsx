@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils"
 import type { Order } from "@/lib/types"
 import { ORDER_STATUS_LABELS, ORDER_TRANSITIONS, SHIPPING_CARRIERS, isOrderStatus, shippingMessage } from "@/lib/order-status"
 import { useConfirm } from "@/components/admin/confirm-dialog"
+import { OrderHistory } from "@/components/admin/order-history"
 
 export interface OrderUpdate {
     status?: string
@@ -358,10 +359,15 @@ export function OrderDetailModal({ order, isOpen, onClose, onUpdate }: OrderDeta
                     {/* Notes */}
                     {order.notes && (
                         <div className="bg-black/5 border border-black/5 rounded-none p-8">
-                            <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-black/40 mb-3">Notas del Cliente:</p>
-                            <p className="text-sm text-black leading-relaxed italic font-light">"{order.notes}"</p>
+                            <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-black/60 mb-3">Notas del pedido</p>
+                            <p className="text-sm text-black leading-relaxed whitespace-pre-line">{order.notes}</p>
                         </div>
                     )}
+
+                    <OrderHistory
+                        orderId={order.id}
+                        refreshKey={[order.status, order.carrier, order.tracking_number, order.archived_at].join("|")}
+                    />
                 </div>
 
                 <div className="p-8 border-t border-black/5 bg-[#F9FAFB]">
