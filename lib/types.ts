@@ -43,6 +43,18 @@ export interface Product {
   /** Extra images shown on the product page, in order. */
   gallery?: ProductImage[]
   is_deleted?: boolean
+  /** Technical sheet shown on the product page (migration 20261208) */
+  details?: ProductSpecs | null
+}
+
+/** Ficha técnica: every field is optional free text written in the panel */
+export interface ProductSpecs {
+  material?: string
+  finish?: string
+  dimensions?: string
+  weight?: string
+  closure?: string
+  care?: string
 }
 
 export type ProductStatus = "active" | "draft" | "archived"
@@ -92,6 +104,10 @@ export interface Order {
   discount_amount: number
   shipping_cost: number
   total: number
+  /** Empaque de regalo (migration 20261208) */
+  gift_wrap?: boolean
+  gift_message?: string | null
+  gift_wrap_price?: number | string | null
 
   // Shipping info
   shipping_full_name: string

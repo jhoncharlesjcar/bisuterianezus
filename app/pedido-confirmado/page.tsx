@@ -64,7 +64,7 @@ function ConfirmacionContent() {
             ? 'Yape/Plin' 
             : 'Transferencia Bancaria'
 
-        const message = `¡Hola Nezus! Acabo de realizar un pedido en la web:\n\n*Nº de Orden:* ${order.order_number}\n*Cliente:* ${order.shipping_full_name}\n*Celular:* ${order.shipping_phone}\n*Dirección:* ${order.shipping_address_line1}, ${order.shipping_city}\n*Método de Pago:* ${paymentText}\n\n*Detalle del Pedido:*\n${itemsText}\n\n*Total:* ${formatPrice(order.total)}\n\nAdjunto mi comprobante / coordino la entrega.`
+        const message = `¡Hola Nezus! Acabo de realizar un pedido en la web:\n\n*Nº de Orden:* ${order.order_number}\n*Cliente:* ${order.shipping_full_name}\n*Celular:* ${order.shipping_phone}\n*Dirección:* ${order.shipping_address_line1}, ${order.shipping_city}\n*Método de Pago:* ${paymentText}\n\n*Detalle del Pedido:*\n${itemsText}${order.gift_wrap ? `\n\n*Empaque de regalo:* Sí${order.gift_message ? ` — tarjeta: "${order.gift_message}"` : ""}` : ""}\n\n*Total:* ${formatPrice(order.total)}\n\nAdjunto mi comprobante / coordino la entrega.`
 
         return `https://wa.me/${businessPhone}?text=${encodeURIComponent(message)}`
     }
@@ -97,13 +97,13 @@ function ConfirmacionContent() {
                         Tu pedido ha sido registrado exitosamente.
                     </p>
                     {paymentState === "pending" && (
-                        <p className="text-xs text-black/50 mb-2">
+                        <p className="text-xs text-black/60 mb-2">
                             Estamos confirmando tu pago con la pasarela. Recibirás la confirmación en unos minutos.
                         </p>
                     )}
 
                     {(order || orderId !== "—") && (
-                        <p className="text-xs uppercase tracking-widest text-black/40 font-medium mb-12">
+                        <p className="text-xs uppercase tracking-widest text-black/60 font-medium mb-12">
                             Nº de orden: <span className="text-black">{order?.order_number || orderId}</span>
                         </p>
                     )}
@@ -120,21 +120,21 @@ function ConfirmacionContent() {
                             </h3>
                             <div className="grid grid-cols-2 gap-4 text-xs font-light">
                                 <div>
-                                    <p className="text-black/40 uppercase tracking-wider text-[9px] mb-0.5">Destinatario</p>
+                                    <p className="text-black/60 uppercase tracking-wider text-[9px] mb-0.5">Destinatario</p>
                                     <p className="font-medium text-black">{order.shipping_full_name}</p>
                                 </div>
                                 <div>
-                                    <p className="text-black/40 uppercase tracking-wider text-[9px] mb-0.5">Celular</p>
+                                    <p className="text-black/60 uppercase tracking-wider text-[9px] mb-0.5">Celular</p>
                                     <p className="font-medium text-black">{order.shipping_phone}</p>
                                 </div>
                                 <div className="col-span-2">
-                                    <p className="text-black/40 uppercase tracking-wider text-[9px] mb-0.5">Dirección de Entrega</p>
+                                    <p className="text-black/60 uppercase tracking-wider text-[9px] mb-0.5">Dirección de Entrega</p>
                                     <p className="font-medium text-black">{order.shipping_address_line1}, {order.shipping_city}</p>
                                 </div>
                                 {/* Same link works later as the order-status page: show tracking once shipped */}
                                 {(order.status === "shipped" || order.status === "delivered") && (order.tracking_number || order.carrier) && (
                                     <div className="col-span-2">
-                                        <p className="text-black/40 uppercase tracking-wider text-[9px] mb-0.5">
+                                        <p className="text-black/60 uppercase tracking-wider text-[9px] mb-0.5">
                                             {order.status === "delivered" ? "Entregado · seguimiento" : "En camino · seguimiento"}
                                         </p>
                                         <p className="font-medium text-black">
@@ -215,7 +215,7 @@ export default function PedidoConfirmadoPage() {
     return (
         <Suspense fallback={
             <main className="min-h-screen flex items-center justify-center bg-[#FAFAFA]">
-                <Loader2 className="h-8 w-8 animate-spin text-black/50" strokeWidth={1} />
+                <Loader2 className="h-8 w-8 animate-spin text-black/60" strokeWidth={1} />
             </main>
         }>
             <ConfirmacionContent />

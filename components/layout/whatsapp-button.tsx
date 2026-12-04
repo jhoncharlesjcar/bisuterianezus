@@ -27,7 +27,7 @@ export function WhatsAppButton() {
         <SiWhatsapp className="h-6 w-6" />
         <span className="absolute top-0 right-0 flex h-3.5 w-3.5">
           <span className="absolute inline-flex h-full w-full rounded-full bg-white opacity-75 animate-ping" style={{ animationIterationCount: 3 }}></span>
-          <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-pink-400"></span>
+          <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-favorite"></span>
         </span>
       </motion.a>
     </AnimatePresence>

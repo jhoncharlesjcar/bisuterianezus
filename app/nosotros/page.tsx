@@ -77,7 +77,7 @@ export default function Nosotros() {
                                 {/* Item 1 */}
                                 <motion.div variants={fadeUp}>
                                     <div className="flex items-center gap-3 mb-3">
-                                        <Gem className="w-5 h-5 text-black/50" strokeWidth={1.5} />
+                                        <Gem className="w-5 h-5 text-black/60" strokeWidth={1.5} />
                                         <h3 className="text-lg font-serif font-medium text-black">Tiempo & Dedicación</h3>
                                     </div>
                                     <p className="text-black/60 font-light text-sm leading-relaxed">
@@ -88,7 +88,7 @@ export default function Nosotros() {
                                 {/* Item 2 */}
                                 <motion.div variants={fadeUp}>
                                     <div className="flex items-center gap-3 mb-3">
-                                        <Heart className="w-5 h-5 text-black/50" strokeWidth={1.5} />
+                                        <Heart className="w-5 h-5 text-black/60" strokeWidth={1.5} />
                                         <h3 className="text-lg font-serif font-medium text-black">Identidad Propia</h3>
                                     </div>
                                     <p className="text-black/60 font-light text-sm leading-relaxed">
@@ -99,7 +99,7 @@ export default function Nosotros() {
                                 {/* Item 3 */}
                                 <motion.div variants={fadeUp}>
                                     <div className="flex items-center gap-3 mb-3">
-                                        <Sparkles className="w-5 h-5 text-black/50" strokeWidth={1.5} />
+                                        <Sparkles className="w-5 h-5 text-black/60" strokeWidth={1.5} />
                                         <h3 className="text-lg font-serif font-medium text-black">Artesanía Fina</h3>
                                     </div>
                                     <p className="text-black/60 font-light text-sm leading-relaxed">
@@ -110,7 +110,7 @@ export default function Nosotros() {
                                 {/* Item 4 */}
                                 <motion.div variants={fadeUp}>
                                     <div className="flex items-center gap-3 mb-3">
-                                        <UserCheck className="w-5 h-5 text-black/50" strokeWidth={1.5} />
+                                        <UserCheck className="w-5 h-5 text-black/60" strokeWidth={1.5} />
                                         <h3 className="text-lg font-serif font-medium text-black">Exclusividad Accesible</h3>
                                     </div>
                                     <p className="text-black/60 font-light text-sm leading-relaxed">
@@ -131,7 +131,7 @@ export default function Nosotros() {
                                     />
                                 </div>
                                 <div>
-                                    <span className="text-[8px] font-medium tracking-[0.25em] uppercase text-black/50 block mb-2">Filosofía de Experiencia</span>
+                                    <span className="text-[8px] font-medium tracking-[0.25em] uppercase text-black/60 block mb-2">Filosofía de Experiencia</span>
                                     <p className="font-serif italic text-sm md:text-base text-black/80 leading-relaxed">
                                         "Nezus es un atelier digital donde la tecnología permanece en silencio para que la artesanía sea la protagonista. Diseñamos experiencias que acompañan historias, celebran la autenticidad y permanecen en la memoria."
                                     </p>
@@ -169,7 +169,7 @@ export default function Nosotros() {
                                 <p className="font-serif text-base md:text-lg italic text-black/80 leading-relaxed max-w-xl">
                                     "Una creación hecha con intención, identidad y cuidado."
                                 </p>
-                                <span className="text-[9px] tracking-[0.25em] font-medium text-black/50 uppercase block">
+                                <span className="text-[9px] tracking-[0.25em] font-medium text-black/60 uppercase block">
                                     — El encanto de lo auténtico
                                 </span>
                             </div>

@@ -363,7 +363,7 @@ export function Contact() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-0 top-1/2 -translate-y-1/2 text-black/40 hover:text-black/60"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 text-black/60 hover:text-black/60"
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                   </button>

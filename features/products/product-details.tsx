@@ -1,8 +1,8 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
-import { useBusinessWhatsApp, useShippingRules } from "@/hooks/use-site-config"
-import { formatThreshold } from "@/lib/store-settings"
+import { useBusinessWhatsApp, useShippingRules, useSiteConfig } from "@/hooks/use-site-config"
+import { formatThreshold, getGiftWrap } from "@/lib/store-settings"
 import Image from "next/image"
 import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
@@ -12,9 +12,12 @@ import { AnimatedAddToCartButton } from "@/components/ui/animated-add-cart-butto
 import { Badge } from "@/components/ui/badge"
 import { formatPrice, cn, optimizeCloudinaryUrl } from "@/lib/utils"
 import {
-  Heart, Minus, Plus, Truck, RotateCcw, Shield,
-  AlertTriangle, ArrowRight, Lock, CheckCircle2
+  Heart, Minus, Plus, Truck, RotateCcw, Gift, Gem, Sparkles,
+  Lock, CheckCircle2, Star
 } from "lucide-react"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import { ProductGallery } from "@/features/products/product-gallery"
+import { normalizeSpecs, specRows } from "@/lib/product-specs"
 import { useCart } from "@/lib/cart-context"
 import { useAuth } from "@/lib/auth-context"
 import { useWishlist } from "@/lib/wishlist-context"
@@ -25,9 +28,18 @@ import ProductCard from "@/features/products/product-card"
 interface ProductDetailsProps {
   product: Product
   relatedProducts?: Product[]
+  /** Approved reviews summary, computed on the server */
+  rating?: { average: number; count: number } | null
 }
 
-export function ProductDetails({ product, relatedProducts = [] }: ProductDetailsProps) {
+/** Category pages that exist as their own route; others open the shop filtered */
+const CATEGORY_ROUTES = new Set(["aretes", "collares", "pulseras", "carteras"])
+
+const DEFAULT_SHIPPING_COPY = (threshold: string) =>
+  `Envío asegurado a todo el Perú. Gratis en compras desde ${threshold}.`
+const DEFAULT_RETURNS_COPY = "Cambios sin costo dentro de los 7 días si la pieza presenta algún defecto de fabricación."
+
+export function ProductDetails({ product, relatedProducts = [], rating = null }: ProductDetailsProps) {
   const [quantity, setQuantity] = useState(1)
   const [isAdding, setIsAdding] = useState(false)
   const [stickyVisible, setStickyVisible] = useState(false)
@@ -35,6 +47,10 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
   const { user } = useAuth()
   const businessPhone = useBusinessWhatsApp()
   const { freeShippingThreshold } = useShippingRules()
+  const { config: siteConfig } = useSiteConfig()
+  const giftWrap = getGiftWrap(siteConfig)
+  const specs = normalizeSpecs(product.details)
+  const rows = specRows(product.details)
   const { isInWishlist, addToWishlist, removeFromWishlist } = useWishlist()
   const { toast } = useToast()
   const ctaRef = useRef<HTMLDivElement>(null)
@@ -94,7 +110,10 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
       .filter((g) => g && g.url)
       .map((g, i) => ({ src: g.url, alt: g.alt || `${product.name}, foto ${i + 2}` })),
   ]
-  const [activeImage, setActiveImage] = useState(0)
+  const onSale = Boolean(product.compare_at_price && product.compare_at_price > product.price)
+  const categoryHref = product.category
+    ? CATEGORY_ROUTES.has(product.category.slug) ? `/${product.category.slug}` : `/tienda?category=${product.category.slug}`
+    : null
 
   return (
     <>
@@ -102,16 +121,20 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
         <div className="container mx-auto px-4 py-8 lg:py-16 max-w-7xl">
 
           {/* Breadcrumb pseudo-element */}
-          <nav className="mb-8 text-[10px] tracking-widest uppercase text-black/60 flex items-center gap-2">
-            <Link href="/" className="hover:text-black transition-colors">Inicio</Link>
-            <span>/</span>
-            <Link href="/tienda" className="hover:text-black transition-colors">Tienda</Link>
-            {product.category && (
-              <>
-                <span>/</span>
-                <span className="text-black">{product.category.name}</span>
-              </>
-            )}
+          <nav aria-label="Ruta de navegación" className="mb-8 text-xs text-black/70">
+            <ol className="flex flex-wrap items-center gap-2">
+              <li><Link href="/" className="hover:text-black transition-colors">Inicio</Link></li>
+              <li aria-hidden="true">/</li>
+              <li><Link href="/tienda" className="hover:text-black transition-colors">Tienda</Link></li>
+              {product.category && categoryHref && (
+                <>
+                  <li aria-hidden="true">/</li>
+                  <li><Link href={categoryHref} className="hover:text-black transition-colors">{product.category.name}</Link></li>
+                </>
+              )}
+              <li aria-hidden="true">/</li>
+              <li aria-current="page" className="text-black truncate max-w-[50vw]">{product.name}</li>
+            </ol>
           </nav>
 
           <div className="grid lg:grid-cols-[1fr_1fr] gap-8 lg:gap-12 items-start">
@@ -120,56 +143,17 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.8 }}
-              className="relative lg:sticky lg:top-32 space-y-4"
+              className="relative lg:sticky lg:top-32"
             >
-              <div className="relative aspect-square overflow-hidden bg-white flex items-center justify-center">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeImage}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.4 }}
-                    className="absolute inset-0"
-                  >
-                    <Image
-                      src={optimizeCloudinaryUrl(images[activeImage].src, "2:3")}
-                      alt={images[activeImage].alt}
-                      fill
-                      className="object-cover object-center"
-                      style={activeImage === 0 && product.image_position ? { objectPosition: product.image_position } : undefined}
-                      priority
-                      sizes="(max-width: 1024px) 100vw, 60vw"
-                    />
-                  </motion.div>
-                </AnimatePresence>
-                {product.compare_at_price && product.compare_at_price > product.price && (
-                  <div className="absolute top-6 left-6 z-10 bg-black text-white px-3 py-1 text-[10px] uppercase tracking-widest font-medium">
+              <ProductGallery
+                images={images}
+                firstImagePosition={product.image_position}
+                badge={onSale ? (
+                  <div className="absolute top-6 left-6 z-10 bg-black text-white px-3 py-1 text-[10px] uppercase tracking-widest font-medium pointer-events-none">
                     Oferta
                   </div>
-                )}
-              </div>
-
-              {/* Thumbnails */}
-              {images.length > 1 && (
-                <div className="flex gap-3 overflow-x-auto pb-1">
-                  {images.map((img, i) => (
-                    <button
-                      key={i}
-                      type="button"
-                      onClick={() => setActiveImage(i)}
-                      aria-label={`Ver foto ${i + 1} de ${images.length}`}
-                      aria-pressed={activeImage === i}
-                      className={cn(
-                        "relative w-20 h-24 shrink-0 overflow-hidden bg-white border-2 transition-all duration-300",
-                        activeImage === i ? "border-black" : "border-transparent hover:border-black/20"
-                      )}
-                    >
-                      <Image src={optimizeCloudinaryUrl(img.src, "2:3")} alt="" fill className="object-cover" sizes="80px" />
-                    </button>
-                  ))}
-                </div>
-              )}
+                ) : null}
+              />
             </motion.div>
 
             {/* Product Info */}
@@ -182,13 +166,27 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
 
               <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl font-serif font-thin tracking-normal leading-tight mb-4 text-black">{product.name}</h1>
 
+              {rating && rating.count > 0 && (
+                <a href="#resenas" className="mb-5 inline-flex items-center gap-2 text-xs text-black/70 hover:text-black w-fit">
+                  <span className="flex" aria-hidden="true">
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <Star key={n} className={cn("w-3.5 h-3.5", n <= Math.round(rating.average) ? "fill-favorite text-favorite" : "text-black/25")} strokeWidth={1.5} />
+                    ))}
+                  </span>
+                  <span>
+                    {rating.average.toFixed(1)} · {rating.count} reseña{rating.count === 1 ? "" : "s"}
+                    <span className="sr-only"> (calificación de {rating.average.toFixed(1)} sobre 5)</span>
+                  </span>
+                </a>
+              )}
+
               <div className="flex items-end gap-3 mb-8">
                 <span className="text-2xl font-light tracking-wide text-black">
                   {formatPrice(product.price)}
                 </span>
-                {product.compare_at_price && product.compare_at_price > product.price && (
+                {onSale && (
                   <span className="text-sm text-black/60 line-through mb-1">
-                    {formatPrice(product.compare_at_price)}
+                    <span className="sr-only">Antes </span>{formatPrice(product.compare_at_price!)}
                   </span>
                 )}
               </div>
@@ -203,16 +201,13 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
 
               {/* Stock Indicator */}
               {isLowStock ? (
-                <div className="mb-8 flex items-start gap-3 p-4 bg-[#F9F6F0] border border-[#E8DECF]">
-                  <AlertTriangle className="w-4 h-4 text-[#8E8B82] mt-0.5" strokeWidth={1.5} />
-                  <div>
-                    <p className="text-xs uppercase tracking-widest text-black font-medium mb-1">Disponibilidad Limitada</p>
-                    <p className="text-xs text-black/70 font-light">Privilegio exclusivo: {product.stock_quantity} unidad(es) restante(s) en nuestro atelier.</p>
-                  </div>
-                </div>
+                <p className="mb-8 flex items-center gap-2.5 text-sm text-black/80">
+                  <span className="w-1.5 h-1.5 rounded-full bg-warning shrink-0" aria-hidden="true" />
+                  {product.stock_quantity === 1 ? "Última pieza disponible." : `Quedan ${product.stock_quantity} piezas.`}
+                </p>
               ) : !product.in_stock && (
                 <div className="mb-8 p-4 bg-black/5 text-center">
-                  <p className="text-xs uppercase tracking-widest text-black font-medium">Agotado Temporalmente</p>
+                  <p className="text-sm text-black">Agotado por ahora. Escríbenos por WhatsApp y te avisamos cuando vuelva.</p>
                 </div>
               )}
 
@@ -220,20 +215,20 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
               <div className="space-y-4 mb-12">
                 <div className="flex gap-4">
                   {/* Quantity selector */}
-                  <div className="hidden sm:flex items-center border border-black/20 h-14 bg-white">
+                  <div className="flex items-center border border-black/20 h-14 bg-white shrink-0" role="group" aria-label="Cantidad">
                     <button
-                      className="h-full w-12 flex items-center justify-center text-black/60 hover:text-black transition-colors"
+                      className="h-full w-10 sm:w-12 flex items-center justify-center text-black/70 hover:text-black transition-colors disabled:opacity-30"
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
                       disabled={quantity <= 1 || !product.in_stock}
                       aria-label="Reducir cantidad"
                     >
                       <Minus className="h-3 w-3" />
                     </button>
-                    <span className="w-8 text-center font-medium text-sm">
+                    <span className="w-8 text-center font-medium text-sm tabular-nums" aria-live="polite">
                       {quantity}
                     </span>
                     <button
-                      className="h-full w-12 flex items-center justify-center text-black/60 hover:text-black transition-colors"
+                      className="h-full w-10 sm:w-12 flex items-center justify-center text-black/70 hover:text-black transition-colors disabled:opacity-30"
                       onClick={() => setQuantity(Math.min(product.stock_quantity, quantity + 1))}
                       disabled={quantity >= product.stock_quantity || !product.in_stock}
                       aria-label="Aumentar cantidad"
@@ -264,20 +259,37 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
                         )}
                       </AnimatePresence>
                     </AnimatedAddToCartButton>
-                    <a
-                      href={`https://wa.me/${businessPhone}?text=${encodeURIComponent(`¡Hola! Quiero comprar:\n\n• ${product.name}\n• Cantidad: ${quantity}\n• Precio: ${formatPrice(product.price * quantity)}`)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block w-full"
-                    >
+                    {product.in_stock ? (
                       <Button
-                        className="w-full h-14 bg-transparent text-black border border-black/10 hover:border-black/35 hover:bg-black/5 rounded-none uppercase tracking-widest text-xs font-medium transition-all duration-300 group flex items-center justify-center gap-3"
-                        disabled={!product.in_stock}
+                        asChild
+                        className="w-full h-14 bg-transparent text-black border border-black/15 hover:border-black/40 hover:bg-black/5 rounded-none uppercase tracking-widest text-xs font-medium transition-all duration-300 group flex items-center justify-center gap-3"
                       >
-                        <SiWhatsapp className="h-4 w-4 text-black/60 group-hover:text-black transition-colors" />
-                        Comprar por WhatsApp
+                        <a
+                          href={`https://wa.me/${businessPhone}?text=${encodeURIComponent(`¡Hola! Quiero comprar:\n\n• ${product.name}\n• Cantidad: ${quantity}\n• Precio: ${formatPrice(product.price * quantity)}`)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <SiWhatsapp className="h-4 w-4 text-black/70 group-hover:text-black transition-colors" aria-hidden="true" />
+                          Comprar por WhatsApp
+                          <span className="sr-only"> (se abre en una pestaña nueva)</span>
+                        </a>
                       </Button>
-                    </a>
+                    ) : (
+                      <Button
+                        asChild
+                        className="w-full h-14 bg-transparent text-black border border-black/15 hover:border-black/40 hover:bg-black/5 rounded-none uppercase tracking-widest text-xs font-medium transition-all duration-300 group flex items-center justify-center gap-3"
+                      >
+                        <a
+                          href={`https://wa.me/${businessPhone}?text=${encodeURIComponent(`¡Hola! Quisiera saber cuándo vuelve a estar disponible: ${product.name}`)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <SiWhatsapp className="h-4 w-4 text-black/70" aria-hidden="true" />
+                          Avísame por WhatsApp
+                          <span className="sr-only"> (se abre en una pestaña nueva)</span>
+                        </a>
+                      </Button>
+                    )}
                   </div>
 
                   {/* Wishlist */}
@@ -286,40 +298,80 @@ export function ProductDetails({ product, relatedProducts = [] }: ProductDetails
                     className="h-14 w-14 rounded-none border border-black bg-black text-white hover:bg-white hover:text-black transition-all duration-700 shrink-0 group"
                     onClick={handleWishlist}
                     aria-label={inWishlist ? "Quitar de favoritos" : "Añadir a favoritos"}
+                    aria-pressed={inWishlist}
                   >
-                    <Heart className={cn("h-4 w-4 transition-all duration-300", inWishlist ? "fill-current text-red-500 border-red-500 scale-110" : "text-white group-hover:text-black")} strokeWidth={1} />
+                    <Heart className={cn("h-4 w-4 transition-all duration-300", inWishlist ? "fill-favorite text-favorite scale-110" : "text-white group-hover:text-black")} strokeWidth={1} />
                   </Button>
                 </div>
 
 
               </div>
 
-              {/* Policies */}
-              <div className="border-t border-black/10 pt-6 mt-auto">
-                <ul className="space-y-3">
-                  <li className="flex gap-3">
-                    <Truck className="w-4 h-4 text-black/40 shrink-0 mt-0.5" strokeWidth={1} />
-                    <div>
-                      <h4 className="text-[10px] uppercase tracking-[0.2em] font-light mb-0.5">Envíos</h4>
-                      <p className="text-[11px] font-light text-black/70 leading-relaxed">Envíos seguros a nivel nacional en Perú. Envío gratuito en compras desde {formatThreshold(freeShippingThreshold)}.</p>
-                    </div>
-                  </li>
-                  <li className="flex gap-3">
-                    <RotateCcw className="w-4 h-4 text-black/40 shrink-0 mt-0.5" strokeWidth={1} />
-                    <div>
-                      <h4 className="text-[10px] uppercase tracking-[0.2em] font-light mb-0.5">Devoluciones</h4>
-                      <p className="text-[11px] font-light text-black/70 leading-relaxed">Cambios gratuitos dentro de los 7 días si el producto presenta fallos artesanales.</p>
-                    </div>
-                  </li>
-                  <li className="flex gap-3">
-                    <Lock className="w-4 h-4 text-black/40 shrink-0 mt-0.5" strokeWidth={1} />
-                    <div>
-                      <h4 className="text-[10px] uppercase tracking-[0.2em] font-light mb-0.5">Pago Seguro</h4>
-                      <p className="text-[11px] font-light text-black/70 leading-relaxed">Transacciones e información encriptadas para tu seguridad.</p>
-                    </div>
-                  </li>
-                </ul>
-              </div>
+              {/* Piece details, care, shipping, returns and gift wrapping */}
+              <Accordion type="multiple" defaultValue={rows.length > 0 ? ["detalles"] : []} className="border-t border-black/10 mt-auto">
+                {rows.length > 0 && (
+                  <AccordionItem value="detalles" className="border-black/10">
+                    <AccordionTrigger className="text-xs uppercase tracking-[0.18em] font-normal hover:no-underline py-5">
+                      <span className="flex items-center gap-3"><Gem className="w-4 h-4 text-black/60" strokeWidth={1} aria-hidden="true" />Detalles de la pieza</span>
+                    </AccordionTrigger>
+                    <AccordionContent>
+                      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 text-sm pb-2">
+                        {rows.map((r) => (
+                          <div key={r.label} className="contents">
+                            <dt className="text-black/60">{r.label}</dt>
+                            <dd className="text-black">{r.value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </AccordionContent>
+                  </AccordionItem>
+                )}
+                {specs.care && (
+                  <AccordionItem value="cuidados" className="border-black/10">
+                    <AccordionTrigger className="text-xs uppercase tracking-[0.18em] font-normal hover:no-underline py-5">
+                      <span className="flex items-center gap-3"><Sparkles className="w-4 h-4 text-black/60" strokeWidth={1} aria-hidden="true" />Cuidados</span>
+                    </AccordionTrigger>
+                    <AccordionContent>
+                      <p className="text-sm text-black/80 leading-relaxed whitespace-pre-line pb-2">{specs.care}</p>
+                    </AccordionContent>
+                  </AccordionItem>
+                )}
+                <AccordionItem value="envios" className="border-black/10">
+                  <AccordionTrigger className="text-xs uppercase tracking-[0.18em] font-normal hover:no-underline py-5">
+                    <span className="flex items-center gap-3"><Truck className="w-4 h-4 text-black/60" strokeWidth={1} aria-hidden="true" />Envíos</span>
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <p className="text-sm text-black/80 leading-relaxed whitespace-pre-line pb-2">
+                      {siteConfig?.shipping_policy?.trim() || DEFAULT_SHIPPING_COPY(formatThreshold(freeShippingThreshold))}
+                    </p>
+                  </AccordionContent>
+                </AccordionItem>
+                <AccordionItem value="devoluciones" className="border-black/10">
+                  <AccordionTrigger className="text-xs uppercase tracking-[0.18em] font-normal hover:no-underline py-5">
+                    <span className="flex items-center gap-3"><RotateCcw className="w-4 h-4 text-black/60" strokeWidth={1} aria-hidden="true" />Cambios y devoluciones</span>
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <p className="text-sm text-black/80 leading-relaxed whitespace-pre-line pb-2">
+                      {siteConfig?.return_policy?.trim() || DEFAULT_RETURNS_COPY}
+                    </p>
+                  </AccordionContent>
+                </AccordionItem>
+                {giftWrap.enabled && (
+                <AccordionItem value="regalo" className="border-black/10">
+                  <AccordionTrigger className="text-xs uppercase tracking-[0.18em] font-normal hover:no-underline py-5">
+                    <span className="flex items-center gap-3"><Gift className="w-4 h-4 text-black/60" strokeWidth={1} aria-hidden="true" />Empaque de regalo</span>
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <p className="text-sm text-black/80 leading-relaxed pb-2">
+                      Al finalizar la compra puedes pedir empaque de regalo{giftWrap.price > 0 ? ` (${formatPrice(giftWrap.price)})` : " sin costo"} con una tarjeta con tu mensaje.
+                    </p>
+                  </AccordionContent>
+                </AccordionItem>
+                )}
+              </Accordion>
+              <p className="flex items-center gap-2 text-xs text-black/60 pt-5">
+                <Lock className="w-3.5 h-3.5" strokeWidth={1} aria-hidden="true" /> Pago seguro y datos protegidos.
+              </p>
 
             </motion.div>
           </div>

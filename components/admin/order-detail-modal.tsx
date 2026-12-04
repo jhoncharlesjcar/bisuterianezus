@@ -318,6 +318,12 @@ export function OrderDetailModal({ order, isOpen, onClose, onUpdate }: OrderDeta
                                     <span>S/ {order.shipping_cost.toFixed(2)}</span>
                                 </div>
                             )}
+                            {order.gift_wrap && Number(order.gift_wrap_price) > 0 && (
+                                <div className="flex justify-between text-[10px] text-black/40 uppercase font-bold tracking-widest">
+                                    <span>Empaque de regalo</span>
+                                    <span>S/ {Number(order.gift_wrap_price).toFixed(2)}</span>
+                                </div>
+                            )}
                             {order.discount_amount > 0 && (
                                 <div className="flex justify-between text-[10px] text-emerald-700 uppercase font-bold tracking-widest">
                                     <span>Descuento</span>
@@ -331,6 +337,21 @@ export function OrderDetailModal({ order, isOpen, onClose, onUpdate }: OrderDeta
                             </div>
                         </div>
                     </div>
+
+                    {/* Gift wrap */}
+                    {order.gift_wrap && (
+                        <div className="border border-black/10 rounded-none p-8">
+                            <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-black/60 mb-3">Empaque de regalo</p>
+                            {order.gift_message ? (
+                                <>
+                                    <p className="text-[10px] text-black/60 mb-1">Mensaje para la tarjeta:</p>
+                                    <p className="text-sm text-black leading-relaxed whitespace-pre-line">{order.gift_message}</p>
+                                </>
+                            ) : (
+                                <p className="text-sm text-black/70">Sin mensaje para la tarjeta.</p>
+                            )}
+                        </div>
+                    )}
 
                     {/* Notes */}
                     {order.notes && (

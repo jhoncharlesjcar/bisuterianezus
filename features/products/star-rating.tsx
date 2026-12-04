@@ -34,48 +34,56 @@ export function StarRating({
         }
     }
 
+    const label = `Valoración: ${rating.toFixed(1).replace(".0", "")} de ${maxRating} estrellas`
+
+    const stars = Array.from({ length: maxRating }, (_, index) => {
+        const starValue = index + 1
+        const isFilled = starValue <= Math.round(rating)
+        const isPartial = starValue > rating && starValue - 1 < rating
+        const icon = (
+            <>
+                <Star
+                    aria-hidden="true"
+                    className={cn(
+                        sizeClasses[size],
+                        isFilled || isPartial ? "fill-favorite text-favorite" : "fill-none text-black/30"
+                    )}
+                />
+                {isPartial && (
+                    <span className="absolute inset-0 overflow-hidden" style={{ width: `${(rating % 1) * 100}%` }}>
+                        <Star aria-hidden="true" className={cn(sizeClasses[size], "fill-favorite text-favorite")} />
+                    </span>
+                )}
+            </>
+        )
+
+        if (!interactive) {
+            return <span key={index} className="relative inline-flex">{icon}</span>
+        }
+        return (
+            <button
+                key={index}
+                type="button"
+                role="radio"
+                aria-checked={starValue === Math.round(rating)}
+                aria-label={`${starValue} ${starValue === 1 ? "estrella" : "estrellas"}`}
+                onClick={() => handleClick(starValue)}
+                className="relative cursor-pointer p-0.5 hover:scale-110 transition-transform motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+            >
+                {icon}
+            </button>
+        )
+    })
+
     return (
         <div className={cn("flex items-center gap-0.5", className)}>
-            {Array.from({ length: maxRating }, (_, index) => {
-                const starValue = index + 1
-                const isFilled = starValue <= Math.round(rating)
-                const isPartial = starValue > rating && starValue - 1 < rating
-
-                return (
-                    <button
-                        key={index}
-                        type="button"
-                        onClick={() => handleClick(starValue)}
-                        disabled={!interactive}
-                        className={cn(
-                            "relative",
-                            interactive && "cursor-pointer hover:scale-110 transition-transform",
-                            !interactive && "cursor-default"
-                        )}
-                    >
-                        <Star
-                            className={cn(
-                                sizeClasses[size],
-                                isFilled || isPartial
-                                    ? "fill-[#D4AF37] text-[#D4AF37]"
-                                    : "fill-none text-gray-300"
-                            )}
-                        />
-                        {isPartial && (
-                            <div
-                                className="absolute inset-0 overflow-hidden"
-                                style={{ width: `${(rating % 1) * 100}%` }}
-                            >
-                                <Star
-                                    className={cn(sizeClasses[size], "fill-[#D4AF37] text-[#D4AF37]")}
-                                />
-                            </div>
-                        )}
-                    </button>
-                )
-            })}
+            {interactive ? (
+                <div role="radiogroup" aria-label="Tu valoración" className="flex items-center gap-0.5">{stars}</div>
+            ) : (
+                <span role="img" aria-label={label} className="flex items-center gap-0.5">{stars}</span>
+            )}
             {showValue && (
-                <span className="ml-1 text-sm font-medium text-muted-foreground">
+                <span className="ml-1 text-sm font-medium text-black/60" aria-hidden="true">
                     {rating.toFixed(1)}
                 </span>
             )}

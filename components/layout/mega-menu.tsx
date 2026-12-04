@@ -41,7 +41,7 @@ export function MegaMenu({ isOpen, categories, onLinkClick }: MegaMenuProps) {
                   </li>
                 ))}
                 <li className="pt-4 mt-4 border-t border-black/5">
-                  <span className="text-[10px] uppercase font-bold tracking-widest text-black/40">Colecciones</span>
+                  <span className="text-[10px] uppercase font-bold tracking-widest text-black/60">Colecciones</span>
                 </li>
                 {categories.filter(c => !["aretes", "collares", "pulseras", "carteras"].includes(c.slug)).map((category) => (
                   <li key={category.id}>

@@ -80,6 +80,7 @@ export function HeaderMobile({
             <Button
               suppressHydrationWarning
               variant="ghost"
+              aria-label="Abrir menú"
               className={cn(
                 "rounded-none transition-colors h-11 w-11 flex items-center justify-center p-0",
                 isWhiteText
@@ -87,7 +88,7 @@ export function HeaderMobile({
                   : "text-black hover:bg-black/5",
               )}
             >
-              <Menu className="h-6 w-6" strokeWidth={1.5} />
+              <Menu className="h-6 w-6" strokeWidth={1.5} aria-hidden="true" />
             </Button>
           </SheetTrigger>
           <SheetContent
@@ -143,7 +144,7 @@ export function HeaderMobile({
                 </Link>
 
                 <div className="pt-10 md:pt-14 mt-4 text-center w-full max-w-xs mx-auto">
-                  <h4 className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.3em] text-black/40 mb-6">
+                  <h4 className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.3em] text-black/60 mb-6">
                     Categorías
                   </h4>
                   <div className="space-y-4">
@@ -159,7 +160,7 @@ export function HeaderMobile({
                     ))}
                   </div>
 
-                  <h4 className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.3em] text-black/40 mt-10 mb-6">
+                  <h4 className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.3em] text-black/60 mt-10 mb-6">
                     Colecciones Especiales
                   </h4>
                   <div className="space-y-4">
@@ -210,7 +211,7 @@ export function HeaderMobile({
                         handleSignOut();
                         setMobileMenuOpen(false);
                       }}
-                      className="w-full text-xs text-black/50 hover:text-black transition-colors uppercase tracking-widest mt-4"
+                      className="w-full text-xs text-black/60 hover:text-black transition-colors uppercase tracking-widest mt-4"
                     >
                       Cerrar Sesión
                     </button>
@@ -312,19 +313,24 @@ export function HeaderMobile({
         </Button>
 
         {headerConfig.showWishlist && (
-          <Link href="/perfil?tab=wishlist">
-            <Button
-              variant="ghost"
-              className={cn(
-                "relative rounded-none transition-colors h-11 w-11 flex items-center justify-center p-0",
-                isWhiteText
-                  ? "text-white hover:bg-white/10"
-                  : "text-black hover:bg-black/5",
-              )}
+          <Button
+            asChild
+            variant="ghost"
+            className={cn(
+              "relative rounded-none transition-colors h-11 w-11 flex items-center justify-center p-0",
+              isWhiteText
+                ? "text-white hover:bg-white/10"
+                : "text-black hover:bg-black/5",
+            )}
+          >
+            <Link
+              href="/perfil?tab=wishlist"
+              aria-label={wishlistCount > 0 ? `Favoritos (${wishlistCount})` : "Favoritos"}
             >
-              <Heart className="h-5 w-5" strokeWidth={1.5} />
+              <Heart className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
               {wishlistCount > 0 && (
                 <span
+                  aria-hidden="true"
                   className={cn(
                     "absolute top-1 right-1 text-[9px] w-4 h-4 flex items-center justify-center rounded-full",
                     isWhiteText
@@ -335,8 +341,8 @@ export function HeaderMobile({
                   {wishlistCount}
                 </span>
               )}
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         )}
 
         <CartSheet scrolled={!isWhiteText} />

@@ -50,7 +50,7 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
                 <div className="bg-[#FAFAFA] p-8 border border-black/5 flex flex-col md:flex-row items-center justify-between gap-8">
                     <div>
                         <h3 className="text-2xl font-serif font-light text-black mb-2">Reseñas de Clientes</h3>
-                        <p className="text-xs text-black/50 uppercase tracking-widest font-medium">
+                        <p className="text-xs text-black/60 uppercase tracking-widest font-medium">
                             Basado en {stats.total_reviews} reseña{stats.total_reviews !== 1 ? "s" : ""}
                         </p>
                     </div>
@@ -64,7 +64,7 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
             {/* Reviews List */}
             <div className="space-y-8">
                 {reviews.length === 0 ? (
-                    <p className="text-center text-black/50 py-12 font-light">
+                    <p className="text-center text-black/60 py-12 font-light">
                         Aún no hay reseñas para este producto. ¡Sé el primero en opinar!
                     </p>
                 ) : (
@@ -83,7 +83,7 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
                                             <p className="font-medium text-sm text-black mb-1">{review.user?.full_name || "Usuario"}</p>
                                             <StarRating rating={review.rating} size="sm" />
                                         </div>
-                                        <p className="text-xs text-black/40 uppercase tracking-widest">
+                                        <p className="text-xs text-black/60 uppercase tracking-widest">
                                             {format(new Date(review.created_at), "d 'de' MMMM, yyyy", { locale: es })}
                                         </p>
                                     </div>
@@ -102,7 +102,7 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
                                                 <p className="text-[10px] text-[#8E8B82] uppercase tracking-widest font-medium">✓ Compra verificada</p>
                                             )}
                                         </div>
-                                        <Button variant="ghost" size="sm" className="h-8 text-xs text-black/50 hover:text-black hover:bg-black/5 rounded-none px-3 transition-colors">
+                                        <Button variant="ghost" size="sm" className="h-8 text-xs text-black/60 hover:text-black hover:bg-black/5 rounded-none px-3 transition-colors">
                                             <ThumbsUp className="h-3 w-3 mr-2" />
                                             Útil ({review.helpful_count})
                                         </Button>

@@ -201,7 +201,7 @@ export default function ClubNezus() {
                             >
                                 Ventajas exclusivas del Club Nezus
                             </motion.h2>
-                            <motion.p variants={fadeUp} className="text-black/50 text-sm font-light">
+                            <motion.p variants={fadeUp} className="text-black/60 text-sm font-light">
                                 Ventajas que aumentan en función de tu condición como clienta privilegiada.
                             </motion.p>
                         </motion.div>
@@ -215,7 +215,7 @@ export default function ClubNezus() {
                             {/* Tier headers */}
                             <div className="grid grid-cols-[1fr_auto_auto_auto] md:grid-cols-[1.5fr_1fr_1fr_1fr] gap-4 items-end mb-8 text-center">
                                 <div className="text-left">
-                                    <span className="text-xs font-medium tracking-[0.15em] uppercase text-black/40">
+                                    <span className="text-xs font-medium tracking-[0.15em] uppercase text-black/60">
                                         Recompensas
                                     </span>
                                 </div>
@@ -228,13 +228,13 @@ export default function ClubNezus() {
                                 <div className="flex flex-col items-center gap-2">
                                     <Gem className="w-8 h-8 text-[#A8A8A8]" strokeWidth={1} />
                                     <span className="text-sm font-medium text-black">Plata</span>
-                                    <span className="text-[10px] text-black/40">de S/250</span>
+                                    <span className="text-[10px] text-black/60">de S/250</span>
                                 </div>
                                 {/* Gold */}
                                 <div className="flex flex-col items-center gap-2">
                                     <Gem className="w-8 h-8 text-[#D4AF37]" strokeWidth={1} />
                                     <span className="text-sm font-medium text-black">Oro</span>
-                                    <span className="text-[10px] text-black/40">de S/600</span>
+                                    <span className="text-[10px] text-black/60">de S/600</span>
                                 </div>
                             </div>
 
@@ -398,7 +398,7 @@ export default function ClubNezus() {
                                                             sizes="(max-width: 768px) 50vw, 25vw"
                                                         />
                                                     )}
-                                                    <span className="absolute top-3 left-3 text-[9px] uppercase tracking-[0.15em] font-medium text-black/50">
+                                                    <span className="absolute top-3 left-3 text-[9px] uppercase tracking-[0.15em] font-medium text-black/60">
                                                         Nuevo
                                                     </span>
                                                 </div>
@@ -448,7 +448,7 @@ export default function ClubNezus() {
                                 >
                                     Más información
                                 </Link>
-                                <div className="flex flex-col items-center gap-1 text-[11px] text-black/40">
+                                <div className="flex flex-col items-center gap-1 text-[11px] text-black/60">
                                     <Link href="/terminos" className="underline underline-offset-4 hover:text-black/60 transition-colors">
                                         Términos y condiciones del Club Nezus
                                     </Link>
@@ -545,11 +545,11 @@ export default function ClubNezus() {
                                     },
                                 ].map((s) => (
                                     <motion.div key={s.title} variants={fadeUp} className="flex flex-col items-center">
-                                        <s.icon className="w-10 h-10 text-black/40 mb-6" strokeWidth={1} />
+                                        <s.icon className="w-10 h-10 text-black/60 mb-6" strokeWidth={1} />
                                         <h4 className="text-[10px] md:text-xs font-medium tracking-[0.15em] uppercase text-black mb-3">
                                             {s.title}
                                         </h4>
-                                        <p className="text-xs text-black/50 font-light leading-relaxed mb-3 max-w-50">
+                                        <p className="text-xs text-black/60 font-light leading-relaxed mb-3 max-w-50">
                                             {s.desc}
                                         </p>
                                         <span className="text-[11px] text-black/60 underline underline-offset-4 cursor-pointer hover:text-black transition-colors">

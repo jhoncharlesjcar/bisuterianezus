@@ -100,8 +100,8 @@ export function CouponSection({
             className="flex items-center justify-between p-4 bg-[#F5F5F0] border border-[#E0E0D0] text-sm"
           >
             <div className="flex items-center gap-2.5">
-              <div className="w-5 h-5 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
-                <Check className="w-3 h-3 text-emerald-600" />
+              <div className="w-5 h-5 rounded-full bg-success/10 flex items-center justify-center shrink-0">
+                <Check className="w-3 h-3 text-success" />
               </div>
               <div>
                 <p className="font-medium text-black text-xs uppercase tracking-wider">
@@ -115,7 +115,7 @@ export function CouponSection({
             <button
               type="button"
               onClick={onCouponRemoved}
-              className="text-black/40 hover:text-black transition-colors p-1"
+              className="text-black/60 hover:text-black transition-colors p-1"
               title="Eliminar cupón"
             >
               <X className="w-4 h-4" />
@@ -133,8 +133,8 @@ export function CouponSection({
             transition={{ duration: 0.3, ease: "easeInOut" }}
             className="overflow-hidden"
           >
-            <p className="text-[10px] text-red-600 font-bold uppercase tracking-wider bg-red-50 border border-red-100 p-3 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
+            <p role="alert" className="text-xs text-danger bg-danger/5 border border-danger/20 p-3 flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-danger shrink-0" aria-hidden="true" />
               {error}
             </p>
           </motion.div>

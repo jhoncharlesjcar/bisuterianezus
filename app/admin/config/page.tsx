@@ -44,6 +44,8 @@ interface SiteConfig {
     announcement_messages: string[]
     free_shipping_threshold: string
     shipping_cost: string
+    gift_wrap_enabled: boolean
+    gift_wrap_price: string
     yape_number: string
     yape_holder: string
     bank_transfer_details: string
@@ -70,6 +72,8 @@ export default function ConfigPage() {
         announcement_messages: [],
         free_shipping_threshold: "100",
         shipping_cost: "10",
+        gift_wrap_enabled: false,
+        gift_wrap_price: "0",
         yape_number: "",
         yape_holder: "",
         bank_transfer_details: "",
@@ -107,6 +111,8 @@ export default function ConfigPage() {
                         ...data.config,
                         free_shipping_threshold: String(data.config.free_shipping_threshold ?? "100"),
                         shipping_cost: String(data.config.shipping_cost ?? "10"),
+                        gift_wrap_enabled: data.config.gift_wrap_enabled === true,
+                        gift_wrap_price: String(data.config.gift_wrap_price ?? "0"),
                     }
                     // Asegurar que ningún campo sea null para evitar el error de React
                     Object.keys(cleanConfig).forEach(key => {
@@ -478,6 +484,37 @@ export default function ConfigPage() {
                                     className="admin-input"
                                 />
                                 <p className="text-[9px] text-black/40 italic">Se cobra cuando el pedido no llega al monto de envío gratis.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section className="admin-glass rounded-none p-8 space-y-6">
+                        <div className="flex items-center justify-between gap-4 border-b border-black/5 pb-4">
+                            <div>
+                                <h2 className="text-sm font-bold uppercase tracking-wider text-black">Empaque de regalo</h2>
+                                <p className="text-[10px] text-black/50 mt-0.5">El cliente lo elige en el checkout y puede escribir un mensaje para la tarjeta (máx. 200 caracteres)</p>
+                            </div>
+                            <Switch
+                                id="cfg-gift-wrap"
+                                checked={config.gift_wrap_enabled}
+                                onCheckedChange={(checked) => setConfig({ ...config, gift_wrap_enabled: checked })}
+                                aria-label="Ofrecer empaque de regalo"
+                            />
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="space-y-2">
+                                <label htmlFor="cfg-gift-price" className="text-[10px] uppercase tracking-[0.2em] text-black/50 font-bold">Precio del empaque (S/)</label>
+                                <Input
+                                    id="cfg-gift-price"
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    value={config.gift_wrap_price}
+                                    onChange={(e) => setConfig({ ...config, gift_wrap_price: e.target.value })}
+                                    disabled={!config.gift_wrap_enabled}
+                                    className="admin-input"
+                                />
+                                <p className="text-[9px] text-black/50 italic">Usa 0 para ofrecerlo sin costo. Se suma al total del pedido.</p>
                             </div>
                         </div>
                     </section>

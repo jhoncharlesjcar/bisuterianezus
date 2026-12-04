@@ -79,7 +79,7 @@ export function MiniBag() {
                             type="button"
                             onClick={dismissLastAdded}
                             aria-label="Cerrar aviso"
-                            className="p-1 text-black/40 hover:text-black transition-colors"
+                            className="p-1 text-black/60 hover:text-black transition-colors"
                         >
                             <X className="w-4 h-4" strokeWidth={1.5} />
                         </button>

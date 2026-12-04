@@ -397,11 +397,11 @@ export function TiendaContent({
             </div>
           ) : loadError ? (
             <div className="flex flex-col items-center justify-center py-24 text-center">
-              <div className="w-16 h-16 rounded-full bg-red-50 flex items-center justify-center mb-6">
-                <X className="w-6 h-6 text-red-400" strokeWidth={1} />
+              <div className="w-16 h-16 rounded-full bg-black/5 flex items-center justify-center mb-6">
+                <X className="w-6 h-6 text-black/60" strokeWidth={1} aria-hidden="true" />
               </div>
               <h3 className="text-2xl font-serif font-light mb-2">Error al cargar productos</h3>
-              <p className="text-black/50 font-light max-w-md mb-8">
+              <p className="text-black/60 font-light max-w-md mb-8">
                 No pudimos conectarnos. Por favor verifica tu conexión e inténtalo de nuevo.
               </p>
               <Button
@@ -535,14 +535,14 @@ export function TiendaContent({
                   >
                     <div className="w-16 h-16 rounded-full bg-black/5 flex items-center justify-center mb-6">
                       <Search
-                        className="w-6 h-6 text-black/40"
+                        className="w-6 h-6 text-black/60"
                         strokeWidth={1}
                       />
                     </div>
                     <h3 className="text-2xl font-serif font-light mb-2">
                       Ninguna pieza encontrada
                     </h3>
-                    <p className="text-black/50 font-light max-w-md mb-8">
+                    <p className="text-black/60 font-light max-w-md mb-8">
                       Intenta ajustar tus filtros de búsqueda o explora otras
                       categorías para encontrar lo que buscas.
                     </p>

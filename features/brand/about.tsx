@@ -78,7 +78,7 @@ export function About({ title, subtitle }: { title?: string; subtitle?: string }
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-[10px] font-medium tracking-[0.4em] uppercase text-black/50 block"
+            className="text-[10px] font-medium tracking-[0.4em] uppercase text-black/60 block"
           >
             {subtitle || "Nuestra Filosofía"}
           </motion.span>

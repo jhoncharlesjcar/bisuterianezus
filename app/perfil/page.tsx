@@ -181,9 +181,9 @@ function ProfileContent() {
       case 'shipped':
         return <Badge className={cn(defaultClasses, "border-blue-600/30 text-blue-700 bg-blue-50")} variant="outline">Enviado</Badge>;
       case 'delivered':
-        return <Badge className={cn(defaultClasses, "border-green-600/30 text-green-700 bg-green-50")} variant="outline">Entregado</Badge>;
+        return <Badge className={cn(defaultClasses, "border-success/30 text-success bg-success/5")} variant="outline">Entregado</Badge>;
       case 'cancelled':
-        return <Badge className={cn(defaultClasses, "border-red-600/30 text-red-700 bg-red-50")} variant="outline">Cancelado</Badge>;
+        return <Badge className={cn(defaultClasses, "border-danger/30 text-danger bg-danger/5")} variant="outline">Cancelado</Badge>;
       default:
         return <Badge className={defaultClasses} variant="outline">{status}</Badge>;
     }
@@ -192,7 +192,7 @@ function ProfileContent() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#FAFAFA]">
-        <Loader2 className="h-8 w-8 animate-spin text-black/50" strokeWidth={1} />
+        <Loader2 className="h-8 w-8 animate-spin text-black/60" strokeWidth={1} />
       </div>
     )
   }
@@ -228,21 +228,21 @@ function ProfileContent() {
             <TabsList className="bg-transparent border-b border-black/10 w-full justify-start rounded-none h-auto p-0 flex gap-8">
               <TabsTrigger
                 value="profile"
-                className="rounded-none border-b-2 border-transparent data-[state=active]:border-black data-[state=active]:bg-transparent data-[state=active]:shadow-none p-0 pb-4 text-xs tracking-widest uppercase font-medium text-black/50 data-[state=active]:text-black transition-all gap-2"
+                className="rounded-none border-b-2 border-transparent data-[state=active]:border-black data-[state=active]:bg-transparent data-[state=active]:shadow-none p-0 pb-4 text-xs tracking-widest uppercase font-medium text-black/60 data-[state=active]:text-black transition-all gap-2"
               >
                 <Settings className="h-3 w-3" strokeWidth={1.5} />
                 Perfil
               </TabsTrigger>
               <TabsTrigger
                 value="orders"
-                className="rounded-none border-b-2 border-transparent data-[state=active]:border-black data-[state=active]:bg-transparent data-[state=active]:shadow-none p-0 pb-4 text-xs tracking-widest uppercase font-medium text-black/50 data-[state=active]:text-black transition-all gap-2"
+                className="rounded-none border-b-2 border-transparent data-[state=active]:border-black data-[state=active]:bg-transparent data-[state=active]:shadow-none p-0 pb-4 text-xs tracking-widest uppercase font-medium text-black/60 data-[state=active]:text-black transition-all gap-2"
               >
                 <Package className="h-3 w-3" strokeWidth={1.5} />
                 Pedidos <span className="text-[10px] opacity-70">({orders.length})</span>
               </TabsTrigger>
               <TabsTrigger
                 value="wishlist"
-                className="rounded-none border-b-2 border-transparent data-[state=active]:border-black data-[state=active]:bg-transparent data-[state=active]:shadow-none p-0 pb-4 text-xs tracking-widest uppercase font-medium text-black/50 data-[state=active]:text-black transition-all gap-2"
+                className="rounded-none border-b-2 border-transparent data-[state=active]:border-black data-[state=active]:bg-transparent data-[state=active]:shadow-none p-0 pb-4 text-xs tracking-widest uppercase font-medium text-black/60 data-[state=active]:text-black transition-all gap-2"
               >
                 <Heart className="h-3 w-3" strokeWidth={1.5} />
                 Favoritos <span className="text-[10px] opacity-70">({wishlist.length})</span>
@@ -253,7 +253,7 @@ function ProfileContent() {
               <Card className="rounded-none border border-black/5 shadow-none bg-white max-w-2xl">
                 <CardHeader className="p-8 border-b border-black/5 pb-6">
                   <CardTitle className="text-xl font-serif font-light">Información Personal</CardTitle>
-                  <CardDescription className="text-xs font-light text-black/50 mt-2">
+                  <CardDescription className="text-xs font-light text-black/60 mt-2">
                     Actualiza tu información de contacto para futuros pedidos.
                   </CardDescription>
                 </CardHeader>
@@ -265,7 +265,7 @@ function ProfileContent() {
                         id="email"
                         value={user.email || ""}
                         disabled
-                        className="bg-black/5 border-0 border-b border-black/10 rounded-none px-4 py-6 text-sm font-light focus-visible:ring-0 shadow-none text-black/50 cursor-not-allowed"
+                        className="bg-black/5 border-0 border-b border-black/10 rounded-none px-4 py-6 text-sm font-light focus-visible:ring-0 shadow-none text-black/60 cursor-not-allowed"
                       />
                     </div>
                     <div className="space-y-2 relative">
@@ -275,11 +275,11 @@ function ProfileContent() {
                         {...register("full_name")}
                         className={cn(
                           "bg-transparent border-0 border-b border-black/20 rounded-none px-0 py-6 text-sm font-light focus-visible:ring-0 focus-visible:border-black transition-colors shadow-none",
-                          errors.full_name && "border-red-500 focus-visible:border-red-500"
+                          errors.full_name && "border-danger focus-visible:border-danger"
                         )}
                       />
                       {errors.full_name && (
-                        <p className="absolute right-0 top-10 text-[9px] text-red-500 uppercase tracking-widest">{errors.full_name.message}</p>
+                        <p role="alert" className="absolute right-0 top-10 text-xs text-danger">{errors.full_name.message}</p>
                       )}
                     </div>
                     <div className="space-y-2">
@@ -317,7 +317,7 @@ function ProfileContent() {
                     <div className="text-center py-24 bg-white border border-black/5">
                       <Package className="h-10 w-10 mx-auto text-black/20 mb-6" strokeWidth={1} />
                       <h3 className="text-xl font-serif font-light mb-4">No tienes pedidos aún</h3>
-                      <p className="text-black/50 font-light text-sm mb-8">
+                      <p className="text-black/60 font-light text-sm mb-8">
                         Tus futuras compras aparecerán en esta sección.
                       </p>
                       <Button
@@ -343,7 +343,7 @@ function ProfileContent() {
                                 <h4 className="font-serif text-lg text-black">Pedido #{order.order_number || order.id.slice(0, 8)}</h4>
                                 {getStatusBadge(order.status)}
                               </div>
-                              <p className="text-xs text-black/50 tracking-widest uppercase font-medium mb-1">
+                              <p className="text-xs text-black/60 tracking-widest uppercase font-medium mb-1">
                                 {new Date(order.created_at).toLocaleDateString("es-PE", {
                                   year: "numeric",
                                   month: "long",
@@ -355,7 +355,7 @@ function ProfileContent() {
                               </p>
                               {(order.status === "shipped" || order.status === "delivered") && (order.tracking_number || order.carrier) && (
                                 <p className="mt-3 text-xs text-black/70">
-                                  <span className="uppercase tracking-widest text-[10px] text-black/50 mr-2">Seguimiento</span>
+                                  <span className="uppercase tracking-widest text-[10px] text-black/60 mr-2">Seguimiento</span>
                                   {order.carrier && <span>{order.carrier}</span>}
                                   {order.carrier && order.tracking_number && <span className="text-black/30"> · </span>}
                                   {order.tracking_number && <span className="font-mono select-all">{order.tracking_number}</span>}
@@ -364,7 +364,7 @@ function ProfileContent() {
                             </div>
                             <div className="text-left md:text-right w-full md:w-auto flex flex-row md:flex-col justify-between items-center md:items-end md:gap-4 border-t border-black/5 md:border-0 pt-4 md:pt-0">
                               <p className="font-serif text-2xl text-black">{formatPrice(order.total)}</p>
-                              <Button variant="link" className="text-[10px] uppercase tracking-widest font-medium text-black/50 hover:text-black p-0 h-auto group-hover:translate-x-1 transition-transform">
+                              <Button variant="link" className="text-[10px] uppercase tracking-widest font-medium text-black/60 hover:text-black p-0 h-auto group-hover:translate-x-1 transition-transform">
                                 Ver detalles <ChevronRight className="w-3 h-3 ml-1 inline" />
                               </Button>
                             </div>
@@ -388,7 +388,7 @@ function ProfileContent() {
                     <div className="text-center py-24 bg-white border border-black/5">
                       <Heart className="h-10 w-10 mx-auto text-black/20 mb-6" strokeWidth={1} />
                       <h3 className="text-xl font-serif font-light mb-4">Tu lista de deseos está vacía</h3>
-                      <p className="text-black/50 font-light text-sm mb-8">
+                      <p className="text-black/60 font-light text-sm mb-8">
                         Guarda tus piezas favoritas para comprarlas más tarde.
                       </p>
                       <Button
@@ -483,7 +483,7 @@ export default function ProfilePage() {
   return (
     <Suspense fallback={
       <div className="min-h-screen flex items-center justify-center bg-[#FAFAFA]">
-        <Loader2 className="h-8 w-8 animate-spin text-black/50" strokeWidth={1} />
+        <Loader2 className="h-8 w-8 animate-spin text-black/60" strokeWidth={1} />
       </div>
     }>
       <ProfileContent />

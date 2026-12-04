@@ -36,7 +36,7 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
     return (
         <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
-                <Button suppressHydrationWarning variant="ghost" className={cn("relative rounded-none transition-colors h-11 w-11 flex items-center justify-center p-0", scrolled ? "text-black hover:bg-black/5" : "text-white hover:bg-white/10")}>
+                <Button suppressHydrationWarning variant="ghost" aria-label={itemCount > 0 ? `Bolsa de compras (${itemCount})` : "Bolsa de compras"} className={cn("relative rounded-none transition-colors h-11 w-11 flex items-center justify-center p-0", scrolled ? "text-black hover:bg-black/5" : "text-white hover:bg-white/10")}>
                     <ShoppingBag className="h-5 w-5" strokeWidth={1} />
                     {itemCount > 0 && (
                         <span className={cn("absolute -top-1 -right-1 text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center", scrolled ? "bg-black text-white" : "bg-white text-black")}>
@@ -109,7 +109,7 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
                                                     </div>
                                                     <button
                                                         onClick={() => removeFromCart(item.product.id)}
-                                                        className="text-black/50 hover:text-black transition-colors p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1 rounded-sm"
+                                                        className="text-black/60 hover:text-black transition-colors p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1 rounded-sm"
                                                     >
                                                         <X className="h-4 w-4" strokeWidth={1} />
                                                     </button>
@@ -190,7 +190,7 @@ export function CartSheet({ scrolled = true }: CartSheetProps) {
                                     <span className="uppercase tracking-widest text-xs font-medium">Pedir por WhatsApp</span>
                                 </Button>
                             </div>
-                            <div className="flex items-center justify-center gap-4 text-[10px] text-center text-black/40 uppercase tracking-widest mt-2">
+                            <div className="flex items-center justify-center gap-4 text-[10px] text-center text-black/60 uppercase tracking-widest mt-2">
                                 <span className="flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5" /> Pago Seguro</span>
                                 <span className="w-1 h-1 rounded-full bg-black/20" />
                                 <span className="flex items-center gap-1.5"><Lock className="w-3.5 h-3.5" /> SSL Encriptado</span>

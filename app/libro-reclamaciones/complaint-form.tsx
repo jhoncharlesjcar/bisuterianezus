@@ -80,7 +80,7 @@ export function ComplaintForm({ provider }: { provider: Provider }) {
         return (
             <section aria-live="polite" className="bg-white border border-black/10 p-6 md:p-8 space-y-6 print:border-0">
                 <div>
-                    <p className="text-[11px] font-bold uppercase tracking-widest text-emerald-700 mb-2">Hoja registrada</p>
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-success mb-2">Hoja registrada</p>
                     <h2 className="text-2xl font-serif font-light">Hoja de reclamación N.º {receipt.complaint_number}</h2>
                     <p className="text-sm text-black/60 font-light mt-2">
                         Registrada el {formatLimaDate(receipt.created_at, true)}. Responderemos a <strong className="font-medium">{form.email}</strong> a
@@ -90,33 +90,33 @@ export function ComplaintForm({ provider }: { provider: Provider }) {
                 </div>
 
                 <dl className="grid sm:grid-cols-[180px_1fr] gap-x-4 gap-y-2 text-sm font-light border-t border-black/5 pt-6">
-                    <dt className="text-black/50">Proveedor</dt>
+                    <dt className="text-black/60">Proveedor</dt>
                     <dd>{[provider.businessName, provider.ruc && `RUC ${provider.ruc}`].filter(Boolean).join(" · ") || "Nezus"}</dd>
-                    <dt className="text-black/50">Consumidor</dt>
+                    <dt className="text-black/60">Consumidor</dt>
                     <dd>{form.consumer_name} · {form.document_type} {form.document_number}</dd>
                     {form.is_minor && (
                         <>
-                            <dt className="text-black/50">Padre, madre o apoderado</dt>
+                            <dt className="text-black/60">Padre, madre o apoderado</dt>
                             <dd>{form.guardian_name}</dd>
                         </>
                     )}
-                    <dt className="text-black/50">Domicilio</dt>
+                    <dt className="text-black/60">Domicilio</dt>
                     <dd>{form.address}</dd>
-                    <dt className="text-black/50">Contacto</dt>
+                    <dt className="text-black/60">Contacto</dt>
                     <dd>{[form.email, form.phone].filter(Boolean).join(" · ")}</dd>
-                    <dt className="text-black/50">Bien contratado</dt>
+                    <dt className="text-black/60">Bien contratado</dt>
                     <dd className="capitalize">
                         {form.item_type}
                         {form.order_number && ` · Pedido ${form.order_number.toUpperCase()}`}
                         {form.amount && ` · S/ ${Number(form.amount).toFixed(2)}`}
                     </dd>
-                    <dt className="text-black/50">Descripción</dt>
+                    <dt className="text-black/60">Descripción</dt>
                     <dd className="whitespace-pre-line">{form.item_description}</dd>
-                    <dt className="text-black/50">Tipo</dt>
+                    <dt className="text-black/60">Tipo</dt>
                     <dd className="capitalize">{form.complaint_type}</dd>
-                    <dt className="text-black/50">Detalle</dt>
+                    <dt className="text-black/60">Detalle</dt>
                     <dd className="whitespace-pre-line">{form.detail}</dd>
-                    <dt className="text-black/50">Pedido del consumidor</dt>
+                    <dt className="text-black/60">Pedido del consumidor</dt>
                     <dd className="whitespace-pre-line">{form.consumer_request}</dd>
                 </dl>
 
@@ -246,7 +246,7 @@ export function ComplaintForm({ provider }: { provider: Provider }) {
             </label>
 
             {error && (
-                <div role="alert" className="p-4 bg-red-50 border border-red-200 text-red-700 text-sm">
+                <div role="alert" className="p-4 bg-danger/5 border border-danger/20 text-danger text-sm">
                     {error}
                 </div>
             )}

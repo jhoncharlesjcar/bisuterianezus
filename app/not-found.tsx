@@ -24,7 +24,7 @@ export default function NotFound() {
           <h1 className="text-3xl md:text-4xl font-serif font-light mb-4 tracking-tight">
             Página no encontrada
           </h1>
-          <p className="text-black/50 font-light mb-10 leading-relaxed text-sm md:text-base max-w-sm mx-auto">
+          <p className="text-black/60 font-light mb-10 leading-relaxed text-sm md:text-base max-w-sm mx-auto">
             La página que buscas no existe o fue movida. Explora nuestra colección y encuentra tu próxima pieza favorita.
           </p>
 

@@ -14,6 +14,8 @@ export interface ShippingRules {
 type ConfigLike = {
     free_shipping_threshold?: number | string | null
     shipping_cost?: number | string | null
+    gift_wrap_enabled?: boolean | null
+    gift_wrap_price?: number | string | null
 } | null | undefined
 
 function toAmount(value: unknown, fallback: number): number {
@@ -35,4 +37,23 @@ export function calculateShipping(subtotal: number, rules: ShippingRules): numbe
 /** "S/100" or "S/99.90" for copy such as "Envío gratis desde S/100". */
 export function formatThreshold(amount: number): string {
     return `S/${Number.isInteger(amount) ? amount : amount.toFixed(2)}`
+}
+
+export interface GiftWrapRules {
+    enabled: boolean
+    price: number
+}
+
+/** Empaque de regalo: off until the store turns it on in Configuración → Envíos y pagos */
+export function getGiftWrap(config: ConfigLike): GiftWrapRules {
+    return {
+        enabled: config?.gift_wrap_enabled === true,
+        price: toAmount(config?.gift_wrap_price, 0),
+    }
+}
+
+/** Gift message for the card: plain text, one paragraph per line, at most 200 characters */
+export function cleanGiftMessage(input: unknown): string {
+    if (typeof input !== "string") return ""
+    return input.replace(/<[^>]*>/g, "").replace(/[<>]/g, "").replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, 200)
 }

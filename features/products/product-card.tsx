@@ -220,7 +220,7 @@ export default function ProductCard({
               className="w-11 h-11 md:w-10 md:h-10 bg-transparent md:bg-white/90 backdrop-blur-none md:backdrop-blur-sm rounded-full flex items-center justify-center transition-colors shadow-none md:shadow-sm text-black md:hover:bg-black md:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1"
               aria-label="Añadir a favoritos"
             >
-              <Heart className={cn("h-4 w-4 md:h-4 md:w-4", inWishlist && "fill-current text-red-500")} strokeWidth={inWishlist ? 2 : 1.5} />
+              <Heart className={cn("h-4 w-4 md:h-4 md:w-4", inWishlist && "fill-favorite text-favorite")} strokeWidth={inWishlist ? 2 : 1.5} />
             </button>
             <button
               onClick={handleQuickView}
@@ -263,7 +263,7 @@ export default function ProductCard({
                   {formatPrice(product.price)}
                 </span>
                 {product.compare_at_price && product.compare_at_price > product.price && (
-                  <span className="text-[10px] md:text-xs text-black/40 line-through">
+                  <span className="text-[10px] md:text-xs text-black/60 line-through">
                     {formatPrice(product.compare_at_price)}
                   </span>
                 )}

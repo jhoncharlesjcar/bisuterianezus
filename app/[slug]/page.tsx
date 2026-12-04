@@ -110,7 +110,7 @@ export default async function DynamicPageRoute({ params }: DynamicPageProps) {
             )
           })
         ) : (
-          <div className="py-32 text-center text-black/50">
+          <div className="py-32 text-center text-black/60">
             Esta página no tiene contenido configurado.
           </div>
         )}

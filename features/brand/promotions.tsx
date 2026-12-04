@@ -126,7 +126,7 @@ export function Promotions() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-[10px] font-bold tracking-[0.3em] uppercase text-black/40 block"
+            className="text-[10px] font-bold tracking-[0.3em] uppercase text-black/60 block"
           >
             OFERTAS EXCLUSIVAS
           </motion.span>
@@ -145,7 +145,7 @@ export function Promotions() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.3 }}
-            className="text-sm text-black/50 font-light max-w-xl mx-auto"
+            className="text-sm text-black/60 font-light max-w-xl mx-auto"
           >
             Descubre piezas excepcionales con atenciones exclusivas, disponibles por tiempo limitado.
           </motion.p>
