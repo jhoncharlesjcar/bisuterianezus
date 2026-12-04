@@ -8,12 +8,7 @@ import type { ScheduledPublish } from '../types/publish.types'
 import { getPublishedConfig } from './config.actions'
 import { STUDIO_CONFIG_KEYS } from '../lib/config-defaults'
 import { sanitizeObject } from '../lib/sanitizer'
-
-const MODULE_LABELS: Record<string, string> = {
-  theme: 'Tema', header: 'Encabezado', hero: 'Hero', categories: 'Categorías',
-  promotions: 'Promociones', sections: 'Secciones', motion: 'Animaciones',
-  seo: 'SEO', footer: 'Pie de página', analytics: 'Analítica',
-}
+import { MODULE_LABELS } from '../lib/version-diff'
 
 /**
  * Lists all scheduled publishes.

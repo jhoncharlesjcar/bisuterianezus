@@ -3,6 +3,7 @@ import { NextRequest } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { getIzypayConfig, getIzypayHashKey, verifyIzypaySignature } from "@/lib/izypay"
 import { sendWhatsAppConfirmation } from "@/lib/whatsapp-server"
+import { logAuditAction } from "@/lib/audit-utils"
 
 export interface IzypayPayload {
   krAnswer: string | null
@@ -133,6 +134,15 @@ export async function processIzypayPayment({ krAnswer, krHash, krHashKey }: Izyp
   if (paidAfterCancel) {
     console.warn(`[IZYPAY] ${orderNumber} pagado después de su cancelación automática: revisar stock.`)
   }
+
+  await logAuditAction({
+    action: "UPDATE",
+    entity_type: "ORDER",
+    entity_id: order.id,
+    details: paidAfterCancel
+      ? `Pago: tarjeta confirmada por Izypay (S/ ${Number(order.total).toFixed(2)}) después de cancelarse por tiempo; revisar stock antes de enviar`
+      : `Pago: tarjeta confirmada por Izypay (S/ ${Number(order.total).toFixed(2)})`,
+  })
 
   const { data: orderItems } = await supabaseAdmin
     .from("order_items")

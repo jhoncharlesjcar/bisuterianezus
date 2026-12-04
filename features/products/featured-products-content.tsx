@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button"
 import ProductCard from "@/features/products/product-card"
 import type { Product } from "@/lib/types"
 import { AnimatedTitle } from "@/components/ui/animated-title"
+import { useSection } from "@/features/studio/components/shell/use-section"
 import {
     Carousel,
     CarouselContent,
@@ -25,6 +26,8 @@ import Autoplay from "embla-carousel-autoplay"
 import { MagneticButton } from "@/components/ui/magnetic-button"
 
 export function FeaturedProductsContent({ products }: { products: Product[] }) {
+    // Title edited in Studio → Secciones → Productos
+    const { title, subtitle } = useSection("products")
     const sectionRef = useRef<HTMLElement>(null)
 
     useGSAP(() => {
@@ -65,8 +68,9 @@ export function FeaturedProductsContent({ products }: { products: Product[] }) {
         <section ref={sectionRef} id="featured" className="pt-10 pb-12 md:pt-16 md:pb-20 lg:pt-20 lg:pb-24 bg-[#F5F5F5] relative overflow-hidden">
             <div className="container mx-auto px-4 md:px-8 lg:px-12 max-w-[1600px]">
                 <div className="text-center mb-8 md:mb-12">
+                    {subtitle && <p className="text-[10px] font-medium tracking-[0.4em] uppercase text-black/60 mb-3">{subtitle}</p>}
                     <AnimatedTitle
-                        text="A punto para brillar"
+                        text={title}
                         theme="light"
                         className="text-2xl md:text-3xl lg:text-4xl font-serif text-black font-bold tracking-wide text-center"
                         duration={1.1}

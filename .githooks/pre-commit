@@ -1,0 +1,18 @@
+#!/bin/sh
+# Revisa con gitleaks los cambios preparados (git add) antes de cada commit.
+# Activar una vez por clon:  git config core.hooksPath .githooks
+# Saltarlo en un caso puntual (no recomendado):  git commit --no-verify
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+    echo "Aviso: gitleaks no está instalado; este commit no se revisó en busca de secretos." >&2
+    echo "       Instálalo con: winget install Gitleaks.Gitleaks  (o brew install gitleaks)" >&2
+    exit 0
+fi
+
+if ! gitleaks git --pre-commit --staged --redact --no-banner --config .gitleaks.toml; then
+    echo "" >&2
+    echo "gitleaks encontró lo que parece un secreto en los cambios de este commit." >&2
+    echo "Quítalo del archivo (usa variables de entorno en .env) y vuelve a hacer git add." >&2
+    echo "Si es un falso positivo, añade  # gitleaks:allow  al final de esa línea." >&2
+    exit 1
+fi

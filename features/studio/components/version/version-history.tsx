@@ -22,6 +22,7 @@ export function VersionHistory() {
   const [previewingId, setPreviewingId] = useState<string | null>(null)
   const [previewData, setPreviewData] = useState<VersionPreviewSummary | null>(null)
   const [restoredBanner, setRestoredBanner] = useState(false)
+  const [actionError, setActionError] = useState<string | null>(null)
   const { setConfig, setPublishedConfig, markClean } = useStudioStore()
 
   const load = useCallback(async () => {
@@ -35,8 +36,10 @@ export function VersionHistory() {
 
   const handleRollback = useCallback(async (v: StudioVersion) => {
     setConfirmingRollback(null)
+    setActionError(null)
     setRollingBack(v.id)
     const result = await rollbackToVersion(v.id)
+    if (!result.success) setActionError(result.error || 'No se pudo restaurar la versión.')
     if (result.success && result.config) {
       setConfig(result.config)
       setPublishedConfig(result.config)
@@ -50,7 +53,12 @@ export function VersionHistory() {
 
   const handleSaveLabel = useCallback(async (id: string) => {
     if (!labelInput.trim()) return
-    await labelVersion(id, labelInput.trim())
+    const result = await labelVersion(id, labelInput.trim())
+    if (!result.success) {
+      setActionError(result.error || 'No se pudo guardar el nombre.')
+      return
+    }
+    setActionError(null)
     setEditingLabel(null)
     setLabelInput('')
     await load()
@@ -96,6 +104,11 @@ export function VersionHistory() {
           <span>✓</span> Versión restaurada correctamente
         </div>
       )}
+      {actionError && (
+        <div role="alert" className="mx-2 mb-3 px-3 py-2 bg-red-600/15 border border-red-500/20 rounded text-[10px] text-red-300 font-medium">
+          {actionError}
+        </div>
+      )}
 
       <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/30">
         {versions.length} {versions.length === 1 ? 'Versión' : 'Versiones'}
@@ -121,9 +134,17 @@ export function VersionHistory() {
                     {v.autoSaved ? 'Auto-guardado' : 'Publicación manual'}
                   </p>
                 )}
-                <p className="text-[9px] text-white/20 mt-0.5">
-                  {formatDistanceToNow(new Date(v.createdAt), { locale: es, addSuffix: true })}
+                <p className="text-[9px] text-white/45 mt-0.5">
+                  {v.authorName && <>{v.authorName} · </>}
+                  <time dateTime={v.createdAt} title={new Date(v.createdAt).toLocaleString('es-PE', { timeZone: 'America/Lima' })}>
+                    {formatDistanceToNow(new Date(v.createdAt), { locale: es, addSuffix: true })}
+                  </time>
                 </p>
+                {v.changes && (
+                  <p className="text-[9px] text-white/55 mt-1 leading-relaxed">
+                    {v.changes.length > 0 ? <>Cambia: {v.changes.join(', ')}</> : 'Sin cambios respecto a la versión anterior'}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -135,6 +156,8 @@ export function VersionHistory() {
                   value={labelInput}
                   onChange={(e) => setLabelInput(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSaveLabel(v.id)}
+                  aria-label="Nombre de la versión"
+                  maxLength={80}
                   placeholder="Ej: Black Friday 2025"
                   className="flex-1 bg-white/5 border border-white/10 rounded px-2 py-1 text-[10px] text-white/80 placeholder:text-white/20 focus:outline-none focus:border-white/20"
                 />

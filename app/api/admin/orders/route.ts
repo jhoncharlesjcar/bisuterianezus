@@ -117,7 +117,7 @@ export async function PUT(request: Request) {
 
         const { data: current } = await adminClient
             .from("orders")
-            .select("id, status")
+            .select("id, status, carrier, tracking_number")
             .eq("id", id)
             .single()
 
@@ -170,17 +170,41 @@ export async function PUT(request: Request) {
             notification = result.mode === "mock" ? "mock" : result.mode === "skipped" ? "skipped" : result.success ? "sent" : "failed"
         }
 
-        after(async () => {
+        // Logged before answering so the order's history shows it as soon as the panel reloads it
+        const ref = order.order_number || id.slice(0, 8)
+        if (updateData.status) {
+            await logAuditAction({
+                action: "UPDATE",
+                entity_type: "ORDER",
+                entity_id: id,
+                details: `Pedido ${ref}: ${current.status} → ${updateData.status}`,
+                user_id: user.id,
+            })
+        }
+        const trackingChanged =
+            ("carrier" in updateData && (updateData.carrier ?? null) !== (current.carrier ?? null)) ||
+            ("tracking_number" in updateData && (updateData.tracking_number ?? null) !== (current.tracking_number ?? null))
+        if (trackingChanged && (order.carrier || order.tracking_number)) {
+            await logAuditAction({
+                action: "UPDATE",
+                entity_type: "ORDER",
+                entity_id: id,
+                details: `Seguimiento: ${[order.carrier, order.tracking_number].filter(Boolean).join(" · ")}`,
+                user_id: user.id,
+            })
+        }
+        if (notification && notification !== "skipped") {
+            const text = { sent: "enviado al cliente por WhatsApp", mock: "simulado (WhatsApp sin configurar)", failed: "no se pudo enviar por WhatsApp" }[notification]
+            await logAuditAction({
+                action: "UPDATE",
+                entity_type: "ORDER",
+                entity_id: id,
+                details: `Aviso de envío: ${text}`,
+            })
+        }
+
+        after(() => {
             serverCache.invalidate(CACHE_KEYS.ADMIN_STATS)
-            if (updateData.status) {
-                await logAuditAction({
-                    action: "UPDATE",
-                    entity_type: "ORDER",
-                    entity_id: id,
-                    details: `Pedido ${order.order_number || id.slice(0, 8)}: ${current.status} → ${updateData.status}`,
-                    user_id: user.id,
-                })
-            }
         })
 
         return NextResponse.json({ order, notification })

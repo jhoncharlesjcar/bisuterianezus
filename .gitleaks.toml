@@ -1,0 +1,21 @@
+# Gitleaks: detecta claves y tokens antes de que lleguen al repositorio.
+#   Local:   el hook .githooks/pre-commit revisa lo que vas a commitear.
+#   GitHub:  .github/workflows/gitleaks.yml revisa todo el historial en cada push y PR.
+#   A mano:  gitleaks git --config .gitleaks.toml --redact .
+#
+# Usa las reglas por defecto de gitleaks (Supabase, Stripe, AWS, GitHub, JWT, claves privadas…).
+# Si algo es un falso positivo, añade al final de esa línea:  # gitleaks:allow
+
+title = "Nezus"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Archivos generados o de dependencias: no contienen secretos propios"
+paths = [
+    '''(^|/)node_modules/''',
+    '''(^|/)\.next/''',
+    '''(^|/)pnpm-lock\.yaml$''',
+    '''(^|/)tsconfig\.tsbuildinfo$''',
+]

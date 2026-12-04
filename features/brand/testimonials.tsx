@@ -14,71 +14,14 @@ import {
 } from "@/components/ui/carousel"
 import Autoplay from "embla-carousel-autoplay"
 import { cn } from "@/lib/utils"
-
-const testimonials = [
-  {
-    quote:
-      "¡Absolutamente enamorada de mi nuevo collar! La calidad es increíble y el diseño es simplemente perfecto. ¡Recibo cumplidos cada vez que lo uso!",
-    name: "Ana Lucía R.",
-    location: "Lima, Perú",
-    initials: "AL",
-    rating: 5,
-    verified: true,
-    product: "Collar Elegancia Dorada",
-  },
-  {
-    quote:
-      "El servicio al cliente fue excepcional. Me ayudaron a elegir el regalo perfecto para mi esposa y llegó justo a tiempo. ¡Definitivamente volveré a comprar aquí!",
-    name: "Carlos G.",
-    location: "Arequipa, Perú",
-    initials: "CG",
-    rating: 5,
-    verified: true,
-    product: "Set Aniversario Premium",
-  },
-  {
-    quote:
-      "Compré unos aretes y son aún más bonitos en persona. Se nota que están hechos con mucho cuidado y atención al detalle. ¡Mi nueva tienda de joyería favorita!",
-    name: "Sofía M.",
-    location: "Trujillo, Perú",
-    initials: "SM",
-    rating: 5,
-    verified: true,
-    product: "Aretes Gota Dorada",
-  },
-  {
-    quote:
-      "Las pulseras que compré para mis amigas fueron un éxito total. Todas quedaron encantadas con la calidad y los colores. ¡Excelente opción para regalos!",
-    name: "María Elena P.",
-    location: "Cusco, Perú",
-    initials: "ME",
-    rating: 5,
-    verified: true,
-    product: "Pulsera Artesanal",
-  },
-  {
-    quote:
-      "Increíble variedad de diseños únicos. Cada pieza que he comprado es especial y diferente. Me encanta poder encontrar accesorios tan originales.",
-    name: "Luciana V.",
-    location: "Piura, Perú",
-    initials: "LV",
-    rating: 5,
-    verified: false,
-    product: "Colección Verano",
-  },
-  {
-    quote:
-      "La atención personalizada es lo que más me gusta. Siempre me asesoran para elegir las piezas que mejor combinan con mi estilo. ¡Son los mejores!",
-    name: "Patricia S.",
-    location: "Ica, Perú",
-    initials: "PS",
-    rating: 5,
-    verified: true,
-    product: "Aretes Corazón Turquesa",
-  },
-]
+import { useSection } from "@/features/studio/components/shell/use-section"
+import { testimonialsContent } from "@/features/studio/lib/section-content"
 
 export function Testimonials() {
+  // Texts and testimonials edited in Studio → Secciones → Testimonios
+  const { section, title, subtitle } = useSection("testimonials")
+  const { intro, items: testimonials } = testimonialsContent(section)
+
   return (
     <section id="testimonials" className="py-10 md:py-16 lg:py-20 bg-white relative overflow-hidden">
       <div className="container mx-auto px-4 md:px-8 lg:px-12 max-w-[1600px]">
@@ -91,12 +34,12 @@ export function Testimonials() {
             className="flex items-center justify-center gap-4 mb-6"
           >
             <AnimatedLine className="w-12 text-black/30" direction="right" />
-            <span className="text-xs font-medium tracking-[0.2em] uppercase text-black/80">Experiencias</span>
+            <span className="text-xs font-medium tracking-[0.2em] uppercase text-black/80">{subtitle}</span>
             <AnimatedLine className="w-12 text-black/30" direction="left" />
           </motion.div>
 
           <AnimatedTitle
-            text="Nuestros Clientes"
+            text={title}
             theme="light"
             className="text-3xl md:text-4xl lg:text-5xl font-medium text-black mb-6 tracking-tight text-center"
             duration={1.1}
@@ -109,9 +52,9 @@ export function Testimonials() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.3 }}
-            className="text-black/70 max-w-xl mx-auto text-base md:text-lg font-light leading-relaxed"
+            className="text-black/70 max-w-xl mx-auto text-base md:text-lg font-light leading-relaxed whitespace-pre-line"
           >
-            Descubre las historias de quienes ya disfrutan de nuestras piezas exclusivas.
+            {intro}
           </motion.p>
         </div>
 
@@ -147,7 +90,7 @@ export function Testimonials() {
                       </div>
 
                       {/* Stars */}
-                      <div className="flex gap-0.5 sm:gap-1 mb-3 sm:mb-4">
+                      <div className="flex gap-0.5 sm:gap-1 mb-3 sm:mb-4" role="img" aria-label={`${testimonial.rating} de 5 estrellas`}>
                         {Array(testimonial.rating)
                           .fill(0)
                           .map((_, i) => (
@@ -161,12 +104,14 @@ export function Testimonials() {
                       </p>
 
                       {/* Product purchased */}
+                      {testimonial.product && (
                       <div className="mb-4 sm:mb-6 inline-flex items-center gap-1.5 sm:gap-2 self-start border-b border-black/10 pb-1.5 sm:pb-2">
                         <Sparkles className="w-3 h-3 text-black/80" strokeWidth={1.5} />
                         <span className="text-[9px] sm:text-[10px] font-medium tracking-[0.2em] text-black/80 uppercase truncate max-w-35 sm:max-w-none">
                           {testimonial.product}
                         </span>
                       </div>
+                      )}
 
                       {/* User info */}
                       <div className="flex items-center gap-2 sm:gap-4">
@@ -178,10 +123,12 @@ export function Testimonials() {
                           <div className="flex items-center gap-1 sm:gap-2 mb-0.5 sm:mb-1">
                             <p className="font-serif text-sm sm:text-base md:text-lg text-black truncate">{testimonial.name}</p>
                             {testimonial.verified && (
-                              <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-black/60 shrink-0" strokeWidth={1.5} />
+                              <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-black/60 shrink-0" strokeWidth={1.5} aria-label="Compra verificada" />
                             )}
                           </div>
-                          <p className="text-[9px] sm:text-[11px] font-medium text-black/70 uppercase tracking-[0.15em] truncate">{testimonial.location}</p>
+                          {testimonial.location && (
+                            <p className="text-[9px] sm:text-[11px] font-medium text-black/70 uppercase tracking-[0.15em] truncate">{testimonial.location}</p>
+                          )}
                         </div>
                       </div>
                     </div>

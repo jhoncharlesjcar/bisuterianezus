@@ -11,49 +11,18 @@ import { useGSAP } from "@gsap/react"
 import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { useStudioConfig } from "@/features/studio/components/shell/studio-preview-provider"
+import { useSection } from "@/features/studio/components/shell/use-section"
+import { lookbookContent, type LookbookStory } from "@/features/studio/lib/section-content"
 
 if (typeof window !== "undefined") {
     gsap.registerPlugin(ScrollTrigger)
 }
 
-const collections = [
-    {
-        id: 1,
-        title: "Resplandor Estival",
-        subtitle: "Estilo Urbano",
-        description: "Una celebración del brillo vibrante. Diseños radiantes que capturan la esencia del verano y resaltan tu magnetismo natural bajo cualquier luz con el estilo contemporáneo que define tu día a día.",
-        image: "/images/lifestyle/lifestyle-aretes-mandala-negro-celeste.png",
-        links: [
-            { label: "Comprar ahora", href: "/tienda?category=resplandor-estival" },
-            { label: "Descubrir más", href: "/tienda?category=resplandor-estival" },
-        ]
-    },
-    {
-        id: 2,
-        title: "Elegancia Nocturna",
-        subtitle: "Reflejo Estelar",
-        description: "Aretes y collares que capturan la refracción de las estrellas. El complemento definitivo para cenas de gala o noches memorables, donde el brillo y las formas exclusivas son las protagonistas absolutas.",
-        image: "/images/lifestyle/product_17_lifestyle.png",
-        links: [
-            { label: "Comprar ahora", href: "/tienda?category=elegancia-nocturna" },
-            { label: "Descubrir más", href: "/tienda?category=elegancia-nocturna" },
-        ]
-    },
-    {
-        id: 3,
-        title: "Geometría del Lujo",
-        subtitle: "Colección Exclusiva",
-        description: "El encanto de la geometría cristalina. Formas arquitectónicas y siluetas expresivas donde cada faceta crea un espectáculo de sofisticación incomparable para elevar tu estilo al siguiente nivel.",
-        image: "/images/lifestyle/lifestyle-corazon-piedras-verdes.png",
-        links: [
-            { label: "Comprar ahora", href: "/tienda?category=geometria-del-lujo" },
-            { label: "Descubrir más", href: "/tienda?category=geometria-del-lujo" },
-        ]
-    },
-]
-
 export function Lookbook() {
     const containerRef = useRef<HTMLDivElement>(null)
+    // Texts and stories edited in Studio → Secciones → Lookbook
+    const { section, title, subtitle } = useSection("lookbook")
+    const { intro, stories } = lookbookContent(section)
 
     return (
         <section id="lookbook" ref={containerRef} className="pt-12 pb-0 bg-white overflow-hidden">
@@ -68,12 +37,12 @@ export function Lookbook() {
                         className="flex items-center justify-center gap-4 mb-4"
                     >
                         <AnimatedLine className="w-12 text-black/30" direction="right" />
-                        <span className="text-black text-xs font-bold tracking-[0.4em] uppercase" style={{ fontFamily: '"ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", "Novarese", serif' }}>Editorial</span>
+                        <span className="text-black text-xs font-bold tracking-[0.4em] uppercase" style={{ fontFamily: '"ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", "Novarese", serif' }}>{subtitle}</span>
                         <AnimatedLine className="w-12 text-black/30" direction="left" />
                     </motion.div>
                     
                     <AnimatedTitle
-                        text="Lookbook 2026"
+                        text={title}
                         theme="light"
                         className="text-3xl md:text-5xl lg:text-6xl font-serif text-black mb-6 leading-[1.1] font-light text-center"
                         duration={1.1}
@@ -86,24 +55,24 @@ export function Lookbook() {
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.8, delay: 0.3 }}
-                        className="max-w-xl mx-auto text-black/60 font-light leading-relaxed tracking-wide text-sm md:text-base"
+                        className="max-w-xl mx-auto text-black/60 font-light leading-relaxed tracking-wide text-sm md:text-base whitespace-pre-line"
                     >
-                        Una narrativa visual de elegancia, sofisticación y brillo absoluto. Descubre la pieza que eleva tu estilo al siguiente nivel.
+                        {intro}
                     </motion.p>
                 </div>
             </div>
 
             {/* Continuous Full-Bleed Grid Items */}
             <div className="w-full flex flex-col">
-                {collections.map((collection, index) => (
-                    <CollectionItem key={collection.id} collection={collection} index={index} />
+                {stories.map((story, index) => (
+                    <CollectionItem key={`${index}-${story.title}`} collection={story} index={index} />
                 ))}
             </div>
         </section>
     )
 }
 
-function CollectionItem({ collection, index }: { collection: any, index: number }) {
+function CollectionItem({ collection, index }: { collection: LookbookStory, index: number }) {
     const itemRef = useRef<HTMLDivElement>(null)
     const imageContainerRef = useRef<HTMLDivElement>(null)
     const imageRef = useRef<HTMLDivElement>(null)
@@ -176,7 +145,7 @@ function CollectionItem({ collection, index }: { collection: any, index: number 
                 >
                     <Image
                         src={collection.image}
-                        alt={collection.title}
+                        alt={collection.imageAlt}
                         fill
                         className="object-cover"
                         sizes="(max-width: 1024px) 100vw, 50vw"
@@ -196,12 +165,14 @@ function CollectionItem({ collection, index }: { collection: any, index: number 
                 )}
             >
                 <div className="space-y-4">
-                    <span 
-                        className="text-[10px] font-bold tracking-[0.3em] uppercase text-black/60" 
-                        style={{ fontFamily: '"ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", "Novarese", serif' }}
-                    >
-                        {collection.subtitle}
-                    </span>
+                    {collection.label && (
+                        <span 
+                            className="text-[10px] font-bold tracking-[0.3em] uppercase text-black/60" 
+                            style={{ fontFamily: '"ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", "Novarese", serif' }}
+                        >
+                            {collection.label}
+                        </span>
+                    )}
                     <h3 
                         className="text-3xl md:text-4xl lg:text-5xl font-bold text-black tracking-wide leading-snug" 
                         style={{ fontFamily: '"ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", "Novarese", serif' }}
@@ -210,15 +181,17 @@ function CollectionItem({ collection, index }: { collection: any, index: number 
                     </h3>
                 </div>
 
-                <p 
-                    className="text-sm md:text-base text-black/80 font-bold leading-relaxed tracking-wide" 
-                    style={{ fontFamily: '"ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", "Novarese", serif' }}
-                >
-                    {collection.description}
-                </p>
+                {collection.description && (
+                    <p 
+                        className="text-sm md:text-base text-black/80 font-bold leading-relaxed tracking-wide whitespace-pre-line" 
+                        style={{ fontFamily: '"ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", "Novarese", serif' }}
+                    >
+                        {collection.description}
+                    </p>
+                )}
 
                 <div className="flex flex-col gap-4 pt-4">
-                    {collection.links.map((link: any, idx: number) => (
+                    {collection.links.map((link, idx) => (
                         <Link
                             key={idx}
                             href={link.href}
