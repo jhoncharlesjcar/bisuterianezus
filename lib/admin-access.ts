@@ -82,6 +82,36 @@ export const PAGE_AREAS: { prefix: string; area: AdminCapability }[] = [
     { prefix: "/admin/equipo", area: "team" },
 ]
 
+/**
+ * Section that guards each table in the database (RLS, migration 20261210_rls_by_area.sql,
+ * through public.admin_has_area). Same areas as the API, so a section's admin can do with
+ * their own session exactly what the panel lets them do. __tests__/sprint11.test.ts checks
+ * the migration against this list.
+ */
+export const RLS_TABLE_AREAS: Record<string, AdminArea> = {
+    categories: "products",
+    products: "products",
+    product_variants: "products",
+    orders: "orders",
+    order_items: "orders",
+    coupons: "coupons",
+    coupon_usage: "coupons",
+    reviews: "reviews",
+    profiles: "customers",
+    complaints: "claims",
+    site_config: "content",
+    home_banners: "content",
+    studio_config: "content",
+    studio_drafts: "content",
+    studio_media: "content",
+    studio_pages: "content",
+    studio_themes: "content",
+    studio_versions: "content",
+    studio_scheduled_publishes: "content",
+    videos: "content",
+    video_products: "content",
+}
+
 export function areaForPath(pathname: string): AdminCapability | null {
     const match = PAGE_AREAS.find((p) => pathname === p.prefix || pathname.startsWith(`${p.prefix}/`))
     return match ? match.area : null
