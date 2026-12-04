@@ -102,29 +102,33 @@ export async function publishConfig(
   }
 }
 
+/** Label of the version kept right before a reset, to bring the design back from the history */
+const BEFORE_RESET_LABEL = 'Antes de restablecer'
+
 /**
- * Resets both active and draft configuration keys to factory defaults.
+ * Publishes the factory defaults. Before, it deleted the published config and the drafts of
+ * every admin with no way back. Now it keeps what is live as a version first (and stops if
+ * that fails), publishes the defaults as a normal version and clears only the drafts of
+ * whoever resets: "Historial de versiones" → "Antes de restablecer" → Restaurar undoes it.
  */
 export async function resetConfigToDefaults(): Promise<{ success: boolean; error?: string }> {
   try {
     const supabase = await createClient()
     const auth = await requireAdmin(supabase, "content")
-    if (auth.error) return { success: false, error: auth.error.message }
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return { success: false, error: 'Not authenticated' }
+    if (auth.error || !auth.user) return { success: false, error: auth.error?.message ?? 'No autorizado' }
 
-    // Clear active database configurations
-    await supabase.from('studio_config').delete().in('key', CONFIG_KEYS)
-    
-    // Clear user drafts
-    await supabase.from('studio_drafts').delete().in('key', CONFIG_KEYS)
+    const live = await getPublishedConfig()
+    const { error: backupError } = await supabase.from('studio_versions').insert({
+      config_snapshot: sanitizeObject(live),
+      label:           BEFORE_RESET_LABEL,
+      auto_saved:      false,
+      created_by:      auth.user.id,
+    })
+    if (backupError) {
+      return { success: false, error: 'No se pudo guardar una copia del diseño actual, así que no se restableció nada.' }
+    }
 
-    // Revalidate paths
-    // Root layout reads the config through a tagged cache; refresh it and every page under it
-    updateTag(STUDIO_CONFIG_TAG)
-    revalidatePath('/', 'layout')
-
-    return { success: true }
+    return await publishConfig(DEFAULT_STUDIO_CONFIG, 'Valores de fábrica')
   } catch (e) {
     return { success: false, error: String(e) }
   }

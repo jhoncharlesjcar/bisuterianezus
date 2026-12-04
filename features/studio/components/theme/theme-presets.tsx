@@ -7,6 +7,7 @@ import { listPresets, createPreset, deletePreset } from '@/features/studio/actio
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import type { StudioThemePreset } from '@/features/studio/types/studio.types'
 import { cn } from '@/lib/utils'
+import { toast } from 'sonner'
 import { useConfirm } from "@/components/admin/confirm-dialog"
 
 export function ThemePresets() {
@@ -42,7 +43,7 @@ export function ThemePresets() {
       setNewPresetName('')
       await load()
     } else {
-      alert(res.error || 'Error al guardar el preset')
+      toast.error(res.error || 'Error al guardar el preset')
     }
     setSaving(false)
   }, [newPresetName, config.theme, activeColors.primary, load])
@@ -53,7 +54,7 @@ export function ThemePresets() {
     if (res.success) {
       await load()
     } else {
-      alert(res.error || 'Error al eliminar')
+      toast.error(res.error || 'Error al eliminar')
     }
   }, [load])
 

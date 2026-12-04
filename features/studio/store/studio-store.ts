@@ -6,8 +6,7 @@ import { create } from 'zustand'
 import { subscribeWithSelector } from 'zustand/middleware'
 import type { StudioConfig, StudioModule, ViewportSize, HistoryEntry, StudioVideo } from '../types/studio.types'
 import { DEFAULT_STUDIO_CONFIG } from '../lib/config-defaults'
-
-const MAX_HISTORY = 20
+import { recordEdit } from '../lib/history'
 
 export type SaveState = 'idle' | 'pending' | 'saving' | 'saved' | 'error'
 
@@ -26,6 +25,7 @@ interface StudioState {
   // ─── History (Undo/Redo) ─────────────────────────────────────────────────
   history: HistoryEntry[]
   historyIndex: number             // pointer into history array
+  lastEditAt: number               // see lib/history.ts: edits of one gesture are one step
 
   // ─── UI State ────────────────────────────────────────────────────────────
   activeModule: StudioModule
@@ -88,6 +88,7 @@ export const useStudioStore = create<StudioState>()(
 
     history:      [],
     historyIndex: -1,
+    lastEditAt:   0,
 
     activeModule:      'theme',
     viewport:          'desktop',
@@ -99,28 +100,12 @@ export const useStudioStore = create<StudioState>()(
 
     // ── Config Actions ────────────────────────────────────────────────────
     updateConfig: (key, value, description = `Updated ${key}`) => {
-      const { config, history, historyIndex } = get()
-      const before = config[key]
-
-      // Prune future history if we branched
-      const trimmedHistory = history.slice(0, historyIndex + 1)
-
-      const entry: HistoryEntry = {
-        timestamp:   Date.now(),
-        key,
-        before,
-        after:       value,
-        description,
-      }
-
-      const newHistory = [...trimmedHistory, entry].slice(-MAX_HISTORY)
-
-      set({
-        config:       { ...config, [key]: value },
-        history:      newHistory,
-        historyIndex: newHistory.length - 1,
-        isDirty:      true,
-      })
+      const { config, history, historyIndex, lastEditAt } = get()
+      const next = recordEdit(
+        { history, historyIndex, lastEditAt },
+        { timestamp: Date.now(), key, before: config[key], after: value, description },
+      )
+      set({ config: { ...config, [key]: value }, ...next, isDirty: true })
     },
 
     setConfig: (config) => set({ config, isDirty: true }),
@@ -131,7 +116,7 @@ export const useStudioStore = create<StudioState>()(
     resetToDraft: () => {
       const { publishedConfig } = get()
       if (publishedConfig) {
-        set({ config: publishedConfig, isDirty: false, history: [], historyIndex: -1 })
+        set({ config: publishedConfig, isDirty: false, history: [], historyIndex: -1, lastEditAt: 0 })
       }
     },
 
@@ -143,6 +128,7 @@ export const useStudioStore = create<StudioState>()(
       set({
         config:       { ...config, [entry.key]: entry.before },
         historyIndex: historyIndex - 1,
+        lastEditAt:   0,
         isDirty:      true,
       })
     },
@@ -154,6 +140,7 @@ export const useStudioStore = create<StudioState>()(
       set({
         config:       { ...config, [entry.key]: entry.after },
         historyIndex: historyIndex + 1,
+        lastEditAt:   0,
         isDirty:      true,
       })
     },
