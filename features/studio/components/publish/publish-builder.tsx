@@ -127,8 +127,8 @@ export function PublishBuilder() {
           </p>
 
           <div>
-            <label className="block text-[8px] text-white/30 uppercase tracking-widest mb-1.5 font-bold">Label de Versión (Opcional)</label>
-            <input
+            <label htmlFor="publish-label-de-version-opcional" className="block text-[8px] text-white/30 uppercase tracking-widest mb-1.5 font-bold">Label de Versión (Opcional)</label>
+            <input id="publish-label-de-version-opcional"
               type="text"
               value={labelImmediate}
               onChange={(e) => setLabelImmediate(e.target.value)}
@@ -174,8 +174,8 @@ export function PublishBuilder() {
           </div>
 
           <div>
-            <label className="block text-[8px] text-white/30 uppercase tracking-widest mb-1.5 font-bold">Nombre del Evento</label>
-            <input
+            <label htmlFor="publish-nombre-del-evento" className="block text-[8px] text-white/30 uppercase tracking-widest mb-1.5 font-bold">Nombre del Evento</label>
+            <input id="publish-nombre-del-evento"
               type="text"
               value={labelSchedule}
               onChange={(e) => setLabelSchedule(e.target.value)}

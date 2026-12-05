@@ -194,10 +194,10 @@ export function VideoCommerceBuilder() {
                 )}
 
                 <div>
-                    <label className="block text-[9px] text-white/60 mb-1 uppercase tracking-wider font-semibold">
+                    <label htmlFor="video-titulo-del-video" className="block text-[9px] text-white/60 mb-1 uppercase tracking-wider font-semibold">
                         Título del Video *
                     </label>
-                    <input
+                    <input id="video-titulo-del-video"
                         type="text"
                         placeholder="Ej. Colección Verano - Aretes Mandala"
                         value={title}
@@ -209,10 +209,10 @@ export function VideoCommerceBuilder() {
 
                 <div className="flex gap-3">
                     <div className="flex-1">
-                        <label className="block text-[9px] text-white/60 mb-1 uppercase tracking-wider font-semibold">
+                        <label htmlFor="video-origen-plataforma" className="block text-[9px] text-white/60 mb-1 uppercase tracking-wider font-semibold">
                             Origen / Plataforma
                         </label>
-                        <select
+                        <select id="video-origen-plataforma"
                             value={source}
                             onChange={(e) => setSource(e.target.value as any)}
                             className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 transition-all"
@@ -225,10 +225,10 @@ export function VideoCommerceBuilder() {
                     </div>
 
                     <div className="w-[100px]">
-                        <label className="block text-[9px] text-white/60 mb-1 uppercase tracking-wider font-semibold">
+                        <label htmlFor="video-estado" className="block text-[9px] text-white/60 mb-1 uppercase tracking-wider font-semibold">
                             Estado
                         </label>
-                        <select
+                        <select id="video-estado"
                             value={status}
                             onChange={(e) => setStatus(e.target.value as any)}
                             className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 transition-all"
@@ -240,10 +240,10 @@ export function VideoCommerceBuilder() {
                 </div>
 
                 <div>
-                    <label className="block text-[9px] text-white/60 mb-1 uppercase tracking-wider font-semibold">
+                    <label htmlFor="video-enlace-de-video-url" className="block text-[9px] text-white/60 mb-1 uppercase tracking-wider font-semibold">
                         Enlace de Video (URL) *
                     </label>
-                    <input
+                    <input id="video-enlace-de-video-url"
                         type="url"
                         placeholder={
                             source === 'tiktok' ? "https://www.tiktok.com/@usuario/video/..." :
@@ -259,10 +259,10 @@ export function VideoCommerceBuilder() {
                 </div>
 
                 <div>
-                    <label className="block text-[9px] text-white/60 mb-1 uppercase tracking-wider font-semibold">
+                    <label htmlFor="video-url-de-miniatura-webp" className="block text-[9px] text-white/60 mb-1 uppercase tracking-wider font-semibold">
                         URL de Miniatura (WebP) {source === 'custom' ? '*' : '(opcional)'}
                     </label>
-                    <input
+                    <input id="video-url-de-miniatura-webp"
                         type="text"
                         placeholder="/images/lookbook/portada.webp"
                         value={thumbnailUrl}
@@ -277,10 +277,10 @@ export function VideoCommerceBuilder() {
 
                 {/* Product Multi-selector */}
                 <div className="mt-1">
-                    <label className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">
+                    <p id="video-joyas" className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">
                         Vincular Joyas (Máx. 5)
-                    </label>
-                    <div className="bg-[#1c1c1e] border border-white/6 rounded-lg max-h-36 overflow-y-auto scrollbar-thin p-1 flex flex-col gap-1">
+                    </p>
+                    <div role="group" aria-labelledby="video-joyas" className="bg-[#1c1c1e] border border-white/6 rounded-lg max-h-36 overflow-y-auto scrollbar-thin p-1 flex flex-col gap-1">
                         {loadingProducts ? (
                             <div className="flex items-center justify-center py-4 text-[10px] text-white/30 gap-1.5">
                                 <Loader className="w-3 h-3 animate-spin" />

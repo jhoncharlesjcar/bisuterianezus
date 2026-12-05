@@ -192,8 +192,8 @@ export default function AdminCouponsPage() {
                         </DialogHeader>
                         <form onSubmit={handleSubmit} className="space-y-6 pt-4">
                             <div className="space-y-2">
-                                <Label className="text-[10px] uppercase tracking-widest text-black/50 font-medium">Código del Cupón</Label>
-                                <input
+                                <Label htmlFor="cupon-codigo-del-cupon" className="text-[10px] uppercase tracking-widest text-black/50 font-medium">Código del Cupón</Label>
+                                <input id="cupon-codigo-del-cupon"
                                     value={formData.code}
                                     onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
                                     placeholder="DESCUENTO20"
@@ -204,12 +204,12 @@ export default function AdminCouponsPage() {
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <Label className="text-[10px] uppercase tracking-widest text-black/50 font-medium">Tipo</Label>
+                                    <Label htmlFor="cupon-tipo" className="text-[10px] uppercase tracking-widest text-black/50 font-medium">Tipo</Label>
                                     <Select
                                         value={formData.discount_type}
                                         onValueChange={(v) => setFormData({ ...formData, discount_type: v as "percentage" | "fixed" })}
                                     >
-                                        <SelectTrigger className="admin-input h-12 border-black/10 bg-white">
+                                        <SelectTrigger id="cupon-tipo" className="admin-input h-12 border-black/10 bg-white">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent className="bg-white border-black/10 text-black">
@@ -220,8 +220,8 @@ export default function AdminCouponsPage() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label className="text-[10px] uppercase tracking-widest text-black/50 font-medium">Valor</Label>
-                                    <input
+                                    <Label htmlFor="cupon-valor" className="text-[10px] uppercase tracking-widest text-black/50 font-medium">Valor</Label>
+                                    <input id="cupon-valor"
                                         type="number"
                                         value={formData.discount_value}
                                         onChange={(e) => setFormData({ ...formData, discount_value: e.target.value })}
@@ -234,8 +234,8 @@ export default function AdminCouponsPage() {
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <Label className="text-[10px] uppercase tracking-widest text-black/50 font-medium">Compra Mínima</Label>
-                                    <input
+                                    <Label htmlFor="cupon-compra-minima" className="text-[10px] uppercase tracking-widest text-black/50 font-medium">Compra Mínima</Label>
+                                    <input id="cupon-compra-minima"
                                         type="number"
                                         value={formData.min_purchase}
                                         onChange={(e) => setFormData({ ...formData, min_purchase: e.target.value })}
@@ -245,8 +245,8 @@ export default function AdminCouponsPage() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label className="text-[10px] uppercase tracking-widest text-black/50 font-medium">Usos Máximos</Label>
-                                    <input
+                                    <Label htmlFor="cupon-usos-maximos" className="text-[10px] uppercase tracking-widest text-black/50 font-medium">Usos Máximos</Label>
+                                    <input id="cupon-usos-maximos"
                                         type="number"
                                         value={formData.max_uses}
                                         onChange={(e) => setFormData({ ...formData, max_uses: e.target.value })}
@@ -257,8 +257,8 @@ export default function AdminCouponsPage() {
                             </div>
 
                             <div className="space-y-2">
-                                <Label className="text-[10px] uppercase tracking-widest text-black/50 font-medium">Fecha de Expiración</Label>
-                                <input
+                                <Label htmlFor="cupon-fecha-de-expiracion" className="text-[10px] uppercase tracking-widest text-black/50 font-medium">Fecha de Expiración</Label>
+                                <input id="cupon-fecha-de-expiracion"
                                     type="date"
                                     value={formData.expires_at}
                                     onChange={(e) => setFormData({ ...formData, expires_at: e.target.value })}
@@ -268,11 +268,12 @@ export default function AdminCouponsPage() {
 
                             <div className="flex items-center gap-3 p-4 border border-black/10 rounded-xl bg-black/[0.01]">
                                 <Switch
+                                    id="cupon-activo"
                                     checked={formData.is_active}
                                     onCheckedChange={(checked) => setFormData({ ...formData, is_active: checked })}
                                     className="data-[state=checked]:bg-black"
                                 />
-                                <Label className="text-xs font-bold uppercase tracking-wider text-black/60 cursor-pointer">Cupón Activo</Label>
+                                <Label htmlFor="cupon-activo" className="text-xs font-bold uppercase tracking-wider text-black/60 cursor-pointer">Cupón Activo</Label>
                             </div>
 
                             <Button type="submit" className="admin-btn-primary w-full h-12 text-xs uppercase tracking-widest font-bold">
@@ -383,6 +384,8 @@ export default function AdminCouponsPage() {
                                                     variant="ghost"
                                                     size="icon"
                                                     onClick={() => openEditDialog(coupon)}
+                                                    aria-label={`Editar el cupón ${coupon.code}`}
+                                                    title="Editar"
                                                     className="h-8 w-8 rounded-full hover:bg-black/5 text-black/40 hover:text-amber-500"
                                                 >
                                                     <Pencil className="h-3.5 w-3.5" />
@@ -391,6 +394,8 @@ export default function AdminCouponsPage() {
                                                     variant="ghost"
                                                     size="icon"
                                                     onClick={() => handleDelete(coupon.id)}
+                                                    aria-label={`Eliminar el cupón ${coupon.code}`}
+                                                    title="Eliminar"
                                                     className="h-8 w-8 rounded-full hover:bg-black/5 text-black/40 hover:text-red-500"
                                                 >
                                                     <Trash2 className="h-3.5 w-3.5" />

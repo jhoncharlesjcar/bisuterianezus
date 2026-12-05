@@ -197,7 +197,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 </Link>
                 <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
                     <SheetTrigger asChild>
-                        <Button variant="ghost" size="icon" className="text-black hover:bg-black/5">
+                        <Button variant="ghost" size="icon" aria-label="Abrir el menú del panel" className="text-black hover:bg-black/5">
                             <Menu className="h-6 w-6" strokeWidth={1.5} />
                         </Button>
                     </SheetTrigger>

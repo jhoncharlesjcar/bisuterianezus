@@ -256,6 +256,7 @@ export function HeroBuilder() {
                   <button
                     disabled={idx === 0}
                     onClick={() => moveSlide(idx, 'up')}
+                    aria-label={`Subir la diapositiva ${idx + 1}`}
                     className="w-5 h-5 flex items-center justify-center rounded text-white/50 hover:text-white hover:bg-white/10 disabled:opacity-20 transition-all focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none active:scale-[0.9]"
                   >
                     <ChevronUp className="w-3.5 h-3.5" />
@@ -263,12 +264,14 @@ export function HeroBuilder() {
                   <button
                     disabled={idx === hero.slides.length - 1}
                     onClick={() => moveSlide(idx, 'down')}
+                    aria-label={`Bajar la diapositiva ${idx + 1}`}
                     className="w-5 h-5 flex items-center justify-center rounded text-white/50 hover:text-white hover:bg-white/10 disabled:opacity-20 transition-all focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none active:scale-[0.9]"
                   >
                     <ChevronDown className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => removeSlide(idx)}
+                    aria-label={`Eliminar la diapositiva ${idx + 1}`}
                     className="w-5 h-5 flex items-center justify-center rounded text-red-400 hover:text-red-500 hover:bg-red-500/10 transition-all focus-visible:ring-1 focus-visible:ring-red-400 focus-visible:outline-none active:scale-[0.9]"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -278,8 +281,8 @@ export function HeroBuilder() {
 
               <div className="space-y-2">
                 <div>
-                  <label className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Imagen URL</label>
-                  <input
+                  <label htmlFor={`slide-${idx}-imagen-url`} className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Imagen URL</label>
+                  <input id={`slide-${idx}-imagen-url`}
                     type="text"
                     value={slide.image}
                     onChange={(e) => updateSlide(idx, { image: e.target.value })}
@@ -321,8 +324,8 @@ export function HeroBuilder() {
                 </div>
 
                 <div>
-                  <label className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Título</label>
-                  <input
+                  <label htmlFor={`slide-${idx}-titulo`} className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Título</label>
+                  <input id={`slide-${idx}-titulo`}
                     type="text"
                     value={slide.title}
                     onChange={(e) => updateSlide(idx, { title: e.target.value })}
@@ -331,8 +334,8 @@ export function HeroBuilder() {
                 </div>
 
                 <div>
-                  <label className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Subtítulo</label>
-                  <input
+                  <label htmlFor={`slide-${idx}-subtitulo`} className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Subtítulo</label>
+                  <input id={`slide-${idx}-subtitulo`}
                     type="text"
                     value={slide.subtitle ?? ''}
                     onChange={(e) => updateSlide(idx, { subtitle: e.target.value || undefined })}
@@ -342,8 +345,8 @@ export function HeroBuilder() {
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Texto Botón</label>
-                    <input
+                    <label htmlFor={`slide-${idx}-texto-boton`} className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Texto Botón</label>
+                    <input id={`slide-${idx}-texto-boton`}
                       type="text"
                       value={slide.ctaText}
                       onChange={(e) => updateSlide(idx, { ctaText: e.target.value })}
@@ -351,8 +354,8 @@ export function HeroBuilder() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Enlace Botón</label>
-                    <input
+                    <label htmlFor={`slide-${idx}-enlace-boton`} className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Enlace Botón</label>
+                    <input id={`slide-${idx}-enlace-boton`}
                       type="text"
                       value={slide.ctaHref}
                       onChange={(e) => updateSlide(idx, { ctaHref: e.target.value })}
@@ -363,8 +366,8 @@ export function HeroBuilder() {
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Botón Secundario</label>
-                    <input
+                    <label htmlFor={`slide-${idx}-boton-secundario`} className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Botón Secundario</label>
+                    <input id={`slide-${idx}-boton-secundario`}
                       type="text"
                       value={slide.secondaryCtaText ?? ''}
                       onChange={(e) => updateSlide(idx, { secondaryCtaText: e.target.value || undefined })}
@@ -373,8 +376,8 @@ export function HeroBuilder() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Enlace Secundario</label>
-                    <input
+                    <label htmlFor={`slide-${idx}-enlace-secundario`} className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Enlace Secundario</label>
+                    <input id={`slide-${idx}-enlace-secundario`}
                       type="text"
                       value={slide.secondaryCtaHref ?? ''}
                       onChange={(e) => updateSlide(idx, { secondaryCtaHref: e.target.value || undefined })}
@@ -386,8 +389,8 @@ export function HeroBuilder() {
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Posición Texto</label>
-                    <select
+                    <label htmlFor={`slide-${idx}-posicion-texto`} className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Posición Texto</label>
+                    <select id={`slide-${idx}-posicion-texto`}
                       value={slide.textPosition}
                       onChange={(e) => updateSlide(idx, { textPosition: e.target.value as any })}
                       className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all cursor-pointer"
@@ -398,8 +401,8 @@ export function HeroBuilder() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Opacidad Overlay ({slide.overlayOpacity})</label>
-                    <input
+                    <label htmlFor={`slide-${idx}-opacidad-overlay`} className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Opacidad Overlay ({slide.overlayOpacity})</label>
+                    <input id={`slide-${idx}-opacidad-overlay`}
                       type="range"
                       min={0}
                       max={0.9}

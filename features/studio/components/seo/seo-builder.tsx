@@ -1,7 +1,7 @@
 'use client'
 // features/studio/components/seo/seo-builder.tsx
 
-import { useCallback } from 'react'
+import { useCallback, useId } from 'react'
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import type { SeoConfig } from '@/features/studio/types/seo.types'
 import { cn } from '@/lib/utils'
@@ -25,17 +25,18 @@ function Field({ label, value, placeholder, onChange, multiline, isMono }: {
   multiline?: boolean
   isMono?: boolean
 }) {
+  const id = useId()
   const cls = cn(
     "w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 placeholder:text-white/30 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all resize-none",
     isMono && "font-mono"
   )
   return (
     <div className="px-4 py-2">
-      <label className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">{label}</label>
+      <label htmlFor={id} className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">{label}</label>
       {multiline ? (
-        <textarea rows={3} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} className={cls} />
+        <textarea id={id} rows={3} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} className={cls} />
       ) : (
-        <input type="text" placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} className={cls} />
+        <input id={id} type="text" placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} className={cls} />
       )}
     </div>
   )

@@ -128,9 +128,9 @@ export function SectionBuilder() {
 
           {/* Background */}
           <div className="px-4 py-2">
-            <label className="block text-[10px] text-white/40 mb-1.5 uppercase tracking-wider">Color de fondo</label>
+            <label htmlFor="section-color-de-fondo" className="block text-[10px] text-white/40 mb-1.5 uppercase tracking-wider">Color de fondo</label>
             <div className="flex gap-2">
-              <input
+              <input id="section-color-de-fondo"
                 type="text"
                 placeholder="#ffffff o transparent"
                 value={selected.background ?? ''}
@@ -149,8 +149,8 @@ export function SectionBuilder() {
           {/* Padding */}
           <div className="px-4 py-2 grid grid-cols-2 gap-2">
             <div>
-              <label className="block text-[10px] text-white/40 mb-1.5 uppercase tracking-wider">Padding top</label>
-              <input
+              <label htmlFor="section-padding-top" className="block text-[10px] text-white/40 mb-1.5 uppercase tracking-wider">Padding top</label>
+              <input id="section-padding-top"
                 type="text"
                 placeholder="6rem"
                 value={selected.paddingTop ?? ''}
@@ -159,8 +159,8 @@ export function SectionBuilder() {
               />
             </div>
             <div>
-              <label className="block text-[10px] text-white/40 mb-1.5 uppercase tracking-wider">Padding bottom</label>
-              <input
+              <label htmlFor="section-padding-bottom" className="block text-[10px] text-white/40 mb-1.5 uppercase tracking-wider">Padding bottom</label>
+              <input id="section-padding-bottom"
                 type="text"
                 placeholder="6rem"
                 value={selected.paddingBottom ?? ''}

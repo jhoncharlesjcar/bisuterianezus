@@ -170,8 +170,8 @@ export function HeaderBuilder() {
       />
 
       <div className="px-4 py-2">
-        <label className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">Padding Lateral</label>
-        <input
+        <label htmlFor="header-padding-lateral" className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">Padding Lateral</label>
+        <input id="header-padding-lateral"
           type="text"
           value={header.padding}
           onChange={(e) => update({ padding: e.target.value })}

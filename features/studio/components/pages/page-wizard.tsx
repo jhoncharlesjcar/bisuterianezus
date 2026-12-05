@@ -120,8 +120,8 @@ export function PageWizard() {
           
           <div className="space-y-6 mb-8">
             <div>
-              <label className="block text-sm font-medium text-white/80 mb-2">Nombre interno (Título)</label>
-              <input
+              <label htmlFor="page-nombre-interno-titulo" className="block text-sm font-medium text-white/80 mb-2">Nombre interno (Título)</label>
+              <input id="page-nombre-interno-titulo"
                 type="text"
                 value={title}
                 onChange={(e) => handleTitleChange(e.target.value)}
@@ -132,12 +132,12 @@ export function PageWizard() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-white/80 mb-2">URL (Slug)</label>
+              <label htmlFor="page-url-slug" className="block text-sm font-medium text-white/80 mb-2">URL (Slug)</label>
               <div className="flex">
                 <span className="inline-flex items-center px-4 rounded-l-lg border border-r-0 border-white/10 bg-[#111] text-white/40 sm:text-sm">
                   nezus.pe/
                 </span>
-                <input
+                <input id="page-url-slug"
                   type="text"
                   value={slug}
                   onChange={(e) => setSlug(e.target.value)}
