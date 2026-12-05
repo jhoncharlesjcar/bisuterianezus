@@ -90,7 +90,7 @@ export function CheckoutForm({
             className="w-full h-12 px-4 border border-black/10 focus:border-black focus:outline-none read-only:bg-black/5 read-only:text-black/55 transition-colors text-sm rounded-none bg-white"
           />
           {!isGuest && (
-            <p id="co-email-hint" className="text-[10px] text-black/45 italic leading-none">
+            <p id="co-email-hint" className="text-[10px] text-black/60 italic leading-none">
               Conectado como {email}
             </p>
           )}

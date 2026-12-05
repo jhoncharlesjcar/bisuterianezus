@@ -231,7 +231,7 @@ export function ProductDetails({ product, relatedProducts = [], rating = null }:
                           className={cn(
                             "min-h-11 min-w-11 px-4 border text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2",
                             checked ? "border-black bg-black text-white" : "border-black/20 text-black hover:border-black",
-                            soldOut && !checked && "text-black/40 line-through decoration-black/30",
+                            soldOut && !checked && "text-black/60 line-through decoration-black/30",
                           )}
                         >
                           {v.name}

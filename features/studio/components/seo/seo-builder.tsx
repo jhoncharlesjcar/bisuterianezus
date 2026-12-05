@@ -11,7 +11,7 @@ import { OgPreview } from './og-preview'
 
 function SectionHeader({ children }: { children: React.ReactNode }) {
   return (
-    <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/45">
+    <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/55">
       {children}
     </p>
   )
@@ -149,7 +149,7 @@ export function SeoBuilder() {
         isMono
       />
 
-      <p className="px-4 pt-6 text-[10px] text-white/40 leading-relaxed font-light">
+      <p className="px-4 pt-6 text-[10px] text-white/55 leading-relaxed font-light">
         El SEO específico por página (Page-level SEO) se configurará automáticamente en el Módulo de Páginas dinámicas.
       </p>
     </div>

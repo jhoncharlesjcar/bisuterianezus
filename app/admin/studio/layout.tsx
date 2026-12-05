@@ -53,7 +53,7 @@ export default function StudioLayout({ children }: { children: React.ReactNode }
       <div className="flex h-screen items-center justify-center bg-[#0a0a0a]">
         <div className="flex flex-col items-center gap-4">
           <div className="w-8 h-8 border border-white/10 border-t-[#D4AF37] rounded-full animate-spin" />
-          <p className="text-[10px] uppercase tracking-[0.3em] text-white/30">Cargando Studio…</p>
+          <p className="text-[10px] uppercase tracking-[0.3em] text-white/55">Cargando Studio…</p>
         </div>
       </div>
     )

@@ -160,7 +160,7 @@ export default function AdminReviewsPage() {
                 ) : reviews.length === 0 ? (
                     <div className="admin-glass p-20 rounded-2xl text-center">
                         <Sparkles className="h-12 w-12 text-black/10 mx-auto mb-4" />
-                        <p className="text-sm text-black/40 uppercase tracking-widest font-medium">No hay reseñas que mostrar</p>
+                        <p className="text-sm text-black/60 uppercase tracking-widest font-medium">No hay reseñas que mostrar</p>
                     </div>
                 ) : (
                     reviews.map((review) => {
@@ -185,11 +185,11 @@ export default function AdminReviewsPage() {
                                                     <span className={cn("admin-badge text-[8px]", currentStatus.class)}>{currentStatus.label}</span>
                                                 </div>
                                                 <div className="flex items-center gap-3">
-                                                    <div className="flex items-center gap-1.5 text-[10px] text-black/50 uppercase tracking-widest font-light">
+                                                    <div className="flex items-center gap-1.5 text-[10px] text-black/60 uppercase tracking-widest font-light">
                                                         <User className="h-3 w-3" />
                                                         {review.user?.full_name || "Cliente"}
                                                     </div>
-                                                    <div className="flex items-center gap-1.5 text-[10px] text-black/50 uppercase tracking-widest font-light">
+                                                    <div className="flex items-center gap-1.5 text-[10px] text-black/60 uppercase tracking-widest font-light">
                                                         <Calendar className="h-3 w-3" />
                                                         {new Date(review.created_at).toLocaleDateString()}
                                                     </div>
@@ -221,7 +221,7 @@ export default function AdminReviewsPage() {
                                                 onClick={() => handleDelete(review.id)}
                                                 aria-label="Eliminar reseña"
                                                 title="Eliminar"
-                                                className="h-10 w-10 rounded-full hover:bg-black/5 text-black/40 hover:text-red-500"
+                                                className="h-10 w-10 rounded-full hover:bg-black/5 text-black/60 hover:text-red-500"
                                             >
                                                 <Trash2 className="h-4 w-4" />
                                             </Button>

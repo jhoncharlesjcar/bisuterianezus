@@ -132,7 +132,7 @@ export default function AdminReclamaciones() {
             </div>
 
             {loading ? (
-                <div className="flex items-center gap-3 text-sm text-black/50">
+                <div className="flex items-center gap-3 text-sm text-black/60">
                     <Loader2 className="w-4 h-4 animate-spin" /> Cargando…
                 </div>
             ) : loadError ? (
@@ -171,7 +171,7 @@ export default function AdminReclamaciones() {
                                             </span>
                                         </div>
                                         <p className="text-sm mt-1">{c.consumer_name}</p>
-                                        <p className="text-xs text-black/50 mt-0.5 capitalize">
+                                        <p className="text-xs text-black/60 mt-0.5 capitalize">
                                             {c.complaint_type} · {formatDate(c.created_at)} · responder antes del {formatDate(c.response_due_date)}
                                         </p>
                                     </button>
@@ -184,35 +184,35 @@ export default function AdminReclamaciones() {
                         <section className="bg-white border border-black/5 p-6 space-y-6">
                             <div>
                                 <h2 className="text-lg font-light">Hoja {selected.complaint_number}</h2>
-                                <p className="text-xs text-black/50">Registrada el {formatDate(selected.created_at, true)}</p>
+                                <p className="text-xs text-black/60">Registrada el {formatDate(selected.created_at, true)}</p>
                             </div>
                             <dl className="grid sm:grid-cols-[150px_1fr] gap-x-4 gap-y-2 text-sm">
-                                <dt className="text-black/50">Consumidor</dt>
+                                <dt className="text-black/60">Consumidor</dt>
                                 <dd>{selected.consumer_name} · {selected.document_type} {selected.document_number}</dd>
                                 {selected.is_minor && (
                                     <>
-                                        <dt className="text-black/50">Apoderado</dt>
+                                        <dt className="text-black/60">Apoderado</dt>
                                         <dd>{selected.guardian_name}</dd>
                                     </>
                                 )}
-                                <dt className="text-black/50">Contacto</dt>
+                                <dt className="text-black/60">Contacto</dt>
                                 <dd>
                                     <a className="underline" href={`mailto:${selected.email}`}>{selected.email}</a>
                                     {selected.phone && ` · ${selected.phone}`}
                                 </dd>
-                                <dt className="text-black/50">Domicilio</dt>
+                                <dt className="text-black/60">Domicilio</dt>
                                 <dd>{selected.address}</dd>
-                                <dt className="text-black/50">Bien</dt>
+                                <dt className="text-black/60">Bien</dt>
                                 <dd className="capitalize">
                                     {selected.item_type}
                                     {selected.order_number && ` · ${selected.order_number}`}
                                     {selected.amount !== null && ` · S/ ${Number(selected.amount).toFixed(2)}`}
                                 </dd>
-                                <dt className="text-black/50">Descripción</dt>
+                                <dt className="text-black/60">Descripción</dt>
                                 <dd className="whitespace-pre-line">{selected.item_description}</dd>
-                                <dt className="text-black/50 capitalize">{selected.complaint_type}</dt>
+                                <dt className="text-black/60 capitalize">{selected.complaint_type}</dt>
                                 <dd className="whitespace-pre-line">{selected.detail}</dd>
-                                <dt className="text-black/50">Solicita</dt>
+                                <dt className="text-black/60">Solicita</dt>
                                 <dd className="whitespace-pre-line">{selected.consumer_request}</dd>
                             </dl>
 
@@ -241,7 +241,7 @@ export default function AdminReclamaciones() {
                                         value={draft.provider_response}
                                         onChange={(e) => setDraft((d) => ({ ...d, provider_response: e.target.value }))}
                                     />
-                                    <p className="text-[11px] text-black/40 mt-2">
+                                    <p className="text-[11px] text-black/60 mt-2">
                                         Envía la respuesta al correo del consumidor y registra aquí lo que respondiste.
                                     </p>
                                 </div>
@@ -251,7 +251,7 @@ export default function AdminReclamaciones() {
                             </div>
                         </section>
                     ) : (
-                        <div className="bg-white border border-black/5 p-12 text-center text-sm text-black/50">
+                        <div className="bg-white border border-black/5 p-12 text-center text-sm text-black/60">
                             Selecciona una hoja para ver el detalle y registrar la respuesta.
                         </div>
                     )}

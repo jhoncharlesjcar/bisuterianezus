@@ -109,7 +109,7 @@ export function SeoScore({ seo }: SeoScoreProps) {
             )}
             <span className={cn(
               "text-[10px] leading-relaxed",
-              check.pass ? "text-white/40" : "text-white/80"
+              check.pass ? "text-white/55" : "text-white/80"
             )}>
               {check.text}
             </span>

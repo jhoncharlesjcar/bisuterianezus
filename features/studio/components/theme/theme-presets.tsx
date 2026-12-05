@@ -117,7 +117,7 @@ export function ThemePresets() {
                     e.stopPropagation()
                     handleDelete(preset.id, preset.name)
                   }}
-                  className="absolute top-1.5 right-1.5 text-white/40 hover:text-red-400 opacity-0 group-hover:opacity-100 focus:opacity-100 active:scale-[0.92] transition-all p-0.5 rounded focus-visible:ring-1 focus-visible:ring-red-400 focus-visible:outline-none"
+                  className="absolute top-1.5 right-1.5 text-white/55 hover:text-red-400 opacity-0 group-hover:opacity-100 focus:opacity-100 active:scale-[0.92] transition-all p-0.5 rounded focus-visible:ring-1 focus-visible:ring-red-400 focus-visible:outline-none"
                   title="Eliminar preset"
                 >
                   <Trash2 className="w-2.5 h-2.5" />
@@ -147,7 +147,7 @@ export function ThemePresets() {
               "flex items-center justify-center w-7 h-7 rounded shrink-0 transition-all focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none",
               newPresetName.trim() && !saving
                 ? "bg-[#D4AF37] text-black hover:bg-[#C9A84C] active:scale-[0.95]"
-                : "bg-white/5 text-white/20 cursor-not-allowed"
+                : "bg-white/5 text-white/55 cursor-not-allowed"
             )}
             title="Guardar Preset"
           >

@@ -101,7 +101,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                             <Button className="admin-btn-primary w-full">Iniciar Sesión</Button>
                         </Link>
                         <Link href="/" className="w-full">
-                            <Button variant="ghost" className="text-black/40 hover:text-black w-full uppercase text-[10px] tracking-widest font-semibold transition-colors">
+                            <Button variant="ghost" className="text-black/60 hover:text-black w-full uppercase text-[10px] tracking-widest font-semibold transition-colors">
                                 Volver a la Tienda
                             </Button>
                         </Link>
@@ -132,7 +132,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <div className="p-10">
                     <Link href="/admin" className="flex flex-col gap-1 group">
                         <span className="font-serif text-3xl tracking-tight text-black transition-opacity group-hover:opacity-60">NEZUS</span>
-                        <span className="text-[8px] tracking-[0.4em] text-black/40 uppercase font-bold">Admin Dashboard</span>
+                        <span className="text-[8px] tracking-[0.4em] text-black/60 uppercase font-bold">Admin Dashboard</span>
                     </Link>
                 </div>
 

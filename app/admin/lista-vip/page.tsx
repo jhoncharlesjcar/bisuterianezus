@@ -87,7 +87,7 @@ export default function ListaVipPage() {
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                     {Object.entries(byProduct).map(([name, count]) => (
                         <div key={name} className="border border-black/5 bg-white p-5">
-                            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-black/50 truncate">{name}</p>
+                            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-black/60 truncate">{name}</p>
                             <p className="text-3xl font-serif mt-2">{count}</p>
                         </div>
                     ))}
@@ -99,7 +99,7 @@ export default function ListaVipPage() {
                     <thead>
                         <tr className="border-b border-black/5 bg-black/2">
                             {["Email", "Producto", "Fecha"].map((h) => (
-                                <th key={h} className="px-6 py-4 text-[10px] font-bold uppercase tracking-[0.2em] text-black/50">{h}</th>
+                                <th key={h} className="px-6 py-4 text-[10px] font-bold uppercase tracking-[0.2em] text-black/60">{h}</th>
                             ))}
                         </tr>
                     </thead>
@@ -130,7 +130,7 @@ export default function ListaVipPage() {
                 {!loading && signups.length === 0 && (
                     <div className="py-20 text-center space-y-2">
                         <p className="text-black/70 text-sm">Aún no hay registros</p>
-                        <p className="text-black/40 text-xs">Aparecerán cuando un cliente pida aviso de un producto &quot;Próximamente&quot;.</p>
+                        <p className="text-black/60 text-xs">Aparecerán cuando un cliente pida aviso de un producto &quot;Próximamente&quot;.</p>
                     </div>
                 )}
             </div>

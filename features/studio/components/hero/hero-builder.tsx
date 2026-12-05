@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 
 function SectionHeader({ children }: { children: React.ReactNode }) {
   return (
-    <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/45">
+    <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/55">
       {children}
     </p>
   )
@@ -314,13 +314,13 @@ export function HeroBuilder() {
                     maxLength={160}
                     className="w-full bg-[#1c1c1e] border border-white/6 rounded-lg px-3 py-1.5 text-[10px] text-white/85 placeholder:text-white/30 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/40 focus-visible:ring-1 focus-visible:ring-[#D4AF37] transition-all"
                   />
-                  <p className="text-[9px] text-white/35 mt-1">Describe la foto para quien no puede verla. Déjalo vacío si es solo decorativa.</p>
+                  <p className="text-[9px] text-white/55 mt-1">Describe la foto para quien no puede verla. Déjalo vacío si es solo decorativa.</p>
                 </div>
 
                 <div className="flex gap-6">
                   <FocalPicker label="Punto focal" value={slide.focalPoint} onChange={(v) => updateSlide(idx, { focalPoint: v })} />
                   <FocalPicker label="En móvil" value={slide.mobileFocalPoint ?? slide.focalPoint} onChange={(v) => updateSlide(idx, { mobileFocalPoint: v })} />
-                  <p className="text-[9px] text-white/35 self-end leading-snug">La zona elegida (p. ej. el rostro o la joya) queda siempre a la vista al recortar.</p>
+                  <p className="text-[9px] text-white/55 self-end leading-snug">La zona elegida (p. ej. el rostro o la joya) queda siempre a la vista al recortar.</p>
                 </div>
 
                 <div>

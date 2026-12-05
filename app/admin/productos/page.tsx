@@ -715,7 +715,7 @@ function AdminProducts() {
                                                 </div>
                                             </td>
                                             <td className="px-4 py-6">
-                                                <p className="text-xs text-black">{product.category?.name ?? <span className="text-black/50">Sin categoría</span>}</p>
+                                                <p className="text-xs text-black">{product.category?.name ?? <span className="text-black/60">Sin categoría</span>}</p>
                                                 {product.collection?.name && (
                                                     <p className="text-[10px] text-black/60 mt-0.5">{product.collection.name}</p>
                                                 )}
@@ -724,7 +724,7 @@ function AdminProducts() {
                                                 <p className="text-sm font-bold text-black whitespace-nowrap">S/ {Number(product.price).toFixed(2)}</p>
                                                 {product.compare_at_price ? (
                                                     Number(product.compare_at_price) > Number(product.price) ? (
-                                                        <p className="text-[11px] text-black/50 line-through">S/ {Number(product.compare_at_price).toFixed(2)}</p>
+                                                        <p className="text-[11px] text-black/60 line-through">S/ {Number(product.compare_at_price).toFixed(2)}</p>
                                                     ) : (
                                                         // Older data: the store ignores it, and saving asks to fix it
                                                         <p className="text-[10px] text-amber-700 font-bold" title="El precio antes de la oferta debe ser mayor que el precio. La tienda no muestra esta oferta.">

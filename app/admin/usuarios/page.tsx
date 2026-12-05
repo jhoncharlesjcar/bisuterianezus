@@ -101,12 +101,12 @@ export default function AdminUsersPage() {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <h1 className="text-3xl font-serif font-light text-black uppercase tracking-tighter">Directorio <span className="font-bold">de Usuarios</span></h1>
-                    <p className="text-[10px] text-black/40 uppercase tracking-[0.3em] font-bold mt-1">Control de acceso y perfiles de cliente</p>
+                    <p className="text-[10px] text-black/60 uppercase tracking-[0.3em] font-bold mt-1">Control de acceso y perfiles de cliente</p>
                 </div>
                 <div className="bg-white border border-black/5 px-6 py-4 rounded-none shadow-sm flex items-center gap-3">
                     <Users className="h-4 w-4 text-black" />
                     <span className="text-xs font-bold text-black">{users.length}</span>
-                    <span className="text-[9px] text-black/40 uppercase tracking-widest font-bold">Registrados</span>
+                    <span className="text-[9px] text-black/60 uppercase tracking-widest font-bold">Registrados</span>
                 </div>
             </div>
 
@@ -128,10 +128,10 @@ export default function AdminUsersPage() {
                     <table className="w-full">
                         <thead>
                             <tr className="bg-[#F9FAFB] border-b border-black/5">
-                                <th className="px-6 py-5 text-left text-[9px] font-bold text-black/40 uppercase tracking-[0.2em]">Identidad</th>
-                                <th className="px-6 py-5 text-left text-[9px] font-bold text-black/40 uppercase tracking-[0.2em]">Contacto</th>
-                                <th className="px-6 py-5 text-left text-[9px] font-bold text-black/40 uppercase tracking-[0.2em]">Registro</th>
-                                <th className="px-6 py-5 text-right text-[9px] font-bold text-black/40 uppercase tracking-[0.2em]">Privilegios</th>
+                                <th className="px-6 py-5 text-left text-[9px] font-bold text-black/60 uppercase tracking-[0.2em]">Identidad</th>
+                                <th className="px-6 py-5 text-left text-[9px] font-bold text-black/60 uppercase tracking-[0.2em]">Contacto</th>
+                                <th className="px-6 py-5 text-left text-[9px] font-bold text-black/60 uppercase tracking-[0.2em]">Registro</th>
+                                <th className="px-6 py-5 text-right text-[9px] font-bold text-black/60 uppercase tracking-[0.2em]">Privilegios</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-black/5">
@@ -147,7 +147,7 @@ export default function AdminUsersPage() {
                                 <tr>
                                     <td colSpan={4} className="px-6 py-24 text-center">
                                         <SearchX className="h-14 w-14 text-black/5 mx-auto mb-6" strokeWidth={1} />
-                                        <p className="text-[10px] text-black/40 uppercase tracking-[0.3em] font-bold">No se encontraron usuarios</p>
+                                        <p className="text-[10px] text-black/60 uppercase tracking-[0.3em] font-bold">No se encontraron usuarios</p>
                                     </td>
                                 </tr>
                             ) : (
@@ -159,7 +159,7 @@ export default function AdminUsersPage() {
                                                     {user.avatar_url ? (
                                                         <Image src={user.avatar_url} alt="" fill className="object-cover transition-transform duration-500 group-hover:scale-110" sizes="56px" />
                                                     ) : (
-                                                        <div className="h-full w-full flex items-center justify-center text-black/20 font-bold text-lg">
+                                                        <div className="h-full w-full flex items-center justify-center text-black/60 font-bold text-lg">
                                                             {user.full_name?.charAt(0)?.toUpperCase() || "?"}
                                                         </div>
                                                     )}
@@ -172,7 +172,7 @@ export default function AdminUsersPage() {
                                                         {user.role === "admin" && (
                                                             <span className="bg-black text-white text-[7px] px-2 py-0.5 font-bold uppercase tracking-widest">ADMIN</span>
                                                         )}
-                                                        <span className="text-[9px] text-black/40 uppercase tracking-[0.1em] font-bold">ID: {user.id.substring(0, 8)}</span>
+                                                        <span className="text-[9px] text-black/60 uppercase tracking-[0.1em] font-bold">ID: {user.id.substring(0, 8)}</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -190,7 +190,7 @@ export default function AdminUsersPage() {
                                             </div>
                                         </td>
                                         <td className="px-6 py-6">
-                                            <div className="flex items-center gap-2 text-[11px] font-bold text-black/40 uppercase tracking-tight">
+                                            <div className="flex items-center gap-2 text-[11px] font-bold text-black/60 uppercase tracking-tight">
                                                 <Calendar className="h-3.5 w-3.5 text-black/20" />
                                                 {new Date(user.created_at).toLocaleDateString("es-PE", { day: '2-digit', month: 'short', year: 'numeric' })}
                                             </div>
@@ -198,7 +198,7 @@ export default function AdminUsersPage() {
                                         <td className="px-6 py-6 text-right">
                                             <div className="flex items-center justify-end gap-5">
                                                 <div className="flex flex-col items-end gap-1">
-                                                    <span className="text-[8px] font-bold text-black/40 uppercase tracking-[0.2em]">Acceso Admin</span>
+                                                    <span className="text-[8px] font-bold text-black/60 uppercase tracking-[0.2em]">Acceso Admin</span>
                                                     <Switch
                                                         checked={user.role === "admin"}
                                                         disabled={!canManageTeam}

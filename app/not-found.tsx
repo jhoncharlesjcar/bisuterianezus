@@ -48,7 +48,7 @@ export default function NotFound() {
       </div>
 
       <footer className="py-8 text-center">
-        <span className="font-serif font-thin text-black/20 text-xl tracking-widest">
+        <span className="font-serif font-thin text-black/60 text-xl tracking-widest">
           NEZUS
         </span>
       </footer>

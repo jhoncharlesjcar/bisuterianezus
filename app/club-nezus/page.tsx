@@ -254,7 +254,7 @@ export default function ClubNezus() {
                                                     b[tier] ? (
                                                         <Check className="w-4 h-4 text-black/60" />
                                                     ) : (
-                                                        <span className="text-black/20">—</span>
+                                                        <span className="text-black/60">—</span>
                                                     )
                                                 ) : (
                                                     <span className="text-xs text-black/60 font-light">
@@ -449,10 +449,10 @@ export default function ClubNezus() {
                                     Más información
                                 </Link>
                                 <div className="flex flex-col items-center gap-1 text-[11px] text-black/60">
-                                    <Link href="/terminos" className="underline underline-offset-4 hover:text-black/60 transition-colors">
+                                    <Link href="/terminos" className="underline underline-offset-4 hover:text-black transition-colors">
                                         Términos y condiciones del Club Nezus
                                     </Link>
-                                    <Link href="/politica-privacidad" className="underline underline-offset-4 hover:text-black/60 transition-colors">
+                                    <Link href="/politica-privacidad" className="underline underline-offset-4 hover:text-black transition-colors">
                                         Política de privacidad del Club Nezus
                                     </Link>
                                 </div>

@@ -200,13 +200,13 @@ export default function ConfigPage() {
                                 </div>
                                 <div>
                                     <h2 className="text-sm font-bold uppercase tracking-wider text-black">Canales de Atención</h2>
-                                    <p className="text-[10px] text-black/40 uppercase tracking-widest mt-0.5">WhatsApp y datos de comunicación directa</p>
+                                    <p className="text-[10px] text-black/60 uppercase tracking-widest mt-0.5">WhatsApp y datos de comunicación directa</p>
                                 </div>
                             </div>
 
                             <div className="space-y-6">
                                 <div className="space-y-2">
-                                    <label htmlFor="cfg-whatsapp-business" className="text-[10px] uppercase tracking-[0.2em] text-black/50 font-bold">WhatsApp Business</label>
+                                    <label htmlFor="cfg-whatsapp-business" className="text-[10px] uppercase tracking-[0.2em] text-black/60 font-bold">WhatsApp Business</label>
                                     <div className="relative">
                                         <MessageCircle className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-black/40" />
                                         <Input id="cfg-whatsapp-business" 
@@ -216,11 +216,11 @@ export default function ConfigPage() {
                                             className="admin-input pl-10"
                                         />
                                     </div>
-                                    <p className="text-[9px] text-black/40 italic">Incluye el código de país. Utilizado para el checkout directo y botón flotante.</p>
+                                    <p className="text-[9px] text-black/60 italic">Incluye el código de país. Utilizado para el checkout directo y botón flotante.</p>
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label htmlFor="cfg-email-de-soporte" className="text-[10px] uppercase tracking-[0.2em] text-black/50 font-bold">Email de Soporte</label>
+                                    <label htmlFor="cfg-email-de-soporte" className="text-[10px] uppercase tracking-[0.2em] text-black/60 font-bold">Email de Soporte</label>
                                     <div className="relative">
                                         <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-black/40" />
                                         <Input id="cfg-email-de-soporte" 
@@ -233,7 +233,7 @@ export default function ConfigPage() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label htmlFor="cfg-direccion-fisica" className="text-[10px] uppercase tracking-[0.2em] text-black/50 font-bold">Dirección Física</label>
+                                    <label htmlFor="cfg-direccion-fisica" className="text-[10px] uppercase tracking-[0.2em] text-black/60 font-bold">Dirección Física</label>
                                     <div className="relative">
                                         <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-black/40" />
                                         <Input id="cfg-direccion-fisica" 
@@ -255,13 +255,13 @@ export default function ConfigPage() {
                                 </div>
                                 <div>
                                     <h2 className="text-sm font-bold uppercase tracking-wider text-black">Redes Sociales</h2>
-                                    <p className="text-[10px] text-black/40 uppercase tracking-widest mt-0.5">Branding social y links de footer</p>
+                                    <p className="text-[10px] text-black/60 uppercase tracking-widest mt-0.5">Branding social y links de footer</p>
                                 </div>
                             </div>
 
                             <div className="space-y-6">
                                 <div className="space-y-2">
-                                    <label htmlFor="cfg-instagram-url" className="text-[10px] uppercase tracking-[0.2em] text-black/50 font-bold">Instagram URL</label>
+                                    <label htmlFor="cfg-instagram-url" className="text-[10px] uppercase tracking-[0.2em] text-black/60 font-bold">Instagram URL</label>
                                     <div className="relative">
                                         <Instagram className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-black/40" />
                                         <Input id="cfg-instagram-url" 
@@ -274,7 +274,7 @@ export default function ConfigPage() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label htmlFor="cfg-facebook-url" className="text-[10px] uppercase tracking-[0.2em] text-black/50 font-bold">Facebook URL</label>
+                                    <label htmlFor="cfg-facebook-url" className="text-[10px] uppercase tracking-[0.2em] text-black/60 font-bold">Facebook URL</label>
                                     <div className="relative">
                                         <Facebook className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-black/40" />
                                         <Input id="cfg-facebook-url" 
@@ -287,7 +287,7 @@ export default function ConfigPage() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label htmlFor="cfg-tiktok-url" className="text-[10px] uppercase tracking-[0.2em] text-black/50 font-bold">TikTok URL</label>
+                                    <label htmlFor="cfg-tiktok-url" className="text-[10px] uppercase tracking-[0.2em] text-black/60 font-bold">TikTok URL</label>
                                     <div className="relative">
                                         <Music2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-black/40" />
                                         <Input id="cfg-tiktok-url" 
@@ -314,20 +314,20 @@ export default function ConfigPage() {
                                 </div>
                                 <div>
                                     <h2 className="text-sm font-bold uppercase tracking-wider text-black">Barra Superior Rotativa</h2>
-                                    <p className="text-[10px] text-black/40 uppercase tracking-widest mt-0.5">Mensajes estacionales e incentivos</p>
+                                    <p className="text-[10px] text-black/60 uppercase tracking-widest mt-0.5">Mensajes estacionales e incentivos</p>
                                 </div>
                             </div>
 
                             <div className="space-y-4">
                                 <div className="space-y-2">
-                                    <label htmlFor="cfg-mensajes-uno-por-linea" className="text-[10px] uppercase tracking-[0.2em] text-black/50 font-bold">Mensajes (Uno por línea)</label>
+                                    <label htmlFor="cfg-mensajes-uno-por-linea" className="text-[10px] uppercase tracking-[0.2em] text-black/60 font-bold">Mensajes (Uno por línea)</label>
                                     <Textarea id="cfg-mensajes-uno-por-linea" 
                                         value={config.announcement_messages?.join('\n')}
                                         onChange={(e) => setConfig({...config, announcement_messages: e.target.value.split('\n')})}
                                         placeholder="Envíos gratis a todo el Perú&#10;Pago Seguro vía WhatsApp&#10;Nueva Colección Estelar"
                                         className="admin-input min-h-[160px]"
                                     />
-                                    <p className="text-[9px] text-black/40 italic">Cada línea aparecerá como un anuncio rotativo animado en la barra superior de la tienda.</p>
+                                    <p className="text-[9px] text-black/60 italic">Cada línea aparecerá como un anuncio rotativo animado en la barra superior de la tienda.</p>
                                 </div>
                             </div>
                         </section>
@@ -341,11 +341,11 @@ export default function ConfigPage() {
                                     </div>
                                     <div>
                                         <h2 className="text-sm font-bold uppercase tracking-wider text-black">Anuncio Pop-up</h2>
-                                        <p className="text-[10px] text-black/40 uppercase tracking-widest mt-0.5">Ventana emergente promocional de entrada</p>
+                                        <p className="text-[10px] text-black/60 uppercase tracking-widest mt-0.5">Ventana emergente promocional de entrada</p>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-3">
-                                    <span className="text-[9px] uppercase tracking-widest text-black/50 font-bold">Estado</span>
+                                    <span className="text-[9px] uppercase tracking-widest text-black/60 font-bold">Estado</span>
                                     <Switch 
                                         checked={config.popup_active}
                                         onCheckedChange={(val) => setConfig({...config, popup_active: val})}
@@ -356,7 +356,7 @@ export default function ConfigPage() {
                             <div className="space-y-4">
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div className="space-y-2">
-                                        <label htmlFor="cfg-titulo-del-anuncio" className="text-[10px] uppercase tracking-[0.2em] text-black/50 font-bold">Título del Anuncio</label>
+                                        <label htmlFor="cfg-titulo-del-anuncio" className="text-[10px] uppercase tracking-[0.2em] text-black/60 font-bold">Título del Anuncio</label>
                                         <Input id="cfg-titulo-del-anuncio" 
                                             value={config.popup_title}
                                             onChange={(e) => setConfig({...config, popup_title: e.target.value})}
@@ -365,7 +365,7 @@ export default function ConfigPage() {
                                         />
                                     </div>
                                     <div className="space-y-2">
-                                        <label htmlFor="cfg-link-de-boton" className="text-[10px] uppercase tracking-[0.2em] text-black/50 font-bold">Link de Botón</label>
+                                        <label htmlFor="cfg-link-de-boton" className="text-[10px] uppercase tracking-[0.2em] text-black/60 font-bold">Link de Botón</label>
                                         <Input id="cfg-link-de-boton" 
                                             value={config.popup_link}
                                             onChange={(e) => setConfig({...config, popup_link: e.target.value})}
@@ -376,7 +376,7 @@ export default function ConfigPage() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label htmlFor="cfg-mensaje-contenido" className="text-[10px] uppercase tracking-[0.2em] text-black/50 font-bold">Mensaje / Contenido</label>
+                                    <label htmlFor="cfg-mensaje-contenido" className="text-[10px] uppercase tracking-[0.2em] text-black/60 font-bold">Mensaje / Contenido</label>
                                     <Input id="cfg-mensaje-contenido" 
                                         value={config.popup_content}
                                         onChange={(e) => setConfig({...config, popup_content: e.target.value})}
@@ -386,7 +386,7 @@ export default function ConfigPage() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label htmlFor="cfg-url-de-imagen-del-pop-up" className="text-[10px] uppercase tracking-[0.2em] text-black/50 font-bold">URL de Imagen del Pop-up</label>
+                                    <label htmlFor="cfg-url-de-imagen-del-pop-up" className="text-[10px] uppercase tracking-[0.2em] text-black/60 font-bold">URL de Imagen del Pop-up</label>
                                     <Input id="cfg-url-de-imagen-del-pop-up" 
                                         value={config.popup_image_url}
                                         onChange={(e) => setConfig({...config, popup_image_url: e.target.value})}
@@ -408,42 +408,42 @@ export default function ConfigPage() {
                             </div>
                             <div>
                                 <h2 className="text-sm font-bold uppercase tracking-wider text-black">Políticas y Términos Legales</h2>
-                                <p className="text-[10px] text-black/40 uppercase tracking-widest mt-0.5">Control de textos legales y políticas públicas de la tienda</p>
+                                <p className="text-[10px] text-black/60 uppercase tracking-widest mt-0.5">Control de textos legales y políticas públicas de la tienda</p>
                             </div>
                         </div>
 
                         <div className="grid grid-cols-1 gap-8">
                             <div className="space-y-2">
-                                <label htmlFor="cfg-politicas-de-envio" className="text-[10px] uppercase tracking-[0.2em] text-black/50 font-bold">Políticas de Envío</label>
+                                <label htmlFor="cfg-politicas-de-envio" className="text-[10px] uppercase tracking-[0.2em] text-black/60 font-bold">Políticas de Envío</label>
                                 <Textarea id="cfg-politicas-de-envio" 
                                     value={config.shipping_policy}
                                     onChange={(e) => setConfig({...config, shipping_policy: e.target.value})}
                                     placeholder="Describe los tiempos de entrega, costos de envío por provincia y empresas courier..."
                                     className="admin-input min-h-[160px] font-mono text-xs leading-relaxed"
                                 />
-                                <p className="text-[9px] text-black/40 italic">Se muestra en la ficha de cada producto («Envíos») y en Términos y Condiciones. Vacío: se usa el texto actual.</p>
+                                <p className="text-[9px] text-black/60 italic">Se muestra en la ficha de cada producto («Envíos») y en Términos y Condiciones. Vacío: se usa el texto actual.</p>
                             </div>
 
                             <div className="space-y-2">
-                                <label htmlFor="cfg-politicas-de-reembolso-y-devoluc" className="text-[10px] uppercase tracking-[0.2em] text-black/50 font-bold">Políticas de Reembolso y Devolución</label>
+                                <label htmlFor="cfg-politicas-de-reembolso-y-devoluc" className="text-[10px] uppercase tracking-[0.2em] text-black/60 font-bold">Políticas de Reembolso y Devolución</label>
                                 <Textarea id="cfg-politicas-de-reembolso-y-devoluc" 
                                     value={config.return_policy}
                                     onChange={(e) => setConfig({...config, return_policy: e.target.value})}
                                     placeholder="Describe las condiciones para cambios de piezas, plazos (ej. 7 días) y exclusión de aretes por higiene..."
                                     className="admin-input min-h-[160px] font-mono text-xs leading-relaxed"
                                 />
-                                <p className="text-[9px] text-black/40 italic">Se muestra en la ficha de cada producto («Cambios y devoluciones») y en Términos y Condiciones. Vacío: se usa el texto actual.</p>
+                                <p className="text-[9px] text-black/60 italic">Se muestra en la ficha de cada producto («Cambios y devoluciones») y en Términos y Condiciones. Vacío: se usa el texto actual.</p>
                             </div>
 
                             <div className="space-y-2">
-                                <label htmlFor="cfg-terminos-y-condiciones-generales" className="text-[10px] uppercase tracking-[0.2em] text-black/50 font-bold">Términos y Condiciones Generales</label>
+                                <label htmlFor="cfg-terminos-y-condiciones-generales" className="text-[10px] uppercase tracking-[0.2em] text-black/60 font-bold">Términos y Condiciones Generales</label>
                                 <Textarea id="cfg-terminos-y-condiciones-generales" 
                                     value={config.terms_conditions}
                                     onChange={(e) => setConfig({...config, terms_conditions: e.target.value})}
                                     placeholder="Cláusulas de propiedad intelectual, precios e IGV, limitaciones de responsabilidad y ley aplicable en Perú..."
                                     className="admin-input min-h-[220px] font-mono text-xs leading-relaxed"
                                 />
-                                <p className="text-[9px] text-black/40 italic">Reemplaza las condiciones generales de /terminos (envíos y cambios se añaden debajo). Una línea en blanco separa párrafos; empieza una línea con «-» para una lista y con «## » para un subtítulo. Vacío: se usa el texto actual.</p>
+                                <p className="text-[9px] text-black/60 italic">Reemplaza las condiciones generales de /terminos (envíos y cambios se añaden debajo). Una línea en blanco separa párrafos; empieza una línea con «-» para una lista y con «## » para un subtítulo. Vacío: se usa el texto actual.</p>
                             </div>
                         </div>
                     </section>
@@ -458,12 +458,12 @@ export default function ConfigPage() {
                             </div>
                             <div>
                                 <h2 className="text-sm font-bold uppercase tracking-wider text-black">Envíos</h2>
-                                <p className="text-[10px] text-black/40 uppercase tracking-widest mt-0.5">Se aplican en el checkout, el carrito, el header y la validación del pedido</p>
+                                <p className="text-[10px] text-black/60 uppercase tracking-widest mt-0.5">Se aplican en el checkout, el carrito, el header y la validación del pedido</p>
                             </div>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label htmlFor="cfg-free-shipping" className="text-[10px] uppercase tracking-[0.2em] text-black/50 font-bold">Envío gratis desde (S/)</label>
+                                <label htmlFor="cfg-free-shipping" className="text-[10px] uppercase tracking-[0.2em] text-black/60 font-bold">Envío gratis desde (S/)</label>
                                 <Input
                                     id="cfg-free-shipping"
                                     type="number"
@@ -473,10 +473,10 @@ export default function ConfigPage() {
                                     onChange={(e) => setConfig({ ...config, free_shipping_threshold: e.target.value })}
                                     className="admin-input"
                                 />
-                                <p className="text-[9px] text-black/40 italic">Usa 0 para que todos los envíos sean gratis.</p>
+                                <p className="text-[9px] text-black/60 italic">Usa 0 para que todos los envíos sean gratis.</p>
                             </div>
                             <div className="space-y-2">
-                                <label htmlFor="cfg-shipping-cost" className="text-[10px] uppercase tracking-[0.2em] text-black/50 font-bold">Costo de envío (S/)</label>
+                                <label htmlFor="cfg-shipping-cost" className="text-[10px] uppercase tracking-[0.2em] text-black/60 font-bold">Costo de envío (S/)</label>
                                 <Input
                                     id="cfg-shipping-cost"
                                     type="number"
@@ -486,7 +486,7 @@ export default function ConfigPage() {
                                     onChange={(e) => setConfig({ ...config, shipping_cost: e.target.value })}
                                     className="admin-input"
                                 />
-                                <p className="text-[9px] text-black/40 italic">Se cobra cuando el pedido no llega al monto de envío gratis.</p>
+                                <p className="text-[9px] text-black/60 italic">Se cobra cuando el pedido no llega al monto de envío gratis.</p>
                             </div>
                         </div>
                     </section>
@@ -495,7 +495,7 @@ export default function ConfigPage() {
                         <div className="flex items-center justify-between gap-4 border-b border-black/5 pb-4">
                             <div>
                                 <h2 className="text-sm font-bold uppercase tracking-wider text-black">Empaque de regalo</h2>
-                                <p className="text-[10px] text-black/50 mt-0.5">El cliente lo elige en el checkout y puede escribir un mensaje para la tarjeta (máx. 200 caracteres)</p>
+                                <p className="text-[10px] text-black/60 mt-0.5">El cliente lo elige en el checkout y puede escribir un mensaje para la tarjeta (máx. 200 caracteres)</p>
                             </div>
                             <Switch
                                 id="cfg-gift-wrap"
@@ -506,7 +506,7 @@ export default function ConfigPage() {
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label htmlFor="cfg-gift-price" className="text-[10px] uppercase tracking-[0.2em] text-black/50 font-bold">Precio del empaque (S/)</label>
+                                <label htmlFor="cfg-gift-price" className="text-[10px] uppercase tracking-[0.2em] text-black/60 font-bold">Precio del empaque (S/)</label>
                                 <Input
                                     id="cfg-gift-price"
                                     type="number"
@@ -517,7 +517,7 @@ export default function ConfigPage() {
                                     disabled={!config.gift_wrap_enabled}
                                     className="admin-input"
                                 />
-                                <p className="text-[9px] text-black/50 italic">Usa 0 para ofrecerlo sin costo. Se suma al total del pedido.</p>
+                                <p className="text-[9px] text-black/60 italic">Usa 0 para ofrecerlo sin costo. Se suma al total del pedido.</p>
                             </div>
                         </div>
                     </section>
@@ -525,11 +525,11 @@ export default function ConfigPage() {
                     <section className="admin-glass rounded-none p-8 space-y-6">
                         <div className="border-b border-black/5 pb-4">
                             <h2 className="text-sm font-bold uppercase tracking-wider text-black">Datos de pago</h2>
-                            <p className="text-[10px] text-black/40 uppercase tracking-widest mt-0.5">El cliente los ve en el checkout al elegir Yape/Plin o Transferencia</p>
+                            <p className="text-[10px] text-black/60 uppercase tracking-widest mt-0.5">El cliente los ve en el checkout al elegir Yape/Plin o Transferencia</p>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label htmlFor="cfg-yape-number" className="text-[10px] uppercase tracking-[0.2em] text-black/50 font-bold">Número de Yape / Plin</label>
+                                <label htmlFor="cfg-yape-number" className="text-[10px] uppercase tracking-[0.2em] text-black/60 font-bold">Número de Yape / Plin</label>
                                 <Input
                                     id="cfg-yape-number"
                                     value={config.yape_number}
@@ -539,7 +539,7 @@ export default function ConfigPage() {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label htmlFor="cfg-yape-holder" className="text-[10px] uppercase tracking-[0.2em] text-black/50 font-bold">Titular de Yape / Plin</label>
+                                <label htmlFor="cfg-yape-holder" className="text-[10px] uppercase tracking-[0.2em] text-black/60 font-bold">Titular de Yape / Plin</label>
                                 <Input
                                     id="cfg-yape-holder"
                                     value={config.yape_holder}
@@ -549,7 +549,7 @@ export default function ConfigPage() {
                                 />
                             </div>
                             <div className="space-y-2 md:col-span-2">
-                                <label htmlFor="cfg-bank" className="text-[10px] uppercase tracking-[0.2em] text-black/50 font-bold">Cuentas para transferencia</label>
+                                <label htmlFor="cfg-bank" className="text-[10px] uppercase tracking-[0.2em] text-black/60 font-bold">Cuentas para transferencia</label>
                                 <Textarea
                                     id="cfg-bank"
                                     value={config.bank_transfer_details}
@@ -557,7 +557,7 @@ export default function ConfigPage() {
                                     placeholder={"BCP Soles: 000-0000000-0-00\nCCI: 000-000-000000000000-00\nTitular: ..."}
                                     className="admin-input min-h-[120px] font-mono text-xs leading-relaxed"
                                 />
-                                <p className="text-[9px] text-black/40 italic">Una cuenta por línea. Si lo dejas vacío, el checkout indicará que enviarás los datos por WhatsApp.</p>
+                                <p className="text-[9px] text-black/60 italic">Una cuenta por línea. Si lo dejas vacío, el checkout indicará que enviarás los datos por WhatsApp.</p>
                             </div>
                         </div>
                     </section>

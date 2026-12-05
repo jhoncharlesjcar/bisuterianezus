@@ -117,17 +117,17 @@ export function PublishBuilder() {
 
       {/* Immediate Publish Section */}
       <div className="space-y-4">
-        <p className="px-4 pt-5 pb-1 text-[9px] font-bold uppercase tracking-[0.3em] text-white/30">
+        <p className="px-4 pt-5 pb-1 text-[9px] font-bold uppercase tracking-[0.3em] text-white/55">
           Publicación Inmediata
         </p>
         
         <div className="mx-4 p-4 bg-white/3 border border-white/6 rounded-lg space-y-4">
-          <p className="text-[10px] text-white/40 leading-normal">
+          <p className="text-[10px] text-white/55 leading-normal">
             Esta acción guardará un historial de versión y publicará todo el borrador actual inmediatamente en el sitio web de producción.
           </p>
 
           <div>
-            <label htmlFor="publish-label-de-version-opcional" className="block text-[8px] text-white/30 uppercase tracking-widest mb-1.5 font-bold">Label de Versión (Opcional)</label>
+            <label htmlFor="publish-label-de-version-opcional" className="block text-[8px] text-white/55 uppercase tracking-widest mb-1.5 font-bold">Label de Versión (Opcional)</label>
             <input id="publish-label-de-version-opcional"
               type="text"
               value={labelImmediate}
@@ -146,24 +146,24 @@ export function PublishBuilder() {
             {isPublishing ? 'Publicando...' : 'Publicar Ahora'}
           </button>
           {!isDirty && !isPublishing && (
-            <p className="text-[9px] text-white/30 text-center">No hay cambios sin publicar.</p>
+            <p className="text-[9px] text-white/55 text-center">No hay cambios sin publicar.</p>
           )}
         </div>
       </div>
 
       {/* Scheduled Publish Section */}
       <div className="space-y-4">
-        <p className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-white/30">
+        <p className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-white/55">
           Programar Lanzamiento
         </p>
 
         <div className="mx-4 p-4 bg-white/3 border border-white/6 rounded-lg space-y-4">
-          <p className="text-[10px] text-white/40 leading-normal">
+          <p className="text-[10px] text-white/55 leading-normal">
             Elige fecha y hora (la de tu equipo). Se publican solo los módulos que cambiaste respecto a lo publicado ahora; lo demás no se toca. Se aplica en el minuto elegido y la tienda lo muestra en un máximo de 5 minutos.
           </p>
 
           <div>
-            <label htmlFor="schedule-date" className="block text-[8px] text-white/30 uppercase tracking-widest mb-1.5 font-bold">Fecha y Hora</label>
+            <label htmlFor="schedule-date" className="block text-[8px] text-white/55 uppercase tracking-widest mb-1.5 font-bold">Fecha y Hora</label>
             <input
               id="schedule-date"
               type="datetime-local"
@@ -174,7 +174,7 @@ export function PublishBuilder() {
           </div>
 
           <div>
-            <label htmlFor="publish-nombre-del-evento" className="block text-[8px] text-white/30 uppercase tracking-widest mb-1.5 font-bold">Nombre del Evento</label>
+            <label htmlFor="publish-nombre-del-evento" className="block text-[8px] text-white/55 uppercase tracking-widest mb-1.5 font-bold">Nombre del Evento</label>
             <input id="publish-nombre-del-evento"
               type="text"
               value={labelSchedule}
@@ -197,7 +197,7 @@ export function PublishBuilder() {
 
       {/* Queue Section */}
       <div className="space-y-4">
-        <p className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-white/30">
+        <p className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-white/55">
           Historial & Cola de Publicación
         </p>
 
@@ -207,7 +207,7 @@ export function PublishBuilder() {
               <div className="w-4 h-4 border border-white/20 border-t-white/60 rounded-full animate-spin" />
             </div>
           ) : scheduled.length === 0 ? (
-            <p className="text-[10px] text-white/20 italic text-center py-4">No hay publicaciones programadas.</p>
+            <p className="text-[10px] text-white/55 italic text-center py-4">No hay publicaciones programadas.</p>
           ) : (
             scheduled.map((pub) => (
               <div
@@ -217,7 +217,7 @@ export function PublishBuilder() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
                     <p className="text-[11px] text-white/80 font-medium truncate">{pub.label}</p>
-                    <div className="flex items-center gap-1.5 mt-1 text-[9px] text-white/30">
+                    <div className="flex items-center gap-1.5 mt-1 text-[9px] text-white/55">
                       <Clock className="w-3 h-3 text-[#D4AF37]" />
                       <span>
                         {format(new Date(pub.publishAt), "dd MMM yyyy, HH:mm", { locale: es })}
@@ -229,7 +229,7 @@ export function PublishBuilder() {
                     "text-[8px] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider",
                     pub.status === 'pending' && "bg-[#D4AF37]/20 text-[#D4AF37]",
                     pub.status === 'published' && "bg-green-500/10 text-green-400",
-                    pub.status === 'cancelled' && "bg-white/5 text-white/40",
+                    pub.status === 'cancelled' && "bg-white/5 text-white/55",
                     pub.status === 'failed' && "bg-red-500/10 text-red-400"
                   )}>
                     {pub.status === 'pending' && 'Pendiente'}
@@ -240,7 +240,7 @@ export function PublishBuilder() {
                 </div>
 
                 {pub.changedModules && pub.changedModules.length > 0 && (
-                  <p className="text-[9px] text-white/40">Cambia: {pub.changedModules.join(', ')}</p>
+                  <p className="text-[9px] text-white/55">Cambia: {pub.changedModules.join(', ')}</p>
                 )}
                 {pub.status === 'failed' && pub.lastError && (
                   <p role="alert" className="text-[9px] text-red-400">{pub.lastError}</p>

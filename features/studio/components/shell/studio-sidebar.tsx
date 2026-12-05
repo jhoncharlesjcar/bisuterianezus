@@ -49,7 +49,7 @@ export function StudioSidebar() {
     <aside className="w-50 shrink-0 bg-[#111111] border-r border-white/6 flex flex-col overflow-hidden">
       {/* Module nav */}
       <nav className="flex-1 h-0 p-2 space-y-0.5 overflow-y-auto scrollbar-thin" data-lenis-prevent>
-        <p className="px-3 py-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/45">
+        <p className="px-3 py-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/55">
           Módulos
         </p>
         {NAV_ITEMS.map(({ id, label, icon: Icon, badge }) => {
@@ -84,7 +84,7 @@ export function StudioSidebar() {
           "flex items-center gap-2 text-[10px] font-medium tracking-wide px-2 py-1.5 rounded",
           isDirty
             ? "text-amber-400/80 bg-amber-400/5"
-            : "text-white/20"
+            : "text-white/55"
         )}>
           <div className={cn(
             "w-1.5 h-1.5 rounded-full",

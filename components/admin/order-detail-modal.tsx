@@ -120,12 +120,12 @@ export function OrderDetailModal({ order, isOpen, onClose, onUpdate }: OrderDeta
                                 <h2 className="text-xl font-serif font-light text-black uppercase tracking-tight">Pedido <span className="font-bold">#{order.id.substring(0, 8)}</span></h2>
                                 <span className={cn("admin-badge text-[9px]", currentStatus.class)}>{currentStatus.label}</span>
                             </div>
-                            <p className="text-[9px] text-black/40 uppercase tracking-[0.3em] font-bold flex items-center gap-2 mt-1">
+                            <p className="text-[9px] text-black/60 uppercase tracking-[0.3em] font-bold flex items-center gap-2 mt-1">
                                 <Calendar className="h-3 w-3" /> {new Date(order.created_at).toLocaleString("es-PE")}
                             </p>
                         </div>
                     </div>
-                    <Button variant="ghost" size="icon" onClick={onClose} aria-label="Cerrar" className="h-10 w-10 rounded-none hover:bg-black/5 text-black/40 hover:text-black transition-colors">
+                    <Button variant="ghost" size="icon" onClick={onClose} aria-label="Cerrar" className="h-10 w-10 rounded-none hover:bg-black/5 text-black/60 hover:text-black transition-colors">
                         <X className="h-5 w-5" />
                     </Button>
                 </div>
@@ -134,7 +134,7 @@ export function OrderDetailModal({ order, isOpen, onClose, onUpdate }: OrderDeta
                     {/* Quick Management */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                         <div className="bg-[#F9FAFB] border border-black/5 p-8 rounded-none space-y-6">
-                            <p className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">Gestión de Estado</p>
+                            <p className="text-[9px] uppercase tracking-[0.2em] text-black/60 font-bold">Gestión de Estado</p>
                             {isFinal ? (
                                 <p className="text-[11px] text-black/60">
                                     Pedido {currentStatus.label.toLowerCase()}: es un estado final.
@@ -159,7 +159,7 @@ export function OrderDetailModal({ order, isOpen, onClose, onUpdate }: OrderDeta
                                         </SelectContent>
                                     </Select>
                                     {STATUS_HINTS[localStatus] && localStatus !== order.status && (
-                                        <p className="text-[10px] text-black/50">{STATUS_HINTS[localStatus]}</p>
+                                        <p className="text-[10px] text-black/60">{STATUS_HINTS[localStatus]}</p>
                                     )}
                                 </div>
                             )}
@@ -167,7 +167,7 @@ export function OrderDetailModal({ order, isOpen, onClose, onUpdate }: OrderDeta
                             {showShipping && (
                                 <div className="space-y-3 pt-2 border-t border-black/5">
                                     <div className="space-y-1">
-                                        <label htmlFor="order-carrier" className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">Empresa de envío</label>
+                                        <label htmlFor="order-carrier" className="text-[9px] uppercase tracking-[0.2em] text-black/60 font-bold">Empresa de envío</label>
                                         <input
                                             id="order-carrier"
                                             list="order-carrier-options"
@@ -182,7 +182,7 @@ export function OrderDetailModal({ order, isOpen, onClose, onUpdate }: OrderDeta
                                         </datalist>
                                     </div>
                                     <div className="space-y-1">
-                                        <label htmlFor="order-tracking" className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">Número de seguimiento</label>
+                                        <label htmlFor="order-tracking" className="text-[9px] uppercase tracking-[0.2em] text-black/60 font-bold">Número de seguimiento</label>
                                         <input
                                             id="order-tracking"
                                             value={tracking}
@@ -213,7 +213,7 @@ export function OrderDetailModal({ order, isOpen, onClose, onUpdate }: OrderDeta
                         </div>
 
                         <div className="bg-[#F9FAFB] border border-black/5 p-8 rounded-none space-y-6 flex flex-col justify-center">
-                            <p className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">Atención Directa</p>
+                            <p className="text-[9px] uppercase tracking-[0.2em] text-black/60 font-bold">Atención Directa</p>
                             {order.shipping_phone ? (
                                 <>
                                     <Button onClick={handleWhatsApp} className="admin-btn-primary w-full h-12 gap-3">
@@ -231,7 +231,7 @@ export function OrderDetailModal({ order, isOpen, onClose, onUpdate }: OrderDeta
                                     )}
                                 </>
                             ) : (
-                                <div className="text-[10px] text-black/40 uppercase tracking-widest italic font-bold">No se proporcionó número.</div>
+                                <div className="text-[10px] text-black/60 uppercase tracking-widest italic font-bold">No se proporcionó número.</div>
                             )}
                         </div>
                     </div>
@@ -251,13 +251,13 @@ export function OrderDetailModal({ order, isOpen, onClose, onUpdate }: OrderDeta
                                     <div className="h-10 w-10 bg-black/5 flex items-center justify-center border border-black/5">
                                         <Phone className="h-4 w-4 text-black/20" />
                                     </div>
-                                    <span className="text-sm text-black/40 font-bold uppercase tracking-widest">{order.shipping_phone || "N/A"}</span>
+                                    <span className="text-sm text-black/60 font-bold uppercase tracking-widest">{order.shipping_phone || "N/A"}</span>
                                 </div>
                                 <div className="flex items-center gap-4">
                                     <div className="h-10 w-10 bg-black/5 flex items-center justify-center border border-black/5">
                                         <Mail className="h-4 w-4 text-black/20" />
                                     </div>
-                                    <span className="text-[10px] text-black/40 font-bold uppercase tracking-widest">Usuario Registrado</span>
+                                    <span className="text-[10px] text-black/60 font-bold uppercase tracking-widest">Usuario Registrado</span>
                                 </div>
                             </div>
                         </div>
@@ -271,7 +271,7 @@ export function OrderDetailModal({ order, isOpen, onClose, onUpdate }: OrderDeta
                                     </div>
                                     <div className="flex flex-col">
                                         <span className="text-sm text-black font-bold uppercase">{order.shipping_address_line1}</span>
-                                        <span className="text-[10px] text-black/40 uppercase tracking-[0.2em] font-bold mt-1">{order.shipping_city}, {order.shipping_country}</span>
+                                        <span className="text-[10px] text-black/60 uppercase tracking-[0.2em] font-bold mt-1">{order.shipping_city}, {order.shipping_country}</span>
                                     </div>
                                 </div>
                             </div>
@@ -293,12 +293,12 @@ export function OrderDetailModal({ order, isOpen, onClose, onUpdate }: OrderDeta
                                                     </div>
                                                     <div>
                                                         <p className="text-sm font-bold text-black uppercase tracking-tight">{item.product_name}</p>
-                                                        <p className="text-[9px] text-black/40 uppercase tracking-widest font-bold">{item.quantity} Unidad(es)</p>
+                                                        <p className="text-[9px] text-black/60 uppercase tracking-widest font-bold">{item.quantity} Unidad(es)</p>
                                                     </div>
                                                 </div>
                                             </td>
                                             <td className="p-5 text-right">
-                                                <p className="text-[10px] text-black/40 font-bold uppercase tracking-widest">S/ {item.unit_price.toFixed(2)}</p>
+                                                <p className="text-[10px] text-black/60 font-bold uppercase tracking-widest">S/ {item.unit_price.toFixed(2)}</p>
                                                 <p className="text-sm font-bold text-black mt-1">S/ {item.total_price.toFixed(2)}</p>
                                             </td>
                                         </tr>
@@ -311,18 +311,18 @@ export function OrderDetailModal({ order, isOpen, onClose, onUpdate }: OrderDeta
                     {/* Summary */}
                     <div className="flex justify-end">
                         <div className="w-full max-w-xs space-y-4 bg-[#F9FAFB] border border-black/5 p-8 rounded-none shadow-sm">
-                            <div className="flex justify-between text-[10px] text-black/40 uppercase font-bold tracking-widest">
+                            <div className="flex justify-between text-[10px] text-black/60 uppercase font-bold tracking-widest">
                                 <span>Subtotal</span>
                                 <span>S/ {order.subtotal?.toFixed(2) || order.total.toFixed(2)}</span>
                             </div>
                             {order.shipping_cost > 0 && (
-                                <div className="flex justify-between text-[10px] text-black/40 uppercase font-bold tracking-widest">
+                                <div className="flex justify-between text-[10px] text-black/60 uppercase font-bold tracking-widest">
                                     <span>Envío</span>
                                     <span>S/ {order.shipping_cost.toFixed(2)}</span>
                                 </div>
                             )}
                             {order.gift_wrap && Number(order.gift_wrap_price) > 0 && (
-                                <div className="flex justify-between text-[10px] text-black/40 uppercase font-bold tracking-widest">
+                                <div className="flex justify-between text-[10px] text-black/60 uppercase font-bold tracking-widest">
                                     <span>Empaque de regalo</span>
                                     <span>S/ {Number(order.gift_wrap_price).toFixed(2)}</span>
                                 </div>
@@ -335,7 +335,7 @@ export function OrderDetailModal({ order, isOpen, onClose, onUpdate }: OrderDeta
                             )}
                             <div className="h-[1px] bg-black/5 my-2" />
                             <div className="flex justify-between items-center">
-                                <span className="text-[10px] uppercase tracking-[0.4em] font-bold text-black/40">Total</span>
+                                <span className="text-[10px] uppercase tracking-[0.4em] font-bold text-black/60">Total</span>
                                 <span className="text-3xl font-serif font-light text-black tracking-tighter">S/ {order.total.toFixed(2)}</span>
                             </div>
                         </div>
@@ -371,7 +371,7 @@ export function OrderDetailModal({ order, isOpen, onClose, onUpdate }: OrderDeta
                 </div>
 
                 <div className="p-8 border-t border-black/5 bg-[#F9FAFB]">
-                    <Button variant="ghost" onClick={onClose} className="w-full h-12 uppercase tracking-[0.3em] text-[10px] font-bold text-black/40 hover:text-black hover:bg-black/5 transition-all">
+                    <Button variant="ghost" onClick={onClose} className="w-full h-12 uppercase tracking-[0.3em] text-[10px] font-bold text-black/60 hover:text-black hover:bg-black/5 transition-all">
                         Cerrar Detalles
                     </Button>
                 </div>

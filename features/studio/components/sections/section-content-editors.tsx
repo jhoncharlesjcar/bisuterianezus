@@ -90,7 +90,7 @@ function Field({
       {warning ? (
         <p id={`${id}-warn`} className="mt-1 text-[10px] text-amber-300 leading-snug">{warning}</p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="mt-1 text-[10px] text-white/45 leading-snug">{hint}</p>
+        <p id={`${id}-hint`} className="mt-1 text-[10px] text-white/55 leading-snug">{hint}</p>
       ) : null}
     </div>
   )
@@ -235,7 +235,7 @@ export function LookbookContentEditor({ props, onChange }: { props: Props; onCha
         <Field label="Texto bajo el título" value={asString(props.intro)} onChange={(v) => onChange({ intro: v })} placeholder={LOOKBOOK_INTRO_DEFAULT} multiline maxLength={600} />
       </Group>
       <Group title={`Historias (${stories.length} de ${MAX_LOOKBOOK_STORIES})`}>
-        <p className="text-[10px] text-white/45 leading-snug pb-2">
+        <p className="text-[10px] text-white/55 leading-snug pb-2">
           Cada historia necesita título e imagen para mostrarse. Para ocultar toda la sección usa el ojo de la lista.
         </p>
         {stories.map((story, i) => {
@@ -306,7 +306,7 @@ export function TestimonialsContentEditor({ props, onChange }: { props: Props; o
         <Field label="Texto bajo el título" value={asString(props.intro)} onChange={(v) => onChange({ intro: v })} placeholder={TESTIMONIALS_INTRO_DEFAULT} multiline maxLength={600} />
       </Group>
       <Group title={`Testimonios (${items.length} de ${MAX_TESTIMONIALS})`}>
-        <p className="text-[10px] text-white/45 leading-snug pb-2">
+        <p className="text-[10px] text-white/55 leading-snug pb-2">
           Publica solo opiniones reales de clientes y con su permiso. Cada testimonio necesita cita y nombre para mostrarse.
         </p>
         {items.map((item, i) => {

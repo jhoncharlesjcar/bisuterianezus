@@ -11,7 +11,7 @@ import { useConfirm } from "@/components/admin/confirm-dialog"
 
 function SectionHeader({ children }: { children: React.ReactNode }) {
     return (
-        <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/45">
+        <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/55">
             {children}
         </p>
     )
@@ -271,7 +271,7 @@ export function VideoCommerceBuilder() {
                         required={source === 'custom'}
                     />
                     {source !== 'custom' && (
-                        <p className="text-[9px] text-white/35 mt-1">Para {source === 'tiktok' ? 'TikTok' : source === 'reels' ? 'Reels' : 'Shorts'} no hace falta: la tienda muestra el video. Si pones una, que sea una imagen, no el enlace.</p>
+                        <p className="text-[9px] text-white/55 mt-1">Para {source === 'tiktok' ? 'TikTok' : source === 'reels' ? 'Reels' : 'Shorts'} no hace falta: la tienda muestra el video. Si pones una, que sea una imagen, no el enlace.</p>
                     )}
                 </div>
 
@@ -282,12 +282,12 @@ export function VideoCommerceBuilder() {
                     </p>
                     <div role="group" aria-labelledby="video-joyas" className="bg-[#1c1c1e] border border-white/6 rounded-lg max-h-36 overflow-y-auto scrollbar-thin p-1 flex flex-col gap-1">
                         {loadingProducts ? (
-                            <div className="flex items-center justify-center py-4 text-[10px] text-white/30 gap-1.5">
+                            <div className="flex items-center justify-center py-4 text-[10px] text-white/55 gap-1.5">
                                 <Loader className="w-3 h-3 animate-spin" />
                                 Cargando joyas...
                             </div>
                         ) : products.length === 0 ? (
-                            <div className="text-center py-4 text-[10px] text-white/30">
+                            <div className="text-center py-4 text-[10px] text-white/55">
                                 No se encontraron productos.
                             </div>
                         ) : (
@@ -332,14 +332,14 @@ export function VideoCommerceBuilder() {
 
             <div className="px-4 py-2 flex flex-col gap-2">
                 {loadingVideos ? (
-                    <div className="flex items-center justify-center py-8 text-[10px] text-white/30 gap-1.5">
+                    <div className="flex items-center justify-center py-8 text-[10px] text-white/55 gap-1.5">
                         <Loader className="w-3.5 h-3.5 animate-spin" />
                         Cargando catálogo...
                     </div>
                 ) : studioVideos.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-8 text-center gap-2 border border-dashed border-white/6 rounded-xl bg-white/3">
                         <Film className="w-5 h-5 text-white/20" />
-                        <p className="text-[10px] text-white/40">No hay videos en la campaña</p>
+                        <p className="text-[10px] text-white/55">No hay videos en la campaña</p>
                     </div>
                 ) : (
                     studioVideos.map((video) => (
@@ -355,11 +355,11 @@ export function VideoCommerceBuilder() {
                                     )}>
                                         {video.status === 'published' ? 'Publicado' : 'Borrador'}
                                     </span>
-                                    <span className="text-[7.5px] font-bold uppercase px-1 bg-white/5 text-white/45 rounded">{video.source}</span>
-                                    <span className="text-[8px] font-mono text-white/20 truncate">ID: {video.external_id}</span>
+                                    <span className="text-[7.5px] font-bold uppercase px-1 bg-white/5 text-white/55 rounded">{video.source}</span>
+                                    <span className="text-[8px] font-mono text-white/55 truncate">ID: {video.external_id}</span>
                                 </div>
                                 <h4 className="text-white text-[11px] font-medium mt-1 truncate">{video.title}</h4>
-                                <div className="flex items-center gap-1.5 mt-1 text-[9px] text-white/45">
+                                <div className="flex items-center gap-1.5 mt-1 text-[9px] text-white/55">
                                     <ShoppingBag className="w-3 h-3 text-[#D4AF37]" />
                                     <span>{video.product_ids?.length || 0} joyas vinculadas</span>
                                 </div>
@@ -367,7 +367,7 @@ export function VideoCommerceBuilder() {
 
                             <button
                                 onClick={() => handleDelete(video.id)}
-                                className="p-1.5 rounded-lg bg-white/5 hover:bg-red-500/10 hover:text-red-400 text-white/35 transition-colors"
+                                className="p-1.5 rounded-lg bg-white/5 hover:bg-red-500/10 hover:text-red-400 text-white/55 transition-colors"
                                 title="Eliminar video"
                             >
                                 <Trash2 className="w-3.5 h-3.5" />

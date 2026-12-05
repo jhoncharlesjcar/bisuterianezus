@@ -14,7 +14,7 @@ const SectionOrderList = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="p-4 text-[10px] text-white/30 tracking-wider">Cargando secciones...</div>
+      <div className="p-4 text-[10px] text-white/55 tracking-wider">Cargando secciones...</div>
     ),
   }
 )
@@ -58,7 +58,7 @@ export function SectionBuilder() {
       {selected && (
         <>
           <div className="mx-3 h-px bg-white/6 mb-4" />
-          <p className="px-4 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/30">
+          <p className="px-4 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/55">
             Propiedades: {SECTION_LABELS[selected.id]}
           </p>
 
@@ -110,7 +110,7 @@ export function SectionBuilder() {
                     aria-describedby="section-subtitle-hint"
                   />
                 )}
-                <p id="section-subtitle-hint" className="mt-1 text-[10px] text-white/45 leading-snug">
+                <p id="section-subtitle-hint" className="mt-1 text-[10px] text-white/55 leading-snug">
                   {isNewsletter
                     ? 'El enlace a los términos y condiciones se añade siempre al final.'
                     : 'Línea pequeña sobre el título. Vacío: el texto de ejemplo en gris.'}
@@ -128,7 +128,7 @@ export function SectionBuilder() {
 
           {/* Background */}
           <div className="px-4 py-2">
-            <label htmlFor="section-color-de-fondo" className="block text-[10px] text-white/40 mb-1.5 uppercase tracking-wider">Color de fondo</label>
+            <label htmlFor="section-color-de-fondo" className="block text-[10px] text-white/55 mb-1.5 uppercase tracking-wider">Color de fondo</label>
             <div className="flex gap-2">
               <input id="section-color-de-fondo"
                 type="text"
@@ -149,7 +149,7 @@ export function SectionBuilder() {
           {/* Padding */}
           <div className="px-4 py-2 grid grid-cols-2 gap-2">
             <div>
-              <label htmlFor="section-padding-top" className="block text-[10px] text-white/40 mb-1.5 uppercase tracking-wider">Padding top</label>
+              <label htmlFor="section-padding-top" className="block text-[10px] text-white/55 mb-1.5 uppercase tracking-wider">Padding top</label>
               <input id="section-padding-top"
                 type="text"
                 placeholder="6rem"
@@ -159,7 +159,7 @@ export function SectionBuilder() {
               />
             </div>
             <div>
-              <label htmlFor="section-padding-bottom" className="block text-[10px] text-white/40 mb-1.5 uppercase tracking-wider">Padding bottom</label>
+              <label htmlFor="section-padding-bottom" className="block text-[10px] text-white/55 mb-1.5 uppercase tracking-wider">Padding bottom</label>
               <input id="section-padding-bottom"
                 type="text"
                 placeholder="6rem"

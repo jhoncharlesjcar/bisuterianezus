@@ -137,7 +137,7 @@ export function OctagonCollection() {
           <div className="flex items-center gap-4">
             <AnimatedLine className="w-8 text-black/25" direction="right" />
             <span
-              className="text-[10px] font-bold tracking-[0.4em] uppercase text-black/45"
+              className="text-[10px] font-bold tracking-[0.4em] uppercase text-black/60"
               style={{ fontFamily: FONT }}
             >
               {eyebrow}

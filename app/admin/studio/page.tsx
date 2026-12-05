@@ -10,7 +10,7 @@ const StudioCanvas = dynamic(
       <div className="flex h-full w-full items-center justify-center bg-[#0a0a0a] text-white">
         <div className="flex flex-col items-center gap-4">
           <div className="w-8 h-8 border border-white/10 border-t-[#D4AF37] rounded-full animate-spin" />
-          <p className="text-[10px] uppercase tracking-[0.3em] text-white/30">Cargando Canvas...</p>
+          <p className="text-[10px] uppercase tracking-[0.3em] text-white/55">Cargando Canvas...</p>
         </div>
       </div>
     ),

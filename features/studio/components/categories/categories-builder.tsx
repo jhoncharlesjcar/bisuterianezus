@@ -15,7 +15,7 @@ interface Category {
 
 function SectionHeader({ children }: { children: React.ReactNode }) {
   return (
-    <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/30">
+    <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/55">
       {children}
     </p>
   )
@@ -72,7 +72,7 @@ export function CategoriesBuilder() {
       <div className="flex h-48 items-center justify-center">
         <div className="flex flex-col items-center gap-2">
           <Loader2 className="w-5 h-5 animate-spin text-white/20" />
-          <span className="text-[9px] uppercase tracking-widest text-white/20">Cargando categorías...</span>
+          <span className="text-[9px] uppercase tracking-widest text-white/55">Cargando categorías...</span>
         </div>
       </div>
     )
@@ -118,7 +118,7 @@ export function CategoriesBuilder() {
                   {category.image_url ? (
                     <img src={category.image_url} alt="" className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-white/20">
+                    <div className="w-full h-full flex items-center justify-center text-white/55">
                       <FolderHeart className="w-4 h-4" />
                     </div>
                   )}

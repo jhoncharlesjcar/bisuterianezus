@@ -65,9 +65,9 @@ export function PageWizard() {
       <div className="mb-10">
         <h1 className="text-3xl font-serif font-bold text-white mb-2">Nueva Página</h1>
         <div className="flex items-center gap-2 text-sm">
-          <span className={cn(step >= 1 ? "text-[#D4AF37]" : "text-white/30")}>1. Plantilla</span>
+          <span className={cn(step >= 1 ? "text-[#D4AF37]" : "text-white/55")}>1. Plantilla</span>
           <ChevronRight className="w-4 h-4 text-white/20" />
-          <span className={cn(step >= 2 ? "text-[#D4AF37]" : "text-white/30")}>2. Detalles</span>
+          <span className={cn(step >= 2 ? "text-[#D4AF37]" : "text-white/55")}>2. Detalles</span>
         </div>
       </div>
 
@@ -128,13 +128,13 @@ export function PageWizard() {
                 placeholder="Ej: Campaña San Valentín 2026"
                 className="w-full bg-[#1c1c1e] border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/50"
               />
-              <p className="text-xs text-white/40 mt-2">Este nombre es para uso interno en el panel.</p>
+              <p className="text-xs text-white/55 mt-2">Este nombre es para uso interno en el panel.</p>
             </div>
 
             <div>
               <label htmlFor="page-url-slug" className="block text-sm font-medium text-white/80 mb-2">URL (Slug)</label>
               <div className="flex">
-                <span className="inline-flex items-center px-4 rounded-l-lg border border-r-0 border-white/10 bg-[#111] text-white/40 sm:text-sm">
+                <span className="inline-flex items-center px-4 rounded-l-lg border border-r-0 border-white/10 bg-[#111] text-white/55 sm:text-sm">
                   nezus.pe/
                 </span>
                 <input id="page-url-slug"
@@ -145,7 +145,7 @@ export function PageWizard() {
                   className="flex-1 min-w-0 bg-[#1c1c1e] border border-white/10 rounded-none rounded-r-lg px-4 py-3 text-white focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]/50"
                 />
               </div>
-              <p className="text-xs text-white/40 mt-2">La dirección web pública de tu página.</p>
+              <p className="text-xs text-white/55 mt-2">La dirección web pública de tu página.</p>
             </div>
           </div>
 
