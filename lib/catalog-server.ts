@@ -1,3 +1,4 @@
+import { resolveSiteUrl } from "@/lib/site-url"
 import "server-only"
 import { createPublicClient } from "@/lib/supabase/server"
 import { fallbackCategories, categoryImages } from "@/lib/constants"
@@ -46,10 +47,9 @@ export async function getShopFirstPage(categorySlug?: string): Promise<{
     return { products: (data as unknown as Product[]) ?? [], count: count ?? 0, categories }
 }
 
-/** Canonical site URL: Studio → SEO → canonical domain, or the production domain */
+/** Canonical site URL: Studio → SEO → canonical domain, or the deployment's real domain (lib/site-url.ts) */
 export async function getSiteUrl(): Promise<string> {
     const { getPublishedConfig } = await import("@/lib/studio-config-server")
     const config = await getPublishedConfig().catch(() => null)
-    const domain = config?.seo?.canonicalDomain
-    return (domain && domain.startsWith("http") ? domain : "https://nezusbisuteria.com").replace(/\/$/, "")
+    return resolveSiteUrl(config?.seo?.canonicalDomain)
 }

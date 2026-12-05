@@ -1,3 +1,4 @@
+import { getSiteUrl } from "@/lib/catalog-server"
 import "server-only"
 import { signOrderToken } from "@/lib/order-token"
 import { shippingMessage } from "@/lib/order-status"
@@ -66,7 +67,8 @@ export async function sendWhatsAppConfirmation(order: {
 }, items: Array<{ product_name: string; quantity: number }>) {
     const token = process.env.WHATSAPP_ACCESS_TOKEN
     const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"
+    // Real public address (Studio domain or the deployment), never localhost in production
+    const baseUrl = await getSiteUrl()
     
     // Clean and format recipient phone (e.g. prefix with 51 if it's 9 digits in Peru)
     let recipientPhone = order.shipping_phone.replace(/\D/g, "")

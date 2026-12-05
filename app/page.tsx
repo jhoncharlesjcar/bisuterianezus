@@ -14,12 +14,15 @@ import { getFallbackVideos } from "@/lib/fallback-videos"
 import { HomepageSnap } from "@/components/layout/homepage-snap"
 import { getStoreContact } from "@/lib/store-contact-server"
 import { organizationJsonLd } from "@/lib/store-contact"
+import { getSiteUrl } from "@/lib/catalog-server"
+import { getPublishedConfig } from "@/lib/studio-config-server"
 
 export const revalidate = 300 // 5 minutes — faster Studio content propagation (PF-02)
 
 export default async function Home() {
-  // Same contact details as the footer (Panel → Configuración, brand values as fallback)
-  const jsonLd = organizationJsonLd(await getStoreContact())
+  // Same contact details as the footer; Studio → SEO → Organization Schema can turn it off
+  const { seo } = await getPublishedConfig()
+  const jsonLd = seo?.jsonLdOrganization === false ? null : organizationJsonLd(await getStoreContact(), await getSiteUrl())
 
   let formattedVideos: any[] = []
   try {
@@ -78,10 +81,12 @@ export default async function Home() {
 
   return (
     <main className="min-h-screen">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+        />
+      )}
       <HomepageSnap />
       <Header />
       <StorefrontLayoutWrapper

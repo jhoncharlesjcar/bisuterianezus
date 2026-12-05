@@ -5,6 +5,7 @@ import { useCallback, useId } from 'react'
 import { useStudioStore } from '@/features/studio/store/studio-store'
 import type { SeoConfig } from '@/features/studio/types/seo.types'
 import { cn } from '@/lib/utils'
+import { cleanSiteUrl } from '@/lib/site-url'
 import { DEFAULT_STUDIO_CONFIG } from '@/features/studio/lib/config-defaults'
 import { SeoScore } from './seo-score'
 import { OgPreview } from './og-preview'
@@ -85,9 +86,7 @@ export function SeoBuilder() {
     defaultOgImage: (rawSeo.defaultOgImage && rawSeo.defaultOgImage !== '/og-image.jpg')
       ? rawSeo.defaultOgImage
       : DEFAULT_STUDIO_CONFIG.seo.defaultOgImage,
-    canonicalDomain: (rawSeo.canonicalDomain && rawSeo.canonicalDomain.startsWith('http'))
-      ? rawSeo.canonicalDomain
-      : DEFAULT_STUDIO_CONFIG.seo.canonicalDomain,
+    canonicalDomain: rawSeo.canonicalDomain ?? '',
     jsonLdOrganization: rawSeo.jsonLdOrganization ?? true,
     jsonLdProduct: rawSeo.jsonLdProduct ?? true,
     twitterHandle: rawSeo.twitterHandle || DEFAULT_STUDIO_CONFIG.seo.twitterHandle,
@@ -109,7 +108,14 @@ export function SeoBuilder() {
       <Field label="Nombre del sitio"    value={seo.siteName}        placeholder="Nezus Bisutería"          onChange={(v) => update({ siteName: v })} />
       <Field label="Descripción"         value={seo.siteDescription} placeholder="Descripción del sitio…"   onChange={(v) => update({ siteDescription: v })} multiline />
       <Field label="Palabras Clave"      value={seo.keywords ?? ''}        placeholder="bisutería, moda, mujer"   onChange={(v) => update({ keywords: v })} />
-      <Field label="Dominio Canónico"    value={seo.canonicalDomain ?? ''} placeholder="https://nezusbisuteria.com" onChange={(v) => update({ canonicalDomain: v })} isMono />
+      <Field label="Dominio Canónico"    value={seo.canonicalDomain ?? ''} placeholder="Automático (dominio de producción)" onChange={(v) => update({ canonicalDomain: v })} isMono />
+      <p className="px-4 -mt-1 pb-2 text-[9px] leading-relaxed text-white/55">
+        Déjalo vacío para usar el dominio de producción de Vercel. Escribe uno (con https://) solo cuando ya esté
+        conectado en Vercel → Domains: Google y los enlaces compartidos usarán esta dirección.
+        {seo.canonicalDomain && !cleanSiteUrl(seo.canonicalDomain) && (
+          <span role="alert" className="block text-red-400 mt-1">No es una dirección válida: se usará el dominio de producción.</span>
+        )}
+      </p>
       
       <OgPreview seo={seo} />
       
@@ -133,21 +139,18 @@ export function SeoBuilder() {
 
       <SectionHeader>Avanzado</SectionHeader>
       <Field
-        label="Google Site Verification"
+        label="Google Site Verification (código o etiqueta meta)"
         value={seo.googleSiteVerification ?? ''}
         placeholder="GA1234567890"
         onChange={(v) => update({ googleSiteVerification: v })}
         isMono
       />
       
-      <Field
-        label="Robots.txt"
-        value={seo.robotsTxt ?? ''}
-        placeholder="User-agent: *"
-        onChange={(v) => update({ robotsTxt: v })}
-        multiline
-        isMono
-      />
+      <p className="px-4 py-2 text-[9px] leading-relaxed text-white/55">
+        <span className="block text-white/70 uppercase tracking-wider font-semibold mb-1">Robots.txt</span>
+        Se genera solo: permite indexar la tienda, excluye el panel, la cuenta, el checkout y las búsquedas, y
+        enlaza el sitemap con el dominio de arriba.
+      </p>
 
       <p className="px-4 pt-6 text-[10px] text-white/55 leading-relaxed font-light">
         El SEO específico por página (Page-level SEO) se configurará automáticamente en el Módulo de Páginas dinámicas.

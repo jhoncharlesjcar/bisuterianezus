@@ -1,15 +1,21 @@
 'use client'
 // features/studio/components/seo/og-preview.tsx
 
+import { useEffect, useState } from 'react'
 import type { SeoConfig } from '@/features/studio/types/seo.types'
 import { Globe, Link as LinkIcon } from 'lucide-react'
+import { cleanSiteUrl } from '@/lib/site-url'
 
 interface OgPreviewProps {
   seo: SeoConfig
 }
 
 export function OgPreview({ seo }: OgPreviewProps) {
-  const domain = seo.canonicalDomain ? new URL(seo.canonicalDomain).hostname : 'nezus.pe'
+  // Same rule as the store: the Studio domain when valid, else where the panel is served from
+  const [here, setHere] = useState('')
+  useEffect(() => setHere(window.location.host), [])
+  const custom = cleanSiteUrl(seo.canonicalDomain)
+  const domain = custom ? new URL(custom).hostname : here
   
   return (
     <div className="px-4 py-4 border-t border-white/5 bg-[#0a0a0a]">
