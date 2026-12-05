@@ -105,8 +105,8 @@ export function PromotionsBuilder() {
                 <div className="p-3 border-t border-white/6 space-y-4 bg-transparent rounded-b-xl">
                   {/* Image URL */}
                   <div>
-                    <label className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">URL de Imagen</label>
-                    <input
+                    <label htmlFor={`promo-${idx}-url-de-imagen`} className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">URL de Imagen</label>
+                    <input id={`promo-${idx}-url-de-imagen`}
                       type="text"
                       value={promo.image_url}
                       onChange={(e) => updatePromo(idx, { image_url: e.target.value })}
@@ -117,8 +117,8 @@ export function PromotionsBuilder() {
 
                   {/* Title */}
                   <div>
-                    <label className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Título</label>
-                    <input
+                    <label htmlFor={`promo-${idx}-titulo`} className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Título</label>
+                    <input id={`promo-${idx}-titulo`}
                       type="text"
                       value={promo.title}
                       onChange={(e) => updatePromo(idx, { title: e.target.value })}
@@ -128,8 +128,8 @@ export function PromotionsBuilder() {
 
                   {/* Subtitle */}
                   <div>
-                    <label className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Subtítulo (Etiqueta)</label>
-                    <input
+                    <label htmlFor={`promo-${idx}-subtitulo-etiqueta`} className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Subtítulo (Etiqueta)</label>
+                    <input id={`promo-${idx}-subtitulo-etiqueta`}
                       type="text"
                       value={promo.subtitle}
                       onChange={(e) => updatePromo(idx, { subtitle: e.target.value })}
@@ -139,8 +139,8 @@ export function PromotionsBuilder() {
 
                   {/* Description */}
                   <div>
-                    <label className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Descripción</label>
-                    <textarea
+                    <label htmlFor={`promo-${idx}-descripcion`} className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Descripción</label>
+                    <textarea id={`promo-${idx}-descripcion`}
                       value={promo.description}
                       onChange={(e) => updatePromo(idx, { description: e.target.value })}
                       rows={2}
@@ -150,8 +150,8 @@ export function PromotionsBuilder() {
 
                   {/* Link */}
                   <div>
-                    <label className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Enlace (Link)</label>
-                    <input
+                    <label htmlFor={`promo-${idx}-enlace-link`} className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">Enlace (Link)</label>
+                    <input id={`promo-${idx}-enlace-link`}
                       type="text"
                       value={promo.link}
                       onChange={(e) => updatePromo(idx, { link: e.target.value })}
@@ -169,10 +169,10 @@ export function PromotionsBuilder() {
                       />
                       {promo.show_countdown && (
                         <div>
-                          <label className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">
+                          <label htmlFor={`promo-${idx}-fecha-de-finalizacion-formato-is`} className="block text-[9px] text-white/60 uppercase tracking-wider mb-1 font-semibold">
                             Fecha de Finalización (Formato ISO)
                           </label>
-                          <input
+                          <input id={`promo-${idx}-fecha-de-finalizacion-formato-is`}
                             type="text"
                             placeholder="2026-06-30T23:59:59-05:00"
                             value={promo.countdown_date || ''}

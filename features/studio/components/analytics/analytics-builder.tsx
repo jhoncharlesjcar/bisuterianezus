@@ -66,8 +66,8 @@ export function AnalyticsBuilder() {
 
       <div className="px-4 py-2 space-y-4">
         <div>
-          <label className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">Google Analytics ID</label>
-          <input
+          <label htmlFor="ga-google-analytics-id" className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">Google Analytics ID</label>
+          <input id="ga-google-analytics-id"
             type="text"
             value={analytics.googleAnalyticsId}
             onChange={(e) => update({ googleAnalyticsId: e.target.value })}
@@ -77,8 +77,8 @@ export function AnalyticsBuilder() {
         </div>
 
         <div>
-          <label className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">Google Tag Manager ID</label>
-          <input
+          <label htmlFor="ga-google-tag-manager-id" className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">Google Tag Manager ID</label>
+          <input id="ga-google-tag-manager-id"
             type="text"
             value={analytics.googleTagManagerId}
             onChange={(e) => update({ googleTagManagerId: e.target.value })}
@@ -88,8 +88,8 @@ export function AnalyticsBuilder() {
         </div>
 
         <div>
-          <label className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">Facebook Pixel ID</label>
-          <input
+          <label htmlFor="ga-facebook-pixel-id" className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">Facebook Pixel ID</label>
+          <input id="ga-facebook-pixel-id"
             type="text"
             value={analytics.facebookPixelId}
             onChange={(e) => update({ facebookPixelId: e.target.value })}
@@ -99,8 +99,8 @@ export function AnalyticsBuilder() {
         </div>
 
         <div>
-          <label className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">TikTok Pixel ID</label>
-          <input
+          <label htmlFor="ga-tiktok-pixel-id" className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">TikTok Pixel ID</label>
+          <input id="ga-tiktok-pixel-id"
             type="text"
             value={analytics.tiktokPixelId}
             onChange={(e) => update({ tiktokPixelId: e.target.value })}
@@ -110,8 +110,8 @@ export function AnalyticsBuilder() {
         </div>
 
         <div>
-          <label className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">Hotjar Site ID</label>
-          <input
+          <label htmlFor="ga-hotjar-site-id" className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">Hotjar Site ID</label>
+          <input id="ga-hotjar-site-id"
             type="text"
             value={analytics.hotjarId}
             onChange={(e) => update({ hotjarId: e.target.value })}

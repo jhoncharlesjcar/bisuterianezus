@@ -219,6 +219,8 @@ export default function AdminReviewsPage() {
                                                 variant="ghost"
                                                 size="icon"
                                                 onClick={() => handleDelete(review.id)}
+                                                aria-label="Eliminar reseña"
+                                                title="Eliminar"
                                                 className="h-10 w-10 rounded-full hover:bg-black/5 text-black/40 hover:text-red-500"
                                             >
                                                 <Trash2 className="h-4 w-4" />

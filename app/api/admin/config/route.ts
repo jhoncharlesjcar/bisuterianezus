@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server"
 import { hasAdminArea, getCurrentUser } from "@/lib/admin-utils"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { SITE_CONFIG_TAG } from "@/lib/cache-tags"
+import { LEGAL_TEXT_MAX } from "@/lib/legal-text"
 
 // GET - Obtener configuración del sitio
 export async function GET() {
@@ -76,6 +77,19 @@ export async function PUT(request: Request) {
                 filteredBody[key] = body[key]
             }
         })
+
+        // Legal texts are shown on /terminos and in each product page: plain text, bounded
+        for (const [key, label] of [["terms_conditions", "Los términos"], ["shipping_policy", "La política de envío"], ["return_policy", "La política de devoluciones"]] as const) {
+            if (key in filteredBody) {
+                if (filteredBody[key] == null) filteredBody[key] = ""
+                if (typeof filteredBody[key] !== "string") {
+                    return NextResponse.json({ error: `${label} debe ser texto` }, { status: 400 })
+                }
+                if (filteredBody[key].length > LEGAL_TEXT_MAX) {
+                    return NextResponse.json({ error: `${label} no puede pasar de ${LEGAL_TEXT_MAX.toLocaleString("es-PE")} caracteres` }, { status: 400 })
+                }
+            }
+        }
 
         // Money fields: must be a valid non-negative amount (they drive what the server charges)
         if ("gift_wrap_enabled" in filteredBody) filteredBody.gift_wrap_enabled = filteredBody.gift_wrap_enabled === true

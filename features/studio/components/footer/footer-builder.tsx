@@ -103,8 +103,8 @@ export function FooterBuilder() {
       <SectionHeader>Marca y Slogan</SectionHeader>
 
       <div className="px-4 py-2">
-        <label className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">Slogan de la marca</label>
-        <textarea
+        <label htmlFor="footer-slogan-de-la-marca" className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">Slogan de la marca</label>
+        <textarea id="footer-slogan-de-la-marca"
           rows={3}
           value={footer.slogan}
           onChange={(e) => update({ slogan: e.target.value })}
@@ -133,8 +133,8 @@ export function FooterBuilder() {
       <SectionHeader>Copyright</SectionHeader>
 
       <div className="px-4 py-2">
-        <label className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">Texto de Derechos Reservados</label>
-        <input
+        <label htmlFor="footer-texto-de-derechos-reservados" className="block text-[9px] text-white/60 mb-1.5 uppercase tracking-wider font-semibold">Texto de Derechos Reservados</label>
+        <input id="footer-texto-de-derechos-reservados"
           type="text"
           value={footer.copyrightText}
           onChange={(e) => update({ copyrightText: e.target.value })}

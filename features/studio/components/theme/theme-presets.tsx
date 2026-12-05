@@ -130,9 +130,9 @@ export function ThemePresets() {
 
       {/* Save current theme as preset */}
       <div className="border-t border-white/6 pt-3 space-y-2">
-        <label className="block text-[9px] text-white/60 uppercase tracking-wider font-semibold">Guardar actual como preset</label>
+        <label htmlFor="preset-guardar-actual-como-preset" className="block text-[9px] text-white/60 uppercase tracking-wider font-semibold">Guardar actual como preset</label>
         <div className="flex gap-1.5">
-          <input
+          <input id="preset-guardar-actual-como-preset"
             type="text"
             value={newPresetName}
             onChange={(e) => setNewPresetName(e.target.value)}
