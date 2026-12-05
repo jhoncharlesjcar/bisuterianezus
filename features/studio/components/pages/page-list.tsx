@@ -74,7 +74,7 @@ export function PageList() {
               <div className="flex justify-between items-start mb-4">
                 <div>
                   <h4 className="text-white font-medium truncate mb-1">{page.title}</h4>
-                  <p className="text-white/40 text-[11px] font-mono truncate">/{page.slug}</p>
+                  <p className="text-white/55 text-[11px] font-mono truncate">/{page.slug}</p>
                 </div>
                 <div className={cn(
                   "px-2 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider",
@@ -94,7 +94,7 @@ export function PageList() {
                 </button>
                 <button
                   onClick={() => handleToggleStatus(page.id, page.status)}
-                  className="p-1.5 text-white/30 hover:text-white/80 transition-colors"
+                  className="p-1.5 text-white/55 hover:text-white/80 transition-colors"
                   title={page.status === 'draft' ? 'Publicar' : 'Ocultar'}
                 >
                   <Settings className="w-4 h-4" />

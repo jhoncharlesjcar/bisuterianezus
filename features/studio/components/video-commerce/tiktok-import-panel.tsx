@@ -131,7 +131,7 @@ export function TikTokImportPanel({
             )}
 
             {!status ? (
-                <div className="flex items-center justify-center gap-1.5 py-5 text-[10px] text-white/35">
+                <div className="flex items-center justify-center gap-1.5 py-5 text-[10px] text-white/55">
                     <Loader className="w-3 h-3 animate-spin" /> Cargando TikTok…
                 </div>
             ) : status.error ? (
@@ -157,7 +157,7 @@ export function TikTokImportPanel({
                             )}
                         </p>
                     )}
-                    <p className="text-white/35">Guía paso a paso: docs/integraciones/tiktok.md</p>
+                    <p className="text-white/55">Guía paso a paso: docs/integraciones/tiktok.md</p>
                 </div>
             ) : !status.connected ? (
                 <div className={cn(box, 'text-[10px] text-white/55 leading-relaxed space-y-2.5')}>
@@ -179,7 +179,7 @@ export function TikTokImportPanel({
                         )}
                         <div className="flex-1 min-w-0">
                             <p className="text-[11px] text-white/85 font-semibold truncate">{status.account?.name || 'Cuenta conectada'}</p>
-                            <p className={cn('text-[9px] truncate', status.lastSyncError ? 'text-red-400' : 'text-white/35')} title={status.lastSyncError || undefined}>
+                            <p className={cn('text-[9px] truncate', status.lastSyncError ? 'text-red-400' : 'text-white/55')} title={status.lastSyncError || undefined}>
                                 {status.lastSyncError ? `Error: ${status.lastSyncError}` : `Sincronizado ${timeAgo(status.lastSyncedAt)} · cada día automáticamente`}
                             </p>
                         </div>
@@ -206,7 +206,7 @@ export function TikTokImportPanel({
                     </div>
 
                     <div className="mx-4 flex items-center justify-between">
-                        <label htmlFor="tiktok-sort" className="text-[9px] text-white/45 uppercase tracking-wider font-semibold">Ordenar</label>
+                        <label htmlFor="tiktok-sort" className="text-[9px] text-white/55 uppercase tracking-wider font-semibold">Ordenar</label>
                         <select
                             id="tiktok-sort"
                             value={sort}
@@ -220,7 +220,7 @@ export function TikTokImportPanel({
                     </div>
 
                     {status.videos.length === 0 ? (
-                        <p className="mx-4 text-[10px] text-white/35 py-3 text-center">
+                        <p className="mx-4 text-[10px] text-white/55 py-3 text-center">
                             Aún no hay videos. Pulsa sincronizar o publica en TikTok.
                         </p>
                     ) : (
@@ -242,7 +242,7 @@ export function TikTokImportPanel({
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <p className="text-[10px] text-white/85 line-clamp-2 leading-snug">{v.suggested_title}</p>
-                                            <p className="text-[9px] text-white/40 mt-0.5 flex items-center gap-2">
+                                            <p className="text-[9px] text-white/55 mt-0.5 flex items-center gap-2">
                                                 <span className="flex items-center gap-0.5"><Eye className="w-2.5 h-2.5" />{compact.format(v.view_count)}</span>
                                                 <span className="flex items-center gap-0.5"><Heart className="w-2.5 h-2.5" />{compact.format(v.like_count)}</span>
                                                 {v.share_url && (

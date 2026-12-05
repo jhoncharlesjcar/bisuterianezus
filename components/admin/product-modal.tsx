@@ -65,8 +65,8 @@ function formFromProduct(product?: Product | null) {
     }
 }
 
-const labelClass = "text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold"
-const hintClass = "text-[10px] text-black/40"
+const labelClass = "text-[9px] uppercase tracking-[0.2em] text-black/60 font-bold"
+const hintClass = "text-[10px] text-black/60"
 
 interface ProductModalProps {
     product?: Product | null
@@ -382,10 +382,10 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                             <h2 id="product-modal-title" className="text-xl font-serif font-light text-black uppercase tracking-tight">
                                 {product ? "Editar" : "Nuevo"} <span className="font-bold">Producto</span>
                             </h2>
-                            <p className="text-[9px] text-black/40 uppercase tracking-[0.3em] font-bold mt-1">Configuración de Inventario</p>
+                            <p className="text-[9px] text-black/60 uppercase tracking-[0.3em] font-bold mt-1">Configuración de Inventario</p>
                         </div>
                     </div>
-                    <Button variant="ghost" size="icon" onClick={requestClose} aria-label="Cerrar" className="h-10 w-10 rounded-none hover:bg-black/5 text-black/40 hover:text-black transition-colors">
+                    <Button variant="ghost" size="icon" onClick={requestClose} aria-label="Cerrar" className="h-10 w-10 rounded-none hover:bg-black/5 text-black/60 hover:text-black transition-colors">
                         <X className="h-5 w-5" />
                     </Button>
                 </div>
@@ -394,7 +394,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                     {/* Basic Info */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-2 col-span-full">
-                            <Label htmlFor="name" className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">Nombre del Producto</Label>
+                            <Label htmlFor="name" className="text-[9px] uppercase tracking-[0.2em] text-black/60 font-bold">Nombre del Producto</Label>
                             <input
                                 id="name"
                                 value={formData.name}
@@ -449,7 +449,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                         </div>
 
                         <div className="space-y-2 col-span-full">
-                            <Label htmlFor="description" className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">Descripción Comercial</Label>
+                            <Label htmlFor="description" className="text-[9px] uppercase tracking-[0.2em] text-black/60 font-bold">Descripción Comercial</Label>
                             <textarea
                                 id="description"
                                 value={formData.description}
@@ -461,7 +461,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="price" className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">Precio Unitario (S/)</Label>
+                            <Label htmlFor="price" className="text-[9px] uppercase tracking-[0.2em] text-black/60 font-bold">Precio Unitario (S/)</Label>
                             <input
                                 id="price"
                                 type="number"
@@ -476,7 +476,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="stock" className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">Stock Disponible</Label>
+                            <Label htmlFor="stock" className="text-[9px] uppercase tracking-[0.2em] text-black/60 font-bold">Stock Disponible</Label>
                             <input
                                 id="stock"
                                 type="number"
@@ -551,7 +551,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 col-span-full">
                             <div className="space-y-2">
-                                <Label htmlFor="category" className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">Categoría Principal *</Label>
+                                <Label htmlFor="category" className="text-[9px] uppercase tracking-[0.2em] text-black/60 font-bold">Categoría Principal *</Label>
                                 <Select
                                     value={formData.category_id}
                                     onValueChange={(value) => setFormData({ ...formData, category_id: value })}
@@ -569,7 +569,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                                 </Select>
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="collection" className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">Colección (Opcional)</Label>
+                                <Label htmlFor="collection" className="text-[9px] uppercase tracking-[0.2em] text-black/60 font-bold">Colección (Opcional)</Label>
                                 <Select
                                     value={formData.collection_id}
                                     onValueChange={(value) => setFormData({ ...formData, collection_id: value === "none" ? "" : value })}
@@ -578,7 +578,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                                         <SelectValue placeholder="Ninguna..." />
                                     </SelectTrigger>
                                     <SelectContent className="bg-white border-black/10 text-black z-200">
-                                        <SelectItem value="none" className="focus:bg-black focus:text-white uppercase text-[10px] font-bold tracking-widest text-black/50">
+                                        <SelectItem value="none" className="focus:bg-black focus:text-white uppercase text-[10px] font-bold tracking-widest text-black/60">
                                             Ninguna Colección
                                         </SelectItem>
                                         {collections.map((cat) => (
@@ -592,7 +592,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                         </div>
 
                         <div className="space-y-2">
-                            <Label className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">Configuración Visual</Label>
+                            <Label className="text-[9px] uppercase tracking-[0.2em] text-black/60 font-bold">Configuración Visual</Label>
                             <div className="flex items-center gap-8 h-14 px-6 bg-black/5 border border-black/5 rounded-none">
                                 <div className="flex items-center gap-3">
                                     <Switch
@@ -616,7 +616,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
 
                     {/* Ficha técnica — shown on the product page */}
                     <fieldset className="space-y-5 pt-6 border-t border-black/5">
-                        <legend className="text-[9px] uppercase tracking-[0.3em] text-black/40 font-bold">Ficha técnica</legend>
+                        <legend className="text-[9px] uppercase tracking-[0.3em] text-black/60 font-bold">Ficha técnica</legend>
                         <p className={hintClass}>Se muestra en la página del producto. Deja vacío lo que no aplique.</p>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             {SPEC_FIELDS.map((field) => {
@@ -657,8 +657,8 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                     {/* Media — Cloudinary Upload Flow */}
                     <div className="space-y-5 pt-6 border-t border-black/5">
                         <div className="flex items-center justify-between">
-                            <p className="text-[9px] uppercase tracking-[0.3em] text-black/40 font-bold">Imágenes del Producto</p>
-                            <span className="text-[8px] text-black/25 uppercase tracking-widest font-medium flex items-center gap-1.5">
+                            <p className="text-[9px] uppercase tracking-[0.3em] text-black/60 font-bold">Imágenes del Producto</p>
+                            <span className="text-[8px] text-black/60 uppercase tracking-widest font-medium flex items-center gap-1.5">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" />
                                 Cloudinary CDN
                             </span>
@@ -674,7 +674,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             {/* === Imagen Principal (Obligatoria) === */}
                             <div className="space-y-2">
-                                <Label className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">
+                                <Label className="text-[9px] uppercase tracking-[0.2em] text-black/60 font-bold">
                                     Imagen Principal <span className="text-red-500">*</span>
                                 </Label>
                                 <div
@@ -691,7 +691,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                                     {uploadingMain ? (
                                         <div className="flex flex-col items-center gap-3 py-8">
                                             <Loader2 className="w-8 h-8 animate-spin text-black/40" />
-                                            <span className="text-[10px] text-black/40 uppercase tracking-widest font-bold animate-pulse">Subiendo a Cloudinary...</span>
+                                            <span className="text-[10px] text-black/60 uppercase tracking-widest font-bold animate-pulse">Subiendo a Cloudinary...</span>
                                         </div>
                                     ) : hasValidImage(formData.image_url) ? (
                                         <div className="relative group w-full">
@@ -711,9 +711,9 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                                                 <Upload className="w-6 h-6 text-black/25" strokeWidth={1.5} />
                                             </div>
                                             <div className="text-center space-y-1">
-                                                <p className="text-xs font-bold text-black/50">Arrastra o haz clic</p>
-                                                <p className="text-[9px] text-black/30">JPG, PNG, WEBP</p>
-                                                <p className="text-[9px] text-black/25">📱 Celular &nbsp;·&nbsp; 💻 Computadora</p>
+                                                <p className="text-xs font-bold text-black/60">Arrastra o haz clic</p>
+                                                <p className="text-[9px] text-black/60">JPG, PNG, WEBP</p>
+                                                <p className="text-[9px] text-black/60">📱 Celular &nbsp;·&nbsp; 💻 Computadora</p>
                                             </div>
                                         </div>
                                     )}
@@ -730,8 +730,8 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
 
                             {/* === Imagen Hover / Lifestyle (Opcional) === */}
                             <div className="space-y-2">
-                                <Label className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">
-                                    Imagen Hover <span className="text-black/20 font-normal">(Opcional)</span>
+                                <Label className="text-[9px] uppercase tracking-[0.2em] text-black/60 font-bold">
+                                    Imagen Hover <span className="text-black/60 font-normal">(Opcional)</span>
                                 </Label>
                                 <div
                                     className={cn(
@@ -747,7 +747,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                                     {uploadingHover ? (
                                         <div className="flex flex-col items-center gap-3 py-8">
                                             <Loader2 className="w-8 h-8 animate-spin text-black/40" />
-                                            <span className="text-[10px] text-black/40 uppercase tracking-widest font-bold animate-pulse">Subiendo a Cloudinary...</span>
+                                            <span className="text-[10px] text-black/60 uppercase tracking-widest font-bold animate-pulse">Subiendo a Cloudinary...</span>
                                         </div>
                                     ) : hasValidImage(formData.lifestyle_image_url) ? (
                                         <div className="relative group w-full">
@@ -767,9 +767,9 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                                                 <ImageIcon className="w-6 h-6 text-black/25" strokeWidth={1.5} />
                                             </div>
                                             <div className="text-center space-y-1">
-                                                <p className="text-xs font-bold text-black/50">Imagen al hacer hover</p>
-                                                <p className="text-[9px] text-black/30">Se muestra en la tienda</p>
-                                                <p className="text-[9px] text-black/30">al pasar el cursor</p>
+                                                <p className="text-xs font-bold text-black/60">Imagen al hacer hover</p>
+                                                <p className="text-[9px] text-black/60">Se muestra en la tienda</p>
+                                                <p className="text-[9px] text-black/60">al pasar el cursor</p>
                                             </div>
                                         </div>
                                     )}
@@ -863,13 +863,13 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                             <p className={hintClass}>Se reproduce sin sonido al pasar el cursor en la tienda. Ideal 3-4 segundos.</p>
                         </div>
 
-                        <p className="text-[8px] text-black/20 italic">Las imágenes se suben automáticamente a Cloudinary CDN. La base de datos solo almacena la URL, nunca archivos binarios.</p>
+                        <p className="text-[8px] text-black/60 italic">Las imágenes se suben automáticamente a Cloudinary CDN. La base de datos solo almacena la URL, nunca archivos binarios.</p>
                     </div>
 
                     {/* SEO Optimization */}
                     <div className="space-y-6 pt-6 border-t border-black/5">
                         <div className="flex items-center justify-between">
-                            <p className="text-[9px] uppercase tracking-[0.3em] text-black/40 font-bold">Optimización SEO</p>
+                            <p className="text-[9px] uppercase tracking-[0.3em] text-black/60 font-bold">Optimización SEO</p>
                             <Button
                                 type="button"
                                 variant="outline"
@@ -884,7 +884,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                         </div>
                         <div className="space-y-6">
                             <div className="space-y-2">
-                                <Label htmlFor="meta_title" className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">Meta Título (SEO)</Label>
+                                <Label htmlFor="meta_title" className="text-[9px] uppercase tracking-[0.2em] text-black/60 font-bold">Meta Título (SEO)</Label>
                                 <input
                                     id="meta_title"
                                     value={formData.meta_title}
@@ -892,10 +892,10 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                                     className="admin-input h-10 text-xs"
                                     placeholder="Título para Google..."
                                 />
-                                <p className="text-[9px] text-black/20 italic font-bold">Recomendado: Máximo 60 caracteres.</p>
+                                <p className="text-[9px] text-black/60 italic font-bold">Recomendado: Máximo 60 caracteres.</p>
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="meta_description" className="text-[9px] uppercase tracking-[0.2em] text-black/40 font-bold">Meta Descripción (SEO)</Label>
+                                <Label htmlFor="meta_description" className="text-[9px] uppercase tracking-[0.2em] text-black/60 font-bold">Meta Descripción (SEO)</Label>
                                 <textarea
                                     id="meta_description"
                                     value={formData.meta_description}
@@ -904,7 +904,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                                     className="admin-input min-h-5 py-3 resize-none text-xs"
                                     placeholder="Breve resumen para los resultados de búsqueda..."
                                 />
-                                <p className="text-[9px] text-black/20 italic font-bold">Recomendado: Máximo 160 caracteres.</p>
+                                <p className="text-[9px] text-black/60 italic font-bold">Recomendado: Máximo 160 caracteres.</p>
                             </div>
                         </div>
                     </div>
@@ -918,7 +918,7 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                     </div>
                 )}
                 <div className="p-8 border-t border-black/5 bg-[#F9FAFB] flex gap-4">
-                    <Button type="button" variant="ghost" onClick={requestClose} className="flex-1 h-12 uppercase tracking-[0.3em] text-[10px] font-bold text-black/40 hover:text-black hover:bg-black/5 transition-all">
+                    <Button type="button" variant="ghost" onClick={requestClose} className="flex-1 h-12 uppercase tracking-[0.3em] text-[10px] font-bold text-black/60 hover:text-black hover:bg-black/5 transition-all">
                         Cancelar
                     </Button>
                     <Button

@@ -163,13 +163,13 @@ export default function AdminOrders() {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <h1 className="text-3xl font-serif font-light text-black uppercase tracking-tighter">Gestión <span className="font-bold">de Pedidos</span></h1>
-                    <p className="text-[10px] text-black/40 uppercase tracking-[0.3em] font-bold mt-1">Control logístico y seguimiento de ventas</p>
+                    <p className="text-[10px] text-black/60 uppercase tracking-[0.3em] font-bold mt-1">Control logístico y seguimiento de ventas</p>
                 </div>
                 <div className="flex items-center gap-3">
                     <div className="bg-white border border-black/5 px-6 py-4 rounded-none shadow-sm flex items-center gap-3">
                         <ShoppingCart className="h-4 w-4 text-black" />
                         <span className="text-xs font-bold text-black">{orders.length}</span>
-                        <span className="text-[9px] text-black/40 uppercase tracking-widest font-bold">Total Pedidos</span>
+                        <span className="text-[9px] text-black/60 uppercase tracking-widest font-bold">Total Pedidos</span>
                     </div>
                 </div>
             </div>
@@ -209,12 +209,12 @@ export default function AdminOrders() {
                     <table className="w-full">
                         <thead>
                             <tr className="bg-[#F9FAFB] border-b border-black/5">
-                                <th className="px-6 py-5 text-left text-[9px] font-bold text-black/40 uppercase tracking-[0.2em]">Pedido</th>
-                                <th className="px-6 py-5 text-left text-[9px] font-bold text-black/40 uppercase tracking-[0.2em]">Cliente</th>
-                                <th className="px-6 py-5 text-left text-[9px] font-bold text-black/40 uppercase tracking-[0.2em]">Fecha</th>
-                                <th className="px-6 py-5 text-left text-[9px] font-bold text-black/40 uppercase tracking-[0.2em]">Total</th>
-                                <th className="px-6 py-5 text-left text-[9px] font-bold text-black/40 uppercase tracking-[0.2em]">Estado</th>
-                                <th className="px-6 py-5 text-right text-[9px] font-bold text-black/40 uppercase tracking-[0.2em]">Acciones</th>
+                                <th className="px-6 py-5 text-left text-[9px] font-bold text-black/60 uppercase tracking-[0.2em]">Pedido</th>
+                                <th className="px-6 py-5 text-left text-[9px] font-bold text-black/60 uppercase tracking-[0.2em]">Cliente</th>
+                                <th className="px-6 py-5 text-left text-[9px] font-bold text-black/60 uppercase tracking-[0.2em]">Fecha</th>
+                                <th className="px-6 py-5 text-left text-[9px] font-bold text-black/60 uppercase tracking-[0.2em]">Total</th>
+                                <th className="px-6 py-5 text-left text-[9px] font-bold text-black/60 uppercase tracking-[0.2em]">Estado</th>
+                                <th className="px-6 py-5 text-right text-[9px] font-bold text-black/60 uppercase tracking-[0.2em]">Acciones</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-black/5">
@@ -230,7 +230,7 @@ export default function AdminOrders() {
                                 <tr>
                                     <td colSpan={6} className="px-6 py-24 text-center">
                                         <AlertCircle className="h-14 w-14 text-black/5 mx-auto mb-6" strokeWidth={1} />
-                                        <p className="text-[10px] text-black/40 uppercase tracking-[0.3em] font-bold">{showArchived ? "No hay pedidos archivados" : "No se encontraron pedidos"}</p>
+                                        <p className="text-[10px] text-black/60 uppercase tracking-[0.3em] font-bold">{showArchived ? "No hay pedidos archivados" : "No se encontraron pedidos"}</p>
                                     </td>
                                 </tr>
                             ) : (
@@ -247,14 +247,14 @@ export default function AdminOrders() {
                                                         <p className="text-sm font-bold text-black uppercase tracking-tight">
                                                             #{order.order_number || order.id.substring(0, 8)}
                                                         </p>
-                                                        <p className="text-[9px] text-black/40 uppercase tracking-[0.2em] font-bold mt-1">Ref: {order.id.substring(0, 8)}</p>
+                                                        <p className="text-[9px] text-black/60 uppercase tracking-[0.2em] font-bold mt-1">Ref: {order.id.substring(0, 8)}</p>
                                                     </div>
                                                 </div>
                                             </td>
                                             <td className="px-6 py-6">
                                                 <div className="space-y-1">
                                                     <p className="text-sm font-bold text-black uppercase tracking-tight">{order.shipping_full_name || "Cliente General"}</p>
-                                                    <p className="text-[9px] text-black/40 font-bold uppercase tracking-widest">{order.shipping_phone || "Sin teléfono"}</p>
+                                                    <p className="text-[9px] text-black/60 font-bold uppercase tracking-widest">{order.shipping_phone || "Sin teléfono"}</p>
                                                 </div>
                                             </td>
                                             <td className="px-6 py-6">
@@ -271,7 +271,7 @@ export default function AdminOrders() {
                                                     {currentStatus.label}
                                                 </Badge>
                                                 {order.status === "shipped" && order.tracking_number && (
-                                                    <p className="mt-1 flex items-center gap-1 text-[10px] text-black/50 font-mono">
+                                                    <p className="mt-1 flex items-center gap-1 text-[10px] text-black/60 font-mono">
                                                         <Truck className="h-3 w-3" aria-hidden="true" /> {order.tracking_number}
                                                     </p>
                                                 )}

@@ -449,7 +449,7 @@ export function Footer() {
               <div className="flex items-center gap-8">
                 <span className={cn(
                   "text-[8px] uppercase tracking-[0.2em] font-light font-swarovski",
-                  footerConfig?.background === 'white' ? "text-black/30" : "text-white/30"
+                  footerConfig?.background === 'white' ? "text-black/60" : "text-white/55"
                 )}>
                   design and dev by Jcar Labs | Lima, Perú
                 </span>

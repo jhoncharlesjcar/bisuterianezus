@@ -223,7 +223,7 @@ export function StudioCanvas() {
           {iframeLoading && (
             <div className="absolute inset-0 bg-[#0d0d0d] z-10 flex flex-col items-center justify-center gap-4 text-white/50">
               <div className="w-8 h-8 rounded-full border-2 border-t-[#D4AF37] border-white/5 animate-spin" />
-              <p className="text-[10px] uppercase tracking-[0.2em] font-semibold text-white/40 animate-pulse">Conectando lienzo...</p>
+              <p className="text-[10px] uppercase tracking-[0.2em] font-semibold text-white/55 animate-pulse">Conectando lienzo...</p>
             </div>
           )}
 
@@ -247,7 +247,7 @@ export function StudioCanvas() {
 
       {/* Hint when in design mode */}
       {!interactive && (
-        <p className="absolute bottom-4 left-1/2 -translate-x-1/2 text-[9px] text-white/20 tracking-widest uppercase font-medium pointer-events-none select-none">
+        <p className="absolute bottom-4 left-1/2 -translate-x-1/2 text-[9px] text-white/55 tracking-widest uppercase font-medium pointer-events-none select-none">
           Modo diseño — activa &ldquo;Interactivo&rdquo; para hacer scroll
         </p>
       )}

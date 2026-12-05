@@ -86,17 +86,17 @@ function Countdown({ targetDate }: { targetDate: string }) {
         <span className="text-2xl md:text-3xl font-serif font-light">{String(timeLeft.days).padStart(2, '0')}</span>
         <span className="text-[8px] uppercase tracking-widest text-white/50 mt-1">Días</span>
       </div>
-      <span className="text-white/30 text-2xl font-light -translate-y-1">:</span>
+      <span className="text-white/55 text-2xl font-light -translate-y-1">:</span>
       <div className="flex flex-col items-center">
         <span className="text-2xl md:text-3xl font-serif font-light">{String(timeLeft.hours).padStart(2, '0')}</span>
         <span className="text-[8px] uppercase tracking-widest text-white/50 mt-1">Horas</span>
       </div>
-      <span className="text-white/30 text-2xl font-light -translate-y-1">:</span>
+      <span className="text-white/55 text-2xl font-light -translate-y-1">:</span>
       <div className="flex flex-col items-center">
         <span className="text-2xl md:text-3xl font-serif font-light">{String(timeLeft.minutes).padStart(2, '0')}</span>
         <span className="text-[8px] uppercase tracking-widest text-white/50 mt-1">Min</span>
       </div>
-      <span className="text-white/30 text-2xl font-light -translate-y-1">:</span>
+      <span className="text-white/55 text-2xl font-light -translate-y-1">:</span>
       <div className="flex flex-col items-center">
         <span className="text-2xl md:text-3xl font-serif font-light">{String(timeLeft.seconds).padStart(2, '0')}</span>
         <span className="text-[8px] uppercase tracking-widest text-white/50 mt-1">Seg</span>

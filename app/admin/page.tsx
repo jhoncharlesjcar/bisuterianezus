@@ -149,7 +149,7 @@ export default function AdminDashboard() {
                             </div>
                         </div>
                         <div>
-                            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-black/30 mb-2">{stat.label}</p>
+                            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-black/60 mb-2">{stat.label}</p>
                             <h3 className="text-3xl font-serif font-light text-black transition-colors">
                                 {stat.value}
                             </h3>
@@ -164,7 +164,7 @@ export default function AdminDashboard() {
                     <div className="flex items-center justify-between">
                         <div>
                             <h3 className="text-xl font-serif font-light text-black uppercase tracking-wider">Rendimiento de Ventas</h3>
-                            <p className="text-xs text-black/40 font-light">Ventas diarias de los últimos 7 días</p>
+                            <p className="text-xs text-black/60 font-light">Ventas diarias de los últimos 7 días</p>
                         </div>
                         <div className="flex items-center gap-2">
                             <div className="w-3 h-3 bg-black" />
@@ -231,7 +231,7 @@ export default function AdminDashboard() {
                                         className="flex items-center justify-between text-[10px] uppercase font-bold tracking-widest group/alert"
                                     >
                                         <span className="text-black/60 group-hover/alert:text-black transition-colors">{alert.label}</span>
-                                        <span className={cn("tabular-nums", alert.value > 0 ? "text-black" : "text-black/30")}>
+                                        <span className={cn("tabular-nums", alert.value > 0 ? "text-black" : "text-black/60")}>
                                             {alert.value}
                                         </span>
                                     </Link>
@@ -240,7 +240,7 @@ export default function AdminDashboard() {
                         </ul>
 
                         <div className="pt-10 border-t border-black/5">
-                            <p className="text-[10px] text-black/50 leading-relaxed mb-8">
+                            <p className="text-[10px] text-black/60 leading-relaxed mb-8">
                                 {stats?.alerts
                                     ? `${stats.alerts.activeProducts} productos activos en el catálogo.`
                                     : "No se pudieron cargar las alertas del catálogo."}

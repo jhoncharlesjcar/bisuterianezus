@@ -90,7 +90,7 @@ export function VersionHistory() {
     return (
       <div className="flex flex-col items-center justify-center py-12 gap-3 px-4 text-center">
         <Clock className="w-8 h-8 text-white/10" />
-        <p className="text-[11px] text-white/30">No hay versiones guardadas aún.</p>
+        <p className="text-[11px] text-white/55">No hay versiones guardadas aún.</p>
         <p className="text-[10px] text-white/15">Publica cambios para crear una versión.</p>
       </div>
     )
@@ -110,7 +110,7 @@ export function VersionHistory() {
         </div>
       )}
 
-      <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/30">
+      <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/55">
         {versions.length} {versions.length === 1 ? 'Versión' : 'Versiones'}
       </p>
 
@@ -130,11 +130,11 @@ export function VersionHistory() {
                 {v.label ? (
                   <p className="text-[11px] text-white/70 font-medium truncate">{v.label}</p>
                 ) : (
-                  <p className="text-[10px] text-white/30 italic">
+                  <p className="text-[10px] text-white/55 italic">
                     {v.autoSaved ? 'Auto-guardado' : 'Publicación manual'}
                   </p>
                 )}
-                <p className="text-[9px] text-white/45 mt-0.5">
+                <p className="text-[9px] text-white/55 mt-0.5">
                   {v.authorName && <>{v.authorName} · </>}
                   <time dateTime={v.createdAt} title={new Date(v.createdAt).toLocaleString('es-PE', { timeZone: 'America/Lima' })}>
                     {formatDistanceToNow(new Date(v.createdAt), { locale: es, addSuffix: true })}
@@ -162,20 +162,20 @@ export function VersionHistory() {
                   className="flex-1 bg-white/5 border border-white/10 rounded px-2 py-1 text-[10px] text-white/80 placeholder:text-white/20 focus:outline-none focus:border-white/20"
                 />
                 <button onClick={() => handleSaveLabel(v.id)} className="text-[#D4AF37] text-[10px] font-bold">OK</button>
-                <button onClick={() => setEditingLabel(null)} className="text-white/30 text-[10px]">✕</button>
+                <button onClick={() => setEditingLabel(null)} className="text-white/55 text-[10px]">✕</button>
               </div>
             ) : null}
 
             {/* Preview panel */}
             {previewingId === v.id && previewData && (
               <div className="bg-white/5 border border-white/8 rounded p-2.5 space-y-1.5">
-                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/40">Vista previa del snapshot</p>
+                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/55">Vista previa del snapshot</p>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[9px] text-white/30">Tema:</span>
+                  <span className="text-[9px] text-white/55">Tema:</span>
                   <span className="text-[10px] text-white/70 font-medium">{previewData.themeName}</span>
                 </div>
                 <div>
-                  <span className="text-[9px] text-white/30">Secciones visibles:</span>
+                  <span className="text-[9px] text-white/55">Secciones visibles:</span>
                   <div className="flex flex-wrap gap-1 mt-1">
                     {previewData.visibleSections.map((id) => (
                       <span key={id} className="text-[8px] bg-white/8 text-white/50 px-1.5 py-0.5 rounded">
@@ -186,7 +186,7 @@ export function VersionHistory() {
                 </div>
                 {previewData.heroImage && (
                   <div>
-                    <span className="text-[9px] text-white/30">Hero:</span>
+                    <span className="text-[9px] text-white/55">Hero:</span>
                     <p className="text-[9px] text-white/50 truncate mt-0.5">{previewData.heroImage}</p>
                   </div>
                 )}
@@ -197,7 +197,7 @@ export function VersionHistory() {
             <div className="flex gap-2">
               <button
                 onClick={() => { setEditingLabel(v.id); setLabelInput(v.label ?? '') }}
-                className="flex items-center gap-1 text-[10px] text-white/30 hover:text-white/60 transition-colors"
+                className="flex items-center gap-1 text-[10px] text-white/55 hover:text-white/90 transition-colors"
               >
                 <Tag className="w-2.5 h-2.5" />
                 Etiquetar
@@ -206,7 +206,7 @@ export function VersionHistory() {
                 onClick={() => handlePreview(v.id)}
                 className={cn(
                   "flex items-center gap-1 text-[10px] transition-colors",
-                  previewingId === v.id ? "text-[#D4AF37]" : "text-white/30 hover:text-white/60"
+                  previewingId === v.id ? "text-[#D4AF37]" : "text-white/55 hover:text-white/90"
                 )}
               >
                 <Eye className="w-2.5 h-2.5" />
@@ -215,7 +215,7 @@ export function VersionHistory() {
               <div className="flex-1" />
               {confirmingRollback === v.id ? (
                 <div className="flex items-center gap-2">
-                  <span className="text-[9px] text-white/40">¿Restaurar?</span>
+                  <span className="text-[9px] text-white/55">¿Restaurar?</span>
                   <button
                     onClick={() => handleRollback(v)}
                     className="text-[#D4AF37] text-[10px] font-bold hover:text-[#C9A84C]"
@@ -224,7 +224,7 @@ export function VersionHistory() {
                   </button>
                   <button
                     onClick={() => setConfirmingRollback(null)}
-                    className="text-white/40 text-[10px] hover:text-white/60"
+                    className="text-white/55 text-[10px] hover:text-white/90"
                   >
                     No
                   </button>

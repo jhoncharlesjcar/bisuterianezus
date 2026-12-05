@@ -62,7 +62,7 @@ function SortableItem({
         {...listeners}
         onClick={(e) => e.stopPropagation()}
         aria-label="Arrastrar para reordenar"
-        className="text-white/20 hover:text-white/60 cursor-grab active:cursor-grabbing transition-colors touch-none"
+        className="text-white/55 hover:text-white/90 cursor-grab active:cursor-grabbing transition-colors touch-none"
       >
         <GripVertical className="w-3.5 h-3.5" />
       </button>
@@ -74,7 +74,7 @@ function SortableItem({
 
       <span className={cn(
         "flex-1 text-[11px] font-medium tracking-wide",
-        section.visible ? "text-white/70" : "text-white/25 line-through"
+        section.visible ? "text-white/70" : "text-white/55 line-through"
       )}>
         {SECTION_LABELS[section.id] ?? section.id}
       </span>
@@ -83,7 +83,7 @@ function SortableItem({
         onClick={(e) => { e.stopPropagation(); onToggle() }}
         className={cn(
           "w-6 h-6 flex items-center justify-center rounded transition-all",
-          section.visible ? "text-white/40 hover:text-white" : "text-white/20 hover:text-white/60"
+          section.visible ? "text-white/55 hover:text-white" : "text-white/55 hover:text-white/90"
         )}
         title={section.visible ? 'Ocultar sección' : 'Mostrar sección'}
       >
@@ -132,10 +132,10 @@ export function SectionOrderList() {
 
   return (
     <div>
-      <p className="px-4 pt-5 pb-1 text-[9px] font-bold uppercase tracking-[0.3em] text-white/30">
+      <p className="px-4 pt-5 pb-1 text-[9px] font-bold uppercase tracking-[0.3em] text-white/55">
         Secciones del Sitio
       </p>
-      <p className="px-4 pb-4 text-[10px] text-white/20 leading-relaxed">
+      <p className="px-4 pb-4 text-[10px] text-white/55 leading-relaxed">
         Arrastra para reordenar, usa el ojo para mostrar u ocultar y haz clic para editar.
       </p>
 

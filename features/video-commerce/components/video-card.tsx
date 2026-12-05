@@ -318,7 +318,7 @@ export function VideoCard({ video }: VideoCardProps) {
                         <button
                             onClick={() => setShowProducts(false)}
                             aria-label="Cerrar panel de joyas"
-                            className="text-white/40 hover:text-white transition-colors"
+                            className="text-white/55 hover:text-white transition-colors"
                         >
                             <XIcon className="w-4 h-4" aria-hidden="true" />
                         </button>
@@ -365,7 +365,7 @@ export function VideoCard({ video }: VideoCardProps) {
                                                     : `Llevar joya ${product.name} al carrito`
                                     }
                                     className={`h-8 px-3 rounded-lg flex items-center justify-center gap-1.5 transition-all text-xs font-medium shrink-0 ${!product.in_stock
-                                            ? 'bg-white/5 text-white/30 border border-white/5 cursor-not-allowed'
+                                            ? 'bg-white/5 text-white/55 border border-white/5 cursor-not-allowed'
                                             : addedProductId === product.id
                                                 ? 'bg-success text-white border border-success'
                                                 : 'bg-white text-black hover:bg-amber-500 hover:text-white'

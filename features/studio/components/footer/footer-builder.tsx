@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils'
 
 function SectionHeader({ children }: { children: React.ReactNode }) {
   return (
-    <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/45">
+    <p className="px-4 pt-5 pb-2 text-[9px] font-bold uppercase tracking-[0.3em] text-white/55">
       {children}
     </p>
   )
@@ -126,7 +126,7 @@ export function FooterBuilder() {
         onChange={(v) => update({ showSocials: v })}
       />
 
-      <p className="px-4 py-2 text-[10px] text-white/40 leading-relaxed">
+      <p className="px-4 py-2 text-[10px] text-white/55 leading-relaxed">
         Teléfono, email, dirección y redes se editan en Panel → Configuración → Canales y Redes.
       </p>
 

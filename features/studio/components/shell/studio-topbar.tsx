@@ -74,7 +74,7 @@ function StatusBadge({
     )
   }
   return (
-    <span role="status" className="text-[10px] text-white/40 tracking-wide font-medium hidden sm:block">
+    <span role="status" className="text-[10px] text-white/55 tracking-wide font-medium hidden sm:block">
       Todo publicado
     </span>
   )
@@ -193,7 +193,7 @@ export function StudioTopbar() {
     <header className="h-12 bg-[#0a0a0a] border-b border-white/6 flex items-center justify-between px-4 z-50 shrink-0">
       {/* Left: Brand + Nav */}
       <div className="flex items-center gap-5">
-        <Link href="/admin" onClick={(e) => leaveTo(e, '/admin')} className="flex items-center gap-1.5 text-white/40 hover:text-white transition-colors group mr-1">
+        <Link href="/admin" onClick={(e) => leaveTo(e, '/admin')} className="flex items-center gap-1.5 text-white/55 hover:text-white transition-colors group mr-1">
           <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5" />
           <span className="text-[10px] uppercase tracking-widest font-semibold hidden md:inline">Volver</span>
         </Link>
@@ -202,7 +202,7 @@ export function StudioTopbar() {
 
         <Link href="/admin" onClick={(e) => leaveTo(e, '/admin')} className="flex items-center gap-2 group">
           <span className="font-serif text-white text-sm tracking-widest uppercase">Nezus</span>
-          <span className="text-[9px] tracking-[0.3em] text-white/30 uppercase font-semibold group-hover:text-white/50 transition-colors">Studio</span>
+          <span className="text-[9px] tracking-[0.3em] text-white/55 uppercase font-semibold group-hover:text-white/90 transition-colors">Studio</span>
         </Link>
 
         <div className="h-4 w-px bg-white/10" />
@@ -217,7 +217,7 @@ export function StudioTopbar() {
               'w-7 h-7 flex items-center justify-center rounded transition-all focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none',
               canUndo()
                 ? 'text-white/75 hover:text-white hover:bg-white/10 active:scale-[0.95]'
-                : 'text-white/20 cursor-not-allowed'
+                : 'text-white/55 cursor-not-allowed'
             )}
           >
             <Undo2 className="w-3.5 h-3.5" />
@@ -230,7 +230,7 @@ export function StudioTopbar() {
               'w-7 h-7 flex items-center justify-center rounded transition-all focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none',
               canRedo()
                 ? 'text-white/75 hover:text-white hover:bg-white/10 active:scale-[0.95]'
-                : 'text-white/20 cursor-not-allowed'
+                : 'text-white/55 cursor-not-allowed'
             )}
           >
             <Redo2 className="w-3.5 h-3.5" />
@@ -304,7 +304,7 @@ export function StudioTopbar() {
             'flex items-center gap-1.5 px-3 h-7 rounded text-[10px] uppercase tracking-widest font-semibold transition-all focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none',
             hasUnsaved
               ? 'bg-white/10 text-white/90 hover:bg-white/15 active:scale-[0.96]'
-              : 'bg-transparent text-white/20 cursor-not-allowed'
+              : 'bg-transparent text-white/55 cursor-not-allowed'
           )}
         >
           {saveState === 'saving' ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />}
@@ -319,7 +319,7 @@ export function StudioTopbar() {
             'flex items-center gap-1.5 px-3 h-7 rounded text-[10px] uppercase tracking-widest font-semibold transition-all focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none',
             isDirty && !isPublishing
               ? 'bg-[#D4AF37] text-black hover:bg-[#C9A84C] active:scale-[0.96]'
-              : 'bg-white/5 text-white/20 cursor-not-allowed'
+              : 'bg-white/5 text-white/55 cursor-not-allowed'
           )}
         >
           {isPublishing ? <Loader2 className="w-3 h-3 animate-spin" /> : <Upload className="w-3 h-3" />}

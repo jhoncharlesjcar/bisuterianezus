@@ -179,7 +179,7 @@ export default function TeamPage() {
 
             <section aria-labelledby="team-list" className="space-y-4">
                 <h2 id="team-list" className="text-[11px] uppercase tracking-[0.2em] font-bold">
-                    Miembros {!loading && <span className="text-black/50">({team.length})</span>}
+                    Miembros {!loading && <span className="text-black/60">({team.length})</span>}
                 </h2>
                 {loading ? (
                     <div className="h-40 bg-black/5 animate-pulse" aria-label="Cargando equipo" />
@@ -198,7 +198,7 @@ export default function TeamPage() {
                                             <p id={`${rowId}-name`} className="text-sm font-bold flex items-center gap-2">
                                                 {m.full_name || m.email || "Sin nombre"}
                                                 {m.role === "super_admin" && <ShieldCheck className="h-4 w-4" aria-label="Super Admin" />}
-                                                {isMe && <span className="text-[9px] uppercase tracking-widest text-black/50">(tú)</span>}
+                                                {isMe && <span className="text-[9px] uppercase tracking-widest text-black/60">(tú)</span>}
                                             </p>
                                             {m.full_name && <p className="text-xs text-black/60 mt-0.5">{m.email}</p>}
                                         </div>

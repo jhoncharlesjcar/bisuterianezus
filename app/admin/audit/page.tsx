@@ -116,7 +116,7 @@ export default function AuditPage() {
                     <thead>
                         <tr className="border-b border-black/5 bg-black/2">
                             {["Fecha y Hora", "Usuario", "Acción", "Módulo", "Detalle"].map((h) => (
-                                <th key={h} className="px-6 py-4 text-[10px] font-bold uppercase tracking-[0.2em] text-black/50">{h}</th>
+                                <th key={h} className="px-6 py-4 text-[10px] font-bold uppercase tracking-[0.2em] text-black/60">{h}</th>
                             ))}
                         </tr>
                     </thead>
@@ -157,7 +157,7 @@ export default function AuditPage() {
                     <div className="py-20 flex flex-col items-center justify-center text-center space-y-2">
                         <History className="h-8 w-8 text-black/20" />
                         <p className="text-black/70 text-sm">{q ? "Sin resultados para tu búsqueda" : "No hay registros aún"}</p>
-                        <p className="text-black/40 text-xs">Las acciones administrativas aparecerán aquí.</p>
+                        <p className="text-black/60 text-xs">Las acciones administrativas aparecerán aquí.</p>
                     </div>
                 )}
             </div>

@@ -192,7 +192,7 @@ export default function AdminCouponsPage() {
                         </DialogHeader>
                         <form onSubmit={handleSubmit} className="space-y-6 pt-4">
                             <div className="space-y-2">
-                                <Label htmlFor="cupon-codigo-del-cupon" className="text-[10px] uppercase tracking-widest text-black/50 font-medium">Código del Cupón</Label>
+                                <Label htmlFor="cupon-codigo-del-cupon" className="text-[10px] uppercase tracking-widest text-black/60 font-medium">Código del Cupón</Label>
                                 <input id="cupon-codigo-del-cupon"
                                     value={formData.code}
                                     onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
@@ -204,7 +204,7 @@ export default function AdminCouponsPage() {
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <Label htmlFor="cupon-tipo" className="text-[10px] uppercase tracking-widest text-black/50 font-medium">Tipo</Label>
+                                    <Label htmlFor="cupon-tipo" className="text-[10px] uppercase tracking-widest text-black/60 font-medium">Tipo</Label>
                                     <Select
                                         value={formData.discount_type}
                                         onValueChange={(v) => setFormData({ ...formData, discount_type: v as "percentage" | "fixed" })}
@@ -220,7 +220,7 @@ export default function AdminCouponsPage() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label htmlFor="cupon-valor" className="text-[10px] uppercase tracking-widest text-black/50 font-medium">Valor</Label>
+                                    <Label htmlFor="cupon-valor" className="text-[10px] uppercase tracking-widest text-black/60 font-medium">Valor</Label>
                                     <input id="cupon-valor"
                                         type="number"
                                         value={formData.discount_value}
@@ -234,7 +234,7 @@ export default function AdminCouponsPage() {
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <Label htmlFor="cupon-compra-minima" className="text-[10px] uppercase tracking-widest text-black/50 font-medium">Compra Mínima</Label>
+                                    <Label htmlFor="cupon-compra-minima" className="text-[10px] uppercase tracking-widest text-black/60 font-medium">Compra Mínima</Label>
                                     <input id="cupon-compra-minima"
                                         type="number"
                                         value={formData.min_purchase}
@@ -245,7 +245,7 @@ export default function AdminCouponsPage() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label htmlFor="cupon-usos-maximos" className="text-[10px] uppercase tracking-widest text-black/50 font-medium">Usos Máximos</Label>
+                                    <Label htmlFor="cupon-usos-maximos" className="text-[10px] uppercase tracking-widest text-black/60 font-medium">Usos Máximos</Label>
                                     <input id="cupon-usos-maximos"
                                         type="number"
                                         value={formData.max_uses}
@@ -257,7 +257,7 @@ export default function AdminCouponsPage() {
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="cupon-fecha-de-expiracion" className="text-[10px] uppercase tracking-widest text-black/50 font-medium">Fecha de Expiración</Label>
+                                <Label htmlFor="cupon-fecha-de-expiracion" className="text-[10px] uppercase tracking-widest text-black/60 font-medium">Fecha de Expiración</Label>
                                 <input id="cupon-fecha-de-expiracion"
                                     type="date"
                                     value={formData.expires_at}
@@ -295,7 +295,7 @@ export default function AdminCouponsPage() {
                     </div>
                     <div className="flex items-center gap-2">
                         <div className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
-                        <span className="text-[10px] font-bold text-black/50 uppercase tracking-widest">{coupons.length} Registrados</span>
+                        <span className="text-[10px] font-bold text-black/60 uppercase tracking-widest">{coupons.length} Registrados</span>
                     </div>
                 </div>
 
@@ -323,7 +323,7 @@ export default function AdminCouponsPage() {
                                 <tr>
                                     <td colSpan={5} className="px-6 py-12 text-center">
                                         <Sparkles className="h-12 w-12 text-black/10 mx-auto mb-4" />
-                                        <p className="text-sm text-black/40 uppercase tracking-widest font-bold">No se encontraron cupones</p>
+                                        <p className="text-sm text-black/60 uppercase tracking-widest font-bold">No se encontraron cupones</p>
                                     </td>
                                 </tr>
                             ) : (
@@ -346,7 +346,7 @@ export default function AdminCouponsPage() {
                                                         ? `${coupon.discount_value}%`
                                                         : `S/ ${coupon.discount_value}`}
                                                 </p>
-                                                <p className="text-[10px] text-black/40 uppercase tracking-wider font-light">
+                                                <p className="text-[10px] text-black/60 uppercase tracking-wider font-light">
                                                     Dcto. {coupon.discount_type === "percentage" ? "Relativo" : "Fijo"}
                                                 </p>
                                             </div>
@@ -386,7 +386,7 @@ export default function AdminCouponsPage() {
                                                     onClick={() => openEditDialog(coupon)}
                                                     aria-label={`Editar el cupón ${coupon.code}`}
                                                     title="Editar"
-                                                    className="h-8 w-8 rounded-full hover:bg-black/5 text-black/40 hover:text-amber-500"
+                                                    className="h-8 w-8 rounded-full hover:bg-black/5 text-black/60 hover:text-amber-500"
                                                 >
                                                     <Pencil className="h-3.5 w-3.5" />
                                                 </Button>
@@ -396,7 +396,7 @@ export default function AdminCouponsPage() {
                                                     onClick={() => handleDelete(coupon.id)}
                                                     aria-label={`Eliminar el cupón ${coupon.code}`}
                                                     title="Eliminar"
-                                                    className="h-8 w-8 rounded-full hover:bg-black/5 text-black/40 hover:text-red-500"
+                                                    className="h-8 w-8 rounded-full hover:bg-black/5 text-black/60 hover:text-red-500"
                                                 >
                                                     <Trash2 className="h-3.5 w-3.5" />
                                                 </Button>

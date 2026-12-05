@@ -136,7 +136,7 @@ export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) 
 
           <div className="p-5 md:p-6 flex flex-col bg-black text-white justify-center">
             <DialogHeader className="text-left space-y-0.5">
-              <p className="text-[8px] uppercase tracking-[0.3em] text-white/30">{product.category?.name || "Premium"}</p>
+              <p className="text-[8px] uppercase tracking-[0.3em] text-white/55">{product.category?.name || "Premium"}</p>
               <DialogTitle className="text-xl md:text-2xl font-serif font-light text-white leading-tight">{product.name}</DialogTitle>
               <DialogDescription className="sr-only">
                 Vista rápida de {product.name}
@@ -146,14 +146,14 @@ export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) 
             <div className="flex items-center gap-3 mt-3">
               <span className="text-2xl font-light text-white">{formatPrice(product.price)}</span>
               {product.compare_at_price && product.compare_at_price > product.price && (
-                <span className="text-xs text-white/20 line-through font-light">
+                <span className="text-xs text-white/55 line-through font-light">
                   {formatPrice(product.compare_at_price)}
                 </span>
               )}
             </div>
 
             {product.description && (
-              <p className="mt-4 text-white/40 font-light leading-relaxed text-[10px] line-clamp-2 italic border-l border-white/5 pl-3">
+              <p className="mt-4 text-white/55 font-light leading-relaxed text-[10px] line-clamp-2 italic border-l border-white/5 pl-3">
                 {product.description}
               </p>
             )}
@@ -205,7 +205,7 @@ export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) 
 
             <Link
               href={`/producto/${product.slug}`}
-              className="mt-6 text-center text-[8px] uppercase tracking-[0.3em] text-white/20 hover:text-white transition-colors pt-3 border-t border-white/5"
+              className="mt-6 text-center text-[8px] uppercase tracking-[0.3em] text-white/55 hover:text-white transition-colors pt-3 border-t border-white/5"
               onClick={onClose}
             >
               Detalles completos

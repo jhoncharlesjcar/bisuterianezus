@@ -357,7 +357,7 @@ function ProfileContent() {
                                 <p className="mt-3 text-xs text-black/70">
                                   <span className="uppercase tracking-widest text-[10px] text-black/60 mr-2">Seguimiento</span>
                                   {order.carrier && <span>{order.carrier}</span>}
-                                  {order.carrier && order.tracking_number && <span className="text-black/30"> · </span>}
+                                  {order.carrier && order.tracking_number && <span className="text-black/60"> · </span>}
                                   {order.tracking_number && <span className="font-mono select-all">{order.tracking_number}</span>}
                                 </p>
                               )}

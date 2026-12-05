@@ -29,7 +29,7 @@ export function OgPreview({ seo }: OgPreviewProps) {
               className="w-full h-full object-cover"
             />
           ) : (
-            <div className="absolute inset-0 flex items-center justify-center text-white/20">
+            <div className="absolute inset-0 flex items-center justify-center text-white/55">
               <span className="text-[10px] uppercase tracking-widest">Sin Imagen</span>
             </div>
           )}
@@ -49,7 +49,7 @@ export function OgPreview({ seo }: OgPreviewProps) {
         </div>
       </div>
       
-      <p className="text-[9px] text-white/30 text-center mt-3 font-mono">
+      <p className="text-[9px] text-white/55 text-center mt-3 font-mono">
         Así se verá tu enlace en WhatsApp, Twitter, etc.
       </p>
     </div>

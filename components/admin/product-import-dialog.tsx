@@ -188,7 +188,7 @@ export function ProductImportDialog({
                                                     <td className="px-4 py-3 text-black/80">
                                                         {c.changes.map((ch) => (
                                                             <span key={ch.field} className="block">
-                                                                {ch.label}: <span className="line-through text-black/50">{ch.from}</span> → <strong>{ch.to}</strong>
+                                                                {ch.label}: <span className="line-through text-black/60">{ch.from}</span> → <strong>{ch.to}</strong>
                                                             </span>
                                                         ))}
                                                     </td>
