@@ -61,7 +61,7 @@ describe("Store contact details", () => {
 
     it("tells search engines the same details the visitor sees", () => {
         const contact = resolveStoreContact({ whatsapp_number: "987654321", instagram_url: "https://instagram.com/otra" })
-        const ld = organizationJsonLd(contact)
+        const ld = organizationJsonLd(contact, "https://tienda.pe")
         expect(ld.contactPoint.telephone).toBe("+51987654321")
         expect(ld.sameAs).toContain("https://instagram.com/otra")
         expect(ld.sameAs).toHaveLength(3)

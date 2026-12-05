@@ -1,3 +1,4 @@
+import { cleanGoogleVerification, resolveSiteUrl } from "@/lib/site-url"
 import type React from "react"
 import type { Metadata } from "next"
 import { Analytics } from "@vercel/analytics/next"
@@ -59,9 +60,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const ogImg = (seo?.defaultOgImage && seo.defaultOgImage !== "/og-image.jpg")
     ? seo.defaultOgImage
     : "https://res.cloudinary.com/dn36m0jer/image/upload/v1771386096/nezus/products/img-20251121-wa0240.jpg"
-  const canonicalUrl = (seo?.canonicalDomain && seo.canonicalDomain.startsWith("http"))
-    ? seo.canonicalDomain
-    : "https://nezusbisuteria.com"
+  // Studio domain if set, else the deployment's real domain (lib/site-url.ts)
+  const canonicalUrl = resolveSiteUrl(seo?.canonicalDomain)
+  // Studio → SEO → Google Site Verification (Search Console)
+  const googleVerification = cleanGoogleVerification(seo?.googleSiteVerification)
   const keywordsList = seo?.keywords
     ? seo.keywords.split(",").map((k: string) => k.trim())
     : ["bisutería", "aretes", "collares", "pulseras", "joyería artesanal", "Perú", "accesorios"]
@@ -94,6 +96,7 @@ export async function generateMetadata(): Promise<Metadata> {
       index: true,
       follow: true,
     },
+    ...(googleVerification ? { verification: { google: googleVerification } } : {}),
     icons: {
       icon: "/icon.png",
       apple: "/apple-icon.png",

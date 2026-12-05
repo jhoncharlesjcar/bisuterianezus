@@ -87,7 +87,7 @@ export function resolveStoreContact(config?: ContactConfig | null): StoreContact
 }
 
 /** Organization data for search engines, from the same details the visitor sees */
-export function organizationJsonLd(contact: StoreContact, siteUrl = "https://nezusbisuteria.com") {
+export function organizationJsonLd(contact: StoreContact, siteUrl: string) {
     return {
         "@context": "https://schema.org",
         "@type": "Organization",

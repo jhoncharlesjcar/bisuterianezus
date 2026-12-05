@@ -1,3 +1,5 @@
+import { getSiteUrl } from "@/lib/catalog-server"
+import { getPublishedConfig } from "@/lib/studio-config-server"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { createPublicClient } from "@/lib/supabase/server"
@@ -54,7 +56,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     openGraph: {
       type: "website",
       locale: "es_PE",
-      url: `https://nezusbisuteria.com/producto/${product.slug}`,
+      url: `${await getSiteUrl()}/producto/${product.slug}`,
       siteName: "Nezus Bisutería",
       title: `${product.name} — S/ ${Number(product.price).toFixed(2)}`,
       description: product.description || `${product.name} - Bisutería artesanal de alta calidad`,
@@ -112,7 +114,8 @@ export default async function ProductPage({ params }: PageProps) {
     ? { average: ratingValues.reduce((a, b) => a + b, 0) / ratingValues.length, count: ratingValues.length }
     : null
 
-  const SITE = "https://nezusbisuteria.com"
+  const SITE = await getSiteUrl()
+  const showProductSchema = (await getPublishedConfig()).seo?.jsonLdProduct !== false
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -136,7 +139,7 @@ export default async function ProductPage({ params }: PageProps) {
     // With options of different prices Google gets the range
     "offers": priceSpan.min !== priceSpan.max ? {
       "@type": "AggregateOffer",
-      "url": `https://nezusbisuteria.com/producto/${product.slug}`,
+      "url": `${SITE}/producto/${product.slug}`,
       "priceCurrency": "PEN",
       "lowPrice": priceSpan.min,
       "highPrice": priceSpan.max,
@@ -144,7 +147,7 @@ export default async function ProductPage({ params }: PageProps) {
       "availability": product.in_stock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock"
     } : {
       "@type": "Offer",
-      "url": `https://nezusbisuteria.com/producto/${product.slug}`,
+      "url": `${SITE}/producto/${product.slug}`,
       "priceCurrency": "PEN",
       "price": priceSpan.min,
       "itemCondition": "https://schema.org/NewCondition",
@@ -161,10 +164,13 @@ export default async function ProductPage({ params }: PageProps) {
 
   return (
     <div className="min-h-screen flex flex-col pt-20 md:pt-28 bg-[#f2efe9]">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd).replace(/</g, "\\u003c") }}
-      />
+      {/* Studio → SEO → Product Schema can turn off the product data (the breadcrumb stays) */}
+      {showProductSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd).replace(/</g, "\\u003c") }}
+        />
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c") }}

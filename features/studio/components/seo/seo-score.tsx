@@ -5,6 +5,7 @@ import { useMemo } from 'react'
 import type { SeoConfig } from '@/features/studio/types/seo.types'
 import { cn } from '@/lib/utils'
 import { CheckCircle2, AlertCircle } from 'lucide-react'
+import { cleanSiteUrl } from '@/lib/site-url'
 
 interface SeoScoreProps {
   seo: SeoConfig
@@ -51,11 +52,15 @@ export function SeoScore({ seo }: SeoScoreProps) {
     }
 
     // 5. Canonical Domain (15 pts)
-    if (seo.canonicalDomain && seo.canonicalDomain.startsWith('http')) {
+    // Empty is fine: the store then uses the deployment's real domain
+    if (!seo.canonicalDomain?.trim()) {
+      currentScore += 15
+      results.push({ pass: true, text: 'Dominio automático (el de producción en Vercel)' })
+    } else if (cleanSiteUrl(seo.canonicalDomain)) {
       currentScore += 15
       results.push({ pass: true, text: 'Dominio canónico configurado' })
     } else {
-      results.push({ pass: false, text: 'Configura tu dominio principal (ej: https://tudominio.com)' })
+      results.push({ pass: false, text: 'El dominio canónico no es una dirección válida (ej: https://tudominio.com)' })
     }
 
     // 6. JSON-LD (15 pts)
