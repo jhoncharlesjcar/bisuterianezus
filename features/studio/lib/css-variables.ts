@@ -49,7 +49,7 @@ export function generateCSSVariables(config: StudioConfig): string {
 
       /* Typography */
       --studio-font-serif:  '${sanitizeCSSValue(typography.fontSerif)}', Georgia, serif;
-      --studio-font-sans:   '${sanitizeCSSValue(typography.fontSans)}', system-ui, sans-serif;
+      --studio-font-sans:   ${typography.fontSans === 'Euclid Circular A' ? 'var(--font-euclid)' : `'${sanitizeCSSValue(typography.fontSans)}'`}, system-ui, sans-serif;
       --studio-font-scale:  ${sanitizeCSSValue(typography.scaleBase)}px;
 
       /* Spacing */

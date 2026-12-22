@@ -33,7 +33,7 @@ export const DEFAULT_STUDIO_CONFIG: StudioConfig = {
     },
     typography: {
       fontSerif: 'NovareseStd',
-      fontSans:  'NovareseStd',
+      fontSans:  'Euclid Circular A',
       scaleBase: 16,
     },
     spacing: {
@@ -73,9 +73,9 @@ export const DEFAULT_STUDIO_CONFIG: StudioConfig = {
       {
         id:           'slide-1',
         image:        'https://res.cloudinary.com/dn36m0jer/video/upload/f_auto,q_auto/v1771803952/nezus/videos/Generate_a_video_202602212203.mp4',
-        title:        'Hasta el -40% en\nestilos seleccionados*',
-        subtitle:     'Rebajas de Temporada',
-        ctaText:      'Comprar ahora',
+        title:        'El arte de\nllevar la luz',
+        subtitle:     'Colección Nezus',
+        ctaText:      'Explorar la colección',
         ctaHref:      '/tienda',
         textPosition: 'left',
         overlayOpacity: 0.35,
@@ -218,4 +218,17 @@ export function withAllSections(config: SectionsConfig): SectionsConfig {
     list.splice(insertAt, 0, { id, visible: true, order: 0 })
   }
   return { sections: list.map((s, i) => ({ ...s, order: i })) }
+}
+
+// Retire the original sample promotion in existing installations without rewriting published data.
+export function retireSampleCampaign(hero: StudioConfig["hero"]) {
+  if (!Array.isArray(hero?.slides)) return hero
+  return {
+    ...hero,
+    slides: hero.slides.map(slide => {
+      if (slide.title !== 'Hasta el -40% en\nestilos seleccionados*' || slide.ctaHref !== '/tienda') return slide
+      const { title, subtitle, ctaText } = DEFAULT_STUDIO_CONFIG.hero.slides[0]
+      return { ...slide, title, subtitle, ctaText }
+    }),
+  }
 }

@@ -21,18 +21,15 @@ export function VideoGallery({ videos }: VideoGalleryProps) {
     if (!videos || videos.length === 0) return null
 
     return (
-        <section className="py-16 md:py-24 bg-white border-t border-neutral-100 relative overflow-hidden">
+        <section className="pt-12 md:pt-24 pb-6 md:pb-10 bg-white relative overflow-hidden">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 {/* Single Unique Title */}
                 <div className="text-center mb-10 md:mb-14">
-                    {subtitle && <p className="text-[10px] font-medium tracking-[0.4em] uppercase text-black/60 mb-3">{subtitle}</p>}
+                    {subtitle && <p className="collection-caption text-black mb-3">{subtitle}</p>}
                     <AnimatedTitle
                         text={title}
                         theme="light"
-                        className="text-3xl md:text-4xl lg:text-5xl font-serif text-black font-normal tracking-wide text-center uppercase"
-                        duration={1.1}
-                        stagger={0.03}
-                        ease="power3.out"
+                        className="collection-title text-black text-center"
                     />
                 </div>
 

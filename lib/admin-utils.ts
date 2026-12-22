@@ -20,14 +20,14 @@ export async function getCurrentUser(supabase: SupabaseClient) {
 /** Whether anyone has the super_admin role yet (see lib/admin-access.ts) */
 async function storeHasSuperAdmin(): Promise<boolean> {
     try {
-        const { count } = await createAdminClient()
+        const { count, error } = await createAdminClient()
             .from("admin_roles")
             .select("user_id", { count: "exact", head: true })
             .eq("role", "super_admin")
-        return (count ?? 0) > 0
+        // Bootstrap grants full access. Only enable it after a confirmed zero count.
+        return !!error || count !== 0
     } catch {
-        // Without the service key roles cannot be told apart: keep the old behaviour
-        return false
+        return true
     }
 }
 

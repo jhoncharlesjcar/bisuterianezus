@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { verifyOrderToken } from "@/lib/order-token"
+import { hasAdminArea } from "@/lib/admin-utils"
 
 export async function GET(
   req: NextRequest,
@@ -34,15 +35,7 @@ export async function GET(
     // Acceso: dueño autenticado, administrador, o invitado con token firmado.
     // El número de orden es predecible, así que nunca basta por sí solo.
     const isOwner = !!user && ownership.user_id === user.id
-    let isAdmin = false
-    if (!isOwner && user) {
-      const { data: adminRole } = await supabase
-        .from("admin_roles")
-        .select("role")
-        .eq("user_id", user.id)
-        .maybeSingle()
-      isAdmin = !!adminRole
-    }
+    const isAdmin = !isOwner && user && await hasAdminArea(supabase, "orders")
 
     if (!isOwner && !isAdmin && !verifyOrderToken(ownership.id, req.nextUrl.searchParams.get("token"))) {
       return NextResponse.json(

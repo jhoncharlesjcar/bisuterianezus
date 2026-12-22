@@ -5,7 +5,7 @@ import { hasAdminArea, getCurrentUser } from "@/lib/admin-utils"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { logAuditAction } from "@/lib/audit-utils"
 import { sendWhatsAppShippingUpdate } from "@/lib/whatsapp-server"
-import { ORDER_STATUS_LABELS, canArchive, canTransition, isOrderStatus } from "@/lib/order-status"
+import { ORDER_STATUS_LABELS, adminOrderTransitions, canArchive, isOrderStatus } from "@/lib/order-status"
 
 export const dynamic = "force-dynamic"
 
@@ -37,7 +37,7 @@ const ORDER_SELECT = `
 export async function GET(request: Request) {
     try {
         const auth = await requireAdminUser()
-        if ("error" in auth) return auth.error
+        if (auth.error) return auth.error
         const { supabase } = auth
 
         const { searchParams } = new URL(request.url)
@@ -103,10 +103,10 @@ const updateSchema = z.object({
 export async function PUT(request: Request) {
     try {
         const auth = await requireAdminUser()
-        if ("error" in auth) return auth.error
+        if (auth.error) return auth.error
         const { user } = auth
 
-        const parsed = updateSchema.safeParse(await request.json())
+        const parsed = updateSchema.safeParse(await request.json().catch(() => null))
         if (!parsed.success) {
             return NextResponse.json({ error: parsed.error.errors.map((e) => e.message).join(", ") }, { status: 400 })
         }
@@ -114,12 +114,13 @@ export async function PUT(request: Request) {
 
         const adminClient = createAdminClient()
 
-        const { data: current } = await adminClient
+        const { data: current, error: readError } = await adminClient
             .from("orders")
-            .select("id, status, carrier, tracking_number")
+            .select("id, status, payment_method, payment_status, carrier, tracking_number")
             .eq("id", id)
-            .single()
+            .maybeSingle()
 
+        if (readError) return NextResponse.json({ error: "No se pudo consultar el pedido" }, { status: 500 })
         if (!current) {
             return NextResponse.json({ error: "Pedido no encontrado" }, { status: 404 })
         }
@@ -128,7 +129,7 @@ export async function PUT(request: Request) {
             if (!isOrderStatus(status)) {
                 return NextResponse.json({ error: "Estado inválido" }, { status: 400 })
             }
-            if (!canTransition(current.status, status)) {
+            if (current.status !== status && !adminOrderTransitions(current).includes(status)) {
                 const from = ORDER_STATUS_LABELS[current.status as keyof typeof ORDER_STATUS_LABELS] || current.status
                 return NextResponse.json({
                     error: `No se puede pasar de "${from}" a "${ORDER_STATUS_LABELS[status]}".`,
@@ -146,12 +147,16 @@ export async function PUT(request: Request) {
             return NextResponse.json({ error: "No hay cambios que guardar" }, { status: 400 })
         }
 
-        const { data: order, error } = await adminClient
+        const mutation = adminClient
             .from("orders")
             .update(updateData)
             .eq("id", id)
+            .eq("status", current.status)
+        const { data: order, error } = await (current.payment_status === null
+            ? mutation.is("payment_status", null)
+            : mutation.eq("payment_status", current.payment_status))
             .select()
-            .single()
+            .maybeSingle()
 
         if (error) {
             console.error("[ORDERS_PUT] DB Error:", error.code, error.message)
@@ -160,6 +165,10 @@ export async function PUT(request: Request) {
                 return NextResponse.json({ error: "Ese cambio de estado no está permitido para este pedido." }, { status: 409 })
             }
             return NextResponse.json({ error: "Error al actualizar el pedido. Por favor intenta de nuevo." }, { status: 500 })
+        }
+
+        if (!order) {
+            return NextResponse.json({ error: "El pedido cambió. Actualiza la lista y revisa su estado." }, { status: 409 })
         }
 
         // Shipping notice to the customer (the panel also offers a click-to-chat fallback)
@@ -213,7 +222,7 @@ export async function PUT(request: Request) {
 export async function DELETE(request: Request) {
     try {
         const auth = await requireAdminUser()
-        if ("error" in auth) return auth.error
+        if (auth.error) return auth.error
         const { user } = auth
 
         const { searchParams } = new URL(request.url)
@@ -224,12 +233,13 @@ export async function DELETE(request: Request) {
         }
 
         const adminClient = createAdminClient()
-        const { data: current } = await adminClient
+        const { data: current, error: readError } = await adminClient
             .from("orders")
             .select("id, status, order_number")
             .eq("id", id)
-            .single()
+            .maybeSingle()
 
+        if (readError) return NextResponse.json({ error: "No se pudo consultar el pedido" }, { status: 500 })
         if (!current) {
             return NextResponse.json({ error: "Pedido no encontrado" }, { status: 404 })
         }
@@ -239,10 +249,13 @@ export async function DELETE(request: Request) {
             }, { status: 409 })
         }
 
-        const { error } = await adminClient
+        const { data: archived, error } = await adminClient
             .from("orders")
             .update({ archived_at: restore ? null : new Date().toISOString() })
             .eq("id", id)
+            .eq("status", current.status)
+            .select("id")
+            .maybeSingle()
 
         if (error) {
             console.error("[ORDERS_DELETE]", error.code, error.message)
@@ -250,6 +263,9 @@ export async function DELETE(request: Request) {
             return NextResponse.json({ error: "No se pudo archivar el pedido" }, { status: 500 })
         }
 
+        if (!archived) {
+            return NextResponse.json({ error: "El pedido cambió. Actualiza la lista y revisa su estado." }, { status: 409 })
+        }
         after(async () => {
             await logAuditAction({
                 action: restore ? "UPDATE" : "DELETE",

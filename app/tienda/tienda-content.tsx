@@ -5,49 +5,42 @@
 // first page comes from the server. More pieces load on demand ("Ver más piezas").
 
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger, useGSAP);
-}
 import { createClient } from "@/lib/supabase/client";
 import type { Product } from "@/lib/types";
-import { upcomingCarterasProducts } from "@/lib/constants";
+import { upcomingCarterasProducts, isUpcomingPiece } from "@/lib/constants";
 import {
   PAGE_SIZE,
-  SORT_OPTIONS,
   parseShopParams,
   searchFilter,
   shopHref,
   type ShopCategory,
   type ShopFilters,
 } from "@/lib/catalog";
+import { groupProductCards } from "@/lib/product-presentation";
 import ProductCard from "@/features/products/product-card";
 import { CategoryBanner } from "@/features/brand/category-banner";
 import { Header } from "@/components/layout/header";
-import { Slider } from "@/components/ui/slider";
+import { ShopControls } from "@/features/products/shop-controls";
 import { Button } from "@/components/ui/button";
-import { formatPrice } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
-import { Search, Loader2, Settings2, X, ArrowRight, ArrowDownUp, Check, Sparkles } from "lucide-react";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Search, Loader2, X, ArrowRight, Sparkles } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { useStudioConfig } from "@/features/studio/components/shell/studio-preview-provider";
 
 interface TiendaContentProps {
   initialProducts: Product[];
   initialCount: number;
   initialCategories: ShopCategory[];
   defaultCategory?: string;
+  defaultDescription?: string;
 }
 
 const PRODUCT_SELECT = "*, category:categories!products_category_id_fkey(*)";
+const CATEGORY_IMAGE_SIZES = "(max-width: 1024px) 50vw, (min-width: 1450px) 360px, 25vw";
 
 const sameFilters = (a: ShopFilters, b: ShopFilters) =>
   a.search === b.search && a.category === b.category && a.sort === b.sort && a.min === b.min && a.max === b.max;
@@ -57,12 +50,12 @@ export function TiendaContent({
   initialCount,
   initialCategories,
   defaultCategory,
+  defaultDescription,
 }: TiendaContentProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const supabase = useMemo(() => createClient(), []);
-  const containerRef = useRef<HTMLDivElement>(null);
   const categories = initialCategories;
 
   const filters = useMemo(() => parseShopParams(searchParams, defaultCategory), [searchParams, defaultCategory]);
@@ -72,16 +65,19 @@ export function TiendaContent({
   );
 
   const [products, setProducts] = useState<Product[]>(initialProducts);
+  const [loadedCategory, setLoadedCategory] = useState(serverFilters.category);
+  const changingCategory = loadedCategory !== filters.category;
+  const isCategory = filters.category !== "todos";
   const [totalCount, setTotalCount] = useState(initialCount);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [loadError, setLoadError] = useState(false);
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const [sortOpen, setSortOpen] = useState(false);
   const requestId = useRef(0);
 
   const { toast } = useToast();
-  const [selectedWaitlistProduct, setSelectedWaitlistProduct] = useState<Product | null>(null);
+  const [selectedWaitlistProduct, setSelectedWaitlistProduct] = useState<Product | null>(() =>
+    initialProducts.find(p => isUpcomingPiece(p) && p.slug === searchParams.get("pieza")) ?? null
+  );
   const [waitlistEmail, setWaitlistEmail] = useState("");
   const [isSubmittingWaitlist, setIsSubmittingWaitlist] = useState(false);
   const [subscribedWaitlistIds, setSubscribedWaitlistIds] = useState<string[]>([]);
@@ -116,8 +112,8 @@ export function TiendaContent({
       setSelectedWaitlistProduct(null);
       setWaitlistEmail("");
       toast({
-        title: "¡Lista VIP Confirmada!",
-        description: "Te notificaremos en exclusiva 24 horas antes del lanzamiento público.",
+        title: "Aviso registrado",
+        description: "Te escribiremos cuando la pieza esté disponible.",
       });
     } catch (err) {
       toast({
@@ -159,33 +155,6 @@ export function TiendaContent({
     },
     [filters, pathname, router],
   );
-  const hrefFor = useCallback((patch: Partial<ShopFilters>) => shopHref({ ...filters, ...patch }), [filters]);
-
-  // Search box: typed locally, written to the URL after a pause
-  const [localSearch, setLocalSearch] = useState(filters.search);
-  useEffect(() => setLocalSearch(filters.search), [filters.search]);
-  useEffect(() => {
-    const next = localSearch.trim();
-    if (next === filters.search) return;
-    const t = setTimeout(() => navigate({ search: next }), 450);
-    return () => clearTimeout(t);
-  }, [localSearch, filters.search, navigate]);
-
-  // Price slider: same idea
-  const urlRange = useMemo<[number, number]>(
-    () => [filters.min ?? 0, Math.min(filters.max ?? maxPrice, maxPrice)],
-    [filters.min, filters.max, maxPrice],
-  );
-  const [priceRange, setPriceRange] = useState<number[]>(urlRange);
-  useEffect(() => setPriceRange(urlRange), [urlRange]);
-  useEffect(() => {
-    const [lo, hi] = priceRange;
-    const min = lo > 0 ? lo : null;
-    const max = hi < maxPrice ? hi : null;
-    if (min === filters.min && max === filters.max) return;
-    const t = setTimeout(() => navigate({ min, max }), 400);
-    return () => clearTimeout(t);
-  }, [priceRange, maxPrice, filters.min, filters.max, navigate]);
 
   const activeCategory = useMemo(
     () => (filters.category === "todos" ? null : categories.find((c) => c.slug === filters.category || c.id === filters.category) ?? null),
@@ -228,6 +197,7 @@ export function TiendaContent({
   const loadFirstPage = useCallback(async () => {
     const id = ++requestId.current;
     if (sameFilters(filters, serverFilters)) {
+      setLoadedCategory(serverFilters.category);
       setProducts(initialProducts);
       setTotalCount(initialCount);
       setLoadError(false);
@@ -241,7 +211,7 @@ export function TiendaContent({
       if (id !== requestId.current) return;
       const onlyCarteras = filters.category === "carteras" && !filters.search && filters.min == null && filters.max == null;
       if (onlyCarteras && rows.length === 0) {
-        setProducts(upcomingCarterasProducts as Product[]);
+        setProducts(upcomingCarterasProducts);
         setTotalCount(upcomingCarterasProducts.length);
       } else {
         setProducts(rows);
@@ -253,7 +223,10 @@ export function TiendaContent({
       setLoadError(true);
       setProducts([]);
     } finally {
-      if (id === requestId.current) setLoading(false);
+      if (id === requestId.current) {
+        setLoadedCategory(filters.category);
+        setLoading(false);
+      }
     }
   }, [filters, serverFilters, fetchPage, initialProducts, initialCount]);
 
@@ -261,8 +234,8 @@ export function TiendaContent({
     loadFirstPage();
   }, [loadFirstPage]);
 
-  const isPlaceholderList = products.length > 0 && products.every((p) => !/^[0-9a-f-]{36}$/i.test(p.id));
-  const hasMore = !isPlaceholderList && products.length < totalCount;
+  const isPreviewList = !changingCategory && products.length > 0 && products.every(isUpcomingPiece);
+  const hasMore = !isPreviewList && products.length < totalCount;
 
   const loadMore = async () => {
     const id = requestId.current;
@@ -285,129 +258,46 @@ export function TiendaContent({
     : filters.category !== "todos"
       ? filters.category.charAt(0).toUpperCase() + filters.category.slice(1).replace(/-/g, " ")
       : "Tienda";
-  const pageDescription =
-    activeCategory?.description ||
-    "Explora nuestra cuidada selección de joyería artesanal. Cada pieza es diseñada para realzar tu estilo con elegancia discreta.";
+  const groups = useMemo(() => groupProductCards(products), [products]);
+  const single = groups.length === 1 && !hasMore;
 
-  const { config: studioConfig } = useStudioConfig();
-  const motionConfig = studioConfig.motion;
-  const animatedCount = useRef(0);
-
-  // Reveal only the cards that were not on screen yet (a new filter starts over)
-  useEffect(() => {
-    animatedCount.current = 0;
-  }, [filters]);
-  useGSAP(
-    () => {
-      const cards = gsap.utils.toArray<HTMLElement>(".product-card-gsap").slice(animatedCount.current);
-      animatedCount.current = products.length;
-      if (cards.length === 0) return;
-      if (!motionConfig.enabled) {
-        gsap.set(cards, { opacity: 1, clipPath: "inset(0% 0% 0% 0%)" });
-        return;
-      }
-      gsap.fromTo(
-        cards,
-        { opacity: 0, clipPath: "inset(15% 0 0 0)" },
-        {
-          opacity: 1,
-          clipPath: "inset(0% 0% 0% 0%)",
-          duration: motionConfig.defaultDuration,
-          stagger: motionConfig.staggerDelay,
-          ease: "power4.out",
-          scrollTrigger: motionConfig.scrollTrigger ? { trigger: cards[0], start: "top 90%" } : undefined,
-        },
-      );
-    },
-    { dependencies: [products, motionConfig], scope: containerRef },
-  );
-
-  const hasActiveFilters =
-    filters.category !== (defaultCategory || "todos") || !!filters.search || filters.min != null || filters.max != null || filters.sort !== "featured";
   const resetHref = shopHref({ search: "", category: "todos", sort: "featured", min: null, max: null });
 
   return (
-    <div ref={containerRef} className="min-h-screen flex flex-col bg-[#f2efe9]">
+    <div className={`min-h-screen flex flex-col ${isCategory ? "bg-[#efede4]" : "bg-[#f2efe9]"}`}>
       <Header variant="transparent" />
       <main className="flex-1">
-        <CategoryBanner title={pageTitle} description={pageDescription} breadcrumbCategory="Tienda" />
-        <div className="container mx-auto px-1 md:px-4 pt-2 pb-12 lg:pt-2 lg:pb-16 max-w-[1600px]">
-          <div className="w-full">
-            <div className="flex flex-col w-full min-w-0">
+        <div className="mx-auto pb-16 max-w-[1920px]">
+          <CategoryBanner
+            title={pageTitle}
+            slug={filters.category}
+            image={activeCategory?.image_url}
+            description={isPreviewList ? "Elige una pieza para recibir el aviso de lanzamiento." :
+              activeCategory?.description?.trim() || (filters.category === serverFilters.category ? defaultDescription : undefined)}
+          />
+          <div className={isCategory ? "mx-auto w-full max-w-[1450px]" : "w-full"}>
+            <div className="flex flex-col w-full min-w-0 text-black">
               {/* Filters Toolbar */}
-              <div className="flex flex-row justify-between items-center mb-0 pb-0 gap-3">
-                <p className="text-[13px] md:text-sm font-medium text-black whitespace-nowrap" aria-live="polite">
-                  {loading ? "Buscando…" : `${totalCount} ${totalCount === 1 ? "pieza" : "piezas"}`}
+              <div className="flex flex-wrap justify-between items-center gap-1 px-2 min-[360px]:px-4 md:px-[26px] bg-white lg:bg-[#efede4] min-h-[60px] lg:min-h-16 py-1 mb-1 lg:mb-0">
+                <p className="text-xs min-[360px]:text-[13px] font-normal tracking-[0.025rem] text-black whitespace-nowrap" aria-live="polite">
+                  {loading || changingCategory ? "Buscando…" : `${totalCount} ${totalCount === 1 ? "referencia" : "referencias"}`}
                 </p>
 
-                <div className="flex items-center gap-2 md:gap-3">
-                  <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
-                    <SheetTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className="h-12 md:h-13 px-6 md:px-10 rounded-full border border-black/20 hover:bg-[#f2efe9] bg-white text-black font-medium gap-2 md:gap-3 text-sm md:text-[17px] shadow-none transition-all duration-300"
-                      >
-                        <Settings2 className="h-4.5 w-4.5 md:h-5 md:w-5" strokeWidth={1.5} aria-hidden="true" />
-                        Filtros
-                      </Button>
-                    </SheetTrigger>
-                    <SheetContent side="left" className="w-75 sm:w-100 border-r-0 bg-white p-8 overflow-y-auto">
-                      <SheetHeader className="mb-8 text-left">
-                        <SheetTitle className="font-serif text-3xl font-light">Filtros</SheetTitle>
-                      </SheetHeader>
-                      <FiltersContent
-                        searchTerm={localSearch}
-                        setSearchTerm={setLocalSearch}
-                        category={filters.category}
-                        categories={categories}
-                        hrefFor={hrefFor}
-                        onNavigate={() => setFiltersOpen(false)}
-                        priceRange={priceRange}
-                        setPriceRange={setPriceRange}
-                        maxPrice={maxPrice}
-                        showReset={hasActiveFilters}
-                        resetHref={resetHref}
-                      />
-                    </SheetContent>
-                  </Sheet>
-
-                  <Sheet open={sortOpen} onOpenChange={setSortOpen}>
-                    <SheetTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className="h-12 md:h-13 px-8 md:px-10 rounded-full border border-black/20 hover:bg-[#f2efe9] bg-white text-black font-medium gap-2 md:gap-3 text-sm md:text-[17px] shadow-none transition-all duration-300"
-                      >
-                        <ArrowDownUp className="h-4.5 w-4.5 md:h-5 md:w-5" strokeWidth={1.5} aria-hidden="true" />
-                        Ordenar
-                      </Button>
-                    </SheetTrigger>
-                    <SheetContent side="right" className="w-75 sm:w-100 border-l-0 bg-white p-8">
-                      <SheetHeader className="mb-8 text-left">
-                        <SheetTitle className="font-serif text-3xl font-light">Ordenar</SheetTitle>
-                      </SheetHeader>
-                      <div className="flex flex-col gap-4" role="group" aria-label="Ordenar por">
-                        {SORT_OPTIONS.map((option) => (
-                          <button
-                            key={option.value}
-                            type="button"
-                            aria-pressed={filters.sort === option.value}
-                            onClick={() => {
-                              navigate({ sort: option.value });
-                              setSortOpen(false);
-                            }}
-                            className="flex items-center justify-between text-left py-3 text-sm font-normal text-black/80 hover:text-black transition-colors"
-                          >
-                            <span>{option.label}</span>
-                            {filters.sort === option.value && <Check className="h-4 w-4 text-black" strokeWidth={1.5} aria-hidden="true" />}
-                          </button>
-                        ))}
-                      </div>
-                    </SheetContent>
-                  </Sheet>
-                </div>
+                {isPreviewList ? (
+                  <Link href="/tienda" className="inline-flex items-center min-h-11 text-sm underline underline-offset-4">Ver tienda</Link>
+                ) : (
+                  <ShopControls
+                    filters={filters}
+                    categories={categories}
+                    total={loading || changingCategory || loadError ? null : totalCount}
+                    maxPrice={Math.max(maxPrice, filters.min ?? 0, filters.max ?? 0)}
+                    resetHref={resetHref}
+                    navigate={navigate}
+                  />
+                )}
               </div>
 
-              {loadError ? (
+              {loadError && !changingCategory ? (
                 <div className="flex flex-col items-center justify-center py-24 text-center">
                   <div className="w-16 h-16 rounded-full bg-black/5 flex items-center justify-center mb-6">
                     <X className="w-6 h-6 text-black/60" strokeWidth={1} aria-hidden="true" />
@@ -416,12 +306,12 @@ export function TiendaContent({
                   <p className="text-black/60 font-light max-w-md mb-8">Revisa tu conexión e inténtalo de nuevo.</p>
                   <Button
                     onClick={() => loadFirstPage()}
-                    className="h-12 px-8 bg-black text-white border border-black hover:bg-white hover:text-black rounded-none uppercase tracking-widest text-[10px] font-medium transition-all duration-300"
+                    className="h-12 px-8 bg-black text-white border border-black hover:bg-white hover:text-black rounded-none text-sm tracking-[0.025rem] font-medium transition-colors duration-300"
                   >
                     Intentar de nuevo
                   </Button>
                 </div>
-              ) : loading && products.length === 0 ? (
+              ) : changingCategory || (loading && products.length === 0) ? (
                 <div className="flex flex-col justify-center items-center py-32 opacity-60" role="status">
                   <Loader2 className="h-8 w-8 animate-spin text-black mb-4" strokeWidth={1} aria-hidden="true" />
                   <span className="text-xs uppercase tracking-widest font-medium text-black">Cargando colección…</span>
@@ -429,35 +319,45 @@ export function TiendaContent({
               ) : products.length > 0 ? (
                 <>
                   <div
-                    className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 md:gap-6 lg:gap-8 products-grid-gsap transition-opacity duration-300 mt-4"
+                    className={`grid gap-1 lg:gap-[5px] ${single ? "w-full max-w-md mx-auto grid-cols-1" : isCategory ? "grid-cols-2 min-[1025px]:grid-cols-4" : "grid-cols-2 md:grid-cols-3 lg:grid-cols-4"}`}
                     style={{ opacity: loading ? 0.5 : 1 }}
                     aria-busy={loading}
                   >
-                    {products.map((product, index) => {
+                    {groups.map(([product, ...alternatives], index) => {
                       const isSubscribed = subscribedWaitlistIds.includes(product.id);
-                      const isCartera = filters.category === "carteras" || product.category?.slug === "carteras";
+                      if (!isUpcomingPiece(product)) {
+                        return <ProductCard key={product.id} catalog product={product} alternatives={alternatives} single={single} index={index} imageSizes={isCategory ? CATEGORY_IMAGE_SIZES : undefined} />;
+                      }
                       return (
-                        <div key={product.id}>
-                          <ProductCard
-                            product={product}
-                            index={index}
-                            badge={isCartera ? "Próximamente" : undefined}
-                            customButtonText={isCartera ? (isSubscribed ? "Avisado" : "AVÍSAME AL LANZAR") : undefined}
-                            onCustomClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              setSelectedWaitlistProduct(product);
-                            }}
-                          />
-                        </div>
+                        <button
+                          type="button"
+                          key={product.id}
+                          aria-haspopup="dialog"
+                          onClick={() => setSelectedWaitlistProduct(product)}
+                          className="group flex min-w-0 flex-col bg-white text-left focus-visible:outline-2 focus-visible:outline-offset-4"
+                        >
+                          <span className="relative block aspect-square w-full overflow-hidden bg-white">
+                            <Image src={product.image_url!} alt="" fill loading={index < 4 ? "eager" : "lazy"}
+                              sizes={CATEGORY_IMAGE_SIZES}
+                              className="object-cover store-category-image" />
+                          </span>
+                          <span className="mt-5 mx-3 md:mx-7 text-xs tracking-[0.025rem] text-black/70">Próximamente</span>
+                          <span className="mt-2 mx-3 md:mx-7 text-[13px] md:text-base">{product.name}</span>
+                          <span className="mt-auto mx-3 md:mx-7 py-4 text-[13px] underline underline-offset-4">{isSubscribed ? "Aviso registrado" : "Avísame al lanzar"}</span>
+                        </button>
                       );
                     })}
                   </div>
 
+                  {single && (
+                    <div className="text-center py-6">
+                      <Link className="underline underline-offset-4" href="/tienda">Explorar todas las piezas</Link>
+                    </div>
+                  )}
                   {(hasMore || products.length > PAGE_SIZE) && (
                     <div className="flex flex-col items-center gap-4 pt-12">
-                      <p className="text-xs text-black/60 tabular-nums">
-                        Viendo {products.length} de {totalCount} piezas
+                      <p className="text-sm text-black/75 tabular-nums">
+                        Viendo {products.length} de {totalCount} referencias
                       </p>
                       <div className="w-40 h-px bg-black/10 relative overflow-hidden" aria-hidden="true">
                         <div className="absolute inset-y-0 left-0 bg-black" style={{ width: `${Math.min(100, (products.length / Math.max(totalCount, 1)) * 100)}%` }} />
@@ -466,7 +366,7 @@ export function TiendaContent({
                         <Button
                           onClick={loadMore}
                           disabled={loadingMore}
-                          className="h-12 px-10 bg-black text-white border border-black hover:bg-white hover:text-black rounded-none uppercase tracking-widest text-[10px] font-medium transition-all duration-300"
+                          className="h-12 px-10 bg-black text-white border border-black hover:bg-white hover:text-black rounded-none text-sm tracking-[0.025rem] font-medium transition-colors duration-300"
                         >
                           {loadingMore ? <Loader2 className="w-4 h-4 animate-spin mr-2" aria-hidden="true" /> : null}
                           {loadingMore ? "Cargando…" : "Ver más piezas"}
@@ -492,7 +392,7 @@ export function TiendaContent({
                   </p>
                   <Button
                     asChild
-                    className="h-12 px-8 bg-black text-white border border-black hover:bg-white hover:text-black rounded-none uppercase tracking-widest text-[10px] font-medium transition-all duration-300 group"
+                    className="h-12 px-8 bg-black text-white border border-black hover:bg-white hover:text-black rounded-none text-sm tracking-[0.025rem] font-medium transition-colors duration-300 group"
                   >
                     <Link href={resetHref}>
                       Ver la colección completa
@@ -508,9 +408,13 @@ export function TiendaContent({
 
       {/* Waitlist Modal for Carteras */}
       <Dialog open={!!selectedWaitlistProduct} onOpenChange={(open) => !open && setSelectedWaitlistProduct(null)}>
-        <DialogContent className="sm:max-w-md bg-white border border-black/10 rounded-none p-6 md:p-8 text-black">
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md bg-white border border-black/10 rounded-none p-6 md:p-8 text-black">
+          {selectedWaitlistProduct?.image_url && (
+            <Image src={selectedWaitlistProduct.image_url} alt={selectedWaitlistProduct.name} width={360} height={280}
+              className="h-[27dvh] w-full object-contain" />
+          )}
           <DialogHeader className="text-left space-y-2">
-            <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold text-[#B59D7C]">
+            <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold text-[#735831]">
               <Sparkles className="w-3.5 h-3.5" />
               Lanzamiento Exclusivo Carteras
             </div>
@@ -518,16 +422,18 @@ export function TiendaContent({
               {selectedWaitlistProduct?.name}
             </DialogTitle>
             <DialogDescription className="text-xs text-black/60 font-light">
-              Regístrate para recibir acceso prioritario y aviso directo cuando esta pieza esté disponible.
+              Imagen de referencia. Te avisaremos por correo cuando la pieza esté disponible.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleWaitlistSubmit} className="space-y-4 pt-4">
             <div>
-              <label className="text-[10px] uppercase tracking-widest font-bold text-black/60 block mb-2">
+              <label htmlFor="waitlist-email" className="text-[10px] uppercase tracking-widest font-bold text-black/60 block mb-2">
                 Correo Electrónico
               </label>
               <Input
+                id="waitlist-email"
+                autoComplete="email"
                 type="email"
                 placeholder="tu@email.com"
                 value={waitlistEmail}
@@ -537,7 +443,7 @@ export function TiendaContent({
               />
             </div>
 
-            <div className="pt-2 flex items-center justify-end gap-3">
+            <div className="pt-2 flex flex-col-reverse sm:flex-row justify-end gap-3">
               <Button
                 type="button"
                 variant="outline"
@@ -557,129 +463,6 @@ export function TiendaContent({
           </form>
         </DialogContent>
       </Dialog>
-    </div>
-  );
-}
-
-function FiltersContent({
-  searchTerm,
-  setSearchTerm,
-  category,
-  categories,
-  hrefFor,
-  onNavigate,
-  priceRange,
-  setPriceRange,
-  maxPrice,
-  showReset,
-  resetHref,
-}: {
-  searchTerm: string;
-  setSearchTerm: (val: string) => void;
-  category: string;
-  categories: ShopCategory[];
-  hrefFor: (patch: Partial<ShopFilters>) => string;
-  onNavigate: () => void;
-  priceRange: number[];
-  setPriceRange: (val: number[]) => void;
-  maxPrice: number;
-  showReset: boolean;
-  resetHref: string;
-}) {
-  const baseCategories = categories.filter((c) => c.kind === "category");
-  const collections = categories.filter((c) => c.kind === "collection");
-  const linkClass = (active: boolean) =>
-    `text-left text-sm transition-colors ${active ? "text-black font-semibold" : "text-black/80 hover:text-black font-normal"}`;
-
-  return (
-    <div className="space-y-10">
-      <div className="space-y-4">
-        <label htmlFor="shop-search" className="font-serif text-lg font-light text-black block">
-          Buscar
-        </label>
-        <div className="relative">
-          <input
-            id="shop-search"
-            type="search"
-            enterKeyHint="search"
-            placeholder="Buscar piezas…"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            maxLength={80}
-            className="w-full text-base font-normal border-0 border-b border-black/30 rounded-none px-0 py-2 pr-6 bg-white text-black placeholder:text-black/40 focus:outline-none focus:border-black transition-colors"
-          />
-          <Search className="absolute right-0 top-1/2 -translate-y-1/2 h-4 w-4 text-black" aria-hidden="true" />
-        </div>
-      </div>
-
-      <nav aria-label="Categorías" className="space-y-4">
-        <h3 className="font-serif text-lg font-light text-black">Categoría</h3>
-        <ul className="flex flex-col gap-3">
-          <li>
-            <Link href={hrefFor({ category: "todos" })} onClick={onNavigate} className={linkClass(category === "todos")} aria-current={category === "todos" ? "page" : undefined}>
-              Todas las piezas
-            </Link>
-          </li>
-          {baseCategories.map((cat) => {
-            const active = category === cat.slug || category === cat.id;
-            return (
-              <li key={cat.id}>
-                <Link href={hrefFor({ category: cat.slug })} onClick={onNavigate} className={linkClass(active)} aria-current={active ? "page" : undefined}>
-                  {cat.name}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-
-      {collections.length > 0 && (
-        <nav aria-label="Colecciones" className="space-y-4">
-          <h3 className="font-serif text-lg font-light text-black">Colecciones especiales</h3>
-          <ul className="flex flex-col gap-3">
-            {collections.map((cat) => {
-              const active = category === cat.slug || category === cat.id;
-              return (
-                <li key={cat.id}>
-                  <Link href={hrefFor({ category: cat.slug })} onClick={onNavigate} className={linkClass(active)} aria-current={active ? "page" : undefined}>
-                    {cat.name}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      )}
-
-      <div className="space-y-6">
-        <h3 className="font-serif text-lg font-light text-black" id="price-range-label">
-          Rango de precios
-        </h3>
-        <Slider
-          min={0}
-          max={maxPrice}
-          step={1}
-          value={priceRange}
-          onValueChange={setPriceRange}
-          aria-labelledby="price-range-label"
-          className="w-full"
-        />
-        <div className="flex justify-between text-[11px] font-semibold tracking-widest text-black/80">
-          <span>{formatPrice(priceRange[0])}</span>
-          <span>{formatPrice(priceRange[1])}</span>
-        </div>
-      </div>
-
-      {showReset && (
-        <Button
-          asChild
-          className="w-full h-12 bg-black text-white border border-black hover:bg-white hover:text-black rounded-none uppercase tracking-widest text-[10px] font-medium transition-all duration-300"
-        >
-          <Link href={resetHref} onClick={onNavigate}>
-            Limpiar filtros
-          </Link>
-        </Button>
-      )}
     </div>
   );
 }

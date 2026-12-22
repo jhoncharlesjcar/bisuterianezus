@@ -24,7 +24,7 @@ export async function readIzypayPayload(req: NextRequest): Promise<IzypayPayload
   let body: Record<string, unknown> = {}
 
   if (contentType.includes("application/json")) {
-    body = await req.json().catch(() => ({}))
+    body = (await req.json().catch(() => null)) ?? {}
   } else {
     const form = await req.formData().catch(() => null)
     if (form) body = Object.fromEntries(form.entries())
@@ -54,6 +54,9 @@ export async function processIzypayPayment({ krAnswer, krHash, krHashKey }: Izyp
     return { ok: false, status: 400, error: "Faltan parámetros kr-answer o kr-hash" }
   }
 
+  if (krHashKey !== "password" && krHashKey !== "sha256_hmac") {
+    return { ok: false, status: 400, error: "Tipo de firma no válido" }
+  }
   const izyConfig = getIzypayConfig()
   const key = getIzypayHashKey(krHashKey, izyConfig)
   if (!key) {
@@ -73,61 +76,90 @@ export async function processIzypayPayment({ krAnswer, krHash, krHashKey }: Izyp
     return { ok: false, status: 400, error: "kr-answer no es JSON válido" }
   }
 
-  const orderNumber = answer.orderDetails?.orderId || answer.orderId
-  if (!orderNumber) {
+  const orderNumber = answer?.orderDetails?.orderId || answer?.orderId
+  if (typeof orderNumber !== "string" || !orderNumber.trim()) {
     return { ok: false, status: 400, error: "Número de orden ausente en la respuesta" }
+  }
+  if (answer.shopId != null && String(answer.shopId) !== izyConfig.merchantId) {
+    return { ok: false, status: 400, error: "Comercio incorrecto" }
+  }
+  if (answer.orderDetails?.mode && answer.orderDetails.mode !== (process.env.IZYPAY_MODE || "PRODUCTION")) {
+    return { ok: false, status: 400, error: "Entorno de pago incorrecto" }
   }
 
   const supabaseAdmin = createAdminClient()
-  const { data: existingOrder } = await supabaseAdmin
+  const { data: existingOrder, error: readError } = await supabaseAdmin
     .from("orders")
-    .select("id, order_number, payment_status, status, total, notes")
+    .select("id, order_number, payment_method, payment_status, status, total, notes")
     .eq("order_number", orderNumber)
-    .single()
+    .maybeSingle()
 
+  if (readError) return { ok: false, status: 500, error: "No se pudo consultar el pedido" }
   if (!existingOrder) {
     console.error("[IZYPAY] Pedido no encontrado:", orderNumber)
     return { ok: false, status: 404, error: "Pedido no encontrado" }
   }
 
+  if (existingOrder.payment_method !== "izypay") {
+    return { ok: false, status: 409, error: "El pedido no es de tarjeta" }
+  }
   const orderStatus = answer.orderStatus || answer.orderDetails?.orderStatus
+  if (!orderStatus) return { ok: false, status: 400, error: "Falta el estado de pago" }
   if (orderStatus !== "PAID") {
     return { ok: true, paid: false, orderId: existingOrder.id, orderNumber }
   }
 
-  if (existingOrder.payment_status === "paid") {
-    return { ok: true, paid: true, orderId: existingOrder.id, orderNumber, alreadyProcessed: true }
+  const currency = answer.orderDetails?.orderCurrency ?? answer.transactions?.[0]?.currency
+  if (currency !== "PEN") {
+    return { ok: false, status: 400, error: "Moneda de pago incorrecta" }
   }
 
   // Izypay amounts are in céntimos
   const transactionAmount = answer.orderDetails?.orderTotalAmount ?? answer.transactions?.[0]?.amount
   const expectedAmount = Math.round(Number(existingOrder.total) * 100)
-  if (Number(transactionAmount) !== expectedAmount) {
+  const paidAmount = answer.orderDetails?.orderPaidAmount ?? transactionAmount
+  if (!Number.isSafeInteger(expectedAmount) || expectedAmount <= 0 ||
+    Number(transactionAmount) !== expectedAmount || Number(paidAmount) !== expectedAmount) {
     console.error(`[IZYPAY] Monto no coincide en ${orderNumber}: esperado ${expectedAmount}, recibido ${transactionAmount}`)
     return { ok: false, status: 400, error: "Monto de pago no coincide", orderId: existingOrder.id }
+  }
+  if (existingOrder.payment_status === "paid") {
+    return { ok: true, paid: true, orderId: existingOrder.id, orderNumber, alreadyProcessed: true }
+  }
+  if (existingOrder.payment_status !== "pending") {
+    return { ok: false, status: 409, error: "Estado de pago incompatible" }
   }
 
   // The card reservation expired and the order was auto-cancelled (its stock went back on sale),
   // but the customer paid anyway. Keep the payment and flag it so the team checks stock by hand.
   const paidAfterCancel = existingOrder.status === "cancelled"
-  const lateNote = "⚠ Pago con tarjeta recibido después de cancelarse por tiempo: el stock ya se había devuelto. Verifica disponibilidad antes de enviar."
+  const lateNote = "⚠ Pago con tarjeta recibido después de cancelar el pedido. El stock ya se había devuelto. Verifica disponibilidad antes de enviar."
 
-  const { data: order } = await supabaseAdmin
+  const { data: order, error: writeError } = await supabaseAdmin
     .from("orders")
     .update({
       payment_status: "paid",
-      status: "processing",
+      status: paidAfterCancel || existingOrder.status === "pending" ? "processing" : existingOrder.status,
       stripe_payment_intent_id: answer.transactions?.[0]?.uuid || null, // UUID de transacción Izypay
       ...(paidAfterCancel
-        ? { notes: [existingOrder.notes, lateNote].filter(Boolean).join("\n") }
+        ? { archived_at: null, notes: [existingOrder.notes, lateNote].filter(Boolean).join("\n") }
         : {}),
     })
     .eq("id", existingOrder.id)
+    .eq("status", existingOrder.status)
+    .eq("payment_method", "izypay")
+    .eq("total", existingOrder.total)
     .eq("payment_status", "pending") // guards the browser-return / IPN race
     .select("id, order_number, total, shipping_full_name, shipping_phone")
     .maybeSingle()
 
+  if (writeError) return { ok: false, status: 500, error: "No se pudo registrar el pago" }
   if (!order) {
+    const { data: latest, error } = await supabaseAdmin.from("orders")
+      .select("payment_status").eq("id", existingOrder.id).maybeSingle()
+    if (error || latest?.payment_status !== "paid") {
+      return { ok: false, status: 503, error: "No se pudo confirmar el pago. Reintentar la notificación." }
+    }
     return { ok: true, paid: true, orderId: existingOrder.id, orderNumber, alreadyProcessed: true }
   }
 

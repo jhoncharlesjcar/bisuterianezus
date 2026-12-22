@@ -16,17 +16,23 @@ function ConfirmacionContent() {
     const searchParams = useSearchParams()
     const orderUuid = searchParams.get("id")
     const accessToken = searchParams.get("token")
-    const paymentState = searchParams.get("payment")
     const orderId = searchParams.get("order") || "—"
-    const { clearCart } = useCart()
+    const { clearCart, isInitialized } = useCart()
     const businessPhone = useBusinessWhatsApp()
 
     const [order, setOrder] = useState<any>(null)
     const [loading, setLoading] = useState(true)
 
+    const isCard = order?.payment_method === "izypay"
+    const cardPaid = isCard && order.payment_status === "paid"
     useEffect(() => {
-        clearCart()
-    }, [clearCart])
+        if (!isInitialized || !cardPaid || !orderUuid || order.id !== orderUuid) return
+        try {
+            if (sessionStorage.getItem("nezus-card-order") !== orderUuid) return
+            sessionStorage.removeItem("nezus-card-order")
+            clearCart()
+        } catch { /* Preserve the bag if this tab cannot identify its checkout. */ }
+    }, [isInitialized, cardPaid, order, orderUuid, clearCart])
 
     useEffect(() => {
         const lookup = orderUuid || (orderId !== "—" ? orderId : null)
@@ -58,6 +64,9 @@ function ConfirmacionContent() {
             ?.map((item: any) => `• ${item.product_name} x${item.quantity} (${formatPrice(item.unit_price)})`)
             .join("\n")
 
+        if (isCard) {
+            return `https://wa.me/${businessPhone}?text=${encodeURIComponent(`Hola Nezus, quisiera consultar mi pedido ${order.order_number} con pago por tarjeta.`)}`
+        }
         const paymentText = order.payment_method === 'contraentrega' 
             ? 'Contra Entrega (Efectivo/Yape al recibir)' 
             : order.payment_method === 'yape_plin' 
@@ -67,6 +76,19 @@ function ConfirmacionContent() {
         const message = `¡Hola Nezus! Acabo de realizar un pedido en la web:\n\n*Nº de Orden:* ${order.order_number}\n*Cliente:* ${order.shipping_full_name}\n*Celular:* ${order.shipping_phone}\n*Dirección:* ${order.shipping_address_line1}, ${order.shipping_city}\n*Método de Pago:* ${paymentText}\n\n*Detalle del Pedido:*\n${itemsText}${order.gift_wrap ? `\n\n*Empaque de regalo:* Sí${order.gift_message ? ` — tarjeta: "${order.gift_message}"` : ""}` : ""}\n\n*Total:* ${formatPrice(order.total)}\n\nAdjunto mi comprobante / coordino la entrega.`
 
         return `https://wa.me/${businessPhone}?text=${encodeURIComponent(message)}`
+    }
+
+    if (loading || !order) {
+        return (
+            <main className="min-h-screen grid place-items-center px-6 text-center">
+                {loading ? <p role="status">Consultando tu pedido…</p> : (
+                    <div role="alert">
+                        <p>No pudimos consultar tu pedido. Si ya pagaste, contáctanos antes de volver a comprar.</p>
+                        <Link href="/tienda" className="mt-6 inline-block underline">Volver a la tienda</Link>
+                    </div>
+                )}
+            </main>
+        )
     }
 
     return (
@@ -91,14 +113,14 @@ function ConfirmacionContent() {
                     </motion.div>
 
                     <h1 className="text-4xl md:text-5xl font-serif font-light mb-4 tracking-tight">
-                        ¡Gracias por tu compra!
+                        {isCard && !cardPaid ? "Estado de tu pedido" : "¡Gracias por tu compra!"}
                     </h1>
                     <p className="text-black/60 text-lg font-light mb-2">
                         Tu pedido ha sido registrado exitosamente.
                     </p>
-                    {paymentState === "pending" && (
+                    {isCard && !cardPaid && (
                         <p className="text-xs text-black/60 mb-2">
-                            Estamos confirmando tu pago con la pasarela. Recibirás la confirmación en unos minutos.
+                            No tenemos un pago confirmado para este pedido. Si ves un cargo, contáctanos antes de volver a pagar.
                         </p>
                     )}
 
@@ -157,8 +179,8 @@ function ConfirmacionContent() {
                             },
                             {
                                 icon: MessageCircle,
-                                title: "Envía tu Constancia",
-                                desc: "Envíanos la captura de tu pago por WhatsApp para validar tu envío.",
+                                title: isCard ? (cardPaid ? "Pago confirmado" : "Pago sin confirmar") : "Envía tu Constancia",
+                                desc: isCard ? "La validación de tu tarjeta es automática." : "Envíanos la captura de tu pago por WhatsApp para validar tu envío.",
                             },
                             {
                                 icon: Package,
@@ -194,7 +216,7 @@ function ConfirmacionContent() {
                         >
                             <Button className="bg-[#25D366] hover:bg-[#20BD5A] text-white rounded-none h-14 px-8 uppercase tracking-widest text-[10px] font-medium w-full">
                                 <SiWhatsapp className="w-4 h-4 mr-3" />
-                                Enviar Constancia
+                                {isCard ? "Consultar pedido" : "Enviar Constancia"}
                             </Button>
                         </a>
 

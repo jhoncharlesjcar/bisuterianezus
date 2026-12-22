@@ -1,9 +1,8 @@
 "use client"
 
-import { useRef } from "react"
-import { motion } from "framer-motion"
+import { useScrollReveal } from "@/hooks/use-scroll-reveal"
 import { Star, ShieldCheck, Quote, Sparkles } from "lucide-react"
-import { RevealWrapper, AnimatedLine } from "@/components/ui/text-reveal"
+import { AnimatedLine } from "@/components/ui/text-reveal"
 import { AnimatedTitle } from "@/components/ui/animated-title"
 import {
   Carousel,
@@ -13,11 +12,13 @@ import {
   CarouselNext,
 } from "@/components/ui/carousel"
 import Autoplay from "embla-carousel-autoplay"
-import { cn } from "@/lib/utils"
+import { useMediaQuery } from "@/hooks/use-media-query"
 import { useSection } from "@/features/studio/components/shell/use-section"
 import { testimonialsContent } from "@/features/studio/lib/section-content"
 
 export function Testimonials() {
+  const reduced = useMediaQuery("(prefers-reduced-motion: reduce)")
+  const reveal = useScrollReveal()
   // Texts and testimonials edited in Studio → Secciones → Testimonios
   const { section, title, subtitle } = useSection("testimonials")
   const { intro, items: testimonials } = testimonialsContent(section)
@@ -26,45 +27,34 @@ export function Testimonials() {
     <section id="testimonials" className="py-10 md:py-16 lg:py-20 bg-white relative overflow-hidden">
       <div className="container mx-auto px-4 md:px-8 lg:px-12 max-w-[1600px]">
         <div className="text-center mb-8 md:mb-12 lg:mb-16">
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 }}
+          <div
             className="flex items-center justify-center gap-4 mb-6"
           >
             <AnimatedLine className="w-12 text-black/30" direction="right" />
-            <span className="text-xs font-medium tracking-[0.2em] uppercase text-black/80">{subtitle}</span>
+            <span className="collection-caption text-black">{subtitle}</span>
             <AnimatedLine className="w-12 text-black/30" direction="left" />
-          </motion.div>
+          </div>
 
           <AnimatedTitle
             text={title}
             theme="light"
-            className="text-3xl md:text-4xl lg:text-5xl font-medium text-black mb-6 tracking-tight text-center"
-            duration={1.1}
-            stagger={0.03}
-            ease="power3.out"
+            className="collection-title text-black mb-5 text-center"
           />
 
-          <motion.p
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            className="text-black/70 max-w-xl mx-auto text-base md:text-lg font-light leading-relaxed whitespace-pre-line"
+          <p
+            className="campaign-copy text-black max-w-3xl mx-auto whitespace-pre-line"
           >
             {intro}
-          </motion.p>
+          </p>
         </div>
 
-        <div className="relative px-1 md:px-4">
+        <div ref={reveal} data-reveal="carousel" className="relative px-1 md:px-4">
           <Carousel
             opts={{
               align: "start",
               loop: true,
             }}
-            plugins={[
+            plugins={reduced ? [] : [
               Autoplay({
                 delay: 4000,
                 stopOnInteraction: false,
@@ -76,11 +66,7 @@ export function Testimonials() {
             <CarouselContent className="-ml-6">
               {testimonials.map((testimonial, index) => (
                 <CarouselItem key={index} className="pl-6 basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4">
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: index * 0.1, duration: 0.6 }}
+                  <div
                     className="h-full"
                   >
                     <div className="relative h-full p-4 sm:p-6 md:p-8 bg-white border border-black/10 hover:border-black/30 transition-colors duration-500 flex flex-col group">
@@ -99,7 +85,7 @@ export function Testimonials() {
                       </div>
 
                       {/* Quote text */}
-                      <p className="text-black/70 leading-relaxed text-xs sm:text-sm md:text-base mb-4 sm:mb-6 flex-1 font-light italic">
+                      <p className="text-black/80 leading-relaxed text-sm md:text-base mb-4 sm:mb-6 flex-1 font-normal italic">
                         &ldquo;{testimonial.quote}&rdquo;
                       </p>
 
@@ -107,7 +93,7 @@ export function Testimonials() {
                       {testimonial.product && (
                       <div className="mb-4 sm:mb-6 inline-flex items-center gap-1.5 sm:gap-2 self-start border-b border-black/10 pb-1.5 sm:pb-2">
                         <Sparkles className="w-3 h-3 text-black/80" strokeWidth={1.5} />
-                        <span className="text-[9px] sm:text-[10px] font-medium tracking-[0.2em] text-black/80 uppercase truncate max-w-35 sm:max-w-none">
+                        <span className="text-xs font-medium tracking-[0.025rem] text-black/80 truncate max-w-35 sm:max-w-none">
                           {testimonial.product}
                         </span>
                       </div>
@@ -127,12 +113,12 @@ export function Testimonials() {
                             )}
                           </div>
                           {testimonial.location && (
-                            <p className="text-[9px] sm:text-[11px] font-medium text-black/70 uppercase tracking-[0.15em] truncate">{testimonial.location}</p>
+                            <p className="text-xs font-normal text-black/70 tracking-[0.025rem] truncate">{testimonial.location}</p>
                           )}
                         </div>
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
                 </CarouselItem>
               ))}
             </CarouselContent>

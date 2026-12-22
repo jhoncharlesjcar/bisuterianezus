@@ -1,8 +1,9 @@
 "use client"
 
-import { createContext, useContext, useState, useEffect, ReactNode } from "react"
+import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react"
 import type { Product, CartItem, ProductVariant } from "@/lib/types"
-import { clampQuantity } from "@/lib/cart-utils"
+import { isUpcomingPiece } from "@/lib/constants"
+import { clampQuantity, maxQuantityFor } from "@/lib/cart-utils"
 import { cartLineKey, cartLinePrice, cartLineStock } from "@/lib/variants"
 
 export interface LastAddedItem {
@@ -33,15 +34,17 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined)
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>([])
+  const [{ items, lastAdded }, setCart] = useState<{ items: CartItem[]; lastAdded: LastAddedItem | null }>({
+    items: [], lastAdded: null,
+  })
   const [isInitialized, setIsInitialized] = useState(false)
-  const [lastAdded, setLastAdded] = useState<LastAddedItem | null>(null)
 
   useEffect(() => {
     const savedCart = localStorage.getItem("nezus-cart")
     if (savedCart) {
       try {
-        setItems(JSON.parse(savedCart))
+        const saved: CartItem[] = JSON.parse(savedCart)
+        setCart({ items: saved.filter(item => item?.product && !isUpcomingPiece(item.product)), lastAdded: null })
       } catch (error) {
         console.error("Failed to load cart from localStorage:", error)
       }
@@ -56,31 +59,33 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [items, isInitialized])
 
   const addToCart = (product: Product, quantity = 1, variant: ProductVariant | null = null) => {
-    const qty = Math.max(1, Math.floor(quantity))
-    const line: CartItem = { product, variant, quantity: qty }
+    const line = { product, variant }
     const key = cartLineKey(line)
     const stock = cartLineStock(line)
-    setItems((currentItems) => {
-      const existingItem = currentItems.find((item) => cartLineKey(item) === key)
-
-      if (existingItem) {
-        // Never more than the stock: the extra units are simply not added
-        return currentItems.map((item) =>
-          cartLineKey(item) === key
-            ? { ...item, product, variant, quantity: Math.max(item.quantity, clampQuantity(stock, item.quantity + qty)) }
-            : item
-        )
-      } else {
-        return [...currentItems, { ...line, quantity: Math.max(1, clampQuantity(stock, qty)) }]
+    const limit = maxQuantityFor(stock)
+    const requested = clampQuantity(stock, quantity)
+    if (isUpcomingPiece(product) || !requested) return
+    const at = Date.now()
+    // Update the bag and its confirmation together, counting only the units that fit.
+    setCart(current => {
+      const existing = current.items.find(item => cartLineKey(item) === key)
+      const previous = existing?.quantity ?? 0
+      const added = Math.min(requested, limit - previous)
+      if (added <= 0) return current
+      const updated = { ...line, quantity: previous + added }
+      return {
+        items: existing ? current.items.map(item => item === existing ? updated : item) : [...current.items, updated],
+        lastAdded: { ...line, quantity: added, at },
       }
     })
-    setLastAdded({ product, variant, quantity: qty, at: Date.now() })
   }
 
-  const dismissLastAdded = () => setLastAdded(null)
+  const dismissLastAdded = useCallback(() => {
+    setCart(current => current.lastAdded ? { ...current, lastAdded: null } : current)
+  }, [])
 
   const removeFromCart = (lineKey: string) => {
-    setItems((currentItems) => currentItems.filter((item) => cartLineKey(item) !== lineKey))
+    setCart(current => ({ items: current.items.filter(item => cartLineKey(item) !== lineKey), lastAdded: null }))
   }
 
   const updateQuantity = (lineKey: string, quantity: number) => {
@@ -89,21 +94,22 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return
     }
 
-    setItems((currentItems) =>
-      currentItems.map((item) =>
+    setCart(current => ({
+      lastAdded: null,
+      items: current.items.map((item) =>
         cartLineKey(item) === lineKey
           ? { ...item, quantity: Math.max(1, clampQuantity(cartLineStock(item), quantity)) }
           : item
-      )
-    )
+      ),
+    }))
   }
 
-  const clearCart = () => {
-    setItems([])
-  }
+  const clearCart = useCallback(() => {
+    setCart(current => current.items.length || current.lastAdded ? { items: [], lastAdded: null } : current)
+  }, [])
 
   const restoreItems = (previous: CartItem[]) => {
-    setItems(previous)
+    setCart({ items: previous.filter(item => !isUpcomingPiece(item.product)), lastAdded: null })
   }
 
   const itemCount = items.reduce((total, item) => total + item.quantity, 0)

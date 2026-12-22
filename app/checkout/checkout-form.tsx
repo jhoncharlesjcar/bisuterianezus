@@ -69,11 +69,11 @@ export function CheckoutForm({
 
   return (
     <div className="space-y-6">
-      <div className="grid md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {/* Email */}
-        <div className="space-y-2 md:col-span-2">
-          <label htmlFor="co-email" className="text-[10px] font-bold uppercase tracking-widest text-black/60">
-            Correo Electrónico *
+        <div className="min-w-0 space-y-1.5 md:col-span-2">
+          <label htmlFor="co-email" className="block text-[13px] font-normal text-black/85">
+            Correo electrónico *
           </label>
           <input
             id="co-email"
@@ -87,19 +87,19 @@ export function CheckoutForm({
             readOnly={!isGuest}
             aria-describedby={!isGuest ? "co-email-hint" : undefined}
             placeholder="Ej. maria@example.com"
-            className="w-full h-12 px-4 border border-black/10 focus:border-black focus:outline-none read-only:bg-black/5 read-only:text-black/55 transition-colors text-sm rounded-none bg-white"
+            className="w-full min-w-0 h-12 px-3 border border-black/25 focus:border-black focus:outline-none read-only:bg-black/5 read-only:text-black/55 transition-colors placeholder:text-black/55 text-base md:text-sm rounded-none bg-white"
           />
           {!isGuest && (
-            <p id="co-email-hint" className="text-[10px] text-black/60 italic leading-none">
+            <p id="co-email-hint" className="text-xs text-black/70 wrap-anywhere">
               Conectado como {email}
             </p>
           )}
         </div>
 
         {/* Full Name */}
-        <div className="space-y-2 md:col-span-2">
-          <label htmlFor="co-name" className="text-[10px] font-bold uppercase tracking-widest text-black/60">
-            Nombre Completo *
+        <div className="min-w-0 space-y-1.5 md:col-span-2">
+          <label htmlFor="co-name" className="block text-[13px] font-normal text-black/85">
+            Nombre completo *
           </label>
           <input
             id="co-name"
@@ -110,13 +110,13 @@ export function CheckoutForm({
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder="Ej. María García"
-            className="w-full h-12 px-4 border border-black/10 focus:border-black focus:outline-none transition-colors text-sm rounded-none bg-white"
+            className="w-full min-w-0 h-12 px-3 border border-black/25 focus:border-black focus:outline-none transition-colors placeholder:text-black/55 text-base md:text-sm rounded-none bg-white"
           />
         </div>
 
         {/* Celular / WhatsApp */}
-        <div className="space-y-2 md:col-span-2">
-          <label htmlFor="co-phone" className="text-[10px] font-bold uppercase tracking-widest text-black/60">
+        <div className="min-w-0 space-y-1.5 md:col-span-2">
+          <label htmlFor="co-phone" className="block text-[13px] font-normal text-black/85">
             Celular / WhatsApp *
           </label>
           <input
@@ -125,19 +125,19 @@ export function CheckoutForm({
             type="tel"
             autoComplete="tel-national"
             inputMode="tel"
-            pattern="[0-9 +()-]{6,20}"
+            pattern={String.raw`[0-9 +\(\)\-]{6,20}`}
             title="Ingresa un número de celular válido"
             required
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="Ej. 987654321"
-            className="w-full h-12 px-4 border border-black/10 focus:border-black focus:outline-none transition-colors text-sm rounded-none bg-white"
+            className="w-full min-w-0 h-12 px-3 border border-black/25 focus:border-black focus:outline-none transition-colors placeholder:text-black/55 text-base md:text-sm rounded-none bg-white"
           />
         </div>
 
         {/* Cascading Location Selectors */}
-        <div className="space-y-2 md:col-span-2">
-          <label htmlFor="co-region" className="text-[10px] font-bold uppercase tracking-widest text-black/60">
+        <div className="min-w-0 space-y-1.5 md:col-span-2">
+          <label htmlFor="co-region" className="block text-[13px] font-normal text-black/85">
             Departamento *
           </label>
           <Select
@@ -148,8 +148,8 @@ export function CheckoutForm({
               setDistritoKey("")
             }}
           >
-            <SelectTrigger id="co-region" aria-required="true" className="w-full h-12 px-4 border border-black/10 rounded-none bg-white text-sm focus:ring-0 focus:border-black">
-              <SelectValue placeholder="Selecciona tu departamento" />
+            <SelectTrigger id="co-region" aria-required="true" className="w-full min-w-0 px-3 border border-black/25 rounded-none bg-white data-[size=default]:h-auto shadow-none text-base md:text-sm focus:ring-0 focus:border-black data-placeholder:text-black/70 whitespace-normal h-auto min-h-12 text-left [&>span]:min-w-0 [&>span]:line-clamp-none">
+              <SelectValue placeholder="Elige departamento" />
             </SelectTrigger>
             <SelectContent className="rounded-none max-h-60">
               {regionOptions.map((opt) => (
@@ -162,8 +162,8 @@ export function CheckoutForm({
         </div>
 
         {/* Province Select */}
-        <div className="space-y-2">
-          <label htmlFor="co-province" className="text-[10px] font-bold uppercase tracking-widest text-black/60">
+        <div className="min-w-0 space-y-1.5">
+          <label htmlFor="co-province" className="block text-[13px] font-normal text-black/85">
             Provincia *
           </label>
           <Select
@@ -174,8 +174,8 @@ export function CheckoutForm({
               setDistritoKey("")
             }}
           >
-            <SelectTrigger id="co-province" aria-required="true" className="w-full h-12 px-4 border border-black/10 rounded-none bg-white text-sm focus:ring-0 focus:border-black disabled:opacity-50">
-              <SelectValue placeholder="Selecciona tu provincia" />
+            <SelectTrigger id="co-province" aria-required="true" className="w-full min-w-0 px-3 border border-black/25 rounded-none bg-white data-[size=default]:h-auto shadow-none text-base md:text-sm focus:ring-0 focus:border-black data-placeholder:text-black/70 whitespace-normal h-auto min-h-12 text-left [&>span]:min-w-0 [&>span]:line-clamp-none disabled:opacity-80 disabled:bg-black/[0.025]">
+              <SelectValue placeholder="Elige provincia" />
             </SelectTrigger>
             <SelectContent className="rounded-none max-h-60">
               {provinciaOptions.map((opt) => (
@@ -188,8 +188,8 @@ export function CheckoutForm({
         </div>
 
         {/* District Select */}
-        <div className="space-y-2">
-          <label htmlFor="co-district" className="text-[10px] font-bold uppercase tracking-widest text-black/60">
+        <div className="min-w-0 space-y-1.5">
+          <label htmlFor="co-district" className="block text-[13px] font-normal text-black/85">
             Distrito *
           </label>
           <Select
@@ -197,8 +197,8 @@ export function CheckoutForm({
             disabled={!provinciaKey}
             onValueChange={setDistritoKey}
           >
-            <SelectTrigger id="co-district" aria-required="true" className="w-full h-12 px-4 border border-black/10 rounded-none bg-white text-sm focus:ring-0 focus:border-black disabled:opacity-50">
-              <SelectValue placeholder="Selecciona tu distrito" />
+            <SelectTrigger id="co-district" aria-required="true" className="w-full min-w-0 px-3 border border-black/25 rounded-none bg-white data-[size=default]:h-auto shadow-none text-base md:text-sm focus:ring-0 focus:border-black data-placeholder:text-black/70 whitespace-normal h-auto min-h-12 text-left [&>span]:min-w-0 [&>span]:line-clamp-none disabled:opacity-80 disabled:bg-black/[0.025]">
+              <SelectValue placeholder="Elige distrito" />
             </SelectTrigger>
             <SelectContent className="rounded-none max-h-60">
               {distritoOptions.map((opt) => (
@@ -211,9 +211,9 @@ export function CheckoutForm({
         </div>
 
         {/* Detailed Address Line */}
-        <div className="space-y-2 md:col-span-2">
-          <label htmlFor="co-address" className="text-[10px] font-bold uppercase tracking-widest text-black/60">
-            Dirección Completa *
+        <div className="min-w-0 space-y-1.5 md:col-span-2">
+          <label htmlFor="co-address" className="block text-[13px] font-normal text-black/85">
+            Dirección completa *
           </label>
           <input
             id="co-address"
@@ -224,14 +224,14 @@ export function CheckoutForm({
             value={address}
             onChange={(e) => setAddress(e.target.value)}
             placeholder="Ej. Av. Brasil 3500 Dpto 402"
-            className="w-full h-12 px-4 border border-black/10 focus:border-black focus:outline-none transition-colors text-sm rounded-none bg-white"
+            className="w-full min-w-0 h-12 px-3 border border-black/25 focus:border-black focus:outline-none transition-colors placeholder:text-black/55 text-base md:text-sm rounded-none bg-white"
           />
         </div>
 
         {/* Notes */}
-        <div className="space-y-2 md:col-span-2">
-          <label htmlFor="co-notes" className="text-[10px] font-bold uppercase tracking-widest text-black/60">
-            Notas del Pedido (Opcional)
+        <div className="min-w-0 space-y-1.5 md:col-span-2">
+          <label htmlFor="co-notes" className="block text-[13px] font-normal text-black/85">
+            Notas del pedido (opcional)
           </label>
           <textarea
             id="co-notes"
@@ -240,7 +240,7 @@ export function CheckoutForm({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Instrucciones especiales para el repartidor o detalles del pedido."
-            className="w-full h-24 p-4 border border-black/10 focus:border-black focus:outline-none transition-colors text-sm rounded-none resize-none bg-white"
+            className="w-full h-24 p-4 border border-black/25 focus:border-black focus:outline-none transition-colors placeholder:text-black/55 text-base md:text-sm rounded-none resize-none bg-white"
           />
         </div>
       </div>

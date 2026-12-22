@@ -6,7 +6,6 @@ import { Loader2 } from "lucide-react"
 import { TiendaContent } from "@/app/tienda/tienda-content"
 import { getShopFirstPage } from "@/lib/catalog-server"
 import { upcomingCarterasProducts } from "@/lib/constants"
-import type { Product } from "@/lib/types"
 
 const COPY: Record<string, { title: string; description: string }> = {
   tienda: {
@@ -27,7 +26,7 @@ const COPY: Record<string, { title: string; description: string }> = {
   },
   carteras: {
     title: "Carteras",
-    description: "Carteras Nezus: muy pronto. Regístrate para enterarte antes del lanzamiento.",
+    description: "Descubre las carteras de Nezus y consulta sus lanzamientos.",
   },
 }
 
@@ -45,7 +44,7 @@ export function shopMetadata(slug: keyof typeof COPY): Metadata {
 export async function ShopPage({ category }: { category?: string }) {
   const { products, count, categories } = await getShopFirstPage(category)
   const isCarteras = category === "carteras" && products.length === 0
-  const initialProducts = isCarteras ? (upcomingCarterasProducts as Product[]) : products
+  const initialProducts = isCarteras ? upcomingCarterasProducts : products
 
   return (
     <Suspense
@@ -58,6 +57,7 @@ export async function ShopPage({ category }: { category?: string }) {
     >
       <TiendaContent
         initialProducts={initialProducts}
+        defaultDescription={COPY[category || "tienda"]?.description}
         initialCount={isCarteras ? initialProducts.length : count}
         initialCategories={categories}
         defaultCategory={category}

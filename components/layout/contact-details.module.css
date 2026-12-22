@@ -1,0 +1,179 @@
+.footer {
+  container-type: inline-size;
+  scroll-margin-top: 53px;
+}
+
+@media (width >= 48rem) {
+  .footer {
+    scroll-margin-top: 65px;
+  }
+}
+
+.footer:not(:target) .map {
+  max-height: 165px;
+}
+
+.footer:not(:target) .details {
+  font-size: 13px;
+}
+
+.footer:not(:target) .value {
+  opacity: 0.75;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (width >= 64rem) {
+  .inner {
+    padding-inline: clamp(34px, calc(7.25vw - 1px), 92px);
+  }
+
+  .columns {
+    grid-template-columns: 1fr 1fr 1.08fr;
+    gap: 48px;
+    padding-bottom: 55px;
+  }
+
+  .footer:target .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.contact {
+  display: none;
+}
+
+.title {
+  margin-bottom: 24px;
+  font: 600 13px/1.5 var(--font-sans);
+  letter-spacing: 0.025rem;
+  text-transform: uppercase;
+}
+
+.details {
+  display: grid;
+  gap: 16px;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: 0.025rem;
+  overflow-wrap: anywhere;
+}
+
+.channel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  min-height: 44px;
+  align-items: start;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  height: 20px;
+}
+
+.value {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  text-underline-offset: 3px;
+}
+
+.channel:is(:hover, :focus-visible) .value {
+  text-decoration: underline;
+}
+
+.map {
+  width: 100%;
+  aspect-ratio: 2;
+  border: 0;
+  filter: grayscale(1);
+}
+
+/* The contact link expands the existing footer column above the other links. */
+.footer:target .inner {
+  padding-top: 0;
+}
+
+.footer:target {
+  border-top: 0;
+}
+
+.footer:target .mobileContact {
+  display: none;
+}
+
+.footer:target .contact {
+  display: block;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  width: 100cqw;
+  justify-self: center;
+  background: #f2efe9;
+  color: black;
+  padding: 34px 15px;
+}
+
+.footer:target .title {
+  margin-bottom: 21px;
+  font: 500 27px/1.2 var(--font-serif);
+  text-transform: none;
+  letter-spacing: normal;
+  text-align: center;
+}
+
+.footer:target .details {
+  max-width: 735px;
+  margin-inline: auto;
+  gap: 21px;
+  font-size: 16px;
+}
+
+.footer:target .channel {
+  padding: 21px;
+  gap: 21px;
+  background: white;
+  align-items: center;
+}
+
+.footer:target .icon {
+  width: 34px;
+  height: 34px;
+  border: 1px solid;
+  border-radius: 50%;
+}
+
+.footer:target .value {
+  font-size: 14px;
+}
+
+.footer:target .map {
+  height: clamp(165px, 30vw, 240px);
+}
+
+@media (width < 23.5rem) {
+  .footer:target .channel {
+    padding-inline: 14px;
+    gap: 12px;
+  }
+}
+
+@media (width >= 64rem) {
+  .contact {
+    display: block;
+  }
+
+  .footer:target .contact {
+    padding-top: 55px;
+  }
+
+  .footer:target .title {
+    margin-bottom: 55px;
+    font-size: 47px;
+  }
+}

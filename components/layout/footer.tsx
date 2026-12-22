@@ -1,464 +1,145 @@
 "use client"
 
-import { useState, useEffect } from "react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
-import Image from "next/image"
-import { SiTiktok, SiWhatsapp, SiInstagram, SiFacebook } from "@icons-pack/react-simple-icons"
-import { MapPin, Phone, Mail, ChevronRight, CreditCard, Truck, Shield, Clock, Instagram, Facebook, ArrowRight, Plus } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { useToast } from "@/hooks/use-toast"
-import { motion, AnimatePresence, useInView } from "framer-motion"
-import { useRef } from "react"
-import { createClient } from "@/lib/supabase/client"
+import { SiTiktok } from "@icons-pack/react-simple-icons"
+import { Instagram, Facebook } from "lucide-react"
+import { useScrollReveal } from "@/hooks/use-scroll-reveal"
+import { ContactDetails } from "./contact-details"
+import styles from "./contact-details.module.css"
 import { cn } from "@/lib/utils"
 import { useStoreContact } from "@/hooks/use-site-config"
+import { useInitialAnchor } from "@/hooks/use-initial-anchor"
 import { useStudioConfig } from "@/features/studio/components/shell/studio-preview-provider"
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 
 const SOCIAL_ICONS = { facebook: Facebook, instagram: Instagram, tiktok: SiTiktok } as const
 
-// TODO: Refactor — split into FooterNewsletter, FooterLinks, FooterContact, FooterSocial (ST-02)
+const groups = [
+  {
+    title: "Explora Nezus",
+    links: [
+      ["Aretes", "/tienda?category=aretes"],
+      ["Collares", "/tienda?category=collares"],
+      ["Pulseras", "/tienda?category=pulseras"],
+      ["Nuestra Esencia", "/#nosotros"],
+      ["Lookbook", "/#lookbook"],
+      ["Resplandor Estival", "/tienda?category=resplandor-estival"],
+      ["Elegancia Nocturna", "/tienda?category=elegancia-nocturna"],
+      ["Geometría del Lujo", "/tienda?category=geometria-del-lujo"],
+      ["Colección Estelar (Promo)", "/tienda?category=coleccion-estelar"],
+      ["Edición Limitada", "/tienda?category=edicion-limitada"],
+    ],
+  },
+  {
+    title: "Condiciones legales",
+    links: [
+      ["Política de privacidad", "/politica-privacidad"],
+      ["Términos & Condiciones", "/terminos"],
+      ["Libro de Reclamaciones", "/libro-reclamaciones"],
+    ],
+  },
+] as const
+
+function FooterLinks({ links }: { links: (typeof groups)[number]["links"] }) {
+  return (
+    <ul className="text-[13px] leading-[1.2] tracking-[0.025rem]">
+      {links.map(([label, href]) => (
+        <li key={href}>
+          <Link href={href} className="inline-flex min-h-11 items-center py-2 opacity-75 transition-opacity hover:opacity-100 lg:min-h-[37px]">
+            <span className="store-label">{label}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+const trigger = "min-h-[84px] items-center rounded-none px-[13px] font-sans text-[13px] font-semibold tracking-[0.025rem] uppercase hover:no-underline"
+const chevron = "size-5 translate-y-0 text-current stroke-1"
+
 export function Footer() {
   const pathname = usePathname()
-  const supabase = createClient()
-  const { config: studioConfig } = useStudioConfig()
-  const footerConfig = studioConfig.footer
-
-  // Panel → Configuración, with the brand values for empty fields (lib/store-contact.ts)
+  const { config } = useStudioConfig()
+  const reveal = useScrollReveal()
+  const footer = config.footer
   const contact = useStoreContact()
-
-  const contactMethods = contact.socials.map((s) => ({
-    icon: SOCIAL_ICONS[s.network],
-    label: `Nezus en ${s.label} (se abre en otra pestaña)`,
-    href: s.url,
-  }))
-
-  const footerRef = useRef<HTMLElement>(null)
-  const isInView = useInView(footerRef, { once: true, margin: "-5% 0px" })
+  useInitialAnchor("contacto")
 
   if (pathname.startsWith("/admin") || pathname.startsWith("/checkout")) return null
 
   return (
-    <>
-      <footer
-        id="contacto"
-        ref={footerRef}
-        className={cn(
-          "relative font-swarovski border-t",
-          footerConfig?.background === 'white'
-            ? "bg-white text-black border-neutral-200"
-            : footerConfig?.background === 'dark'
-              ? "bg-[#111111] text-white border-neutral-900"
-              : "bg-black text-white border-neutral-900",
-          footerConfig?.textAlignment === 'center' ? "text-center" : "text-left"
-        )}
-      >
-        <motion.div
-          className="container mx-auto px-4 md:px-8 lg:px-16 py-16 md:py-20 max-w-[1400px]"
-          initial={{ opacity: 0 }}
-          animate={isInView || !studioConfig.motion.enabled ? { opacity: 1 } : { opacity: 0 }}
-          transition={{ duration: (studioConfig.motion.defaultDuration || 0.8) * 1.5, ease: "easeOut" }}
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8">
-
-            {/* Column 1: Brand Info */}
-            <div className={cn(
-              "lg:col-span-4 flex flex-col pr-0 md:pr-12",
-              footerConfig?.textAlignment === 'center' ? "items-center text-center" : "items-start text-left"
-            )}>
-              <Link href="/" className="inline-block mb-6 group relative">
-                <span className={cn(
-                  "font-serif text-5xl font-normal tracking-[0.45em] mr-[-0.45em] block leading-none",
-                  footerConfig?.background === 'white' ? "text-black" : "text-white"
-                )}>NEZUS</span>
-              </Link>
-
-              <p className={cn(
-                "text-xs md:text-sm font-normal leading-relaxed max-w-sm mb-10",
-                footerConfig?.background === 'white' ? "text-black/70" : "text-white/80"
-              )}>
-                {footerConfig?.slogan || "Elevando la esencia de la mujer peruana con piezas que combinan tradición, modernidad y un brillo inigualable."}
-              </p>
-
-              {/* Social Section */}
-              {footerConfig?.showSocials && (
-                <div className={cn(
-                  "flex flex-col w-full space-y-5",
-                  footerConfig?.textAlignment === 'center' ? "items-center" : "items-start"
-                )}>
-                  <span className={cn(
-                    "text-[9px] uppercase tracking-[0.2em] font-semibold font-swarovski leading-relaxed max-w-xs",
-                    footerConfig?.background === 'white' ? "text-black/60" : "text-white"
-                  )}>
-                    SÍGUENOS EN NUESTRAS REDES SOCIALES PARA NO PERDERTE DE LAS NOVEDADES.
-                  </span>
-                  <div className={cn(
-                    "flex items-center gap-4 w-full",
-                    footerConfig?.textAlignment === 'center' ? "justify-center" : "justify-start"
-                  )}>
-                    {contactMethods.map((method, i) => (
-                      <a
-                        key={i}
-                        href={method.href}
-                        aria-label={method.label}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group relative flex items-center justify-center"
-                      >
-                        <div className={cn(
-                          "w-10 h-10 rounded-full border flex items-center justify-center transition-all duration-300",
-                          footerConfig?.background === 'white'
-                            ? "border-black/20 hover:bg-black hover:border-black hover:text-white"
-                            : "border-white/20 hover:bg-white hover:border-white hover:text-black"
-                        )}>
-                          <method.icon className={cn(
-                            "w-4 h-4 transition-all duration-300 group-hover:scale-110",
-                            footerConfig?.background === 'white'
-                              ? "text-black group-hover:text-white"
-                              : "text-white group-hover:text-black"
-                          )} />
-                        </div>
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              )}
+    <footer
+      id="contacto"
+      className={cn(
+        styles.footer,
+        "font-sans tracking-[0.025rem]",
+        footer.background === "white" ? "bg-white text-black" : footer.background === "dark" ? "bg-[#111] text-white" : "bg-black text-white",
+        footer.textAlignment === "center" ? "text-center" : "text-left"
+      )}
+    >
+      <div className={cn(styles.inner, "mx-auto max-w-[1440px] px-[13px] md:px-[34px] lg:pt-[55px]")}>
+        <div className={styles.columns}>
+          <Accordion type="single" collapsible className="lg:hidden">
+            {groups.map(group => (
+              <AccordionItem key={group.title} value={group.title} className="border-current/35">
+                <AccordionTrigger className={trigger} iconClassName={chevron}>{group.title}</AccordionTrigger>
+                <AccordionContent className="px-[13px] pb-6">
+                  <FooterLinks links={group.links} />
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+            <AccordionItem value="contacto" className={styles.mobileContact}>
+              <AccordionTrigger className={trigger} iconClassName={chevron}>Contacto</AccordionTrigger>
+              <AccordionContent className="px-[13px] pb-6">
+                <ContactDetails contact={contact} />
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+          {groups.map(group => (
+            <div key={group.title} className="hidden lg:block">
+              <h3 className={styles.title}>{group.title}</h3>
+              <FooterLinks links={group.links} />
             </div>
-
-            {/* ---------------- MOBILE ACCORDION VIEW ---------------- */}
-            <div className={cn(
-              "lg:hidden col-span-1 mt-8 space-y-2 border-t pt-8",
-              footerConfig?.background === 'white' ? "border-black/10" : "border-white/10"
-            )}>
-              <Accordion type="single" collapsible className="w-full">
-                {/* Accordion 1: Explora Nezus */}
-                <AccordionItem
-                  value="explora"
-                  className={cn(
-                    "border-b",
-                    footerConfig?.background === 'white' ? "border-black/10" : "border-white/10"
-                  )}
-                >
-                  <AccordionTrigger
-                    Icon={Plus}
-                    iconClassName={footerConfig?.background === 'white' ? "text-black/60" : "text-white/60"}
-                    className={cn(
-                      "text-[11px] uppercase tracking-[0.25em] font-bold font-swarovski py-4 hover:no-underline",
-                      footerConfig?.background === 'white' ? "text-black" : "text-white"
-                    )}
-                  >
-                    EXPLORA NEZUS
-                  </AccordionTrigger>
-                  <AccordionContent>
-                    <ul className="space-y-3.5 pb-4">
-                      {[
-                        { label: "Aretes", value: "aretes" },
-                        { label: "Collares", value: "collares" },
-                        { label: "Pulseras", value: "pulseras" },
-                        { label: "Nuestra Esencia", href: "/#nosotros" },
-                        { label: "Lookbook", href: "/#lookbook" },
-                        { label: "Resplandor Estival", value: "resplandor-estival" },
-                        { label: "Elegancia Nocturna", value: "elegancia-nocturna" },
-                        { label: "Geometría del Lujo", value: "geometria-del-lujo" },
-                        { label: "Colección Estelar (Promo)", value: "coleccion-estelar" },
-                        { label: "Edición Limitada", value: "edicion-limitada" },
-                      ].map((item, i) => (
-                        <li key={i}>
-                          <Link
-                            href={item.href || `/tienda?category=${item.value}`}
-                            className={cn(
-                              "text-[13px] hover:text-[#B59D7C] transition-colors font-medium tracking-wide block py-1",
-                              footerConfig?.background === 'white' ? "text-black/80" : "text-white/80"
-                            )}
-                          >
-                            {item.label}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </AccordionContent>
-                </AccordionItem>
-
-                {/* Accordion 2: Condiciones Legales */}
-                <AccordionItem
-                  value="legales"
-                  className={cn(
-                    "border-b",
-                    footerConfig?.background === 'white' ? "border-black/10" : "border-white/10"
-                  )}
-                >
-                  <AccordionTrigger
-                    Icon={Plus}
-                    iconClassName={footerConfig?.background === 'white' ? "text-black/60" : "text-white/60"}
-                    className={cn(
-                      "text-[11px] uppercase tracking-[0.25em] font-bold font-swarovski py-4 hover:no-underline",
-                      footerConfig?.background === 'white' ? "text-black" : "text-white"
-                    )}
-                  >
-                    CONDICIONES LEGALES
-                  </AccordionTrigger>
-                  <AccordionContent>
-                    <ul className="space-y-3.5 pb-4">
-                      {[
-                        { label: "Política De Privacidad", href: "/politica-privacidad" },
-                        { label: "Términos & Condiciones", href: "/terminos" },
-                        { label: "Libro de Reclamaciones", href: "/libro-reclamaciones" },
-                      ].map((item, i) => (
-                        <li key={i}>
-                          <Link
-                            href={item.href}
-                            className={cn(
-                              "text-[13px] hover:text-[#B59D7C] transition-colors font-medium tracking-wide block py-1",
-                              footerConfig?.background === 'white' ? "text-black/80" : "text-white/80"
-                            )}
-                          >
-                            {item.label}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </AccordionContent>
-                </AccordionItem>
-
-                {/* Accordion 3: Contacto */}
-                <AccordionItem value="contacto" className="border-none">
-                  <AccordionTrigger
-                    Icon={Plus}
-                    iconClassName={footerConfig?.background === 'white' ? "text-black/60" : "text-white/60"}
-                    className={cn(
-                      "text-[11px] uppercase tracking-[0.25em] font-bold font-swarovski py-4 hover:no-underline",
-                      footerConfig?.background === 'white' ? "text-black" : "text-white"
-                    )}
-                  >
-                    CONTACTO
-                  </AccordionTrigger>
-                  <AccordionContent>
-                    <div className="flex flex-col space-y-6 pb-4 pt-2">
-                      <a
-                        href={contact.whatsappUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group flex items-start gap-3.5 transition-all duration-300"
-                      >
-                        <SiWhatsapp className={cn(
-                          "w-5 h-5 shrink-0 mt-0.5",
-                          footerConfig?.background === 'white' ? "text-black" : "text-white"
-                        )} />
-                        <div className="flex flex-col">
-                          <span className={cn(
-                            "font-swarovski font-bold text-sm leading-tight",
-                            footerConfig?.background === 'white' ? "text-black" : "text-white"
-                          )}>Asesoría Via WhatsApp</span>
-                          <span className={cn(
-                            "text-[13px] font-medium mt-0.5",
-                            footerConfig?.background === 'white' ? "text-black/90" : "text-white/90"
-                          )}>{contact.phoneDisplay}</span>
-                        </div>
-                      </a>
-
-                      <a
-                        href={`mailto:${contact.email}`}
-                        className="group flex items-start gap-3.5 transition-all duration-300"
-                      >
-                        <Mail className={cn(
-                          "w-5 h-5 shrink-0 mt-0.5",
-                          footerConfig?.background === 'white' ? "text-black" : "text-white"
-                        )} />
-                        <div className="flex flex-col">
-                          <span className={cn(
-                            "font-swarovski font-bold text-sm leading-tight",
-                            footerConfig?.background === 'white' ? "text-black" : "text-white"
-                          )}>Correo</span>
-                          <span className={cn(
-                            "text-[13px] font-medium mt-0.5",
-                            footerConfig?.background === 'white' ? "text-black/90" : "text-white/90"
-                          )}>{contact.email}</span>
-                        </div>
-                      </a>
-
-                      <div className="flex items-start gap-3.5">
-                        <MapPin className={cn(
-                          "w-5 h-5 shrink-0 mt-0.5",
-                          footerConfig?.background === 'white' ? "text-black" : "text-white"
-                        )} strokeWidth={1.5} />
-                        <div className="flex flex-col">
-                          <span className={cn(
-                            "font-swarovski font-bold text-sm leading-tight",
-                            footerConfig?.background === 'white' ? "text-black" : "text-white"
-                          )}>Ubicación</span>
-                          <span className={cn(
-                            "text-[13px] font-medium mt-0.5 leading-relaxed",
-                            footerConfig?.background === 'white' ? "text-black/90" : "text-white/90"
-                          )}>{contact.address}</span>
-                        </div>
-                      </div>
-
-                      {/* Embedded Map Mobile */}
-                      <div className={cn(
-                        "w-full aspect-2/1 border overflow-hidden relative shadow-inner mt-2",
-                        footerConfig?.background === 'white' ? "bg-neutral-100 border-black/10" : "bg-[#121212] border-white/10"
-                      )}>
-                        <iframe
-                          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d243.83190837711345!2d-77.07198562984713!3d-12.09088078789748!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9105c9a6e5b6267f%3A0xb2d20716b1830baa!2s06000%20Jr%2C%20Jir%C3%B3n%20Jos%C3%A9%20G%C3%A1lvez%20444%2C%20Magdalena%20del%20Mar%2015086!5e0!3m2!1ses-419!2spe!4v1780170831941!5m2!1ses-419!2spe"
-                          className={cn(
-                            "w-full h-full border-0 opacity-80 hover:opacity-100 transition-opacity duration-300",
-                            footerConfig?.background === 'white' ? "" : "grayscale invert"
-                          )}
-                          allowFullScreen
-                          loading="lazy"
-                        />
-                      </div>
-                    </div>
-                  </AccordionContent>
-                </AccordionItem>
-              </Accordion>
-            </div>
-
-            {/* ---------------- DESKTOP VIEW ---------------- */}
-            {/* Column 2: Explora Nezus */}
-            <div className="hidden lg:block lg:col-span-3 space-y-6">
-              <h3 className={cn(
-                "text-[11px] uppercase tracking-[0.25em] font-bold font-swarovski",
-                footerConfig?.background === 'white' ? "text-black" : "text-white"
-              )}>
-                EXPLORA NEZUS
-              </h3>
-              <ul className="space-y-3.5">
-                {[
-                  { label: "Aretes", value: "aretes" },
-                  { label: "Collares", value: "collares" },
-                  { label: "Pulseras", value: "pulseras" },
-                  { label: "Nuestra Esencia", href: "/#nosotros" },
-                  { label: "Lookbook", href: "/#lookbook" },
-                  { label: "Resplandor Estival", value: "resplandor-estival" },
-                  { label: "Elegancia Nocturna", value: "elegancia-nocturna" },
-                  { label: "Geometría del Lujo", value: "geometria-del-lujo" },
-                  { label: "Colección Estelar (Promo)", value: "coleccion-estelar" },
-                  { label: "Edición Limitada", value: "edicion-limitada" },
-                ].map((item, i) => (
-                  <li key={i}>
-                    <Link
-                      href={item.href || `/tienda?category=${item.value}`}
-                      className="text-[13px] text-white hover:text-[#B59D7C] transition-colors font-medium tracking-wide"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Column 3: Condiciones Legales */}
-            <div className="hidden lg:block lg:col-span-2 space-y-6">
-              <h3 className={cn(
-                "text-[11px] uppercase tracking-[0.25em] font-bold font-swarovski",
-                footerConfig?.background === 'white' ? "text-black" : "text-white"
-              )}>
-                CONDICIONES LEGALES
-              </h3>
-              <ul className="space-y-3.5">
-                {[
-                  { label: "Política De Privacidad", href: "/politica-privacidad" },
-                  { label: "Términos & Condiciones", href: "/terminos" },
-                        { label: "Libro de Reclamaciones", href: "/libro-reclamaciones" },
-                ].map((item, i) => (
-                  <li key={i}>
-                    <Link
-                      href={item.href}
-                      className="text-[13px] text-white hover:text-[#B59D7C] transition-colors font-medium tracking-wide"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Column 4: Contacto */}
-            <div className="hidden lg:block lg:col-span-3 space-y-6">
-              <h3 className={cn(
-                "text-[11px] uppercase tracking-[0.25em] font-bold font-swarovski",
-                footerConfig?.background === 'white' ? "text-black" : "text-white"
-              )}>
-                CONTACTO
-              </h3>
-              <div className="flex flex-col space-y-5">
-                <a
-                  href={contact.whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex items-start gap-3.5 transition-all duration-300"
-                >
-                  <SiWhatsapp className="w-5 h-5 shrink-0 text-white mt-0.5" />
-                  <div className="flex flex-col">
-                    <span className="font-swarovski font-bold text-sm text-white leading-tight">Asesoría Via WhatsApp</span>
-                    <span className="text-[13px] text-white/90 font-medium mt-0.5">{contact.phoneDisplay}</span>
-                  </div>
-                </a>
-
-                <a
-                  href={`mailto:${contact.email}`}
-                  className="group flex items-start gap-3.5 transition-all duration-300"
-                >
-                  <Mail className="w-5 h-5 shrink-0 text-white mt-0.5" />
-                  <div className="flex flex-col">
-                    <span className="font-swarovski font-bold text-sm text-white leading-tight">Correo</span>
-                    <span className="text-[13px] text-white/90 font-medium mt-0.5">{contact.email}</span>
-                  </div>
-                </a>
-
-                <div className="flex items-start gap-3.5">
-                  <MapPin className="w-5 h-5 shrink-0 text-white mt-0.5" strokeWidth={1.5} />
-                  <div className="flex flex-col">
-                    <span className="font-swarovski font-bold text-sm text-white leading-tight">Ubicación</span>
-                    <span className="text-[13px] text-white/90 font-medium mt-0.5 leading-relaxed">{contact.address}</span>
-                  </div>
-                </div>
-
-                {/* Embedded Map */}
-                <div className="w-full aspect-2/1 bg-[#121212] border border-white/10 overflow-hidden relative shadow-inner mt-4">
-                  <iframe
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d243.83190837711345!2d-77.07198562984713!3d-12.09088078789748!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9105c9a6e5b6267f%3A0xb2d20716b1830baa!2s06000%20Jr%2C%20Jir%C3%B3n%20Jos%C3%A9%20G%C3%A1lvez%20444%2C%20Magdalena%20del%20Mar%2015086!5e0!3m2!1ses-419!2spe!4v1780170831941!5m2!1ses-419!2spe"
-                    className="w-full h-full grayscale invert border-0 opacity-80 hover:opacity-100 transition-opacity duration-300"
-                    allowFullScreen
-                    loading="lazy"
-                  />
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </motion.div>
-
-        <div className="border-t border-white/5">
-          <div className="container mx-auto px-4 md:px-8 lg:px-16 py-8 max-w-[1400px]">
-            <div className="flex flex-col md:flex-row justify-between items-center gap-8">
-              <p className={cn(
-                "text-[8px] uppercase tracking-[0.25em] font-light text-center md:text-left leading-relaxed max-w-md font-swarovski",
-                footerConfig?.background === 'white' ? "text-black/60" : "text-white/50"
-              )}>
-                {footerConfig?.copyrightText || `© ${new Date().getFullYear()} Nezus Bisutería Artesanal Fina. Todos los derechos reservados. Diseñado por Jcar Labs.`}
-              </p>
-
-              <div className="flex items-center gap-8">
-                <span className={cn(
-                  "text-[8px] uppercase tracking-[0.2em] font-light font-swarovski",
-                  footerConfig?.background === 'white' ? "text-black/60" : "text-white/55"
-                )}>
-                  design and dev by Jcar Labs | Lima, Perú
-                </span>
-              </div>
-            </div>
+          ))}
+          <div className={styles.contact}>
+            <h3 className={styles.title}>Contacto</h3>
+            <ContactDetails contact={contact} />
           </div>
         </div>
 
-      </footer>
-    </>
+        <div ref={reveal}
+          className="flex flex-col items-center gap-7 border-t border-current/35 px-[13px] pt-[34px] pb-[45px] text-center lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-[5vw] lg:px-0 lg:py-[55px]"
+        >
+          <div className={cn("order-2 max-w-[320px] text-[11px] leading-[1.35] lg:order-1", footer.textAlignment !== "center" && "lg:text-left")}>
+            <p>{footer.slogan || "Elevando la esencia de la mujer peruana con piezas que combinan tradición, modernidad y un brillo inigualable."}</p>
+            <p className="mt-3">{footer.copyrightText || `© ${new Date().getFullYear()} Nezus Bisutería Artesanal Fina. Todos los derechos reservados. Diseñado por Jcar Labs.`}</p>
+            <p className="mt-2 opacity-80">design and dev by Jcar Labs | Lima, Perú</p>
+          </div>
+          <Link href="/" aria-label="Nezus, inicio" className="order-3 font-serif text-[clamp(52px,15vw,72px)] leading-none font-normal tracking-normal lg:order-2 lg:text-[76px]">
+            NEZUS
+          </Link>
+          {footer.showSocials && (
+            <div className="order-1 flex max-w-[270px] flex-col items-center gap-2 lg:order-3 lg:justify-self-end">
+              <p className="text-[11px] leading-[1.4]">SÍGUENOS EN NUESTRAS REDES SOCIALES PARA NO PERDERTE DE LAS NOVEDADES.</p>
+              <div className="flex">
+                {contact.socials.map(social => {
+                  const Icon = SOCIAL_ICONS[social.network]
+                  return (
+                    <a key={social.network} href={social.url} target="_blank" rel="noopener noreferrer"
+                      aria-label={`Nezus en ${social.label} (se abre en otra pestaña)`}
+                      className="group grid size-11 place-items-center">
+                      <span className="grid size-6 place-items-center rounded-full border border-current transition-opacity duration-300 group-hover:opacity-70">
+                        <Icon className="size-3.5" aria-hidden />
+                      </span>
+                    </a>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </footer>
   )
 }

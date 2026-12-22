@@ -1,30 +1,26 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
-import { useBusinessWhatsApp, useShippingRules, useSiteConfig } from "@/hooks/use-site-config"
-import { formatThreshold, getGiftWrap } from "@/lib/store-settings"
-import Image from "next/image"
+import { useBusinessWhatsApp } from "@/hooks/use-site-config"
 import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
 import type { Product } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { AnimatedAddToCartButton } from "@/components/ui/animated-add-cart-button"
-import { Badge } from "@/components/ui/badge"
-import { formatPrice, cn, optimizeCloudinaryUrl } from "@/lib/utils"
-import {
-  Heart, Minus, Plus, Truck, RotateCcw, Gift, Gem, Sparkles,
-  Lock, CheckCircle2, Star
-} from "lucide-react"
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import { formatPrice } from "@/lib/utils"
+import { CheckCircle2 } from "lucide-react"
+import { CardFavorite } from "./product-card-controls"
+import { QuantitySelector, VariantSelector } from "./purchase-selectors"
+import { maxQuantityFor } from "@/lib/cart-utils"
+import { ProductInformation } from "./product-information"
 import { ProductGallery } from "@/features/products/product-gallery"
-import { normalizeSpecs, specRows } from "@/lib/product-specs"
+import { StarRating } from "./star-rating"
+import { productReference } from "@/lib/product-presentation"
+import { normalizeSpecs } from "@/lib/product-specs"
 import { useCart } from "@/lib/cart-context"
-import { useAuth } from "@/lib/auth-context"
-import { useWishlist } from "@/lib/wishlist-context"
-import { useToast } from "@/hooks/use-toast"
 import { SiWhatsapp } from "@icons-pack/react-simple-icons"
-import ProductCard from "@/features/products/product-card"
-import { activeVariants, defaultVariant, variantPrice } from "@/lib/variants"
+import { ProductRecommendations } from "./product-recommendations"
+import { activeVariants, cartLineKey, cartLineStock, defaultVariant, variantPrice } from "@/lib/variants"
 
 interface ProductDetailsProps {
   product: Product
@@ -36,45 +32,52 @@ interface ProductDetailsProps {
 /** Category pages that exist as their own route; others open the shop filtered */
 const CATEGORY_ROUTES = new Set(["aretes", "collares", "pulseras", "carteras"])
 
-const DEFAULT_SHIPPING_COPY = (threshold: string) =>
-  `Envío asegurado a todo el Perú. Gratis en compras desde ${threshold}.`
-const DEFAULT_RETURNS_COPY = "Cambios sin costo dentro de los 7 días si la pieza presenta algún defecto de fabricación."
-
 export function ProductDetails({ product, relatedProducts = [], rating = null }: ProductDetailsProps) {
-  const [quantity, setQuantity] = useState(1)
-  const [isAdding, setIsAdding] = useState(false)
+  const [requestedQuantity, setQuantity] = useState(1)
   const [stickyVisible, setStickyVisible] = useState(false)
-  const { addToCart } = useCart()
-  const { user } = useAuth()
+  const { items, addToCart, lastAdded } = useCart()
   const businessPhone = useBusinessWhatsApp()
-  const { freeShippingThreshold } = useShippingRules()
-  const { config: siteConfig } = useSiteConfig()
-  const giftWrap = getGiftWrap(siteConfig)
   const specs = normalizeSpecs(product.details)
-  const rows = specRows(product.details)
-  const { isInWishlist, addToWishlist, removeFromWishlist } = useWishlist()
-  const { toast } = useToast()
   const ctaRef = useRef<HTMLDivElement>(null)
+  const purchaseOrigin = useRef<HTMLButtonElement | null>(null)
+  const infoRef = useRef<HTMLDivElement>(null)
 
-  const inWishlist = isInWishlist(product.id)
+  // Keep the buying controls beside long galleries. If the panel is taller
+  // than the viewport, let it scroll until its last row is visible.
+  useEffect(() => {
+    const info = infoRef.current
+    if (!info || typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(([entry]) => {
+      info.style.setProperty("--info-height", `${entry.contentRect.height}px`)
+    })
+    observer.observe(info)
+    return () => observer.disconnect()
+  }, [])
+
 
   // Options (largo, talla…): price and stock follow the one chosen
   const variants = activeVariants(product)
   const [variantId, setVariantId] = useState<string | null>(() => defaultVariant(product)?.id ?? null)
-  const selected = variants.find((v) => v.id === variantId) ?? null
+  const selected = variants.find(v => v.id === variantId) ?? defaultVariant(product)
   const unitPrice = variantPrice(product, selected)
-  const stock = selected ? selected.stock_quantity : product.stock_quantity
-  const inStock = selected ? selected.stock_quantity > 0 : variants.length > 0 ? false : product.in_stock
+  const line = { product, variant: selected }
+  const lineKey = cartLineKey(line)
+  const stock = cartLineStock(line)
+  const limit = maxQuantityFor(stock)
+  const inStock = limit > 0
+  const inBag = items.find(item => cartLineKey(item) === lineKey)?.quantity ?? 0
+  const remaining = Math.max(0, limit - inBag)
+  const quantity = Math.min(requestedQuantity, Math.max(1, remaining))
+  const isAdding = Boolean(lastAdded && cartLineKey(lastAdded) === lineKey)
   const displayName = selected ? `${product.name} (${selected.name})` : product.name
-  const isLowStock = inStock && stock <= (product.low_stock_threshold || 5) && stock > 0
+  const subtitle = product.description?.trim() ? product.short_description?.trim() : null
+  const isLowStock = inStock && stock.stock_quantity > 0 && stock.stock_quantity <= (product.low_stock_threshold || 5)
   const optionLabel = product.variant_label || "Opción"
 
   const chooseVariant = (id: string) => {
     setVariantId(id)
     setQuantity(1)
   }
-
-
 
   // Sticky CTA observer
   useEffect(() => {
@@ -86,33 +89,37 @@ export function ProductDetails({ product, relatedProducts = [], rating = null }:
     return () => observer.disconnect()
   }, [])
 
-  const handleAddToCart = () => {
-    setIsAdding(true)
-    // The mini-bag (components/layout/mini-bag.tsx) confirms the add with the piece and a checkout shortcut
-    addToCart({ ...product, category: product.category }, quantity, selected)
+  // The confirmation uses a portal, so there is no Dialog.Trigger to restore focus to.
+  useEffect(() => {
+    if (lastAdded || !purchaseOrigin.current) return
+    const origin = purchaseOrigin.current
+    purchaseOrigin.current = null
+    const target = origin.disabled || !origin.isConnected ? ctaRef.current : origin
+    target?.focus({ preventScroll: true })
+  }, [lastAdded])
 
-    setTimeout(() => {
-      setIsAdding(false)
-    }, 2450)
+  const handleAddToCart = (event: React.MouseEvent<HTMLButtonElement>) => {
+    if (!remaining || isAdding) return
+    purchaseOrigin.current = event.currentTarget
+    addToCart(product, quantity, selected)
+    setQuantity(1)
   }
 
-  const handleWishlist = async () => {
-    // Guests keep favorites in this browser; they join the account when signing in
-    if (inWishlist) {
-      await removeFromWishlist(product.id)
-      toast({ title: "Quitado de favoritos", description: product.name })
-    } else {
-      await addToWishlist(product)
-      toast({
-        title: "Guardado en favoritos",
-        description: user ? product.name : "Inicia sesión cuando quieras para verlos en todos tus dispositivos.",
-      })
-    }
-  }
 
-  const whatsappMessage = encodeURIComponent(
-    `Hola, me interesa el producto: ${displayName} - ${formatPrice(unitPrice)}`
+  const missingSpecs = [
+    !specs.material && "material",
+    !specs.dimensions && "medidas",
+    !specs.closure && "tipo de cierre",
+  ].filter(Boolean).join(", ")
+  const specsMessage = encodeURIComponent(
+    `Hola, me interesa ${displayName} (ref. ${selected?.sku?.trim() || productReference(product)}). ¿Podrían confirmarme estos detalles? ${missingSpecs}.`
   )
+  const totalPrice = formatPrice(unitPrice * quantity)
+  const whatsappMessage = inStock
+    ? `¡Hola! Quiero comprar:\n\n• ${displayName}\n• Cantidad: ${quantity}\n• Precio: ${totalPrice}`
+    : `¡Hola! Quisiera saber cuándo vuelve a estar disponible: ${displayName}`
+  const purchaseLabel = isAdding ? "Añadido" : !inStock ? "Agotado" : !remaining ? "Máximo en la bolsa" : "Añadir a la bolsa"
+  const primaryStyle = "h-auto min-h-12 w-full rounded-none border border-black bg-black px-3 py-3 text-sm font-semibold leading-[1.4] tracking-[0.025rem] whitespace-normal text-white transition-colors hover:bg-transparent hover:text-black focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 disabled:opacity-60"
 
   // Main photo, hover photo, then the gallery, each with the alt text written in the panel
   const images = [
@@ -120,8 +127,8 @@ export function ProductDetails({ product, relatedProducts = [], rating = null }:
     ...(product.lifestyle_image_url ? [{ src: product.lifestyle_image_url, alt: `${product.name} puesto` }] : []),
     ...(Array.isArray(product.gallery) ? product.gallery : [])
       .filter((g) => g && g.url)
-      .map((g, i) => ({ src: g.url, alt: g.alt || `${product.name}, foto ${i + 2}` })),
-  ]
+      .map((g, i) => ({ src: g.url, alt: g.alt || `${product.name}, foto ${i + (product.lifestyle_image_url ? 3 : 2)}` })),
+  ].filter((photo, index, all) => all.findIndex(item => item.src === photo.src) === index)
   const onSale = Boolean(product.compare_at_price && product.compare_at_price > unitPrice)
   const categoryHref = product.category
     ? CATEGORY_ROUTES.has(product.category.slug) ? `/${product.category.slug}` : `/tienda?category=${product.category.slug}`
@@ -130,10 +137,10 @@ export function ProductDetails({ product, relatedProducts = [], rating = null }:
   return (
     <>
       <div className="bg-transparent min-h-screen">
-        <div className="container mx-auto px-4 py-8 lg:py-16 max-w-7xl">
+        <div className="mx-auto max-w-[1920px]">
 
-          {/* Breadcrumb pseudo-element */}
-          <nav aria-label="Ruta de navegación" className="mb-8 text-xs text-black/70">
+          {/* Keep the category route available without displacing the photo on small screens. */}
+          <nav aria-label="Ruta de navegación" className="max-lg:sr-only max-lg:focus-within:not-sr-only lg:py-2 px-[5.6%] text-[13px] leading-5 tracking-[0.025rem] text-black/80">
             <ol className="flex flex-wrap items-center gap-2">
               <li><Link href="/" className="hover:text-black transition-colors">Inicio</Link></li>
               <li aria-hidden="true">/</li>
@@ -149,303 +156,110 @@ export function ProductDetails({ product, relatedProducts = [], rating = null }:
             </ol>
           </nav>
 
-          <div className="grid lg:grid-cols-[1fr_1fr] gap-8 lg:gap-12 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,57.8fr)_minmax(0,42.2fr)] lg:gap-[5px] items-start">
             {/* Image Gallery area */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.8 }}
-              className="relative lg:sticky lg:top-32"
-            >
+            <div className="relative min-w-0 bg-white">
               <ProductGallery
+                key={product.id}
                 images={images}
                 firstImagePosition={product.image_position}
                 badge={onSale ? (
-                  <div className="absolute top-6 left-6 z-10 bg-black text-white px-3 py-1 text-[10px] uppercase tracking-widest font-medium pointer-events-none">
+                  <div className="absolute top-4 left-4 lg:top-6 lg:left-6 z-10 bg-white/90 text-black px-3 py-1.5 text-xs tracking-[0.025rem] pointer-events-none">
                     Oferta
                   </div>
                 ) : null}
               />
-            </motion.div>
+              <div className="absolute right-2 top-2 z-10 lg:right-5 lg:top-5">
+                <CardFavorite product={product} />
+              </div>
+            </div>
 
             {/* Product Info */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              ref={infoRef}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              className="flex flex-col pt-4 lg:pt-12"
+              transition={{ duration: 0.3, ease: "easeInOut" }}
+              className="flex min-w-0 flex-col wrap-anywhere tracking-[0.025rem] lg:sticky lg:top-[min(64px,calc(100dvh-var(--info-height,100dvh)))]"
             >
 
-              <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl font-serif font-thin tracking-normal leading-tight mb-4 text-black">{product.name}</h1>
+              <div className="bg-white px-[13px] py-[34px] sm:p-[34px]">
+                <h1 className="font-sans font-semibold text-base leading-[1.4] tracking-[0.025rem] text-black">{product.name}</h1>
 
-              {rating && rating.count > 0 && (
-                <a href="#resenas" className="mb-5 inline-flex items-center gap-2 text-xs text-black/70 hover:text-black w-fit">
-                  <span className="flex" aria-hidden="true">
-                    {[1, 2, 3, 4, 5].map((n) => (
-                      <Star key={n} className={cn("w-3.5 h-3.5", n <= Math.round(rating.average) ? "fill-favorite text-favorite" : "text-black/25")} strokeWidth={1.5} />
-                    ))}
-                  </span>
-                  <span>
-                    {rating.average.toFixed(1)} · {rating.count} reseña{rating.count === 1 ? "" : "s"}
-                    <span className="sr-only"> (calificación de {rating.average.toFixed(1)} sobre 5)</span>
-                  </span>
-                </a>
-              )}
-
-              <div className="flex items-end gap-3 mb-8">
-                <span className="text-2xl font-light tracking-wide text-black" aria-live="polite">
-                  {formatPrice(unitPrice)}
-                </span>
-                {onSale && (
-                  <span className="text-sm text-black/60 line-through mb-1">
-                    <span className="sr-only">Antes </span>{formatPrice(product.compare_at_price!)}
-                  </span>
+                {rating && rating.count > 0 && (
+                  <a href="#resenas" className="flex min-h-11 w-fit flex-wrap items-center gap-x-2 text-[13px] text-black hover:text-black/70">
+                    <StarRating rating={rating.average} size="sm" showValue />
+                    <span className="underline underline-offset-4">{rating.count} {rating.count === 1 ? "reseña" : "reseñas"}</span>
+                  </a>
                 )}
-              </div>
 
-              <div className="w-full h-px bg-black/5 mb-8" />
-
-              {product.description && (
-                <p className="text-black/70 mb-8 leading-relaxed text-sm font-light">
-                  {product.description}
-                </p>
-              )}
-
-              {/* Options: largo, talla, baño… */}
-              {variants.length > 0 && (
-                <fieldset className="mb-8">
-                  <legend className="text-xs uppercase tracking-[0.2em] text-black/70 mb-3">
-                    {optionLabel}: <span className="text-black normal-case tracking-normal">{selected?.name ?? "elige una opción"}</span>
-                  </legend>
-                  <div className="flex flex-wrap gap-2">
-                    {variants.map((v) => {
-                      const soldOut = v.stock_quantity <= 0
-                      const checked = v.id === variantId
-                      const price = variantPrice(product, v)
-                      return (
-                        <button
-                          key={v.id}
-                          type="button"
-                          aria-pressed={checked}
-                          onClick={() => chooseVariant(v.id)}
-                          className={cn(
-                            "min-h-11 min-w-11 px-4 border text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2",
-                            checked ? "border-black bg-black text-white" : "border-black/20 text-black hover:border-black",
-                            soldOut && !checked && "text-black/60 line-through decoration-black/30",
-                          )}
-                        >
-                          {v.name}
-                          {price !== Number(product.price) && <span className="ml-1.5 text-xs opacity-80">{formatPrice(price)}</span>}
-                          {soldOut && <span className="sr-only"> (agotado)</span>}
-                        </button>
-                      )
-                    })}
-                  </div>
-                </fieldset>
-              )}
-
-              {/* Stock Indicator */}
-              {isLowStock ? (
-                <p className="mb-8 flex items-center gap-2.5 text-sm text-black/80" aria-live="polite">
-                  <span className="w-1.5 h-1.5 rounded-full bg-warning shrink-0" aria-hidden="true" />
-                  {stock === 1 ? "Última pieza disponible." : `Quedan ${stock} piezas.`}
-                </p>
-              ) : !inStock && (
-                <div className="mb-8 p-4 bg-black/5 text-center" aria-live="polite">
-                  <p className="text-sm text-black">
-                    {selected ? `${optionLabel} ${selected.name} agotado por ahora.` : "Agotado por ahora."} Escríbenos por WhatsApp y te avisamos cuando vuelva.
-                  </p>
+                {subtitle && subtitle !== product.description?.trim() && (
+                  <p className="text-base text-black leading-[1.4] text-pretty">{subtitle}</p>
+                )}
+                <div className="mt-[21px] flex flex-wrap items-baseline gap-3">
+                  <span className="font-serif text-xl font-medium leading-[1.2] tracking-normal tabular-nums" aria-live="polite">
+                    {formatPrice(unitPrice)}
+                  </span>
+                  {onSale && (
+                    <s className="text-sm text-black/70">
+                      <span className="sr-only">Antes </span>{formatPrice(product.compare_at_price!)}
+                    </s>
+                  )}
                 </div>
-              )}
+                {missingSpecs && (
+                  <a href={`https://wa.me/${businessPhone}?text=${specsMessage}`} target="_blank" rel="noopener noreferrer"
+                    className="mt-1 inline-flex min-h-11 items-center gap-2 text-[13px] leading-[1.4] underline underline-offset-4 hover:text-black/70">
+                    <SiWhatsapp className="size-4 shrink-0" aria-hidden />
+                    Consultar {missingSpecs}
+                    <span className="sr-only"> por WhatsApp en otra pestaña</span>
+                  </a>
+                )}
 
-              {/* Add to Cart Actions */}
-              <div className="space-y-4 mb-12">
-                <div className="flex gap-4">
-                  {/* Quantity selector */}
-                  <div className="flex items-center border border-black/20 h-14 bg-white shrink-0" role="group" aria-label="Cantidad">
-                    <button
-                      className="h-full w-10 sm:w-12 flex items-center justify-center text-black/70 hover:text-black transition-colors disabled:opacity-30"
-                      onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                      disabled={quantity <= 1 || !inStock}
-                      aria-label="Reducir cantidad"
-                    >
-                      <Minus className="h-3 w-3" />
-                    </button>
-                    <span className="w-8 text-center font-medium text-sm tabular-nums" aria-live="polite">
-                      {quantity}
-                    </span>
-                    <button
-                      className="h-full w-10 sm:w-12 flex items-center justify-center text-black/70 hover:text-black transition-colors disabled:opacity-30"
-                      onClick={() => setQuantity(Math.min(stock, quantity + 1))}
-                      disabled={quantity >= stock || !inStock}
-                      aria-label="Aumentar cantidad"
-                    >
-                      <Plus className="h-3 w-3" />
-                    </button>
-                  </div>
-
-                  <div ref={ctaRef} className="flex-1 flex flex-col gap-2">
-                    <AnimatedAddToCartButton
-                      className="w-full h-14 bg-black text-white border border-black hover:bg-white hover:text-black rounded-none uppercase tracking-widest text-xs font-medium transition-all duration-700 group"
-                      disabled={!inStock || isAdding}
-                      onClick={handleAddToCart}
-                      isAdding={isAdding}
-                    >
-                      <AnimatePresence mode="wait">
-                        {isAdding ? (
-                          <motion.div key="added" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-2">
-                            <CheckCircle2 className="h-4 w-4" />
-                            Añadido
-                          </motion.div>
-                        ) : (
-                          <motion.div key="default" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-3">
-                            <span className="flex-1 text-center">Añadir a la bolsa</span>
-                            <span className="w-px h-4 bg-white/30 group-hover:bg-black/20 transition-colors" />
-                            <span>{formatPrice(unitPrice * quantity)}</span>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </AnimatedAddToCartButton>
-                    {inStock ? (
-                      <Button
-                        asChild
-                        className="w-full h-14 bg-transparent text-black border border-black/15 hover:border-black/40 hover:bg-black/5 rounded-none uppercase tracking-widest text-xs font-medium transition-all duration-300 group flex items-center justify-center gap-3"
-                      >
-                        <a
-                          href={`https://wa.me/${businessPhone}?text=${encodeURIComponent(`¡Hola! Quiero comprar:\n\n• ${displayName}\n• Cantidad: ${quantity}\n• Precio: ${formatPrice(unitPrice * quantity)}`)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <SiWhatsapp className="h-4 w-4 text-black/70 group-hover:text-black transition-colors" aria-hidden="true" />
-                          Comprar por WhatsApp
-                          <span className="sr-only"> (se abre en una pestaña nueva)</span>
-                        </a>
-                      </Button>
-                    ) : (
-                      <Button
-                        asChild
-                        className="w-full h-14 bg-transparent text-black border border-black/15 hover:border-black/40 hover:bg-black/5 rounded-none uppercase tracking-widest text-xs font-medium transition-all duration-300 group flex items-center justify-center gap-3"
-                      >
-                        <a
-                          href={`https://wa.me/${businessPhone}?text=${encodeURIComponent(`¡Hola! Quisiera saber cuándo vuelve a estar disponible: ${product.name}`)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <SiWhatsapp className="h-4 w-4 text-black/70" aria-hidden="true" />
-                          Avísame por WhatsApp
-                          <span className="sr-only"> (se abre en una pestaña nueva)</span>
-                        </a>
-                      </Button>
+                <div className="mt-[14px] flex flex-col gap-[21px] border-t border-black/15 pt-[21px] text-sm leading-[1.2] lg:leading-[1.4]">
+                  {selected && (
+                    <VariantSelector label={optionLabel} options={variants} selectedId={selected.id}
+                      basePrice={Number(product.price)} onChange={chooseVariant} />
+                  )}
+                  {inStock && (
+                    <QuantitySelector quantity={quantity} maximum={remaining} onChange={setQuantity} />
+                  )}
+                  <div className="flex min-w-0 flex-col gap-2">
+                    {(!remaining || isLowStock) && (
+                      <p role="status" className="mb-2 text-[13px] leading-[1.4]">
+                        {!inStock ? `${selected ? selected.name : "Esta pieza"} no está disponible por ahora.`
+                          : !remaining ? "Ya tienes el máximo disponible en tu bolsa."
+                          : stock.stock_quantity === 1 ? "Última pieza disponible." : `Quedan ${stock.stock_quantity} piezas.`}
+                      </p>
                     )}
+                    <div ref={ctaRef} tabIndex={-1}>
+                      <AnimatedAddToCartButton
+                        className={primaryStyle}
+                        disabled={!remaining}
+                        onClick={handleAddToCart}
+                        isAdding={isAdding}
+                      >
+                        {isAdding && <CheckCircle2 className="mr-2 size-4" aria-hidden />}
+                        {purchaseLabel}
+                        {remaining > 0 && !isAdding && quantity > 1 && <span className="ml-2 border-l border-current/40 pl-2">{totalPrice}</span>}
+                      </AnimatedAddToCartButton>
+                    </div>
+                    <Button asChild variant="outline"
+                      className="h-auto min-h-12 w-full gap-2 rounded-none border-black bg-white py-3 text-sm leading-[1.4] font-semibold tracking-[0.025rem] whitespace-normal text-black shadow-none transition-colors hover:bg-black hover:text-white">
+                      <a href={`https://wa.me/${businessPhone}?text=${encodeURIComponent(whatsappMessage)}`} target="_blank" rel="noopener noreferrer">
+                        <SiWhatsapp className="size-4" aria-hidden />
+                        {inStock ? "Comprar por WhatsApp" : "Avísame por WhatsApp"}
+                        <span className="sr-only"> (se abre en una pestaña nueva)</span>
+                      </a>
+                    </Button>
                   </div>
-
-                  {/* Wishlist */}
-                  <Button
-                    variant="outline"
-                    className="h-14 w-14 rounded-none border border-black bg-black text-white hover:bg-white hover:text-black transition-all duration-700 shrink-0 group"
-                    onClick={handleWishlist}
-                    aria-label={inWishlist ? "Quitar de favoritos" : "Añadir a favoritos"}
-                    aria-pressed={inWishlist}
-                  >
-                    <Heart className={cn("h-4 w-4 transition-all duration-300", inWishlist ? "fill-favorite text-favorite scale-110" : "text-white group-hover:text-black")} strokeWidth={1} />
-                  </Button>
                 </div>
-
-
               </div>
 
-              {/* Piece details, care, shipping, returns and gift wrapping */}
-              <Accordion type="multiple" defaultValue={rows.length > 0 ? ["detalles"] : []} className="border-t border-black/10 mt-auto">
-                {rows.length > 0 && (
-                  <AccordionItem value="detalles" className="border-black/10">
-                    <AccordionTrigger className="text-xs uppercase tracking-[0.18em] font-normal hover:no-underline py-5">
-                      <span className="flex items-center gap-3"><Gem className="w-4 h-4 text-black/60" strokeWidth={1} aria-hidden="true" />Detalles de la pieza</span>
-                    </AccordionTrigger>
-                    <AccordionContent>
-                      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 text-sm pb-2">
-                        {rows.map((r) => (
-                          <div key={r.label} className="contents">
-                            <dt className="text-black/60">{r.label}</dt>
-                            <dd className="text-black">{r.value}</dd>
-                          </div>
-                        ))}
-                      </dl>
-                    </AccordionContent>
-                  </AccordionItem>
-                )}
-                {specs.care && (
-                  <AccordionItem value="cuidados" className="border-black/10">
-                    <AccordionTrigger className="text-xs uppercase tracking-[0.18em] font-normal hover:no-underline py-5">
-                      <span className="flex items-center gap-3"><Sparkles className="w-4 h-4 text-black/60" strokeWidth={1} aria-hidden="true" />Cuidados</span>
-                    </AccordionTrigger>
-                    <AccordionContent>
-                      <p className="text-sm text-black/80 leading-relaxed whitespace-pre-line pb-2">{specs.care}</p>
-                    </AccordionContent>
-                  </AccordionItem>
-                )}
-                <AccordionItem value="envios" className="border-black/10">
-                  <AccordionTrigger className="text-xs uppercase tracking-[0.18em] font-normal hover:no-underline py-5">
-                    <span className="flex items-center gap-3"><Truck className="w-4 h-4 text-black/60" strokeWidth={1} aria-hidden="true" />Envíos</span>
-                  </AccordionTrigger>
-                  <AccordionContent>
-                    <p className="text-sm text-black/80 leading-relaxed whitespace-pre-line pb-2">
-                      {siteConfig?.shipping_policy?.trim() || DEFAULT_SHIPPING_COPY(formatThreshold(freeShippingThreshold))}
-                    </p>
-                  </AccordionContent>
-                </AccordionItem>
-                <AccordionItem value="devoluciones" className="border-black/10">
-                  <AccordionTrigger className="text-xs uppercase tracking-[0.18em] font-normal hover:no-underline py-5">
-                    <span className="flex items-center gap-3"><RotateCcw className="w-4 h-4 text-black/60" strokeWidth={1} aria-hidden="true" />Cambios y devoluciones</span>
-                  </AccordionTrigger>
-                  <AccordionContent>
-                    <p className="text-sm text-black/80 leading-relaxed whitespace-pre-line pb-2">
-                      {siteConfig?.return_policy?.trim() || DEFAULT_RETURNS_COPY}
-                    </p>
-                  </AccordionContent>
-                </AccordionItem>
-                {giftWrap.enabled && (
-                <AccordionItem value="regalo" className="border-black/10">
-                  <AccordionTrigger className="text-xs uppercase tracking-[0.18em] font-normal hover:no-underline py-5">
-                    <span className="flex items-center gap-3"><Gift className="w-4 h-4 text-black/60" strokeWidth={1} aria-hidden="true" />Empaque de regalo</span>
-                  </AccordionTrigger>
-                  <AccordionContent>
-                    <p className="text-sm text-black/80 leading-relaxed pb-2">
-                      Al finalizar la compra puedes pedir empaque de regalo{giftWrap.price > 0 ? ` (${formatPrice(giftWrap.price)})` : " sin costo"} con una tarjeta con tu mensaje.
-                    </p>
-                  </AccordionContent>
-                </AccordionItem>
-                )}
-              </Accordion>
-              <p className="flex items-center gap-2 text-xs text-black/60 pt-5">
-                <Lock className="w-3.5 h-3.5" strokeWidth={1} aria-hidden="true" /> Pago seguro y datos protegidos.
-              </p>
-
+              <ProductInformation product={product} />
             </motion.div>
           </div>
 
-          {/* Cross-Sell Section */}
-          {relatedProducts.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.8 }}
-              className="mt-32 pt-16 border-t border-black/10"
-            >
-              <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
-                <div>
-                  <h3 className="text-3xl md:text-4xl font-serif font-light mb-2">Para Combinar</h3>
-                  <p className="text-sm text-black/70 font-light">Piezas seleccionadas para complementar tu estilo.</p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-12 md:gap-x-8">
-                {relatedProducts.map((p, i) => (
-                  <ProductCard key={p.id} product={p} index={i} />
-                ))}
-              </div>
-            </motion.div>
-          )}
+          <ProductRecommendations key={product.id} product={product} related={relatedProducts} />
         </div>
       </div>
 
@@ -456,22 +270,17 @@ export function ProductDetails({ product, relatedProducts = [], rating = null }:
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-black/10 px-4 py-4 lg:hidden pb-safe"
+            transition={{ duration: 0.3, ease: "easeInOut" }}
+            className="fixed inset-x-0 bottom-[var(--cookie-height,0px)] z-40 border-t border-black/10 bg-white px-[13px] py-2 pb-safe lg:hidden"
           >
-            <div className="flex items-center gap-4 max-w-lg mx-auto">
-              <div className="flex-1 min-w-0">
-                <p className="font-serif text-sm truncate leading-tight">{displayName}</p>
-                <p className="text-xs text-black/60 tracking-widest">{formatPrice(unitPrice)}</p>
-              </div>
-              <Button
-                className="h-12 px-8 bg-black text-white border border-black hover:bg-white hover:text-black rounded-none uppercase tracking-widest text-[10px] font-medium transition-all duration-300"
-                onClick={handleAddToCart}
-                disabled={isAdding}
-              >
-                {isAdding ? "Añadido" : "Añadir"}
-              </Button>
-            </div>
+            <Button className={primaryStyle} onClick={handleAddToCart} disabled={!remaining || isAdding}>
+              <span>{purchaseLabel}</span>
+              {remaining > 0 && !isAdding && (
+                <span className="min-w-0 truncate border-l border-current/40 pl-2">
+                  {selected ? selected.name : totalPrice}
+                </span>
+              )}
+            </Button>
           </motion.div>
         )}
       </AnimatePresence>

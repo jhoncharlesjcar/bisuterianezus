@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useLayoutEffect, useRef } from "react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
@@ -17,11 +17,24 @@ export function CookieBanner() {
   const { isPreview } = useStudioConfig()
   const [showBanner, setShowBanner] = useState(false)
 
-  useEffect(() => {
-    if (getCookieConsent()) return
-    const timer = setTimeout(() => setShowBanner(true), 1500)
-    return () => clearTimeout(timer)
-  }, [])
+  const bannerRef = useRef<HTMLDivElement>(null)
+  const visible = showBanner && !pathname?.startsWith("/admin") && !isPreview
+
+  useEffect(() => setShowBanner(!getCookieConsent()), [])
+
+  useLayoutEffect(() => {
+    const banner = bannerRef.current
+    if (!visible || !banner) return
+    const root = document.documentElement
+    const measure = () => root.style.setProperty("--cookie-height", `${banner.offsetHeight}px`)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(banner)
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty("--cookie-height")
+    }
+  }, [visible])
 
   // "Preferencias de cookies" (política de privacidad) vuelve a abrir el banner
   useEffect(() => onOpenCookieSettings(() => setShowBanner(true)), [])
@@ -35,8 +48,9 @@ export function CookieBanner() {
 
   return (
     <AnimatePresence>
-      {showBanner && (
+      {visible && (
         <motion.div
+          ref={bannerRef}
           role="dialog"
           aria-modal="false"
           aria-labelledby="cookie-banner-title"
@@ -45,35 +59,33 @@ export function CookieBanner() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 100, opacity: 0 }}
           transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
-          className="fixed bottom-0 left-0 right-0 z-50 p-4 md:p-6"
+          className="fixed bottom-0 left-0 right-0 z-50 bg-[#fffdf9] border-t border-black/15 px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:px-6 sm:pt-4 sm:pb-4 max-h-[50dvh] overflow-y-auto"
         >
-          <div className="container mx-auto max-w-4xl">
-            <div className="bg-white border border-black/10 shadow-2xl p-6 md:p-8">
-              <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="container mx-auto max-w-6xl">
+            <div className="text-black">
+              <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 md:gap-6">
                 <div className="flex-1 max-w-2xl">
-                  <p id="cookie-banner-title" className="text-[11px] font-bold uppercase tracking-widest text-black mb-2">
+                  <p id="cookie-banner-title" className="sr-only">
                     Tu privacidad
                   </p>
-                  <p id="cookie-banner-text" className="text-xs text-black/70 font-light leading-relaxed">
-                    Usamos cookies necesarias para que la tienda funcione (sesión y carrito). Con tu permiso, también
-                    usaremos cookies de medición y publicidad para entender qué piezas te interesan. Puedes cambiar tu
-                    elección cuando quieras desde la{" "}
+                  <p id="cookie-banner-text" className="text-[13px] md:text-sm text-black/80 leading-snug">
+                    Usamos cookies para tu sesión y bolsa. Con tu permiso, también para medición y publicidad. Cambia tu elección en la{" "}
                     <Link href="/politica-privacidad#cookies" className="underline hover:text-black">Política de Privacidad</Link>.
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3 w-full md:w-auto shrink-0">
+                <div className="grid grid-cols-2 gap-2 w-full md:w-auto shrink-0">
                   {/* Same visual weight for both choices: rejecting must be as easy as accepting */}
                   <Button
                     variant="outline"
                     onClick={() => choose("declined")}
-                    className="flex-1 md:flex-none rounded-none border-black text-black hover:bg-black/5 text-[10px] uppercase tracking-widest font-medium h-10 px-5 transition-colors"
+                    className="rounded-none border border-black/40 bg-transparent text-black hover:bg-black hover:text-white text-xs sm:text-sm font-medium h-auto min-h-11 px-1 md:px-4 whitespace-normal transition-colors"
                   >
                     Solo necesarias
                   </Button>
                   <Button
                     onClick={() => choose("accepted")}
-                    className="flex-1 md:flex-none bg-black text-white hover:bg-black/90 rounded-none text-[10px] uppercase tracking-widest font-medium h-10 px-5 transition-colors"
+                    className="rounded-none border border-black/40 bg-transparent text-black hover:bg-black hover:text-white text-xs sm:text-sm font-medium h-auto min-h-11 px-1 md:px-4 whitespace-normal transition-colors"
                   >
                     Aceptar todas
                   </Button>

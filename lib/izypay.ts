@@ -29,6 +29,19 @@ export function getIzypayConfig(): IzypayConfig {
   return { merchantId, publicKey, clientSecret, hmacKey, apiUrl }
 }
 
+// The IPN can still confirm earlier payments using the REST password alone.
+// New checkout sessions need both channels before reserving inventory.
+export function getIzypayCheckoutConfig(): IzypayConfig | null {
+  try {
+    const config = getIzypayConfig()
+    return config.hmacKey?.trim() ? config : null
+  } catch {
+    return null
+  }
+}
+
+export const CARD_UNAVAILABLE = "El pago con tarjeta no está disponible en este momento. Elige otro método de pago."
+
 /**
  * Generates the Basic Auth header value for Izypay REST API requests.
  */

@@ -27,7 +27,19 @@ export const ORDER_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
 }
 
 export function isOrderStatus(value: unknown): value is OrderStatus {
-    return typeof value === "string" && value in ORDER_TRANSITIONS
+    return typeof value === "string" && Object.hasOwn(ORDER_TRANSITIONS, value)
+}
+
+type OrderPayment = { status: string; payment_method?: string | null; payment_status?: string | null }
+
+export function awaitingCardPayment(order: OrderPayment): boolean {
+    return order.payment_method === "izypay" && order.payment_status !== "paid"
+}
+
+export function adminOrderTransitions(order: OrderPayment): OrderStatus[] {
+    if (!isOrderStatus(order.status)) return []
+    const next = ORDER_TRANSITIONS[order.status]
+    return awaitingCardPayment(order) ? next.filter(status => status === "cancelled") : next
 }
 
 export function canTransition(from: string, to: string): boolean {

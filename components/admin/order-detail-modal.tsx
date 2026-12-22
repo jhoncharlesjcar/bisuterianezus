@@ -13,7 +13,7 @@ import {
 import { getAdminContactLink, getWhatsAppLink } from "@/lib/whatsapp"
 import { cn } from "@/lib/utils"
 import type { Order } from "@/lib/types"
-import { ORDER_STATUS_LABELS, ORDER_TRANSITIONS, SHIPPING_CARRIERS, isOrderStatus, shippingMessage } from "@/lib/order-status"
+import { ORDER_STATUS_LABELS, adminOrderTransitions, awaitingCardPayment, SHIPPING_CARRIERS, shippingMessage } from "@/lib/order-status"
 import { useConfirm } from "@/components/admin/confirm-dialog"
 import { OrderHistory } from "@/components/admin/order-history"
 
@@ -65,7 +65,7 @@ export function OrderDetailModal({ order, isOpen, onClose, onUpdate }: OrderDeta
     if (!isOpen || !order) return null
 
     const currentStatus = statusOptions.find(s => s.value === order.status) || statusOptions[0]
-    const nextStatuses = isOrderStatus(order.status) ? ORDER_TRANSITIONS[order.status] : []
+    const nextStatuses = adminOrderTransitions(order)
     const isFinal = nextStatuses.length === 0
     const showShipping = localStatus === "shipped" || order.status === "shipped"
     const trackingChanged = (carrier || "") !== (order.carrier || "") || (tracking || "") !== (order.tracking_number || "")
@@ -105,7 +105,7 @@ export function OrderDetailModal({ order, isOpen, onClose, onUpdate }: OrderDeta
         : null
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div role="dialog" aria-modal="true" aria-labelledby="order-detail-title" className="fixed inset-0 z-[100] flex items-center justify-center p-4">
             <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
             
             <div className="relative w-full max-w-3xl bg-white border border-black/5 rounded-none shadow-2xl overflow-hidden admin-animate-in max-h-[95vh] flex flex-col">
@@ -117,7 +117,7 @@ export function OrderDetailModal({ order, isOpen, onClose, onUpdate }: OrderDeta
                         </div>
                         <div>
                             <div className="flex items-center gap-3">
-                                <h2 className="text-xl font-serif font-light text-black uppercase tracking-tight">Pedido <span className="font-bold">#{order.id.substring(0, 8)}</span></h2>
+                                <h2 id="order-detail-title" className="text-xl font-serif font-light text-black uppercase tracking-tight">Pedido <span className="font-bold">#{order.order_number || order.id.substring(0, 8)}</span></h2>
                                 <span className={cn("admin-badge text-[9px]", currentStatus.class)}>{currentStatus.label}</span>
                             </div>
                             <p className="text-[9px] text-black/60 uppercase tracking-[0.3em] font-bold flex items-center gap-2 mt-1">
@@ -143,6 +143,9 @@ export function OrderDetailModal({ order, isOpen, onClose, onUpdate }: OrderDeta
                             ) : (
                                 <div className="space-y-2">
                                     <label htmlFor="order-next-status" className="sr-only">Nuevo estado</label>
+                                    {awaitingCardPayment(order) && (
+                                        <p className="text-sm text-black/70">Pago con tarjeta sin confirmar. Espera la confirmación de Izipay antes de preparar el envío.</p>
+                                    )}
                                     <Select value={localStatus} onValueChange={setLocalStatus}>
                                         <SelectTrigger id="order-next-status" className="admin-input h-12 border-black/10 bg-white hover:border-black transition-colors">
                                             <SelectValue />

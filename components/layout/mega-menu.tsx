@@ -1,110 +1,39 @@
-"use client";
+import { useEffect, useRef } from "react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { categoryHref } from "@/lib/catalog"
+import type { Category } from "@/lib/types"
 
-import Link from "next/link";
-import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
-import type { Category } from "@/lib/types";
-import { categoryImages } from "@/lib/constants";
-import { categoryHref, splitMenuCategories } from "@/lib/catalog";
+type Props = { main: Category[]; collections: Category[] }
 
-interface MegaMenuProps {
-  isOpen: boolean;
-  categories: Category[];
-  onLinkClick: () => void;
-}
+export function MegaMenu({ main, collections }: Props) {
+  const pathname = usePathname()
+  const firstLink = useRef<HTMLAnchorElement>(null)
+  useEffect(() => { firstLink.current?.focus({ preventScroll: true }) }, [])
+  const row = "flex min-h-16 items-center gap-3 wrap-anywhere aria-[current=page]:font-semibold lg:min-h-12"
 
-export function MegaMenu({ isOpen, categories, onLinkClick }: MegaMenuProps) {
-  const { main, collections } = splitMenuCategories(categories);
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0, y: 8, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 4, scale: 0.98 }}
-          transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-          className="absolute top-full left-1/2 -translate-x-1/2 w-225 bg-white border border-black/5 shadow-2xl p-10 overflow-hidden origin-top text-black"
-        >
-          <div className="grid grid-cols-12 gap-12 relative z-10 text-left">
-            <div className="col-span-3 space-y-6">
-              <h3 className="text-xs font-medium tracking-[0.2em] uppercase text-black/70 mb-6 border-b border-black/5 pb-4">
-                Explorar
-              </h3>
-              <ul className="space-y-4">
-                {main.map((category) => (
-                  <li key={category.id}>
-                    <Link
-                      href={categoryHref(category.slug)}
-                      className="text-black hover:text-black/80 transition-all flex items-center gap-3 group/item text-sm font-bold uppercase tracking-widest"
-                      onClick={onLinkClick}
-                    >
-                      {category.name}
-                    </Link>
-                  </li>
-                ))}
-                {collections.length > 0 && (
-                <li className="pt-4 mt-4 border-t border-black/5">
-                  <span className="text-[10px] uppercase font-bold tracking-widest text-black/60">Colecciones</span>
-                </li>
-                )}
-                {collections.map((category) => (
-                  <li key={category.id}>
-                    <Link
-                      href={categoryHref(category.slug)}
-                      className="text-black hover:text-black/80 transition-all flex items-center gap-3 group/item text-sm font-normal"
-                      onClick={onLinkClick}
-                    >
-                      {category.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <Link
-                href="/tienda"
-                className="inline-flex items-center gap-2 mt-8 text-black text-xs font-medium uppercase tracking-[0.15em] hover:opacity-70 transition-all border-b border-black pb-1"
-                onClick={onLinkClick}
-              >
-                Ver Todo
-              </Link>
-            </div>
-
-            <div className="col-span-9 grid grid-cols-4 gap-6">
-              {categories
-                .filter((c) =>
-                  ["aretes", "collares", "pulseras", "carteras"].includes(
-                    c.slug,
-                  ),
-                )
-                .slice(0, 4)
-                .map((category) => (
-                  <Link
-                    key={category.id}
-                    href={categoryHref(category.slug)}
-                    className="group flex flex-col gap-4"
-                    onClick={onLinkClick}
-                  >
-                    <div className="relative aspect-square bg-[#F5F5F5] overflow-hidden flex items-center justify-center">
-                      <Image
-                        src={
-                          categoryImages[category.slug] ||
-                          category.image_url ||
-                          "/placeholder.jpg"
-                        }
-                        alt={category.name}
-                        fill
-                        sizes="(max-width: 768px) 100vw, 280px"
-                        className="object-cover mix-blend-multiply transition-transform duration-700 ease-out group-hover:scale-105"
-                      />
-                    </div>
-                    <h4 className="text-sm font-medium text-black text-center tracking-widest uppercase">
-                      {category.name}
-                    </h4>
-                  </Link>
-                ))}
-            </div>
-          </div>
-        </motion.div>
+    <div id="menu-tienda" className="w-full min-w-0 overflow-y-auto overscroll-contain px-[21px] pb-8 lg:border-l lg:border-black/10 lg:px-[34px] lg:pt-[13px]">
+      <Link ref={firstLink} className={row} href="/tienda">
+        <span className="store-label">Ver toda la tienda</span>
+      </Link>
+      {main.map(category => (
+        <Link key={category.slug} href={categoryHref(category.slug)} aria-current={pathname === categoryHref(category.slug) ? "page" : undefined} className={row}>
+          <span className="store-label">{category.name}</span>
+        </Link>
+      ))}
+      {collections.length > 0 && (
+        <>
+          <h3 className="mt-[21px] border-t border-black/10 pt-6 pb-2 font-sans text-base font-semibold tracking-[0.025rem]">
+            Colecciones especiales
+          </h3>
+          {collections.map(category => (
+            <Link key={category.slug} href={categoryHref(category.slug)} className={row}>
+              <span className="store-label">{category.name}</span>
+            </Link>
+          ))}
+        </>
       )}
-    </AnimatePresence>
-  );
+    </div>
+  )
 }

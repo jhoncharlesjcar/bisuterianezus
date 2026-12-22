@@ -1,0 +1,49 @@
+.page {
+  --top-space: 34px;
+  padding: calc(var(--store-header, 56px) + var(--top-space)) 13px 68px;
+  font: 400 1rem/1.4 var(--font-sans);
+  letter-spacing: 0.025rem;
+  overflow-wrap: anywhere;
+}
+
+@media (width >= 48rem) {
+  .page {
+    --top-space: 45px;
+    padding-inline: 34px;
+  }
+}
+
+@media (width > 64rem) {
+  .page {
+    --top-space: 110px;
+    padding-bottom: 110px;
+    line-height: 1.6;
+  }
+}
+
+/* The same spacing applies to the built-in text and blocks from Configuración. */
+.page article > * + *,
+.page section > * + * {
+  margin-block-start: 34px;
+}
+
+.page :is(h2, h3) {
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: inherit;
+  scroll-margin-top: calc(var(--store-header, 100px) + 24px);
+}
+
+.page section > :is(h2, h3) + *,
+.page section > ul {
+  margin-block-start: 16px;
+}
+
+.page ul {
+  list-style: disc;
+  padding-inline-start: 1.35em;
+}
+
+.page li + li {
+  margin-block-start: 8px;
+}

@@ -6,7 +6,7 @@ import { STUDIO_CONFIG_TAG } from '@/lib/cache-tags'
 import { createClient } from '@/lib/supabase/server'
 import { requireAdmin } from '@/lib/admin-utils'
 import type { StudioConfig } from '../types/studio.types'
-import { DEFAULT_STUDIO_CONFIG, STUDIO_CONFIG_KEYS as CONFIG_KEYS, withAllSections } from '../lib/config-defaults'
+import { DEFAULT_STUDIO_CONFIG, STUDIO_CONFIG_KEYS as CONFIG_KEYS, retireSampleCampaign, withAllSections } from '../lib/config-defaults'
 import { sanitizeObject, sanitizeString } from '../lib/sanitizer'
 
 
@@ -33,6 +33,7 @@ export async function getPublishedConfig(): Promise<StudioConfig> {
         ;(config as any)[key] = sanitizeObject(row.value)
       }
     }
+    config.hero = retireSampleCampaign(config.hero)
     config.sections = withAllSections(config.sections)
     return config
   } catch {

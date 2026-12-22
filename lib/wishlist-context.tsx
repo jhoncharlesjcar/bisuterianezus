@@ -1,45 +1,54 @@
 "use client"
 
-import { createContext, useContext, useState, useEffect, useMemo, ReactNode } from "react"
+import { createContext, useContext, useState, useEffect, useEffectEvent, useMemo, ReactNode } from "react"
+import { isUpcomingPiece } from "@/lib/constants"
 import { createClient } from "@/lib/supabase/client"
 import { useAuth } from "@/lib/auth-context"
+import { toast } from "@/hooks/use-toast"
 import type { Product, WishlistItem } from "@/lib/types"
 
 interface WishlistContextType {
   items: WishlistItem[]
   loading: boolean
-  addToWishlist: (product: Product) => Promise<void>
-  removeFromWishlist: (productId: string) => Promise<void>
+  loadError: boolean
+  retryLoad: () => Promise<void>
+  addToWishlist: (product: Product) => Promise<boolean>
+  removeFromWishlist: (productId: string) => Promise<boolean>
   isInWishlist: (productId: string) => boolean
   itemCount: number
 }
 
 const GUEST_KEY = "nezus_guest_wishlist"
 
+async function updateFavorites(change: () => Promise<void>) {
+  try {
+    await change()
+    return true
+  } catch {
+    toast({ title: "No se pudieron actualizar tus favoritos. Inténtalo de nuevo.", variant: "destructive" })
+    return false
+  }
+}
+
 const WishlistContext = createContext<WishlistContextType | undefined>(undefined)
 
 export function WishlistProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<WishlistItem[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const { user } = useAuth()
   const userId = user?.id ?? null
   const supabase = useMemo(() => createClient(), [])
 
-  useEffect(() => {
-    if (userId) {
-      syncGuestWishlist(userId)
-    } else {
-      loadGuestWishlist()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId])
-
   /** Guest favorites live in this browser; prices, stock and archived pieces are refreshed */
   const loadGuestWishlist = async () => {
+    setLoadError(false)
     let local: WishlistItem[] = []
+    let snapshot: string | null = null
     try {
-      const parsed = JSON.parse(localStorage.getItem(GUEST_KEY) || "[]")
-      if (Array.isArray(parsed)) local = parsed.filter((i) => i && typeof i.product_id === "string")
+      snapshot = localStorage.getItem(GUEST_KEY)
+      const parsed = JSON.parse(snapshot || "[]")
+      if (Array.isArray(parsed)) local = parsed.filter((i) => i && typeof i.product_id === "string" && !isUpcomingPiece({ id: i.product_id }))
     } catch {
       local = []
     }
@@ -54,8 +63,14 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     const fresh = local
       .filter((i) => data.some((p) => p.id === i.product_id))
       .map((i) => ({ ...i, product: data.find((p) => p.id === i.product_id) as Product }))
-    setItems(fresh)
-    localStorage.setItem(GUEST_KEY, JSON.stringify(fresh))
+    // A click during the price refresh may already have changed the list.
+    try {
+      if (localStorage.getItem(GUEST_KEY) !== snapshot) return
+      localStorage.setItem(GUEST_KEY, JSON.stringify(fresh))
+    } catch {
+      // Refreshed prices can still be displayed when storage is read-only.
+    }
+    setItems(current => current === local ? fresh : current)
   }
 
   const syncGuestWishlist = async (userId: string) => {
@@ -63,7 +78,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     const local = localStorage.getItem(GUEST_KEY)
     if (local) {
       try {
-        const localItems: WishlistItem[] = JSON.parse(local)
+        const localItems = (JSON.parse(local) as WishlistItem[]).filter(item => !isUpcomingPiece({ id: item.product_id }))
         if (localItems.length > 0) {
           // Sync guest items using upsert to avoid duplicate errors on unique constraint (user_id, product_id)
           const insertPromises = localItems.map(item => 
@@ -88,6 +103,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     if (!user) return
 
     setLoading(true)
+    setLoadError(false)
     try {
       // Single query with JOIN instead of N+1
       const { data: entries, error: entriesError } = await supabase
@@ -112,13 +128,22 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
       setItems(combinedItems)
     } catch (err) {
       console.warn("Notice loading wishlist:", err)
+      setLoadError(true)
       setItems([])
     } finally {
       setLoading(false)
     }
   }
 
-  const addToWishlist = async (product: Product) => {
+  const refreshForAccount = useEffectEvent((id: string | null) =>
+    id ? syncGuestWishlist(id) : loadGuestWishlist()
+  )
+
+  useEffect(() => {
+    void refreshForAccount(userId)
+  }, [userId])
+
+  const addToWishlist = (product: Product) => updateFavorites(async () => {
     if (!user) {
       // Guest Mode: Store locally in browser
       const newItem: WishlistItem = {
@@ -130,8 +155,8 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
       }
       if (items.some((i) => i.product_id === product.id)) return
       const nextItems = [...items, newItem]
-      setItems(nextItems)
       localStorage.setItem(GUEST_KEY, JSON.stringify(nextItems))
+      setItems(nextItems)
       return
     }
 
@@ -145,32 +170,28 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
       .select("*")
       .single()
 
-    if (!error && data) {
-      const newItem: WishlistItem = {
-        ...data,
-        product: product
-      }
-      setItems(prev => [...prev, newItem])
-    }
-  }
+    if (error || !data) throw error ?? new Error("Missing wishlist item")
+    setItems(prev => [...prev, { ...data, product }])
+  })
 
-  const removeFromWishlist = async (productId: string) => {
+  const removeFromWishlist = (productId: string) => updateFavorites(async () => {
     if (!user) {
       // Guest Mode: Remove locally
       const nextItems = items.filter(item => item.product_id !== productId)
-      setItems(nextItems)
       localStorage.setItem(GUEST_KEY, JSON.stringify(nextItems))
+      setItems(nextItems)
       return
     }
 
-    await supabase
+    const { error } = await supabase
       .from("wishlists")
       .delete()
       .eq("user_id", user.id)
       .eq("product_id", productId)
 
+    if (error) throw error
     setItems(prev => prev.filter(item => item.product_id !== productId))
-  }
+  })
 
   const isInWishlist = (productId: string) => {
     return items.some(item => item.product_id === productId)
@@ -180,6 +201,8 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     <WishlistContext.Provider value={{
       items,
       loading,
+      loadError,
+      retryLoad: loadWishlist,
       addToWishlist,
       removeFromWishlist,
       isInWishlist,

@@ -1,6 +1,5 @@
 "use client"
 
-import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
@@ -11,47 +10,23 @@ interface AnimatedAddToCartButtonProps extends React.ButtonHTMLAttributes<HTMLBu
 export function AnimatedAddToCartButton({
   className,
   isAdding,
+  disabled,
   children,
-  onClick,
   ...props
 }: AnimatedAddToCartButtonProps) {
-  const [isAnimating, setIsAnimating] = useState(false)
-
-  // Sync external loading state with internal animation state
-  useEffect(() => {
-    if (isAdding) {
-      setIsAnimating(true)
-      const timer = setTimeout(() => {
-        setIsAnimating(false)
-      }, 2450) // Duration of CSS animation
-      return () => clearTimeout(timer)
-    }
-  }, [isAdding])
-
-  const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (!isAnimating && onClick) {
-      onClick(e)
-    }
-  }
-
   return (
     <Button
-      className={cn(
-        "relative overflow-visible transition-all duration-300",
-        className
-      )}
-      onClick={handleClick}
+      className={cn("relative overflow-visible transition-colors duration-300", className)}
+      disabled={disabled || isAdding}
       {...props}
     >
-      <div className="flex items-center justify-center w-full z-10">
+      <span className="z-10 flex w-full flex-wrap items-center justify-center gap-y-1">
         {children}
-      </div>
+      </span>
 
       {/* The dropping item (a premium gold dot representing jewelry) */}
-      {isAnimating && (
-        <div className="absolute left-1/2 top-1/2 pointer-events-none cart-button-item-drop z-50">
-          <div className="w-4 h-4 bg-[#D4AF37] rounded-full shadow-[0_0_10px_rgba(212,175,55,0.5)]" />
-        </div>
+      {isAdding && (
+        <span aria-hidden className="cart-button-item-drop pointer-events-none absolute top-1/2 left-1/2 z-50 size-4 rounded-full bg-[#D4AF37] shadow-[0_0_10px_rgba(212,175,55,0.5)] motion-reduce:hidden" />
       )}
     </Button>
   )

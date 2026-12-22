@@ -195,15 +195,17 @@ export function VideoCard({ video }: VideoCardProps) {
 
         if (!isPlaying) {
             return (
-                <div
+                <button
+                    type="button"
+                    aria-label={`Reproducir ${video.title}`}
                     onClick={() => setIsPlaying(true)}
-                    className="relative w-full h-full bg-[#0c0c0c] flex items-center justify-center cursor-pointer group/play"
+                    className="relative w-full h-full overflow-hidden bg-[#0c0c0c] flex items-center justify-center cursor-pointer group/play focus-visible:-outline-offset-4"
                 >
                     {cover ? (
                         <img
                             src={cover}
                             alt={video.title}
-                            className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover/play:scale-105 transition-transform duration-700"
+                            className="absolute inset-0 w-full h-full object-cover opacity-80 store-product-image"
                             loading="lazy"
                             onError={(e) => {
                                 // Fallback to a valid placeholder image to prevent infinite error loops
@@ -211,15 +213,15 @@ export function VideoCard({ video }: VideoCardProps) {
                             }}
                         />
                     ) : (
-                        <div className="w-full h-full bg-neutral-900" />
+                        <span className="w-full h-full bg-neutral-900" />
                     )}
                     {/* Play Button Overlay */}
-                    <div className="absolute inset-0 flex items-center justify-center z-10 bg-black/20 group-hover/play:bg-black/10 transition-colors duration-300">
-                        <div className="w-14 h-14 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white shadow-2xl hover:scale-110 hover:bg-white/20 hover:border-white/30 transition-all duration-300">
+                    <span className="absolute inset-0 flex items-center justify-center z-10 bg-black/20 group-hover/play:bg-black/10 transition-colors duration-300">
+                        <span className="w-14 h-14 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white shadow-2xl group-hover/play:bg-white/20 group-hover/play:border-white/30 transition-colors duration-300">
                             <Play className="w-6 h-6 fill-white text-white translate-x-0.5" />
-                        </div>
-                    </div>
-                </div>
+                        </span>
+                    </span>
+                </button>
             )
         }
 
@@ -280,7 +282,7 @@ export function VideoCard({ video }: VideoCardProps) {
             {/* Video Meta Info (Title & Products Button) */}
             <div className="absolute bottom-0 inset-x-0 p-4 z-20 flex flex-col gap-3">
                 <div className="flex flex-col gap-1">
-                    <h3 className="text-white text-sm font-medium font-serif line-clamp-2 drop-shadow-md">
+                    <h3 className="text-white text-sm font-semibold font-sans tracking-[0.025rem] line-clamp-2 drop-shadow-md">
                         {video.title}
                     </h3>
                 </div>
@@ -312,7 +314,7 @@ export function VideoCard({ video }: VideoCardProps) {
                         }`}
                 >
                     <div className="flex items-center justify-between border-b border-white/5 pb-2">
-                        <span className="text-white text-xs font-semibold uppercase tracking-wider font-serif">
+                        <span className="text-white text-xs font-medium uppercase tracking-[0.05em] font-sans">
                             Joyas en exhibición
                         </span>
                         <button

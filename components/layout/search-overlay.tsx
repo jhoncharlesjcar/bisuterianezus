@@ -1,10 +1,9 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { createPortal } from "react-dom"
+import * as Dialog from "@radix-ui/react-dialog"
 import Image from "next/image"
 import Link from "next/link"
-import { motion, AnimatePresence } from "framer-motion"
 import { Loader2, Search, X } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { formatPrice } from "@/lib/utils"
@@ -22,208 +21,158 @@ type ResultProduct = {
   image_url?: string | null
 }
 
-const SUGGESTIONS = ["Aretes de Gota", "Collares Artesanales", "Pulseras Finas"]
+type Preview = { term: string; products: ResultProduct[]; failed?: boolean }
+
+const SUGGESTIONS = ["Aretes", "Collar", "Pulsera"]
 const MIN_CHARS = 2
 
-/**
- * Full-screen search. Rendered in a portal on <body>: the header moves with translateY when
- * it hides on scroll, and a transformed parent would drag a `fixed` overlay off-screen.
- */
 export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
-  const [searchQuery, setSearchQuery] = useState("")
-  const [results, setResults] = useState<ResultProduct[]>([])
-  const [total, setTotal] = useState(0)
-  const [loading, setLoading] = useState(false)
-  const [mounted, setMounted] = useState(false)
-  const inputRef = useRef<HTMLInputElement>(null)
-  const returnFocusRef = useRef<HTMLElement | null>(null)
+  const trigger = useRef<HTMLElement | null>(null)
+
+  return (
+    <Dialog.Root open={isOpen} onOpenChange={open => { if (!open) onClose() }}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-[99] bg-black/40 store-overlay" />
+        <Dialog.Content
+          aria-describedby={undefined}
+          onOpenAutoFocus={() => {
+            trigger.current = document.activeElement as HTMLElement | null
+          }}
+          onCloseAutoFocus={event => {
+            event.preventDefault()
+            trigger.current?.focus({ preventScroll: true })
+          }}
+          className="fixed inset-x-0 top-0 z-[100] h-dvh overflow-y-auto overscroll-contain bg-white font-sans tracking-[0.025rem] text-black store-search"
+        >
+          <Dialog.Title className="sr-only">Buscar en la tienda</Dialog.Title>
+          <SearchForm close={onClose} />
+          <Dialog.Close aria-label="Cerrar búsqueda" className="absolute right-[9px] top-[9px] grid size-11 place-items-center hover:opacity-60 lg:right-7 lg:top-[18px]">
+            <X size={30} strokeWidth={1} aria-hidden />
+          </Dialog.Close>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  )
+}
+
+function SearchForm({ close }: { close: () => void }) {
   const router = useRouter()
-  // The header passes a new onClose on every render; keep the latest without re-running effects
-  const onCloseRef = useRef(onClose)
-  onCloseRef.current = onClose
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [query, setQuery] = useState("")
+  const [preview, setPreview] = useState<Preview | null>(null)
+  const term = query.trim()
+  const searching = term.length >= MIN_CHARS
+  const requestTerm = searching ? term : ""
+  const current = preview?.term === requestTerm ? preview : null
 
-  useEffect(() => setMounted(true), [])
-
-  // Scroll lock, focus in, Escape to close, focus back to the trigger on close
+  // The empty query previews the latest four in-stock pieces in the same grid.
   useEffect(() => {
-    if (!isOpen) return
-    returnFocusRef.current = document.activeElement as HTMLElement | null
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = "hidden"
-    const focusTimer = setTimeout(() => inputRef.current?.focus(), 50)
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCloseRef.current()
-    }
-    window.addEventListener("keydown", onKeyDown)
-
-    return () => {
-      clearTimeout(focusTimer)
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener("keydown", onKeyDown)
-      returnFocusRef.current?.focus?.()
-    }
-  }, [isOpen])
-
-  // Predictive results while typing (debounced, cancels stale requests)
-  useEffect(() => {
-    const term = searchQuery.trim()
-    if (!isOpen || term.length < MIN_CHARS) {
-      setResults([])
-      setTotal(0)
-      setLoading(false)
-      return
-    }
     const controller = new AbortController()
-    setLoading(true)
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(term)}&perPage=6&inStock=true`, { signal: controller.signal })
+        const params = new URLSearchParams({ q: requestTerm, perPage: "4", inStock: "true" })
+        const res = await fetch(`/api/search?${params}`, { signal: controller.signal })
+        if (!res.ok) throw new Error("Search unavailable")
         const data = await res.json()
-        setResults(res.ok ? data.products || [] : [])
-        setTotal(res.ok ? data.total || 0 : 0)
-      } catch (err) {
-        if ((err as Error).name !== "AbortError") setResults([])
-      } finally {
-        if (!controller.signal.aborted) setLoading(false)
+        if (!controller.signal.aborted) setPreview({ term: requestTerm, products: data.products ?? [] })
+      } catch {
+        if (!controller.signal.aborted) setPreview({ term: requestTerm, products: [], failed: true })
       }
-    }, 250)
+    }, requestTerm ? 250 : 0)
     return () => {
       clearTimeout(timer)
       controller.abort()
     }
-  }, [searchQuery, isOpen])
+  }, [requestTerm])
 
-  const close = () => {
-    onClose()
-    setSearchQuery("")
-  }
-
-  const goToResults = (term: string) => {
-    if (!term.trim()) return
-    router.push(`/buscar?q=${encodeURIComponent(term.trim())}`)
+  function showResults(value: string) {
+    router.push(value ? `/buscar?q=${encodeURIComponent(value)}` : "/tienda")
     close()
   }
 
-  const term = searchQuery.trim()
+  const suggestions = searching
+    ? SUGGESTIONS.filter(label => label.toLocaleLowerCase("es").includes(term.toLocaleLowerCase("es")))
+    : SUGGESTIONS
 
-  if (!mounted) return null
+  const matching = searching && suggestions.length > 0
+  const suggestionLinks = (suggestions.length ? suggestions : SUGGESTIONS).map(label => (
+    <button key={label} type="button" onClick={() => showResults(label)}
+      className="block min-h-11 w-full text-left text-sm underline-offset-4 hover:underline">
+      {label}
+    </button>
+  ))
 
-  return createPortal(
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Buscar en la tienda"
-          initial={{ opacity: 0, y: "-100%" }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: "-100%" }}
-          transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
-          className="fixed inset-0 z-100 bg-white h-dvh w-screen overflow-y-auto overscroll-contain"
-        >
-          <div className="container mx-auto px-4 min-h-full flex flex-col relative py-20 md:py-24">
-            <button
-              type="button"
-              onClick={close}
-              aria-label="Cerrar búsqueda"
-              className="absolute right-4 top-6 p-2 hover:bg-black/5 text-black transition-colors"
-            >
-              <X className="w-7 h-7" strokeWidth={1.5} />
-            </button>
+  return (
+    <form
+      role="search"
+      className="mx-auto flex max-w-[1016px] flex-col px-[21px] pt-[63px] pb-14 lg:pt-7"
+      onSubmit={event => {
+        event.preventDefault()
+        if (term) showResults(term)
+      }}
+    >
+      <div className="flex min-h-11 items-center gap-3 border-b border-black/35 focus-within:border-black focus-within:shadow-[0_1px_0_black]">
+        <label htmlFor="site-search" className="sr-only">Buscar productos</label>
+        <Search size={22} strokeWidth={1.25} className="shrink-0 text-black/60" aria-hidden />
+        <input
+          id="site-search" ref={inputRef} type="search" enterKeyHint="search" autoComplete="off"
+          placeholder="Buscar" value={query} maxLength={80}
+          onChange={event => setQuery(event.target.value)}
+          className="min-w-0 flex-1 appearance-none rounded-none bg-transparent font-serif text-[21px] leading-[1.2] tracking-normal text-black placeholder:text-black/50 focus-visible:outline-none! lg:text-[27px] lg:font-medium [&::-webkit-search-cancel-button]:hidden"
+        />
+        {!current && <Loader2 size={16} className="shrink-0 motion-safe:animate-spin" aria-hidden />}
+        {query && (
+          <button type="button" onClick={() => { setQuery(""); inputRef.current?.focus() }}
+            className="min-h-11 text-[13px] underline underline-offset-[5px] hover:opacity-70">
+            Restablecer
+          </button>
+        )}
+      </div>
 
-            <form
-              role="search"
-              onSubmit={(e) => {
-                e.preventDefault()
-                goToResults(searchQuery)
-              }}
-              className="max-w-4xl mx-auto w-full space-y-10"
-            >
-              <div className="text-center space-y-3">
-                <h2 className="text-4xl md:text-5xl lg:text-6xl font-serif font-light text-black">Buscar en la tienda</h2>
-                <p className="text-black/60 text-xs uppercase tracking-[0.3em] font-sans">Encuentra tu próximo favorito</p>
-              </div>
+      {matching && <div className="border-b border-black/10 px-[21px] py-2">{suggestionLinks}</div>}
 
-              <div className="relative border-b-2 border-black/10 focus-within:border-black transition-colors">
-                <label htmlFor="site-search" className="sr-only">Buscar productos</label>
-                <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-6 h-6 text-black/30" strokeWidth={1.5} aria-hidden="true" />
-                <input
-                  ref={inputRef}
-                  id="site-search"
-                  type="search"
-                  enterKeyHint="search"
-                  autoComplete="off"
-                  placeholder="Aretes, collares, pulseras…"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full py-5 pl-10 pr-10 bg-transparent text-2xl md:text-4xl font-light focus:outline-none placeholder:text-black/25 text-center text-black font-sans"
-                />
-                {loading && <Loader2 className="absolute right-0 top-1/2 -translate-y-1/2 w-5 h-5 animate-spin text-black/60" aria-hidden="true" />}
-              </div>
-
-              <div aria-live="polite">
-                {term.length >= MIN_CHARS ? (
-                  results.length > 0 ? (
-                    <div className="space-y-6">
-                      <ul className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-8">
-                        {results.map((p) => (
-                          <li key={p.id}>
-                            <Link href={`/producto/${p.slug}`} onClick={close} className="group block">
-                              <div className="relative aspect-4/5 bg-[#FAFAFA] overflow-hidden">
-                                <Image
-                                  src={p.image_url || "/placeholder.svg"}
-                                  alt={p.name}
-                                  fill
-                                  sizes="(max-width: 640px) 50vw, 33vw"
-                                  className="object-cover transition-transform duration-700 group-hover:scale-105"
-                                />
-                              </div>
-                              <p className="mt-3 font-serif text-sm text-black leading-tight">{p.name}</p>
-                              <p className="text-xs text-black/60 mt-1">{formatPrice(Number(p.price))}</p>
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                      <div className="text-center">
-                        <button
-                          type="submit"
-                          className="text-[11px] uppercase tracking-widest font-medium border-b border-black pb-1 hover:text-black/60 transition-colors"
-                        >
-                          Ver {total > results.length ? `los ${total} resultados` : "todos los resultados"}
-                        </button>
-                      </div>
+      <div className="pt-[21px] lg:pt-[34px]" aria-live="polite" aria-busy={!current}>
+        {!current ? (
+          <p role="status" className="text-sm">Buscando…</p>
+        ) : current.failed ? (
+          <p role="alert" className="text-sm">No pudimos cargar las piezas. Vuelve a intentarlo en unos instantes.</p>
+        ) : current.products.length ? (
+          <>
+            <h3 className="mb-3 font-sans text-base font-semibold leading-[1.4] tracking-[0.025rem] wrap-anywhere">
+              {searching ? `Los mejores resultados para “${term}”` : "Encuentra tu próximo favorito"}
+            </h3>
+            <ul className="grid grid-cols-2 gap-[3px] md:grid-cols-4">
+              {current.products.map(product => (
+                <li key={product.id} className="min-w-0 border border-black/[0.08]">
+                  <Link href={`/producto/${product.slug}`} onClick={close} className="group block h-full">
+                    <div className="relative aspect-square overflow-hidden bg-[#fafafa] md:aspect-[4/3]">
+                      <Image src={product.image_url || "/placeholder.svg"} alt="" fill
+                        sizes="(max-width: 767px) 50vw, 244px"
+                        className="object-cover store-category-image" />
                     </div>
-                  ) : !loading ? (
-                    <p className="text-center text-sm text-black/60 font-light">
-                      No encontramos piezas para “{term}”. Prueba con otra palabra o explora las sugerencias.
-                    </p>
-                  ) : null
-                ) : null}
-              </div>
-
-              {results.length === 0 && (
-                <div className="flex flex-col items-center gap-6">
-                  <span className="text-[10px] uppercase tracking-[0.2em] text-black/60 font-sans">Sugerencias</span>
-                  <div className="flex flex-wrap justify-center gap-4">
-                    {SUGGESTIONS.map((tag) => (
-                      <button
-                        key={tag}
-                        type="button"
-                        onClick={() => goToResults(tag)}
-                        className="px-6 py-2 border border-black text-white bg-black hover:bg-white hover:text-black text-xs font-medium tracking-wide transition-all duration-300 font-sans"
-                      >
-                        {tag}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </form>
-          </div>
-        </motion.div>
+                    <div className="px-[13px] py-3 text-xs leading-[1.4] md:px-4 md:py-4 md:text-sm">
+                      <p className="line-clamp-2 wrap-anywhere group-hover:underline underline-offset-4">{product.name}</p>
+                      <p className="mt-1 text-[12px] text-black/75">{formatPrice(Number(product.price))}</p>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <button type="button" onClick={() => showResults(requestTerm)}
+              className="mx-auto mt-[21px] block min-h-11 w-40 border border-black bg-black px-4 text-[13px] font-semibold text-white transition-colors hover:bg-white hover:text-black">
+              Ver todo
+            </button>
+          </>
+        ) : (
+          <p className="text-base wrap-anywhere">{searching ? `No encontramos piezas para “${term}”. Prueba con otra palabra.` : "No hay piezas disponibles en este momento."}</p>
+        )}
+      </div>
+      {!matching && (!searching || current?.products.length === 0) && (
+        <div className="mt-[34px] max-w-[460px]">
+          <h3 className="border-b border-black/10 pb-2 font-sans text-base font-semibold tracking-[0.025rem]">Sugerencias</h3>
+          {suggestionLinks}
+        </div>
       )}
-    </AnimatePresence>,
-    document.body
+    </form>
   )
 }

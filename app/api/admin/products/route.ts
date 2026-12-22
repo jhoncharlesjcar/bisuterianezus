@@ -43,7 +43,7 @@ const productFields = z.object({
     status: z.enum(["active", "draft"], { message: "Estado inválido" }).optional(),
     description: z.string().optional(),
     short_description: optionalText(300, "La descripción corta"),
-    price: z.preprocess((val) => typeof val === 'string' ? parseFloat(val) : val, z.number().positive("El precio debe ser un número positivo").max(100000, "El precio no puede exceder 100000")),
+    price: z.preprocess((val) => typeof val === 'string' ? Number(val) : val, z.number().positive("El precio debe ser un número positivo").max(100000, "El precio no puede exceder 100000")),
     compare_at_price: z.preprocess(
         (v) => (v === "" || v === null || v === undefined ? null : Number(v)),
         z.number().positive("El precio antes de la oferta debe ser mayor a 0").max(100000).nullable()
@@ -57,7 +57,7 @@ const productFields = z.object({
     gallery: z.array(galleryItem).max(8, "La galería admite hasta 8 imágenes").optional(),
     video_url: z.preprocess(emptyToNull, z.string().url("El enlace del vídeo no es válido").nullable()).optional(),
     stock_quantity: z.preprocess((val) => {
-        if (typeof val === 'string') return parseInt(val, 10)
+        if (typeof val === 'string') return val.trim() ? Number(val) : NaN
         if (typeof val === 'undefined' || val === null) return 10
         return val
     }, z.number().int().nonnegative("La cantidad de stock no puede ser negativa").optional().default(10)),
@@ -108,7 +108,7 @@ const dropVariantColumn = (row: Record<string, unknown>) => {
 export async function GET(request: Request) {
     try {
         const auth = await requireAdminUser()
-        if ("error" in auth) return auth.error
+        if (auth.error) return auth.error
 
         const archived = new URL(request.url).searchParams.get("view") === "archived"
 
@@ -135,10 +135,10 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
     try {
         const auth = await requireAdminUser()
-        if ("error" in auth) return auth.error
+        if (auth.error) return auth.error
         const { supabase, user } = auth
 
-        const result = productCreateSchema.safeParse(await request.json())
+        const result = productCreateSchema.safeParse(await request.json().catch(() => null))
         if (!result.success) {
             return NextResponse.json({ error: firstErrors(result.error) }, { status: 400 })
         }
@@ -225,14 +225,14 @@ export async function POST(request: Request) {
 export async function PUT(request: Request) {
     try {
         const auth = await requireAdminUser()
-        if ("error" in auth) return auth.error
+        if (auth.error) return auth.error
         const { supabase, user } = auth
 
         const productUpdateSchema = productFields.partial().extend({
             id: z.string().uuid("ID de producto inválido"),
         })
 
-        const result = productUpdateSchema.safeParse(await request.json())
+        const result = productUpdateSchema.safeParse(await request.json().catch(() => null))
         if (!result.success) {
             return NextResponse.json({ error: firstErrors(result.error) }, { status: 400 })
         }
@@ -326,7 +326,7 @@ export async function PUT(request: Request) {
 export async function DELETE(request: Request) {
     try {
         const auth = await requireAdminUser()
-        if ("error" in auth) return auth.error
+        if (auth.error) return auth.error
         const { supabase, user } = auth
 
         const id = new URL(request.url).searchParams.get("id")

@@ -1,16 +1,16 @@
 import { getSiteUrl } from "@/lib/catalog-server"
 import { getPublishedConfig } from "@/lib/studio-config-server"
 import { Metadata } from "next"
-import { notFound } from "next/navigation"
+import { upcomingCarterasProducts } from "@/lib/constants"
+import { notFound, redirect } from "next/navigation"
 import { createPublicClient } from "@/lib/supabase/server"
 import { ProductDetails } from "@/features/products/product-details"
 import { Header } from "@/components/layout/header"
 
 import { ProductReviews } from "@/features/products/product-reviews"
 import { WriteReviewForm } from "@/features/products/write-review-form"
-import { Separator } from "@/components/ui/separator"
-import { Suspense } from "react"
 import { priceRange } from "@/lib/variants"
+import { complementaryPieces } from "@/lib/product-presentation"
 import { categoryHref } from "@/lib/catalog"
 
 export const revalidate = 300 // 5 minutes
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!product) {
     return {
-      title: "Producto no encontrado",
+      title: upcomingCarterasProducts.find(piece => piece.slug === slug)?.name ?? "Producto no encontrado",
     }
   }
 
@@ -82,6 +82,9 @@ export default async function ProductPage({ params }: PageProps) {
     .single()
 
   if (!dbProduct) {
+    if (upcomingCarterasProducts.some(piece => piece.slug === slug)) {
+      redirect(`/carteras?pieza=${encodeURIComponent(slug)}`)
+    }
     notFound()
   }
 
@@ -99,9 +102,9 @@ export default async function ProductPage({ params }: PageProps) {
     .select("*, category:categories!products_category_id_fkey(*)")
     .eq("category_id", product.category_id)
     .neq("id", product.id)
-    .limit(4)
+    .limit(8)
 
-  const relatedProducts = dbRelated || []
+  const relatedProducts = complementaryPieces(product, dbRelated ?? [])
 
   // Approved reviews summary: shown next to the name and in Google's rich results
   const { data: ratings } = await supabase
@@ -163,7 +166,7 @@ export default async function ProductPage({ params }: PageProps) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col pt-20 md:pt-28 bg-[#f2efe9]">
+    <div className="min-h-screen flex flex-col bg-[#f2efe9]">
       {/* Studio → SEO → Product Schema can turn off the product data (the breadcrumb stays) */}
       {showProductSchema && (
         <script
@@ -176,33 +179,18 @@ export default async function ProductPage({ params }: PageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c") }}
       />
       <Header variant="solid" />
-      <main className="flex-1">
+      <main className="flex-1 pt-[var(--store-header,56px)] lg:pt-[var(--store-header,100px)]">
         <ProductDetails product={product} relatedProducts={relatedProducts} rating={rating} />
 
-        {/* Reviews first, then the form to write one */}
-        <section id="resenas" aria-labelledby="resenas-titulo" className="container mx-auto px-4 py-12 scroll-mt-28">
-          <div className="max-w-4xl mx-auto space-y-8">
-            <h2 id="resenas-titulo" className="sr-only">Reseñas</h2>
-            <div>
-              <Suspense fallback={<div>Cargando reseñas…</div>}>
-                <ProductReviews productId={product.id} />
-              </Suspense>
-            </div>
-
-            <Separator />
-
-            <div>
-              <h3 className="text-2xl font-light mb-4">Escribe una reseña</h3>
-              <Suspense fallback={<div>Cargando formulario…</div>}>
-                <WriteReviewForm
-                  productId={product.id}
-                />
-              </Suspense>
-            </div>
+        <section id="resenas" aria-labelledby="resenas-titulo" className="scroll-mt-20 bg-white px-[18px] py-[34px] font-sans text-sm leading-[1.4] tracking-[0.025rem] text-black md:px-[34px] md:py-12">
+          <div className="mx-auto max-w-4xl" key={product.id}>
+            <h2 id="resenas-titulo" className="mb-5 text-center font-serif text-[21px] font-medium leading-[1.2] tracking-normal md:mb-[30px] md:text-[30px]">
+              Reseñas y valoraciones
+            </h2>
+            <ProductReviews productId={product.id} />
+            <WriteReviewForm productId={product.id} productSlug={product.slug} />
           </div>
         </section>
-
-
       </main>
     </div>
   )

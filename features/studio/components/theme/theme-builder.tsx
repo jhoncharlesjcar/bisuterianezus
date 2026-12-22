@@ -104,6 +104,7 @@ const FONT_OPTIONS = [
   { value: 'Libre Baskerville',      label: 'Libre Baskerville' },
 ]
 const SANS_OPTIONS = [
+  { value: 'Euclid Circular A',       label: 'Euclid Circular A' },
   { value: 'NovareseStd',            label: 'NovareseStd (Autodetectar)' },
   { value: 'NovareseStd-Book',       label: 'NovareseStd Book (Regular)' },
   { value: 'NovareseStd-Medium',     label: 'NovareseStd Medium (Mediano/Bold)' },
