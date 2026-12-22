@@ -1,127 +1,93 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Search, X } from "lucide-react"
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
 import { useRouter } from "next/navigation"
-import { useSearch } from "@/lib/search-context"
-import { cn } from "@/lib/utils"
 
-export function SearchBar({ className }: { className?: string }) {
-    const router = useRouter()
-    const { query, setQuery, search } = useSearch()
-    const [localQuery, setLocalQuery] = useState(query)
-    const [showSuggestions, setShowSuggestions] = useState(false)
-    const [suggestions, setSuggestions] = useState<string[]>([])
-    const searchRef = useRef<HTMLDivElement>(null)
-    const debounceRef = useRef<NodeJS.Timeout | null>(null)
+export function SearchBar({ initialQuery, editing, onClose }: { initialQuery: string; editing: boolean; onClose: () => void }) {
+  const router = useRouter()
+  const [value, setValue] = useState(initialQuery)
+  const [suggestions, setSuggestions] = useState<string[]>([])
+  const [expanded, setExpanded] = useState(false)
+  const input = useRef<HTMLInputElement>(null)
 
-    // Handle click outside to close suggestions
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
-                setShowSuggestions(false)
-            }
-        }
+  useEffect(() => {
+    if (editing) input.current?.select()
+  }, [editing])
 
-        document.addEventListener("mousedown", handleClickOutside)
-        return () => document.removeEventListener("mousedown", handleClickOutside)
-    }, [])
-
-    // Fetch suggestions with debounce
-    useEffect(() => {
-        if (debounceRef.current) {
-            clearTimeout(debounceRef.current)
-        }
-
-        if (localQuery.length >= 2) {
-            debounceRef.current = setTimeout(async () => {
-                try {
-                    const response = await fetch(`/api/search/suggestions?q=${encodeURIComponent(localQuery)}`)
-                    if (response.ok) {
-                        const data = await response.json()
-                        setSuggestions(data.suggestions || [])
-                        setShowSuggestions(true)
-                    }
-                } catch (error) {
-                    console.error("Failed to fetch suggestions:", error)
-                }
-            }, 300)
-        } else {
-            setSuggestions([])
-            setShowSuggestions(false)
-        }
-
-        return () => {
-            if (debounceRef.current) {
-                clearTimeout(debounceRef.current)
-            }
-        }
-    }, [localQuery])
-
-    const handleSearch = async (e?: React.FormEvent) => {
-        e?.preventDefault()
-        setQuery(localQuery)
-        setShowSuggestions(false)
-        router.push(`/buscar?q=${encodeURIComponent(localQuery)}`)
+  useEffect(() => {
+    const term = value.trim()
+    if (!expanded || term.length < 2) return
+    const controller = new AbortController()
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch(`/api/search/suggestions?q=${encodeURIComponent(term)}`, { signal: controller.signal })
+        if (!response.ok) return
+        const data = await response.json()
+        if (!controller.signal.aborted) setSuggestions(data.suggestions ?? [])
+      } catch {
+        // The search form still works when suggestions are unavailable.
+      }
+    }, 300)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
     }
+  }, [value, expanded])
 
-    const handleSuggestionClick = (suggestion: string) => {
-        setLocalQuery(suggestion)
-        setQuery(suggestion)
-        setShowSuggestions(false)
-        router.push(`/buscar?q=${encodeURIComponent(suggestion)}`)
+  function submit(text: string) {
+    const term = text.trim()
+    setExpanded(false)
+    if (!term) {
+      setValue("")
+      router.replace("/buscar")
+      input.current?.focus()
+      return
     }
+    if (term !== initialQuery) router.push(`/buscar?q=${encodeURIComponent(term)}`)
+    onClose()
+  }
 
-    const handleClear = () => {
-        setLocalQuery("")
-        setQuery("")
-        setSuggestions([])
-        setShowSuggestions(false)
-    }
-
-    return (
-        <div ref={searchRef} className={cn("relative w-full max-w-md", className)}>
-            <form onSubmit={handleSearch} className="relative">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                    type="text"
-                    placeholder="Buscar productos..."
-                    value={localQuery}
-                    onChange={(e) => setLocalQuery(e.target.value)}
-                    onFocus={() => localQuery.length >= 2 && setShowSuggestions(true)}
-                    className="pl-10 pr-10"
-                />
-                {localQuery && (
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        onClick={handleClear}
-                        className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2"
-                    >
-                        <X className="h-4 w-4" />
-                    </Button>
-                )}
-            </form>
-
-            {/* Suggestions dropdown */}
-            {showSuggestions && suggestions.length > 0 && (
-                <div className="absolute top-full left-0 right-0 z-50 mt-2 max-h-96 overflow-y-auto rounded-md border bg-popover p-1 shadow-lg">
-                    {suggestions.map((suggestion, index) => (
-                        <button
-                            key={index}
-                            type="button"
-                            onClick={() => handleSuggestionClick(suggestion)}
-                            className="flex w-full items-center gap-2 rounded-sm px-3 py-2 text-left text-sm hover:bg-accent"
-                        >
-                            <Search className="h-4 w-4 text-muted-foreground" />
-                            <span>{suggestion}</span>
-                        </button>
-                    ))}
-                </div>
-            )}
+  return (
+    <form
+      role="search"
+      className="relative mx-auto w-full max-w-[540px] text-left lg:mx-0"
+      onSubmit={event => { event.preventDefault(); submit(value) }}
+      onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setExpanded(false) }}
+      onKeyDown={event => {
+        if (event.key !== "Escape") return
+        if (expanded && suggestions.length) {
+          input.current?.focus()
+          setExpanded(false)
+        } else onClose()
+      }}
+    >
+      <div className="flex items-center border-b border-black/60 bg-white focus-within:outline-2">
+        <button type="submit" aria-label="Buscar" className="grid size-12 shrink-0 place-items-center">
+          <Search size={20} strokeWidth={1.5} aria-hidden />
+        </button>
+        <input ref={input} aria-label="Buscar piezas" placeholder="Buscar piezas" autoComplete="off"
+          enterKeyHint="search" value={value} className="h-12 min-w-0 flex-1 text-base outline-none"
+          onChange={event => { setValue(event.target.value); setSuggestions([]); setExpanded(true) }}
+          onFocus={() => setExpanded(true)} />
+        {value && (
+          <button type="button" aria-label="Limpiar búsqueda" onClick={() => submit("")}
+            className="grid size-12 shrink-0 place-items-center">
+            <X size={19} strokeWidth={1.5} aria-hidden />
+          </button>
+        )}
+      </div>
+      {expanded && suggestions.length > 0 && (
+        <div className="absolute inset-x-0 top-full z-40 max-h-[40svh] overflow-y-auto border border-black/10 bg-white">
+          {suggestions.map((suggestion, index) => (
+            <button key={index} type="button" onClick={() => submit(suggestion)}
+              className="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left text-sm wrap-anywhere hover:bg-[#f2efe9] focus-visible:bg-[#f2efe9]">
+              <Search className="size-4 shrink-0" strokeWidth={1.5} aria-hidden />
+              {suggestion}
+            </button>
+          ))}
         </div>
-    )
+      )}
+    </form>
+  )
 }

@@ -5,10 +5,8 @@ import { useMediaQuery } from "@/hooks/use-media-query"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { getImageProps } from "next/image"
-import { motion, AnimatePresence } from "framer-motion"
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { MagneticButton } from "@/components/ui/magnetic-button"
 import { useStudioConfig } from "@/features/studio/components/shell/studio-preview-provider"
 
 interface HeroSlideView {
@@ -32,10 +30,10 @@ interface HeroSlideView {
 const STATIC_SLIDES: HeroSlideView[] = [
   {
     id: 1,
-    title: "Hasta el -40% en\nestilos seleccionados*",
-    subtitle: "Rebajas de Temporada",
-    description: "Nuestra selección más fina de collares, aretes y pulseras con acabados exquisitos, ahora a un precio especial por tiempo limitado.",
-    cta: "Comprar ahora",
+    title: "El arte de\nllevar la luz",
+    subtitle: "Colección Nezus",
+    description: "Explora aretes, collares y pulseras de la colección Nezus.",
+    cta: "Explorar la colección",
     ctaLink: "/tienda",
     image: "https://res.cloudinary.com/dn36m0jer/video/upload/f_auto,q_auto/v1771803952/nezus/videos/Generate_a_video_202602212203.mp4",
   },
@@ -85,37 +83,6 @@ function HeroPicture({ slide, priority }: { slide: HeroSlideView; priority: bool
   )
 }
 
-// Word-by-word reveal for the hero title
-function HeroTitle({ text, slideKey }: { text: string; slideKey: number }) {
-  const lines = text.split("\n")
-  return (
-    <h1 className="text-3xl md:text-4xl lg:text-5xl font-serif text-white mb-6 leading-[1.1] tracking-normal font-light">
-      {/* Screen readers get the sentence; the word-by-word animation is decorative */}
-      <span className="sr-only">{lines.join(" ")}</span>
-      {lines.map((line, lineIdx) => (
-        <span key={`${slideKey}-${lineIdx}`} className="block" aria-hidden="true">
-          {line.split(" ").map((word, wordIdx) => (
-            <span key={wordIdx} className="overflow-hidden inline-block mr-[0.25em]">
-              <motion.span
-                className="inline-block"
-                initial={{ y: "100%", opacity: 0 }}
-                animate={{ y: "0%", opacity: 1 }}
-                exit={{ y: "-100%", opacity: 0 }}
-                transition={{
-                  duration: 1.1,
-                  delay: 0.25 + (lineIdx * 2 + wordIdx) * 0.05,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-              >
-                {word}
-              </motion.span>
-            </span>
-          ))}
-        </span>
-      ))}
-    </h1>
-  )
-}
 
 
 export function Hero() {
@@ -150,166 +117,164 @@ export function Hero() {
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)")
   const isMobile = useMediaQuery("(max-width: 767px)")
   const [userPaused, setUserPaused] = useState<boolean | null>(null)
-  const paused = userPaused ?? Boolean(reducedMotion)
-  const videoRef = useRef<HTMLVideoElement>(null)
+  const paused = userPaused ?? (reducedMotion !== false)
+  const [focusInside, setFocusInside] = useState(false)
+  const mediaRef = useRef<HTMLDivElement>(null)
+  const [settled, setSettled] = useState(0)
+  const [ready, setReady] = useState<number | null>(null)
+
+  const selectSlide = useCallback((index: number) => {
+    if (index === currentSlide) return
+    setReady(null)
+    setCurrentSlide(index)
+  }, [currentSlide])
 
   const nextSlide = useCallback(() => {
-    setCurrentSlide((prev) => (prev + 1) % slides.length)
-  }, [slides.length])
+    selectSlide((currentSlide + 1) % slides.length)
+  }, [currentSlide, selectSlide, slides.length])
 
   const prevSlide = useCallback(() => {
-    setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length)
-  }, [slides.length])
+    selectSlide((currentSlide - 1 + slides.length) % slides.length)
+  }, [currentSlide, selectSlide, slides.length])
 
   useEffect(() => {
-    if (paused || !isAutoPlaying || !heroConfig.autoplay) return
-    const delay = heroConfig.autoplayDelay || 8500
-    const interval = setInterval(nextSlide, delay)
-    return () => clearInterval(interval)
-  }, [paused, isAutoPlaying, nextSlide, heroConfig.autoplay, heroConfig.autoplayDelay])
+    if (paused || focusInside || !isAutoPlaying || !heroConfig.autoplay || slides.length < 2) return
+    const timer = setTimeout(nextSlide, heroConfig.autoplayDelay || 8500)
+    return () => clearTimeout(timer)
+  }, [paused, focusInside, isAutoPlaying, nextSlide, currentSlide, slides.length, heroConfig.autoplay, heroConfig.autoplayDelay])
 
-  const slide = slides[currentSlide] || slides[0] || STATIC_SLIDES[0]
-  const overlayOpacityVal = slide.overlayOpacity ?? 0.35
-  // Phones play the mobile video when there is one; decided after mount to avoid downloading both
-  const videoSrc = isMobile && isVideo(slide.mobileImage) ? slide.mobileImage! : slide.image
-  const showVideo = isVideo(slide.image) || (isMobile && isVideo(slide.mobileImage))
+  const slide = slides[currentSlide] ?? slides[0]
+  const fadeMs = reducedMotion ? 0 : (heroConfig.transitionDuration ?? 800)
+  const changing = settled !== currentSlide && Boolean(slides[settled] && slides[currentSlide])
+
+  // Retain the last complete frame until the incoming media has loaded and faded in.
+  useEffect(() => {
+    if (!changing || ready !== currentSlide) return
+    const timer = setTimeout(() => setSettled(currentSlide), fadeMs)
+    return () => clearTimeout(timer)
+  }, [changing, currentSlide, ready, fadeMs])
 
   useEffect(() => {
-    const v = videoRef.current
-    if (!v) return
-    if (paused) v.pause()
-    else void v.play().catch(() => null)
-  }, [paused, currentSlide, videoSrc])
+    mediaRef.current?.querySelectorAll("video").forEach(video => {
+      if (paused) video.pause()
+      else void video.play().catch(() => null)
+    })
+  }, [paused, currentSlide, isMobile])
 
-  // Alignment classes for textPosition
-  const textPositionClass = cn(
-    slide.textPosition === 'center' && "max-w-2xl text-center mx-auto items-center justify-center",
-    slide.textPosition === 'right' && "max-w-2xl text-right ml-auto items-end justify-end md:text-right",
-    (slide.textPosition === 'left' || !slide.textPosition) && "max-w-2xl text-left mr-auto items-start justify-start md:text-left"
-  )
-
-  const containerAlignClass = cn(
-    slide.textPosition === 'center' && "items-center justify-center",
-    slide.textPosition === 'right' && "items-end justify-end",
-    (slide.textPosition === 'left' || !slide.textPosition) && "items-start justify-start"
-  )
+  // The mobile campaign sits above the controls. Keep the Studio alignment on larger screens.
+  const subtitle = slide.subtitle.trim()
+  const showSubtitle = subtitle && !slide.title.replace(/\s+/g, " ").toLowerCase().includes(subtitle.toLowerCase())
+  const alignment = slide.textPosition || "left"
+  const defaultHeight = !heroConfig.height || /^(100vh|100dvh)$/.test(heroConfig.height)
 
   return (
     <>
       <section
         id="inicio"
-        className="relative w-full overflow-hidden flex items-center bg-black"
+        className="relative w-full overflow-hidden flex items-center bg-black min-h-[calc(415px+var(--cookie-height,0px))] lg:min-h-[calc(550px+var(--cookie-height,0px))]"
         style={{
-          height: heroConfig.height === '100vh' ? '100dvh' : (heroConfig.height || '100dvh'),
-          minHeight: heroConfig.height || '600px'
+          height: defaultHeight ? 'calc(100svh - 105px)' : heroConfig.height,
         }}
-        onMouseEnter={() => setIsAutoPlaying(false)}
-        onMouseLeave={() => setIsAutoPlaying(true)}
+        onPointerEnter={event => { if (event.pointerType === "mouse") setIsAutoPlaying(false) }}
+        onPointerLeave={() => setIsAutoPlaying(true)}
+        onFocus={event => setFocusInside(event.target.matches(":focus-visible"))}
+        onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocusInside(false) }}
       >
-        {/* --- BACKGROUND MEDIA WITH KEN BURNS --- */}
-        <div className="absolute inset-0 z-0">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentSlide}
-              initial={{ opacity: 0, scale: reducedMotion ? 1 : 1.15 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{
-                opacity: { duration: (heroConfig.transitionDuration || 800) / 1000, ease: [0.4, 0, 0.2, 1] },
-                scale: { duration: 12, ease: "linear" },
-              }}
-              className="w-full h-full relative"
-            >
-              {showVideo ? (
-                isMobile !== null && (
-                  <video
-                    ref={videoRef}
-                    key={videoSrc}
-                    src={videoSrc}
-                    autoPlay={!paused}
-                    muted
-                    loop
-                    playsInline
-                    aria-hidden="true"
-                    style={{ ["--focal" as string]: slide.focalPoint || "50% 50%", ["--focal-m" as string]: slide.mobileFocalPoint || slide.focalPoint || "50% 50%" }}
-                    className="w-full h-full object-cover object-[var(--focal-m)] md:object-[var(--focal)]"
-                  />
-                )
-              ) : (
-                <HeroPicture slide={slide} priority={currentSlide === 0} />
-              )}
-              {/* Dynamic Gradient Overlay */}
-              <div 
-                className="absolute inset-0 bg-black transition-opacity duration-500" 
-                style={{ opacity: overlayOpacityVal }}
-              />
-            </motion.div>
-          </AnimatePresence>
-        </div>
-
-        {/* --- FOREGROUND CONTENT (TEXT) --- */}
-        <div className="relative z-10 container mx-auto px-4 lg:px-12 h-full flex flex-col justify-end pb-[8vh] md:pb-[12vh]">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentSlide}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className={textPositionClass}
-            >
-              <HeroTitle text={slide.title} slideKey={currentSlide} />
-
-
-
-              <motion.div
-                className={cn("flex flex-col sm:flex-row gap-6 items-center w-full", containerAlignClass)}
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 1, delay: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        <div ref={mediaRef} className="absolute inset-0 z-0">
+          {(changing ? [settled, currentSlide] : [currentSlide]).map(index => {
+            const item = slides[index] ?? slides[0]
+            const src = isMobile && isVideo(item.mobileImage) ? item.mobileImage! : item.image
+            const incoming = changing && index === currentSlide
+            const markReady = () => { if (incoming) setReady(index) }
+            return (
+              <div key={item.id} aria-hidden={index !== currentSlide}
+                className="absolute inset-0 transition-opacity ease-in-out"
+                style={{ opacity: incoming && ready !== index ? 0 : 1, transitionDuration: incoming ? `${fadeMs}ms` : "0ms" }}
+                onLoadCapture={markReady} onLoadedDataCapture={markReady}
+                onErrorCapture={() => { if (incoming) selectSlide(settled) }}
               >
-                <MagneticButton strength={0.15}>
-                  <Button asChild className="bg-white text-black border border-white hover:bg-transparent hover:text-white px-8 py-3.5 sm:px-10 sm:py-5 w-fit rounded-none text-base sm:text-lg tracking-normal normal-case font-bold transition-all duration-700 shadow-none">
-                    <Link href={slide.ctaLink}>{slide.cta}</Link>
-                  </Button>
-                </MagneticButton>
-
-                {slide.secondaryCtaText && slide.secondaryCtaHref && (
-                  <MagneticButton strength={0.15}>
-                    <Button asChild className="bg-transparent text-white border border-white hover:bg-white hover:text-black px-8 py-3.5 sm:px-10 sm:py-5 w-fit rounded-none text-base sm:text-lg tracking-normal normal-case font-bold transition-all duration-700 shadow-none">
-                      <Link href={slide.secondaryCtaHref}>{slide.secondaryCtaText}</Link>
-                    </Button>
-                  </MagneticButton>
+                {isVideo(src) ? (
+                  (isMobile !== null || !item.mobileImage) && (
+                    <video
+                      key={src}
+                      src={src}
+                      poster={index === 0 && src.startsWith("https://res.cloudinary.com/") && src.includes("/video/upload/") && !src.includes("?")
+                        ? src.replace(/\.(mp4|webm)$/i, ".jpg")
+                        : undefined}
+                      autoPlay={!paused}
+                      preload="auto"
+                      muted
+                      loop
+                      playsInline
+                      aria-hidden="true"
+                      style={{ ["--focal" as string]: item.focalPoint || "50% 50%", ["--focal-m" as string]: item.mobileFocalPoint || item.focalPoint || "50% 50%" }}
+                      className="w-full h-full object-cover object-[var(--focal-m)] md:object-[var(--focal)]"
+                    />
+                  )
+                ) : (
+                  <HeroPicture slide={item} priority={index === 0} />
                 )}
-              </motion.div>
-            </motion.div>
-          </AnimatePresence>
+                <div className="absolute inset-0 bg-black" style={{ opacity: item.overlayOpacity ?? 0.35 }} />
+              </div>
+            )
+          })}
         </div>
+
+
+        <div className="hero-content relative z-10 w-full max-w-[1920px] mx-auto h-full flex flex-col">
+          <div
+            key={slide.id}
+            className={cn(
+              "w-full text-center md:max-w-[40vw] motion-safe:animate-in motion-safe:fade-in motion-safe:duration-100",
+              alignment === "center" && "mx-auto",
+              alignment === "right" && "md:ml-auto md:text-right",
+              alignment === "left" && "md:mr-auto md:text-left"
+            )}
+          >
+            <h1 className="hero-title whitespace-pre-line text-white">{slide.title}</h1>
+            {showSubtitle && <p className="text-white text-[21px] leading-[1.4] tracking-[0.025rem]">{subtitle}</p>}
+            <div className={cn(
+              "mt-10 flex flex-wrap justify-center gap-3 w-full",
+              alignment === "left" && "md:justify-start",
+              alignment === "right" && "md:justify-end"
+            )}>
+              <Button asChild className="bg-white text-black border border-white hover:bg-transparent hover:text-white px-5 min-h-11 min-w-[14.5rem] w-fit rounded-none text-base tracking-[0.025rem] normal-case font-normal transition-colors shadow-none">
+                <Link href={slide.ctaLink}>{slide.cta}</Link>
+              </Button>
+              {slide.secondaryCtaText && slide.secondaryCtaHref && (
+                <Button asChild className="bg-transparent text-white border border-white hover:bg-white hover:text-black px-5 min-h-11 min-w-[14.5rem] w-fit rounded-none text-base tracking-[0.025rem] normal-case font-normal transition-colors shadow-none">
+                  <Link href={slide.secondaryCtaHref}>{slide.secondaryCtaText}</Link>
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+
 
         {/* --- NAVIGATION OVERLAYS --- */}
         {/* Dots Indicator */}
-        <div className="absolute bottom-6 left-0 right-0 z-20 flex justify-center items-center gap-1">
+        <div className="absolute bottom-[calc(max(0px,var(--cookie-height,0px)-105px)+4px)] left-0 right-0 z-20 flex justify-center items-center gap-1">
           {slides.length > 1 && slides.map((_, index) => (
             <button
               key={index}
-              onClick={() => setCurrentSlide(index)}
+              onClick={() => selectSlide(index)}
               aria-current={currentSlide === index ? "true" : undefined}
               aria-label={`Ver diapositiva ${index + 1} de ${slides.length}`}
-              className="w-6 h-6 flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+              className="w-11 h-11 flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
             >
               <span
                 className={cn(
-                  "w-2 h-2 rounded-full transition-all duration-300",
-                  currentSlide === index ? "bg-white scale-125" : "bg-white/50 hover:bg-white/80"
+                  "w-2 h-2 rounded-full transition-colors duration-300",
+                  currentSlide === index ? "bg-white" : "bg-white/50 hover:bg-white/80"
                 )}
               />
             </button>
           ))}
           <button
             type="button"
-            onClick={() => setUserPaused(!paused)}
+            onClick={() => { setUserPaused(!paused); setFocusInside(false) }}
             aria-label={paused ? "Reanudar presentación" : "Pausar presentación"}
-            className="ml-2 w-6 h-6 flex items-center justify-center rounded-full text-white/70 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+            className="ml-2 w-11 h-11 flex items-center justify-center rounded-full text-white/70 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
           >
             {paused ? <Play className="w-3 h-3 fill-current" /> : <Pause className="w-3 h-3 fill-current" />}
           </button>
@@ -318,19 +283,19 @@ export function Hero() {
         {/* Left Side Arrow */}
         <button
           onClick={prevSlide}
-          className="absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-20 text-white/60 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 rounded hidden md:block"
+          className="absolute left-1 lg:left-2 top-1/2 -translate-y-1/2 z-20 text-white/60 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 rounded hidden md:block"
           aria-label="Diapositiva anterior"
         >
-          <ChevronLeft className="w-10 h-10 lg:w-14 lg:h-14 stroke-1" />
+          <ChevronLeft className="size-11 stroke-1" />
         </button>
 
         {/* Right Side Arrow */}
         <button
           onClick={nextSlide}
-          className="absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-20 text-white/60 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 rounded hidden md:block"
+          className="absolute right-1 lg:right-2 top-1/2 -translate-y-1/2 z-20 text-white/60 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 rounded hidden md:block"
           aria-label="Diapositiva siguiente"
         >
-          <ChevronRight className="w-10 h-10 lg:w-14 lg:h-14 stroke-1" />
+          <ChevronRight className="size-11 stroke-1" />
         </button>
       </section>
     </>

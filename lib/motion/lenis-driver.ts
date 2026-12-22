@@ -21,6 +21,8 @@ export class LenisDriver implements ScrollRuntime {
     }
 
     this.lenis = new (Lenis as any)({
+      // Leave wheel and trackpad input to the browser, even inside dialogs.
+      smoothWheel: false,
       duration: 1.4,
       // Luxury Bezier-like curve: cubic-bezier(0.25, 1, 0.3, 1)
       easing: (t: number) => {

@@ -43,7 +43,7 @@ export interface StudioVideo {
 }
 
 // ─── Studio Viewport ──────────────────────────────────────────────────────────
-export type ViewportSize = 'desktop' | 'tablet' | 'mobile'
+export type ViewportSize = 'desktop' | 'tablet' | 'mobile' | 'compact'
 
 export interface ViewportDimensions {
   width: number
@@ -54,6 +54,7 @@ export interface ViewportDimensions {
 export const VIEWPORT_SIZES: Record<ViewportSize, ViewportDimensions> = {
   desktop: { width: 1440, label: 'Desktop', icon: 'monitor' },
   tablet:  { width: 768,  label: 'Tablet',  icon: 'tablet' },
+  compact: { width: 320,  label: 'Móvil compacto', icon: 'smartphone' },
   mobile:  { width: 390,  label: 'Mobile',  icon: 'smartphone' },
 }
 

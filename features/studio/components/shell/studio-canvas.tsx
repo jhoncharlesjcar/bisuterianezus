@@ -10,6 +10,9 @@ import { Maximize2, Minimize2, RefreshCcw, MousePointer2, Hand } from 'lucide-re
 const PREVIEW_ROUTES = [
   { path: '/',             label: 'Inicio' },
   { path: '/tienda',       label: 'Tienda' },
+  { path: '/carteras', label: 'Carteras' },
+  { path: '/buscar?q=perlas', label: 'Búsqueda' },
+  { path: '/producto/collar-perlas-con-flor-lila', label: 'Ficha de collar' },
   { path: '/collares',     label: 'Collares' },
   { path: '/aretes',       label: 'Aretes' },
   { path: '/pulseras',     label: 'Pulseras' },
@@ -120,7 +123,7 @@ export function StudioCanvas() {
 
   const availableWidth = containerWidth - 48 // 48px padding (p-6)
   const scale          = fitToWidth ? Math.min(1, availableWidth / width) : 1
-  const targetHeight   = 980
+  const targetHeight   = viewport === 'compact' ? 740 : viewport === 'mobile' ? 844 : 980
 
   return (
     <div
@@ -215,7 +218,7 @@ export function StudioCanvas() {
         <div
           className={cn(
             'relative bg-[#111111] shadow-2xl shadow-black/80 shrink-0 origin-top transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]',
-            viewport === 'mobile' && 'rounded-4xl ring-4 ring-white/10 overflow-hidden'
+            (viewport === 'mobile' || viewport === 'compact') && 'rounded-4xl ring-4 ring-white/10 overflow-hidden'
           )}
           style={{ width: `${width}px`, height: `${targetHeight}px`, transform: `scale(${scale})` }}
         >
@@ -229,7 +232,7 @@ export function StudioCanvas() {
 
           <iframe
             ref={iframeRef}
-            src={`${route}?studio_preview=true`}
+            src={`${route}${route.includes('?') ? '&' : '?'}studio_preview=true`}
             title="Nezus Studio Preview"
             className="w-full h-full border-0"
             style={{

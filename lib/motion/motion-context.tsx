@@ -27,6 +27,7 @@ export const MotionProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const { default: gsap } = await import("gsap");
       const { ScrollTrigger } = await import("gsap/ScrollTrigger");
 
+      if (!isMounted) return;
       gsap.registerPlugin(ScrollTrigger);
 
       // Initialize the Motion Engine (which setups Lenis internally)
@@ -63,10 +64,6 @@ export const MotionProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         reducedMotion: reduced,
         enabled: !reduced,
       }));
-      // Soft page reload ensures smooth scroll handles are completely unbound
-      if (typeof window !== "undefined") {
-        window.location.reload();
-      }
     });
 
     return () => {

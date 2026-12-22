@@ -1,11 +1,12 @@
 "use client"
 
-import { useState, useEffect, Suspense } from "react"
+import { useState, useEffect, useRef, Suspense } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
 import { motion, AnimatePresence } from "framer-motion"
-import { ArrowLeft, Check, Loader2, Lock } from "lucide-react"
+import { ArrowLeft, ChevronUp, Loader2, Lock, ShoppingBag } from "lucide-react"
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button"
 import { useCart } from "@/lib/cart-context"
 import { formatPrice } from "@/lib/utils"
@@ -25,6 +26,65 @@ const PAYMENT_METHODS = [
   { id: "whatsapp", label: "Coordinar por WhatsApp", desc: "Te atendemos por chat para cerrar el pago.", cta: "Enviar pedido por WhatsApp" },
   { id: "contraentrega", label: "Contra entrega", desc: "Solo Lima Metropolitana. Pagas al recibir.", cta: "Confirmar pedido contra entrega" },
 ] as const
+
+type CardOrder = { id: string; token: string }
+
+async function cancelPendingCardOrder(order: CardOrder) {
+  await fetch(`/api/orders/${order.id}/cancel`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token: order.token }),
+    keepalive: true,
+  }).catch(() => null) // Expired reservations are also released by the database.
+}
+
+function OrderSummary({ count, total, children }: { count: number; total: number; children: React.ReactNode }) {
+  const heading = useRef<HTMLHeadingElement>(null)
+  const [desktop, setDesktop] = useState(true)
+  const [expanded, setExpanded] = useState(false)
+  useEffect(() => {
+    if (!window.matchMedia) return
+    const screen = window.matchMedia("(min-width: 64rem)")
+    const sync = () => {
+      setDesktop(screen.matches)
+      if (screen.matches) setExpanded(false)
+    }
+    sync()
+    screen.addEventListener("change", sync)
+    return () => screen.removeEventListener("change", sync)
+  }, [])
+
+  const title = `Tu bolsa (${count} ${count === 1 ? "pieza" : "piezas"})`
+  if (desktop) {
+    return (
+      <aside className="hidden lg:block min-w-0 sticky top-5 max-h-[calc(100dvh-40px-var(--cookie-height,0px))] overflow-y-auto bg-white p-5 space-y-4">
+        <h2 className="font-sans text-base font-semibold leading-snug tracking-[0.025rem]">{title}</h2>
+        {children}
+      </aside>
+    )
+  }
+
+  return (
+    <Sheet open={expanded} onOpenChange={setExpanded}>
+      <SheetTrigger className="fixed inset-x-0 bottom-[var(--cookie-height,0px)] z-40 flex items-center gap-2 bg-white px-4 min-h-16 pb-[env(safe-area-inset-bottom)] border-t border-black/15 text-[13px] text-left tracking-[0.025rem]">
+        <ShoppingBag className="size-5 shrink-0" strokeWidth={1.4} aria-hidden />
+        <span className="flex-1">{title}</span>
+        <span className="font-semibold tabular-nums">{formatPrice(total)}</span>
+        <ChevronUp className="size-4 shrink-0" aria-hidden />
+      </SheetTrigger>
+      <SheetContent side="bottom" closeLabel="Cerrar resumen" aria-describedby={undefined}
+        onOpenAutoFocus={(event) => {
+          // Opening the summary should not bring up the phone keyboard for the coupon.
+          event.preventDefault()
+          heading.current?.focus({ preventScroll: true })
+        }}
+        className="bg-white text-black max-h-[88dvh] overflow-auto gap-4 p-4 pb-[max(20px,env(safe-area-inset-bottom))] tracking-[0.025rem] [&>button]:size-11 [&>button]:grid [&>button]:place-items-center [&>button]:right-2 [&>button]:top-2">
+        <SheetTitle ref={heading} tabIndex={-1} className="font-sans text-base tracking-[0.025rem] pr-11 py-1 outline-none">{title}</SheetTitle>
+        {children}
+      </SheetContent>
+    </Sheet>
+  )
+}
 
 function CheckoutContent() {
   const router = useRouter()
@@ -47,6 +107,7 @@ function CheckoutContent() {
   const [address, setAddress] = useState("")
   const [notes, setNotes] = useState("")
   const [paymentMethod, setPaymentMethod] = useState("izypay")
+  const [cardAvailable, setCardAvailable] = useState<boolean | null>(null)
   const [acceptedTerms, setAcceptedTerms] = useState(false)
   const [giftWrap, setGiftWrap] = useState(false)
   const [giftMessage, setGiftMessage] = useState("")
@@ -58,10 +119,24 @@ function CheckoutContent() {
     }
   }, [methodParam])
 
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch("/api/payments/izypay/session", { cache: "no-store", signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .catch(() => null)
+      .then(data => {
+        if (controller.signal.aborted) return
+        const available = data?.available === true
+        setCardAvailable(available)
+        if (!available) setPaymentMethod(current => current === "izypay" ? "" : current)
+      })
+    return () => controller.abort()
+  }, [])
+
   // Returned from Izypay with a failed or mismatched payment
   useEffect(() => {
     if (searchParams.get("payment") === "failed") {
-      setError("No pudimos confirmar tu pago. No se realizó ningún cargo válido; intenta nuevamente o elige otro método.")
+      setError("No pudimos confirmar tu pago. Conservamos tu carrito. Si ves un cargo, contáctanos antes de volver a pagar.")
     }
   }, [searchParams])
 
@@ -70,7 +145,7 @@ function CheckoutContent() {
   const [formToken, setFormToken] = useState("")
   const [publicKey, setPublicKey] = useState("")
   const [izyOrderNumber, setIzyOrderNumber] = useState("")
-  const [izyOrder, setIzyOrder] = useState<{ id: string; token: string } | null>(null)
+  const [izyOrder, setIzyOrder] = useState<CardOrder | null>(null)
   const [paymentNotice, setPaymentNotice] = useState<string | null>(null)
 
   // Cascading location states
@@ -100,7 +175,7 @@ function CheckoutContent() {
 
   // Load Izypay krypton SDK script dynamically when modal is opened
   useEffect(() => {
-    if (showIzypayModal && publicKey) {
+    if (showIzypayModal && publicKey && izyOrder) {
       // 1. Load stylesheet for the payment gateway
       let link = document.querySelector('link[href*="kr-payment-form"]') as HTMLLinkElement
       if (!link) {
@@ -120,9 +195,17 @@ function CheckoutContent() {
       script.setAttribute("src", "https://api.micuentaweb.pe/static/js/krypton-client/V4.0/stable/kr-payment-form.min.js")
       script.setAttribute("kr-public-key", publicKey)
       script.setAttribute("kr-post-url-success", "/api/payments/izypay/verify")
+      script.addEventListener("error", onLoadError)
       document.body.appendChild(script)
+      function onLoadError() {
+        setShowIzypayModal(false)
+        setError("No se pudo cargar el formulario de tarjeta. Puedes intentarlo de nuevo o elegir otro método.")
+        if (izyOrder) void cancelPendingCardOrder(izyOrder)
+        setIzyOrder(null)
+      }
+      return () => script.removeEventListener("error", onLoadError)
     }
-  }, [showIzypayModal, publicKey])
+  }, [showIzypayModal, publicKey, izyOrder])
 
   // Redirect if cart is empty ONLY after localStorage has been loaded
   useEffect(() => {
@@ -132,7 +215,7 @@ function CheckoutContent() {
   }, [items, router, loading, isInitialized])
 
   const shippingCost = calculateShipping(total, shippingRules)
-  const selectedMethod = PAYMENT_METHODS.find((m) => m.id === paymentMethod) ?? PAYMENT_METHODS[0]
+  const selectedMethod = PAYMENT_METHODS.find((m) => m.id === paymentMethod)
   const giftRules = getGiftWrap(siteConfig)
   const giftCost = giftWrap && giftRules.enabled ? giftRules.price : 0
   const orderTotal = Math.max(0, total - discountAmount + shippingCost + giftCost)
@@ -149,6 +232,10 @@ function CheckoutContent() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!selectedMethod || (paymentMethod === "izypay" && !cardAvailable)) {
+      setError("Selecciona un método de pago disponible.")
+      return
+    }
     setLoading(true)
     setError(null)
     setPaymentNotice(null)
@@ -157,6 +244,7 @@ function CheckoutContent() {
     // so the WhatsApp tab is opened now and pointed at the chat once the order exists.
     // If it is blocked, the confirmation page has its own WhatsApp button.
     let whatsappWindow: Window | null = null
+    let pendingCard: CardOrder | null = null
 
     if (!fullName || !phone || !email || !address || !regionKey || !provinciaKey || !distritoKey) {
       setError("Por favor, completa todos los campos obligatorios del envío.")
@@ -229,6 +317,7 @@ function CheckoutContent() {
       }
 
       if (paymentMethod === "izypay") {
+        pendingCard = { id: data.orderId, token: data.token }
         // Inicializar pasarela de pagos Izypay solicitando sesión
         const sessionResponse = await fetch("/api/payments/izypay/session", {
           method: "POST",
@@ -243,7 +332,7 @@ function CheckoutContent() {
 
         const sessionData = await sessionResponse.json()
 
-        if (!sessionResponse.ok) {
+        if (!sessionResponse.ok || !sessionData.formToken || !sessionData.publicKey) {
           throw new Error(sessionData.error || "Error al inicializar la pasarela de pagos.")
         }
 
@@ -251,7 +340,8 @@ function CheckoutContent() {
         setFormToken(sessionData.formToken)
         setPublicKey(sessionData.publicKey)
         setIzyOrderNumber(sessionData.orderNumber)
-        setIzyOrder({ id: data.orderId, token: data.token })
+        setIzyOrder(pendingCard)
+        try { sessionStorage.setItem("nezus-card-order", pendingCard.id) } catch { /* Storage disabled */ }
         setShowIzypayModal(true)
         setLoading(false)
       } else if (paymentMethod === "whatsapp") {
@@ -286,6 +376,7 @@ function CheckoutContent() {
       }
     } catch (err: any) {
       whatsappWindow?.close()
+      if (pendingCard) await cancelPendingCardOrder(pendingCard)
       const msg = err.message || ""
       // CK-01: Differentiated error messages
       if (msg.toLowerCase().includes("stock") || msg.includes("409")) {
@@ -303,14 +394,9 @@ function CheckoutContent() {
   // another method. The unpaid order is cancelled so its reserved stock is released at once.
   const closeIzypayModal = () => {
     setShowIzypayModal(false)
-    setPaymentNotice("El pago no se completó y no se realizó ningún cargo. Tu carrito sigue guardado: puedes intentarlo de nuevo o elegir otro método de pago.")
+    setPaymentNotice("Cerraste el formulario de pago. Tu carrito sigue guardado. Si ya autorizaste el pago, comprueba su estado antes de reintentar.")
     if (izyOrder) {
-      fetch(`/api/orders/${izyOrder.id}/cancel`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: izyOrder.token }),
-        keepalive: true,
-      }).catch(() => {})
+      void cancelPendingCardOrder(izyOrder)
       setIzyOrder(null)
     }
   }
@@ -337,38 +423,122 @@ function CheckoutContent() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FAFAFA] text-black">
+    <main className="min-h-screen bg-[#f2efe9] text-black tracking-[0.025rem] pb-[calc(6rem+var(--cookie-height,0px)+env(safe-area-inset-bottom))] lg:pb-[calc(3rem+var(--cookie-height,0px))]">
       {/* Focused checkout: no navigation, promos or footer competing with the purchase */}
       <header className="bg-white border-b border-black/5">
-        <div className="container mx-auto px-4 max-w-6xl h-16 md:h-20 grid grid-cols-3 items-center">
-          <Link href="/tienda" className="inline-flex items-center gap-2 text-[10px] md:text-xs font-bold uppercase tracking-widest text-black/60 hover:text-black transition-colors">
+        <div className="mx-auto px-3 md:px-7 max-w-[1920px] h-[52px] md:h-14 grid grid-cols-[auto_1fr_auto] sm:grid-cols-3 items-center">
+          <Link href="/tienda" aria-label="Volver a la tienda" className="inline-flex size-11 sm:w-fit items-center gap-2 text-[13px] text-black/80 hover:text-black transition-colors">
             <ArrowLeft className="w-4 h-4" />
             <span className="hidden sm:inline">Seguir comprando</span>
           </Link>
-          <Link href="/" aria-label="Nezus, ir al inicio" className="justify-self-center font-serif font-thin text-3xl md:text-4xl leading-none tracking-normal">
+          <Link href="/" aria-label="Nezus, ir al inicio" className="sm:justify-self-center font-serif font-normal text-[26px] md:text-[32px] leading-none tracking-normal">
             NEZUS
           </Link>
-          <span className="justify-self-end inline-flex items-center gap-2 text-[10px] uppercase tracking-widest text-black/60">
+          <span className="justify-self-end inline-flex items-center gap-1.5 text-xs md:text-[13px]">
             <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Compra segura</span>
+            <span>Compra segura</span>
           </span>
         </div>
       </header>
 
-      <div className="container mx-auto px-4 py-10 md:py-16 max-w-6xl">
+      <div className="mx-auto px-2 sm:px-6 max-w-2xl lg:max-w-[926px]">
 
-        <h1 className="text-3xl md:text-4xl font-serif font-light mb-12 tracking-tight text-center md:text-left">
-          Finalizar Compra
+        <h1 className="collection-title text-center py-7 lg:py-12">
+          Finalizar compra
         </h1>
 
-        <div className="grid lg:grid-cols-12 gap-12 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_330px] lg:gap-7 items-start">
+          <OrderSummary count={itemCount} total={orderTotal}>
+            {/* Items List */}
+            <div className="divide-y divide-black/10 lg:max-h-72 lg:overflow-y-auto bg-[#fafafa] px-3">
+              {items.map((item) => (
+                <div key={cartLineKey(item)} className="flex gap-3 py-3">
+                  <div className="relative size-20 overflow-hidden shrink-0">
+                    <Image
+                      src={item.product.image_url || "/placeholder.svg"}
+                      alt={item.product.name}
+                      fill
+                      className="object-cover"
+                      sizes="80px"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1 flex flex-col gap-1 justify-center text-xs wrap-anywhere">
+                    <div>
+                      <h3 className="font-sans text-[13px] font-normal text-black leading-snug tracking-[0.025rem] mb-1">{item.product.name}</h3>
+                      {item.variant && (
+                        <p className="text-black/70">{item.product.variant_label || "Opción"}: {item.variant.name}</p>
+                      )}
+                      <p className="text-black/75">Cantidad: {item.quantity}</p>
+                    </div>
+                    <span className="font-medium text-black">{formatPrice(cartLinePrice(item) * item.quantity)}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Live Coupon Section */}
+            <CouponSection
+              subtotal={total}
+              appliedCoupon={couponCode}
+              discountAmount={discountAmount}
+              onCouponApplied={handleCouponApplied}
+              onCouponRemoved={handleCouponRemoved}
+            />
+
+            {/* Subtotal, Shipping, Total */}
+            <div className="bg-[#fafafa] p-3.5 space-y-2.5 text-[13px] tabular-nums">
+              <div className="flex justify-between gap-2 text-black/85">
+                <span>Subtotal</span>
+                <span className="font-medium">{formatPrice(total)}</span>
+              </div>
+
+              {/* Coupon discount line */}
+              <AnimatePresence>
+                {discountAmount > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.3, ease: "easeInOut" }}
+                    className="flex justify-between gap-2 wrap-anywhere text-success font-medium"
+                  >
+                    <span>Descuento ({couponCode})</span>
+                    <span className="shrink-0">-{formatPrice(discountAmount)}</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <div className="flex justify-between gap-2 text-black/85">
+                <span>Envío</span>
+                <span className="font-medium">
+                  {shippingCost === 0 ? "Gratis" : formatPrice(shippingCost)}
+                </span>
+              </div>
+              {giftCost > 0 && (
+                <div className="flex justify-between gap-2 text-black/85">
+                  <span>Empaque de regalo</span>
+                  <span className="font-medium">{formatPrice(giftCost)}</span>
+                </div>
+              )}
+              {shippingCost > 0 && (
+                <p className="text-xs text-black/70 leading-snug">
+                  * Envío gratis a todo el Perú desde {formatThreshold(shippingRules.freeShippingThreshold)}
+                </p>
+              )}
+              <div className="flex flex-wrap gap-2 justify-between items-end border-t border-black/10 pt-4">
+                <span className="text-sm font-semibold">Total</span>
+                <span className="text-sm font-semibold text-black">{formatPrice(orderTotal)}</span>
+              </div>
+            </div>
+          </OrderSummary>
+
           {/* Form Column */}
-          <div className="lg:col-span-7 order-2 lg:order-1">
-            <form onSubmit={handleSubmit} className="space-y-8 bg-white p-6 md:p-8 border border-black/5 shadow-xs">
+          <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+            <form onSubmit={handleSubmit} className="bg-white px-4 py-6 sm:px-10 sm:py-8 space-y-7">
               {/* Shipping Information Section */}
               <div>
-                <h2 className="text-sm font-bold uppercase tracking-widest text-black/80 border-b border-black/5 pb-3 mb-6">
-                  1. Información de Envío
+                <h2 className="font-sans text-base font-semibold tracking-[0.025rem] leading-snug mb-5">
+                  1. Información de envío
                 </h2>
                 <CheckoutForm
                   fullName={fullName}
@@ -430,18 +600,19 @@ function CheckoutContent() {
 
               {/* Payment Method Section */}
               <div>
-                <h2 className="text-sm font-bold uppercase tracking-widest text-black/80 border-b border-black/5 pb-3 mb-6">
-                  2. Método de Pago
+                <h2 className="font-sans text-base font-semibold tracking-[0.025rem] leading-snug mb-5">
+                  2. Método de pago
                 </h2>
-                <div role="radiogroup" aria-label="Método de pago" className="grid md:grid-cols-2 gap-4">
+                <div role="radiogroup" aria-label="Método de pago" className="grid gap-3">
                   {PAYMENT_METHODS.map((method) => {
-                    const unavailable = method.id === "contraentrega" && !codAvailable
+                    const unavailable = (method.id === "contraentrega" && !codAvailable) ||
+                      (method.id === "izypay" && cardAvailable === false)
                     return (
                     <label
                       key={method.id}
-                      className={`relative border p-4 flex flex-col justify-between transition-all duration-300 select-none rounded-none has-focus-visible:outline-2 has-focus-visible:outline-black has-focus-visible:outline-offset-2 ${unavailable ? "cursor-not-allowed opacity-60 border-black/10" : paymentMethod === method.id
-                        ? "cursor-pointer border-black bg-black/5"
-                        : "cursor-pointer border-black/10 hover:border-black/30"
+                      className={`relative border py-3 px-4 pl-12 flex flex-col transition-colors duration-300 select-none rounded-none has-focus-visible:outline-2 has-focus-visible:outline-black has-focus-visible:outline-offset-2 ${unavailable ? "cursor-not-allowed bg-[#fafafa] text-black/70 border-black/10" : paymentMethod === method.id
+                        ? "cursor-pointer border-black bg-[#faf9f6]"
+                        : "cursor-pointer border-black/20 hover:border-black/60"
                         }`}
                     >
                       <input
@@ -452,24 +623,22 @@ function CheckoutContent() {
                         onChange={() => setPaymentMethod(method.id)}
                         disabled={unavailable && paymentMethod !== method.id}
                         aria-describedby={`pm-${method.id}-desc`}
-                        className="sr-only peer"
+                        className="absolute left-4 top-4 size-4 accent-black"
                       />
-                      <div className="flex justify-between items-center mb-2">
-                        <span className="text-xs font-bold uppercase tracking-wider">{method.label}</span>
-                        {paymentMethod === method.id && <Check className="w-4 h-4 text-black" />}
-                      </div>
-                      <span id={`pm-${method.id}-desc`} className={`text-[10px] font-light leading-snug ${unavailable ? "text-danger" : "text-black/60"}`}>
-                        {unavailable ? `No disponible para tu dirección: solo ${CASH_ON_DELIVERY_AREA_LABEL}.` : method.desc}
+                      <span className="text-sm font-semibold mb-1">{method.label}</span>
+                      <span id={`pm-${method.id}-desc`} className={`text-[13px] leading-snug ${unavailable ? "text-[#883e35]" : "text-black/75"}`}>
+                        {unavailable ? (method.id === "izypay" ? "Temporalmente no disponible. Elige otro método de pago."
+                          : `No disponible para tu dirección: solo ${CASH_ON_DELIVERY_AREA_LABEL}.`) : method.desc}
                       </span>
                     </label>
                     )
                   })}
                 </div>
 
-                <PaymentInstructions method={paymentMethod} config={siteConfig} businessPhone={businessPhone} />
+                {selectedMethod && <PaymentInstructions method={paymentMethod} config={siteConfig} businessPhone={businessPhone} />}
               </div>
 
-              <label className="flex items-start gap-3 text-xs text-black/70 font-light leading-relaxed cursor-pointer">
+              <label className="flex items-start gap-3 text-[13px] text-black/80 leading-relaxed cursor-pointer">
                 <input
                   type="checkbox"
                   required
@@ -499,7 +668,7 @@ function CheckoutContent() {
                     <button
                       type="button"
                       onClick={() => { setError(null); setLoading(false) }}
-                      className="text-[10px] uppercase tracking-widest font-bold text-danger hover:text-black underline underline-offset-2 transition-colors"
+                      className="text-[13px] font-semibold text-danger hover:text-black underline underline-offset-2 transition-colors"
                     >
                       Reintentar
                     </button>
@@ -507,7 +676,7 @@ function CheckoutContent() {
                       href={`https://wa.me/${businessPhone}?text=Hola%2C%20tuve%20un%20problema%20al%20hacer%20mi%20pedido%20en%20la%20web.`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[10px] uppercase tracking-widest font-bold text-black/60 hover:text-black underline underline-offset-2 transition-colors"
+                      className="text-[13px] font-semibold text-black/60 hover:text-black underline underline-offset-2 transition-colors"
                     >
                       Contactar soporte
                     </a>
@@ -515,11 +684,14 @@ function CheckoutContent() {
                 </div>
               )}
 
-              {/* Submit Button */}
+              <p className="flex flex-wrap items-center justify-between gap-2 border-t border-black/10 pt-5 lg:hidden" aria-live="polite">
+                <span>Total del pedido</span>
+                <strong className="text-base tabular-nums">{formatPrice(orderTotal)}</strong>
+              </p>
               <Button
                 type="submit"
-                disabled={loading}
-                className="w-full bg-black text-white border border-black hover:bg-white hover:text-black transition-all duration-500 rounded-none h-14 uppercase tracking-widest text-xs font-medium"
+                disabled={loading || !selectedMethod || (paymentMethod === "izypay" && !cardAvailable)}
+                className="w-full whitespace-normal min-h-12 h-auto py-3 bg-black text-white border border-black hover:bg-white hover:text-black transition-colors duration-300 rounded-none text-sm tracking-[0.025rem] font-semibold"
               >
                 {loading ? (
                   <>
@@ -527,106 +699,16 @@ function CheckoutContent() {
                     Procesando Pedido...
                   </>
                 ) : (
-                  selectedMethod.cta
+                  selectedMethod?.cta ?? "Elige un método de pago"
                 )}
               </Button>
-              <p className="text-[10px] text-black/60 text-center font-light">
+              <p className="text-xs text-black/70 text-center">
                 ¿Algún problema con tu compra?{" "}
                 <Link href="/libro-reclamaciones" className="underline underline-offset-2 hover:text-black">Libro de Reclamaciones</Link>
               </p>
             </form>
           </div>
 
-          {/* Summary Column — shows first on mobile (SC-05) */}
-          <div className="lg:col-span-5 lg:sticky lg:top-28 order-1 lg:order-2">
-            <div className="bg-white p-6 border border-black/5 shadow-xs space-y-6">
-              <h2 className="text-sm font-bold uppercase tracking-widest text-black/80 border-b border-black/5 pb-3">
-                Resumen del Pedido
-              </h2>
-
-              {/* Items List */}
-              <div className="divide-y divide-black/5 max-h-72 overflow-y-auto pr-2">
-                {items.map((item) => (
-                  <div key={cartLineKey(item)} className="flex gap-4 py-4 first:pt-0 last:pb-0">
-                    <div className="relative w-16 h-20 bg-[#FAFAFA] overflow-hidden shrink-0 border border-black/5">
-                      <Image
-                        src={item.product.image_url || "/placeholder.svg"}
-                        alt={item.product.name}
-                        fill
-                        className="object-cover"
-                        sizes="64px"
-                      />
-                    </div>
-                    <div className="flex-1 flex flex-col justify-between py-1 text-xs">
-                      <div>
-                        <h4 className="font-serif text-sm font-medium text-black leading-tight mb-1">{item.product.name}</h4>
-                        {item.variant && (
-                          <p className="text-black/70">{item.product.variant_label || "Opción"}: {item.variant.name}</p>
-                        )}
-                        <p className="text-black/60 font-light">Cantidad: {item.quantity}</p>
-                      </div>
-                      <span className="font-medium text-black">{formatPrice(cartLinePrice(item) * item.quantity)}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Live Coupon Section */}
-              <CouponSection
-                subtotal={total}
-                appliedCoupon={couponCode}
-                discountAmount={discountAmount}
-                onCouponApplied={handleCouponApplied}
-                onCouponRemoved={handleCouponRemoved}
-              />
-
-              {/* Subtotal, Shipping, Total */}
-              <div className="border-t border-black/5 pt-4 space-y-3 text-xs">
-                <div className="flex justify-between text-black/60">
-                  <span className="uppercase tracking-wider">Subtotal</span>
-                  <span className="font-medium">{formatPrice(total)}</span>
-                </div>
-
-                {/* Coupon discount line */}
-                <AnimatePresence>
-                  {discountAmount > 0 && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.3, ease: "easeInOut" }}
-                      className="flex justify-between text-success font-medium overflow-hidden"
-                    >
-                      <span className="uppercase tracking-wider">Descuento ({couponCode})</span>
-                      <span>-{formatPrice(discountAmount)}</span>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-
-                <div className="flex justify-between text-black/60">
-                  <span className="uppercase tracking-wider">Envío</span>
-                  <span className="font-medium">
-                    {shippingCost === 0 ? "Gratis" : formatPrice(shippingCost)}
-                  </span>
-                </div>
-                {giftCost > 0 && (
-                  <div className="flex justify-between text-black/60">
-                    <span className="uppercase tracking-wider">Empaque de regalo</span>
-                    <span className="font-medium">{formatPrice(giftCost)}</span>
-                  </div>
-                )}
-                {shippingCost > 0 && (
-                  <p className="text-[10px] text-black/60 text-right leading-none font-light">
-                    * Envío gratis a todo el Perú desde {formatThreshold(shippingRules.freeShippingThreshold)}
-                  </p>
-                )}
-                <div className="flex justify-between items-end border-t border-black/5 pt-4">
-                  <span className="text-sm font-bold uppercase tracking-widest">Total</span>
-                  <span className="text-xl font-serif font-bold text-black">{formatPrice(orderTotal)}</span>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -650,11 +732,11 @@ function CheckoutContent() {
               </svg>
             </button>
 
-            <h3 className="text-sm font-medium uppercase tracking-widest text-black/80 border-b border-black/5 pb-3 mb-6">
+            <h3 className="font-sans text-base font-semibold tracking-[0.025rem] text-black border-b border-black/5 pb-3 mb-6">
               Pago Seguro con Izypay
             </h3>
 
-            <p className="text-[10px] text-black/60 mb-6 font-light uppercase tracking-widest">
+            <p className="text-[13px] text-black/70 mb-6">
               Pedido: <span className="font-bold text-black">{izyOrderNumber}</span>
             </p>
 
@@ -690,7 +772,7 @@ type PaymentConfig = {
 function PaymentInstructions({ method, config, businessPhone }: { method: string; config: PaymentConfig; businessPhone: string }) {
   if (method === "izypay") {
     return (
-      <p className="mt-4 text-[11px] text-black/60 font-light leading-relaxed">
+      <p className="mt-4 text-[13px] text-black/75 leading-relaxed">
         Al continuar se abrirá el formulario de pago seguro. Tu pedido se confirma cuando el banco aprueba el pago.
       </p>
     )
@@ -722,7 +804,7 @@ function PaymentInstructions({ method, config, businessPhone }: { method: string
   }
 
   return (
-    <div aria-live="polite" className="mt-4 p-4 bg-[#FAFAFA] border border-black/5 text-[11px] text-black/70 font-light leading-relaxed space-y-2">
+    <div aria-live="polite" className="mt-4 p-4 bg-[#FAFAFA] border border-black/5 text-sm text-black/75 leading-relaxed space-y-2">
       {body}
     </div>
   )

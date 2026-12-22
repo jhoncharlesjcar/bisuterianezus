@@ -1,92 +1,67 @@
 "use client"
 
+import { useId, useState, type Ref } from "react"
 import { Star } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 interface StarRatingProps {
-    rating: number
-    maxRating?: number
-    size?: "sm" | "md" | "lg"
-    showValue?: boolean
-    interactive?: boolean
-    onRatingChange?: (rating: number) => void
-    className?: string
+  rating: number
+  maxRating?: number
+  size?: "sm" | "md" | "lg"
+  showValue?: boolean
+  interactive?: boolean
+  onRatingChange?: (rating: number) => void
+  inputRef?: Ref<HTMLInputElement>
+  className?: string
 }
 
 export function StarRating({
-    rating,
-    maxRating = 5,
-    size = "md",
-    showValue = false,
-    interactive = false,
-    onRatingChange,
-    className,
+  rating, maxRating = 5, size = "md", showValue = false, interactive = false,
+  onRatingChange, inputRef, className,
 }: StarRatingProps) {
-    const sizeClasses = {
-        sm: "h-3 w-3",
-        md: "h-4 w-4",
-        lg: "h-5 w-5",
-    }
+  const group = useId()
+  const [hover, setHover] = useState<number | null>(null)
+  const sizeClass = { sm: "size-3.5", md: "size-4", lg: "size-5" }[size]
+  const values = Array.from({ length: maxRating }, (_, i) => i + 1)
 
-    const handleClick = (newRating: number) => {
-        if (interactive && onRatingChange) {
-            onRatingChange(newRating)
-        }
-    }
-
-    const label = `Valoración: ${rating.toFixed(1).replace(".0", "")} de ${maxRating} estrellas`
-
-    const stars = Array.from({ length: maxRating }, (_, index) => {
-        const starValue = index + 1
-        const isFilled = starValue <= Math.round(rating)
-        const isPartial = starValue > rating && starValue - 1 < rating
-        const icon = (
-            <>
-                <Star
-                    aria-hidden="true"
-                    className={cn(
-                        sizeClasses[size],
-                        isFilled || isPartial ? "fill-favorite text-favorite" : "fill-none text-black/30"
-                    )}
-                />
-                {isPartial && (
-                    <span className="absolute inset-0 overflow-hidden" style={{ width: `${(rating % 1) * 100}%` }}>
-                        <Star aria-hidden="true" className={cn(sizeClasses[size], "fill-favorite text-favorite")} />
-                    </span>
-                )}
-            </>
-        )
-
-        if (!interactive) {
-            return <span key={index} className="relative inline-flex">{icon}</span>
-        }
-        return (
-            <button
-                key={index}
-                type="button"
-                role="radio"
-                aria-checked={starValue === Math.round(rating)}
-                aria-label={`${starValue} ${starValue === 1 ? "estrella" : "estrellas"}`}
-                onClick={() => handleClick(starValue)}
-                className="relative cursor-pointer p-0.5 hover:scale-110 transition-transform motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
-            >
-                {icon}
-            </button>
-        )
-    })
-
+  if (interactive) {
     return (
-        <div className={cn("flex items-center gap-0.5", className)}>
-            {interactive ? (
-                <div role="radiogroup" aria-label="Tu valoración" className="flex items-center gap-0.5">{stars}</div>
-            ) : (
-                <span role="img" aria-label={label} className="flex items-center gap-0.5">{stars}</span>
-            )}
-            {showValue && (
-                <span className="ml-1 text-sm font-medium text-black/60" aria-hidden="true">
-                    {rating.toFixed(1)}
-                </span>
-            )}
-        </div>
+      <span className={cn("inline-flex", className)} onPointerLeave={() => setHover(null)}>
+        {values.map(value => (
+          <label key={value} className="grid size-11 cursor-pointer place-items-center"
+            onPointerEnter={event => { if (event.pointerType === "mouse") setHover(value) }}>
+            <input type="radio" name={group} value={value} checked={rating === value}
+              ref={value === 1 ? inputRef : undefined}
+              aria-label={value === 1 ? "1 estrella" : `${value} estrellas`}
+              onChange={() => onRatingChange?.(value)}
+              className="peer sr-only" />
+            <Star aria-hidden strokeWidth={1.25} className={cn("size-7 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4",
+              value <= (hover ?? rating) && "fill-current text-favorite")} />
+          </label>
+        ))}
+      </span>
     )
+  }
+
+  const rounded = Number(rating.toFixed(1))
+  const display = rounded.toFixed(1).replace(".", ",")
+  return (
+    <span role="img" aria-hidden={rating === 0} aria-label={`${display} de ${maxRating} estrellas`}
+      className={cn("inline-flex items-center gap-0.5", className)}>
+      {values.map(value => {
+        const fraction = Math.max(0, Math.min(1, rounded - value + 1))
+        return (
+          <span key={value} className={cn("relative inline-flex", fraction > 0 && "text-favorite")}>
+            <Star aria-hidden strokeWidth={1.35} className={cn(sizeClass, fraction === 1 && "fill-current")} />
+            {fraction > 0 && fraction < 1 && (
+              <span className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: `${Math.round(fraction * 100)}%` }}>
+                <Star aria-hidden strokeWidth={1.35} className={cn(sizeClass, "max-w-none fill-current")} />
+              </span>
+            )}
+          </span>
+        )
+      })}
+      {showValue && <span className="ml-1.5 font-semibold tabular-nums">{display}</span>}
+    </span>
+  )
 }

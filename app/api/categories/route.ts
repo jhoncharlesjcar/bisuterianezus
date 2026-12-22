@@ -3,9 +3,8 @@ import { fallbackCategories } from "@/lib/constants"
 import { getShopCategories } from "@/lib/catalog-server"
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit"
 
-// Categories and collections shown in the menus: the four base pages plus anything
-// created in the panel that has visible products. Cached at the edge for 5 minutes.
-export const revalidate = 300
+// The IP limit needs request headers. Cache successful responses at the edge only.
+export const dynamic = "force-dynamic"
 
 export async function GET(request: Request) {
     try {

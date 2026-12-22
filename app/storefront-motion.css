@@ -1,0 +1,197 @@
+.store-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 35%), transparent);
+  opacity: 0;
+}
+
+.store-header[data-expanded-overlay="true"]::before { opacity: 1; }
+
+/* Keep the underline as wide as the label, independent of the hit area. */
+.store-label {
+  position: relative;
+  display: inline-block;
+}
+.store-label::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: auto 0 -0.22em;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+}
+:is(a, button):is(:focus-visible, :active) > .store-label::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* These states also apply when the visitor requests instant feedback. */
+:where(body:has([data-storefront])) [data-slot="button"]:active { scale: 1; }
+@media (hover: hover) and (pointer: fine) {
+  :is(a, button):hover > .store-label::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+/* Touch has no preview step. Release restores the resting style. */
+@media (hover: none), (pointer: coarse) {
+  :where(body:has([data-storefront])) :is(a[href], button:enabled, summary):not([aria-disabled="true"]):active {
+    opacity: .72;
+    transition-duration: 0s;
+  }
+  :where(body:has([data-storefront])) :is(a[href], button:enabled).bg-black.text-white.border-black:not([aria-disabled="true"]):active {
+    color: black;
+    background-color: white;
+    opacity: 1;
+  }
+  :where(body:has([data-storefront])) :is(a[href], button:enabled).bg-white.text-black.border-black:not([aria-disabled="true"]):active {
+    color: white;
+    background-color: black;
+    opacity: 1;
+  }
+}
+
+/* The page marker excludes the admin area while covering Radix portals. */
+@media (prefers-reduced-motion: no-preference) {
+  .store-label::after { transition: transform 300ms ease-in-out; }
+  :where(body:has([data-storefront])) :where(a[href], button, summary) {
+    transition: opacity 200ms ease, color 300ms ease-in-out, background-color 300ms ease-in-out,
+                border-color 300ms ease-in-out, text-decoration-color 300ms ease-in-out;
+  }
+  .store-header {
+    transition: background-color 300ms ease-in-out, border-color 300ms ease-in-out, color 300ms ease-in-out;
+  }
+  .store-header::before { transition: opacity 300ms ease-in-out; }
+  .store-header .store-wordmark { transition: scale 300ms ease-in-out; }
+  .store-header :is(button, a, [aria-hidden="true"]):not(.store-wordmark) {
+    transition: color 300ms ease-in-out, background-color 300ms ease-in-out, opacity 200ms ease;
+  }
+  #inicio button { transition: color 300ms ease-in-out, opacity 300ms ease-in-out; }
+  body:has([data-storefront]) {
+    --panel-time: 500ms;
+    --disclosure-time: 300ms;
+  }
+
+  @media (min-width: 64rem) {
+    body:has([data-storefront]) { --panel-time: 300ms; }
+  }
+
+  :where(body:has([data-storefront])) :is(a, button, input, textarea, select):is(.transition-colors, .transition-all, [data-slot="button"]) {
+    transition-property: color, background-color, border-color, box-shadow, opacity;
+    transition-duration: 400ms;
+    transition-timing-function: ease-in-out;
+  }
+
+  :where(body:has([data-storefront])) :is(input, textarea, select, summary, button.rounded-full) {
+    transition-duration: 200ms;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .store-category-image, .store-product-image {
+      transition: transform 400ms cubic-bezier(.165, .84, .44, 1);
+    }
+    :is(a[href], button:enabled):is(:hover, :focus-visible) :is(.store-category-image, .store-product-image) {
+      transform: scale(1.1);
+    }
+  }
+
+  .product-card-gsap :is(.transition-opacity, .md\:transition-opacity, .motion-safe\:transition-transform),
+  :where(body:has([data-storefront])) :is(a, button).underline,
+  footer#contacto a {
+    transition-duration: 300ms;
+    transition-timing-function: ease-in-out;
+  }
+
+  /* Radix needs distinct animation names to keep the panel mounted during exit. */
+  .store-overlay { --from-alpha: 0; --panel-time: 200ms; }
+  .store-drawer { --from-x: -100%; }
+  .store-confirmation { --from-y: 100%; }
+  .store-preview { --from-y: 100%; }
+  .store-search { --from-y: -12px; --from-alpha: 0; --panel-time: 200ms; }
+  @media (min-width: 40rem) {
+    .store-confirmation { --from-x: 100%; --from-y: 0%; }
+  }
+  @media (min-width: 48rem) {
+    .store-preview { --from-alpha: 0; --from-y: 0%; }
+  }
+  :is(.store-overlay, .store-drawer, .store-confirmation, .store-preview, .store-search) {
+    animation: store-enter var(--panel-time, 300ms) ease-out;
+  }
+  :is(.store-overlay, .store-drawer, .store-preview, .store-search)[data-state="closed"] {
+    animation: store-exit 200ms ease-in;
+  }
+  :where(body:has([data-storefront])) [data-slot="sheet-content"] {
+    animation-duration: var(--panel-time);
+    animation-timing-function: ease-out;
+    transition-property: none;
+  }
+  :where(body:has([data-storefront])) [data-slot="sheet-content"][data-state="closed"] {
+    animation-duration: 200ms;
+    animation-timing-function: ease-in;
+  }
+  :where(body:has([data-storefront])) :is([data-slot="sheet-overlay"], [data-slot="dialog-overlay"]) {
+    animation-duration: 200ms;
+  }
+  :where(body:has([data-storefront])) [data-slot="dialog-content"] {
+    animation-duration: 300ms;
+    animation-timing-function: ease-out;
+    --tw-enter-scale: 1;
+    --tw-exit-scale: 1;
+  }
+
+  footer#contacto { --disclosure-time: 650ms; }
+  [data-storefront] [data-slot="accordion-trigger"] > svg,
+  footer#contacto [data-slot="accordion-trigger"] > svg,
+  :where(body:has([data-storefront])) summary svg {
+    transition: rotate var(--disclosure-time) ease-in-out, transform var(--disclosure-time) ease-in-out;
+  }
+  :is([data-storefront], footer#contacto) [data-slot="accordion-content"] {
+    animation: store-expand var(--disclosure-time) ease-in-out;
+  }
+  :is([data-storefront], footer#contacto) [data-slot="accordion-content"][data-state="closed"] {
+    animation-name: store-collapse;
+  }
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    :where(body:has([data-storefront])) details::details-content {
+      interpolate-size: allow-keywords;
+      height: 0;
+      opacity: 0;
+      overflow: clip;
+      transition: height 300ms ease-in-out, opacity 300ms ease-in-out, content-visibility 300ms allow-discrete;
+    }
+    :where(body:has([data-storefront])) details[open]::details-content {
+      height: auto;
+      opacity: 1;
+    }
+  }
+}
+
+@keyframes store-enter {
+  from { transform: translate(var(--from-x, 0%), var(--from-y, 0%)); opacity: var(--from-alpha, 1); }
+}
+@keyframes store-exit {
+  to { transform: translate(var(--from-x, 0%), var(--from-y, 0%)); opacity: var(--from-alpha, 1); }
+}
+@keyframes store-expand {
+  from { height: 0; opacity: 0; }
+  to { height: var(--radix-accordion-content-height); opacity: 1; }
+}
+@keyframes store-collapse {
+  from { height: var(--radix-accordion-content-height); opacity: 1; }
+  to { height: 0; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:has([data-storefront]) :is([data-storefront], footer, [role="dialog"], [data-slot$="-overlay"]),
+  body:has([data-storefront]) :is([data-storefront], footer, [role="dialog"]) * {
+    transition-duration: 0s !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

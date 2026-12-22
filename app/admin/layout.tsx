@@ -97,14 +97,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                         <p className="text-black/60 font-normal text-sm leading-relaxed">No tienes los permisos necesarios para acceder a esta área de administración.</p>
                     </div>
                     <div className="flex flex-col gap-3 pt-4">
-                        <Link href="/login" className="w-full">
-                            <Button className="admin-btn-primary w-full">Iniciar Sesión</Button>
-                        </Link>
-                        <Link href="/" className="w-full">
-                            <Button variant="ghost" className="text-black/60 hover:text-black w-full uppercase text-[10px] tracking-widest font-semibold transition-colors">
-                                Volver a la Tienda
-                            </Button>
-                        </Link>
+                        <Button asChild className="admin-btn-primary w-full">
+                            <Link href="/login">Iniciar Sesión</Link>
+                        </Button>
+                        <Button asChild variant="ghost" className="text-black/60 hover:text-black w-full uppercase text-[10px] tracking-widest font-semibold transition-colors">
+                            <Link href="/">Volver a la Tienda</Link>
+                        </Button>
                     </div>
                 </div>
             </div>

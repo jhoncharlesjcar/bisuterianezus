@@ -1,133 +1,102 @@
 "use client"
 
-import { useEffect, useState, Suspense } from "react"
+import { Suspense, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
+import { Pencil } from "lucide-react"
 import { Header } from "@/components/layout/header"
 import { SearchBar } from "@/features/products/search-bar"
 import { SearchFilters } from "@/features/products/search-filters"
-import ProductCard from "@/features/products/product-card"
+import { ProductGrid, catalogAction } from "@/features/products/product-grid"
+import { groupProductCards } from "@/lib/product-presentation"
 import { useSearch } from "@/lib/search-context"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Button } from "@/components/ui/button"
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
-import { SlidersHorizontal, Loader2 } from "lucide-react"
 
 function SearchResultsContent() {
-    const searchParams = useSearchParams()
-    const { query, setQuery, results, isSearching, search } = useSearch()
-    const [initialized, setInitialized] = useState(false)
+  const term = useSearchParams().get("q")?.trim() ?? ""
+  const { query, results, total, page, isSearching, loadError, search } = useSearch()
+  const [editing, setEditing] = useState(false)
+  const pending = query !== term || (isSearching && !page)
+  const failed = loadError && !page && !pending
+  const empty = !pending && !failed && !total
+  const count = `${total} ${total === 1 ? "resultado" : "resultados"}`
+  const showInput = editing || !term || empty || failed
 
-    useEffect(() => {
-        const queryParam = searchParams.get("q")
-        if (queryParam && !initialized) {
-            setQuery(queryParam)
-            setInitialized(true)
-        }
-    }, [searchParams, setQuery, initialized])
+  useEffect(() => {
+    void search(term)
+  }, [term, search])
 
-    useEffect(() => {
-        if (initialized && query) {
-            search()
-        }
-    }, [initialized, query, search])
+  return (
+    <>
+      <div className="px-[15px] pt-[17px] pb-[12px] text-center lg:px-20 lg:pt-[62px] lg:text-left">
+        <h1 className="campaign-title leading-[1.4] lg:leading-[1.2] wrap-anywhere">
+          {!term ? "Resultados de búsqueda" : (
+            <>
+              {pending || failed ? "Búsqueda" : empty ? "No se encontraron resultados" : count} para{" "}
+              <span className="block lg:inline">«{term}»</span>
+            </>
+          )}
+        </h1>
+        {term && empty && <p className="mt-3 text-sm text-pretty">Prueba con otras palabras o ajusta los filtros.</p>}
+        {failed && <p role="alert" className="mt-4 text-sm">No pudimos cargar los resultados.</p>}
+        {showInput && (
+          <div className="mt-6">
+            <SearchBar key={term} initialQuery={term} editing={editing} onClose={() => setEditing(false)} />
+          </div>
+        )}
+      </div>
 
-    return (
-        <div className="min-h-screen">
-            <Header variant="solid" />
+      {term ? (
+        <>
+          <div className="mb-1 flex min-h-[60px] flex-wrap items-center justify-between gap-1 bg-white px-2 py-1 min-[375px]:px-4 md:px-7 lg:mb-0 lg:min-h-[66px] lg:bg-transparent">
+            <div role="status" className="text-xs tabular-nums min-[375px]:text-[13px]">
+              {pending ? "Buscando…" : failed ? "Error de búsqueda" : empty ? count : (
+                <button type="button" className="inline-flex min-h-11 items-center gap-1 tracking-[0.025rem] hover:opacity-60 focus-visible:outline-2 min-[375px]:gap-3"
+                  aria-label={`${editing ? "Cerrar búsqueda" : "Editar búsqueda"}, ${count}`} aria-expanded={editing}
+                  onClick={() => setEditing(!editing)}>
+                  {count}
+                  <Pencil className="size-4" strokeWidth={1.4} aria-hidden />
+                </button>
+              )}
+            </div>
+            <SearchFilters />
+          </div>
 
-            <main className="container mx-auto px-4 pt-24 pb-8 md:pt-32">
-                {/* Search Header */}
-                <div className="mb-8">
-                    <h1 className="mb-4 text-3xl font-serif font-light">Resultados de Búsqueda</h1>
-                    <SearchBar />
-                    
-                    <div className="mt-4 flex items-center justify-between gap-4">
-                        {query && (
-                            <p className="text-muted-foreground text-sm">
-                                {isSearching ? (
-                                    "Buscando..."
-                                ) : (
-                                    <>
-                                        {results.length} resultado{results.length !== 1 ? "s" : ""} para &quot;{query}&quot;
-                                    </>
-                                )}
-                            </p>
-                        )}
-
-                        {/* Mobile Filters Trigger */}
-                        <div className="lg:hidden">
-                            <Sheet>
-                                <SheetTrigger asChild>
-                                    <Button variant="outline" size="sm" className="gap-2 text-xs uppercase tracking-wider rounded-none">
-                                        <SlidersHorizontal className="h-4 w-4" />
-                                        Filtros
-                                    </Button>
-                                </SheetTrigger>
-                                <SheetContent side="left" className="w-full max-w-xs overflow-y-auto">
-                                    <SheetHeader className="mb-4">
-                                        <SheetTitle className="text-left font-serif font-light text-xl">Filtrar Productos</SheetTitle>
-                                    </SheetHeader>
-                                    <SearchFilters />
-                                </SheetContent>
-                            </Sheet>
-                        </div>
-                    </div>
+          {pending ? (
+            <div className="grid grid-cols-2 gap-1 md:grid-cols-3 lg:grid-cols-4 lg:gap-[5px]" aria-hidden>
+              {[0, 1, 2, 3].map(key => <div key={key} className="aspect-[3/4] bg-white/70 motion-safe:animate-pulse" />)}
+            </div>
+          ) : (
+            <>
+              {results.length > 0 && <ProductGrid groups={groupProductCards(results)} />}
+              {(loadError || results.length < total) && (
+                <div className="mt-10 text-center">
+                  {page > 0 && loadError && <p role="alert" className="mb-4 text-sm">No pudimos cargar más piezas.</p>}
+                  <button disabled={isSearching} className={catalogAction} onClick={() => search(term, page + 1)}>
+                    {isSearching ? "Cargando…" : loadError ? "Volver a intentar" : "Ver más piezas"}
+                  </button>
                 </div>
-
-                <div className="grid gap-8 lg:grid-cols-4">
-                    {/* Desktop Filters Sidebar */}
-                    <aside className="hidden lg:block lg:col-span-1">
-                        <SearchFilters />
-                    </aside>
-
-                    {/* Results Grid */}
-                    <div className="lg:col-span-3">
-                        {isSearching ? (
-                            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                                {[...Array(6)].map((_, i) => (
-                                    <div key={i} className="space-y-4">
-                                        <Skeleton className="aspect-square w-full" />
-                                        <Skeleton className="h-4 w-3/4" />
-                                        <Skeleton className="h-4 w-1/2" />
-                                    </div>
-                                ))}
-                            </div>
-                        ) : results.length > 0 ? (
-                            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                                {results.map((product) => (
-                                    <ProductCard key={product.id} product={product} />
-                                ))}
-                            </div>
-                        ) : query ? (
-                            <div className="flex min-h-100 flex-col items-center justify-center text-center">
-                                <h3 className="text-2xl font-serif font-light">No se encontraron resultados</h3>
-                                <p className="mt-2 text-muted-foreground">
-                                    Intenta ajustar tus filtros o buscar con otros términos
-                                </p>
-                            </div>
-                        ) : (
-                            <div className="flex min-h-100 flex-col items-center justify-center text-center">
-                                <h3 className="text-2xl font-serif font-light">Comienza tu búsqueda</h3>
-                                <p className="mt-2 text-muted-foreground">
-                                    Usa la barra de búsqueda para encontrar productos
-                                </p>
-                            </div>
-                        )}
-                    </div>
-                </div>
-            </main>
+              )}
+            </>
+          )}
+        </>
+      ) : (
+        <div className="px-4 py-20 text-center">
+          <h2 className="campaign-title">Comienza tu búsqueda</h2>
+          <p className="campaign-copy mt-3">Busca una pieza por nombre o referencia.</p>
         </div>
-    )
+      )}
+    </>
+  )
 }
 
 export default function SearchPage() {
-    return (
-        <Suspense fallback={
-            <div className="min-h-screen flex items-center justify-center bg-[#FAFAFA]">
-                <Loader2 className="h-8 w-8 animate-spin text-black/60" />
-            </div>
-        }>
-            <SearchResultsContent />
+  return (
+    <div className="min-h-screen bg-(--surface-warm) text-black tracking-[0.025rem]">
+      <Header variant="solid" />
+      <main className="mx-auto max-w-[1920px] pt-[var(--store-header,56px)] pb-16 lg:pt-[var(--store-header,100px)]">
+        <Suspense fallback={<p role="status" className="py-16 text-center">Buscando…</p>}>
+          <SearchResultsContent />
         </Suspense>
-    )
+      </main>
+    </div>
+  )
 }

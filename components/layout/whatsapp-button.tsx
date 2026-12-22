@@ -19,8 +19,6 @@ export function WhatsAppButton() {
         rel="noopener noreferrer"
         initial={{ scale: 0, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.95 }}
         className="fixed bottom-8 right-8 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-black text-white border border-white/10 shadow-2xl hover:bg-neutral-900 transition-all duration-300"
         title="Chatea con nosotros"
       >

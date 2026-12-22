@@ -97,7 +97,7 @@ export default async function DynamicPageRoute({ params }: DynamicPageProps) {
       <Header />
       
       {/* Page Content */}
-      <div className="pt-20"> {/* Offset for sticky header */}
+      <div className="pt-[var(--store-header,56px)] lg:pt-[var(--store-header,100px)]"> {/* Offset for sticky header */}
         {sections.length > 0 ? (
           sections.map((section, index) => {
             const Component = SECTION_COMPONENTS[section.type]

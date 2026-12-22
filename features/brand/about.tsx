@@ -1,124 +1,53 @@
 "use client"
 
-import { motion } from "framer-motion"
 import Image from "next/image"
 import Link from "next/link"
 import { AnimatedTitle } from "@/components/ui/animated-title"
-import { useRef } from "react"
-import { useGSAP } from "@gsap/react"
-import gsap from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
 
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger)
-}
-
-import { useStudioConfig } from "@/features/studio/components/shell/studio-preview-provider"
+import { useScrollReveal } from "@/hooks/use-scroll-reveal"
 import { useSection } from "@/features/studio/components/shell/use-section"
 import { aboutContent } from "@/features/studio/lib/section-content"
 
-export function About() {
-  const sectionRef = useRef<HTMLDivElement>(null)
-  const imageContainerRef = useRef<HTMLDivElement>(null)
-  const imageRef = useRef<HTMLDivElement>(null)
-
-  const { config: studioConfig } = useStudioConfig()
-  const motionConfig = studioConfig.motion
-  // Texts and image edited in Studio → Secciones → Sobre Nosotros
+/** The home layout may place this existing introduction immediately after the campaign. */
+export function AboutIntro() {
   const { section, title, subtitle } = useSection("about")
-  const content = aboutContent(section)
-
-  useGSAP(
-    () => {
-      if (!imageContainerRef.current || !imageRef.current) return
-
-      if (!motionConfig.enabled) {
-        gsap.set(imageContainerRef.current, { clipPath: "inset(0% 0% 0% 0%)" })
-        return
-      }
-
-      // Reveal animation: clipPath vertical mask sweep (like raising a veil)
-      gsap.fromTo(
-        imageContainerRef.current,
-        { clipPath: "inset(0% 0% 100% 0%)" },
-        {
-          clipPath: "inset(0% 0% 0% 0%)",
-          duration: motionConfig.defaultDuration * 1.5,
-          ease: motionConfig.defaultEase === 'luxury' ? "power3.out" : "power2.out",
-          scrollTrigger: motionConfig.scrollTrigger ? {
-            trigger: imageContainerRef.current,
-            start: "top 85%",
-            toggleActions: "play none none reverse",
-          } : undefined,
-        }
-      )
-
-      // Subtle parallax effect on scroll
-      gsap.fromTo(
-        imageRef.current,
-        { yPercent: -6 },
-        {
-          yPercent: 6,
-          ease: "none",
-          scrollTrigger: motionConfig.scrollTrigger ? {
-            trigger: imageContainerRef.current,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 1.2,
-          } : undefined,
-        }
-      )
-    },
-    { dependencies: [motionConfig], scope: sectionRef }
-  )
+  const reveal = useScrollReveal()
+  const { intro } = aboutContent(section)
 
   return (
-    <section id="nosotros" ref={sectionRef} className="pt-8 md:pt-12 lg:pt-16 pb-0 bg-white relative overflow-hidden border-t border-black/5">
-      <div className="container mx-auto px-4 md:px-8 lg:px-12 max-w-7xl">
-
-        {/* Title Block */}
-        <div className="text-center max-w-3xl mx-auto mb-8 md:mb-12 space-y-3">
-          <motion.span
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-[10px] font-medium tracking-[0.4em] uppercase text-black/60 block"
-          >
-            {subtitle}
-          </motion.span>
-
-          <AnimatedTitle
-            text={title}
-            theme="light"
-            className="text-3xl md:text-4xl lg:text-5xl font-normal text-black tracking-wide leading-tight text-center"
-            duration={1.1}
-            stagger={0.03}
-            ease="power3.out"
-          />
-
-          <motion.p
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            className="text-sm md:text-base text-black/60 font-light leading-relaxed max-w-2xl mx-auto tracking-wide whitespace-pre-line"
-          >
-            {content.intro}
-          </motion.p>
-        </div>
+    <div id="nosotros" className="bg-[#efeee6] text-center px-[13px] md:px-10 pt-3 md:pt-7 pb-[68px] md:pb-[100px]">
+      <div className="mx-auto max-w-[1024px]">
+        {subtitle && <p className="collection-caption mb-1">{subtitle}</p>}
+        <AnimatedTitle text={title} className="collection-title" />
+        <p ref={reveal}
+          className="campaign-copy mt-8 whitespace-pre-line"
+        >
+          {intro}
+        </p>
       </div>
+    </div>
+  )
+}
+
+export function About({ includeIntro = true }: { includeIntro?: boolean }) {
+
+  const reveal = useScrollReveal()
+  // Texts and image edited in Studio → Secciones → Sobre Nosotros
+  const { section } = useSection("about")
+  const content = aboutContent(section)
+
+  return (
+    <section className="relative overflow-hidden">
+      {includeIntro && <AboutIntro />}
 
       {/* Split Grid - Full Width */}
-      <div className="grid lg:grid-cols-2 gap-0 items-stretch w-full border-t border-black/5 shadow-xs min-h-137.5 lg:min-h-205">
+      <div ref={reveal} data-reveal="campaign" className="campaign-grid grid lg:grid-cols-2 gap-0 items-stretch w-full">
 
         {/* Left Column: Tall Campaign Image */}
         <div
-          ref={imageContainerRef}
-          className="relative min-h-137.5 lg:min-h-205 bg-[#EAEAEA] overflow-hidden"
-          style={{ clipPath: "inset(0% 0% 100% 0%)" }}
+          className="relative lg:min-h-[min(50vw,56rem)] bg-[#EAEAEA] overflow-hidden"
         >
-          <div ref={imageRef} className="absolute inset-[-10%] w-[120%] h-[120%]">
+          <div className="absolute inset-0">
             <Image
               src={content.image}
               alt={content.imageAlt}
@@ -130,27 +59,23 @@ export function About() {
         </div>
 
         {/* Right Column: Beige/Cream Panel */}
-        <motion.div
-          initial={{ opacity: 0, y: 35 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
-          className="bg-[#FAFAFA] p-10 md:p-20 lg:p-24 flex flex-col justify-center items-start text-left space-y-6 lg:space-y-8 min-h-137.5 lg:min-h-205"
+        <div
+          className="campaign-panel bg-white"
         >
-          <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-black/60" style={{ fontFamily: '"ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", "Novarese", serif' }}>{content.label}</span>
-          <h3 className="text-3xl md:text-4xl lg:text-5xl font-bold text-black tracking-wide leading-snug" style={{ fontFamily: '"ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", "Novarese", serif' }}>
+          <span className="collection-caption text-black">{content.label}</span>
+          <h2 className="campaign-title text-black">
             {content.heading}
-          </h3>
-          <p className="text-sm md:text-base text-black/80 font-bold leading-relaxed tracking-wide whitespace-pre-line" style={{ fontFamily: '"ITC Novarese Pro Medium", "ITC Novarese Pro", "Novarese Pro", "ITC Novarese", "Novarese", serif' }}>
+          </h2>
+          <p className="campaign-copy text-black whitespace-pre-line">
             {content.body}
           </p>
           <Link
             href={content.ctaHref}
-            className="inline-flex items-center gap-2 text-black text-xs font-semibold uppercase tracking-[0.15em] border-b border-black pb-1 hover:opacity-75 transition-all mt-4"
+            className="campaign-link text-black hover:opacity-70"
           >
             {content.ctaLabel}
           </Link>
-        </motion.div>
+        </div>
 
       </div>
     </section>

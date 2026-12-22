@@ -9,6 +9,7 @@ import { sendWhatsAppConfirmation } from "@/lib/whatsapp-server"
 import { signOrderToken } from "@/lib/order-token"
 import { getShippingRules, calculateShipping, getGiftWrap, cleanGiftMessage } from "@/lib/store-settings"
 import { lineName } from "@/lib/variants"
+import { CARD_UNAVAILABLE, getIzypayCheckoutConfig } from "@/lib/izypay"
 
 export async function POST(req: NextRequest) {
   try {
@@ -33,7 +34,10 @@ export async function POST(req: NextRequest) {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
 
-    const body = await req.json()
+    const body = await req.json().catch(() => null)
+    if (!body || !Array.isArray(body.items) || body.items.some((item: unknown) => !item || typeof item !== "object")) {
+      return NextResponse.json({ error: "Carrito inválido" }, { status: 400 })
+    }
     const {
       items,
       subtotal,
@@ -114,6 +118,10 @@ interface InputCartItem {
     const productIds = items.map((item: InputCartItem) => item.product?.id || item.product_id).filter(Boolean) as string[]
     if (productIds.length === 0) {
       return NextResponse.json({ error: "Productos inválidos en la solicitud" }, { status: 400 })
+    }
+
+    if (payment_method === "izypay" && !getIzypayCheckoutConfig()) {
+      return NextResponse.json({ error: CARD_UNAVAILABLE }, { status: 503 })
     }
 
     const supabaseAdmin = createAdminClient()
@@ -277,6 +285,9 @@ interface InputCartItem {
     // Calculate shipping server-side based on business rules
     const verifiedShipping = calculateShipping(verifiedSubtotal, shippingRules)
     const verifiedTotal = Math.max(0, verifiedSubtotal - verifiedDiscount + verifiedShipping + giftCost)
+    if (payment_method === "izypay" && !(Math.round(verifiedTotal * 100) > 0)) {
+      return NextResponse.json({ error: "El total para pagar con tarjeta debe ser mayor que cero." }, { status: 400 })
+    }
 
     // Prepare transaction payload parameters using server-verified values
     const orderPayload: Record<string, any> = {

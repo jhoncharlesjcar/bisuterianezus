@@ -1,6 +1,6 @@
 "use client"
 
-import { motion } from "framer-motion"
+import { motion, MotionConfig, useReducedMotion } from "framer-motion"
 import { usePathname } from "next/navigation"
 import { useRef, type ReactNode } from "react"
 
@@ -13,6 +13,7 @@ import { useRef, type ReactNode } from "react"
  */
 export function PageTransition({ children }: { children: ReactNode }) {
     const pathname = usePathname()
+    const reduced = useReducedMotion()
     const firstPathname = useRef(pathname)
     const hasNavigated = useRef(false)
     if (pathname !== firstPathname.current) hasNavigated.current = true
@@ -23,16 +24,16 @@ export function PageTransition({ children }: { children: ReactNode }) {
     }
 
     return (
-        <motion.div
-            key={pathname}
-            initial={hasNavigated.current ? { opacity: 0, y: 8 } : false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-                duration: 0.4,
-                ease: [0.25, 0.4, 0, 1],
-            }}
-        >
-            {children}
-        </motion.div>
+        <MotionConfig reducedMotion="user">
+            <motion.div
+                key={pathname}
+                data-storefront=""
+                initial={hasNavigated.current && !reduced ? { opacity: 0 } : false}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.3, ease: "easeInOut" }}
+            >
+                {children}
+            </motion.div>
+        </MotionConfig>
     )
 }

@@ -1,0 +1,8 @@
+/* On short screens keep the title above the consent banner without moving the image. */
+@media (width < 48rem) {
+  .cover {
+    --visible-height: calc(100svh - var(--store-header, 56px));
+    min-height: min(600px, var(--visible-height));
+    padding-bottom: max(86px, calc(min(0px, 600px - var(--visible-height)) + var(--cookie-height, 0px) + 24px));
+  }
+}

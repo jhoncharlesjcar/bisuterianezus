@@ -1,5 +1,6 @@
 import { createPublicClient } from "@/lib/supabase/server"
 import type { Product } from "@/lib/types"
+import { groupProductCards } from "@/lib/product-presentation"
 import { FeaturedProductsContent } from "./featured-products-content"
 
 /**
@@ -16,9 +17,9 @@ export async function FeaturedProducts() {
       .select("*")
       .eq("featured", true)
       .eq("in_stock", true)
-      .limit(8)
+      .limit(12)
 
-    if (data) products = data
+    if (data) products = groupProductCards(data).slice(0, 8).map(([piece]) => piece)
   } catch (err) {
     console.error("Error fetching featured products", err)
   }

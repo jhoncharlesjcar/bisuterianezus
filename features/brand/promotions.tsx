@@ -135,9 +135,6 @@ export function Promotions() {
             text="Atenciones de Temporada"
             theme="light"
             className="text-3xl md:text-4xl lg:text-5xl font-serif font-light text-black tracking-tight text-center"
-            duration={1.1}
-            stagger={0.03}
-            ease="power3.out"
           />
 
           <motion.p
@@ -166,7 +163,7 @@ export function Promotions() {
                 alt={mainPromo.title}
                 fill
                 sizes="(max-width: 1024px) 100vw, 66vw"
-                className="object-cover transition-transform duration-[2s] ease-out group-hover:scale-103"
+                className="object-cover store-category-image"
               />
               <div className="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-black/90 via-black/40 to-transparent" />
 
@@ -217,7 +214,7 @@ export function Promotions() {
                   alt={promo2.title}
                   fill
                   sizes="(max-width: 1024px) 100vw, 33vw"
-                  className="object-cover transition-transform duration-[2s] ease-out group-hover:scale-103"
+                  className="object-cover store-category-image"
                 />
                 <div className="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-colors duration-500" />
 
@@ -249,7 +246,7 @@ export function Promotions() {
                   alt={promo3.title}
                   fill
                   sizes="(max-width: 1024px) 100vw, 33vw"
-                  className="object-cover transition-transform duration-[2s] ease-out group-hover:scale-103"
+                  className="object-cover store-category-image"
                 />
                 <div className="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-colors duration-500" />
 

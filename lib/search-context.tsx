@@ -1,84 +1,77 @@
 "use client"
 
-import React, { createContext, useContext, useState, useCallback, type ReactNode } from "react"
+import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react"
 import type { Product, SearchFilters, SearchResults } from "./types"
 
 interface SearchContextType {
-    query: string
-    filters: SearchFilters
-    results: Product[]
-    isSearching: boolean
-    setQuery: (query: string) => void
-    setFilters: (filters: SearchFilters) => void
-    search: () => Promise<void>
-    clearSearch: () => void
+  query: string
+  filters: SearchFilters
+  results: Product[]
+  total: number
+  page: number
+  isSearching: boolean
+  loadError: boolean
+  setFilters: (filters: SearchFilters) => void
+  search: (term: string, page?: number) => Promise<void>
 }
 
 const SearchContext = createContext<SearchContextType | undefined>(undefined)
 
 export function SearchProvider({ children }: { children: ReactNode }) {
-    const [query, setQuery] = useState("")
-    const [filters, setFilters] = useState<SearchFilters>({})
-    const [results, setResults] = useState<Product[]>([])
-    const [isSearching, setIsSearching] = useState(false)
+  const [filters, setFilters] = useState<SearchFilters>({})
+  const [query, setQuery] = useState("")
+  const [results, setResults] = useState<Product[]>([])
+  const [total, setTotal] = useState(0)
+  const [page, setPage] = useState(0)
+  const [isSearching, setIsSearching] = useState(false)
+  const [loadError, setLoadError] = useState(false)
+  const active = useRef<AbortController | null>(null)
 
-    const search = useCallback(async () => {
-        setIsSearching(true)
-        try {
-            const params = new URLSearchParams()
+  const search = useCallback(async (term: string, nextPage = 1) => {
+    active.current?.abort()
+    const request = new AbortController()
+    active.current = request
+    setQuery(term)
+    setLoadError(false)
+    setIsSearching(Boolean(term))
+    if (nextPage === 1) {
+      setResults([])
+      setTotal(0)
+      setPage(0)
+    }
+    if (!term) return
 
-            if (query) params.append("q", query)
-            if (filters.categories?.length) params.append("categories", filters.categories.join(","))
-            if (filters.minPrice) params.append("minPrice", filters.minPrice.toString())
-            if (filters.maxPrice) params.append("maxPrice", filters.maxPrice.toString())
-            if (filters.inStock !== undefined) params.append("inStock", filters.inStock.toString())
-            if (filters.minRating) params.append("minRating", filters.minRating.toString())
-            if (filters.sortBy) params.append("sortBy", filters.sortBy)
+    const params = new URLSearchParams({ q: term, page: String(nextPage) })
+    if (filters.categories?.length) params.set("categories", filters.categories.join(","))
+    if (filters.minPrice != null) params.set("minPrice", String(filters.minPrice))
+    if (filters.maxPrice != null) params.set("maxPrice", String(filters.maxPrice))
+    if (filters.inStock != null) params.set("inStock", String(filters.inStock))
+    if (filters.sortBy) params.set("sortBy", filters.sortBy)
 
-            const response = await fetch(`/api/search?${params.toString()}`)
+    try {
+      const response = await fetch(`/api/search?${params}`, { signal: request.signal })
+      if (!response.ok) throw new Error("Search failed")
+      const data: SearchResults = await response.json()
+      if (request.signal.aborted) return
+      setResults(previous => nextPage === 1 ? data.products : [...previous, ...data.products])
+      setTotal(data.total)
+      setPage(data.page)
+    } catch {
+      if (!request.signal.aborted) setLoadError(true)
+    } finally {
+      if (!request.signal.aborted) setIsSearching(false)
+    }
+  }, [filters])
 
-            if (!response.ok) {
-                throw new Error("Search failed")
-            }
-
-            const data: SearchResults = await response.json()
-            setResults(data.products)
-        } catch (error) {
-            console.error("Search error:", error)
-            setResults([])
-        } finally {
-            setIsSearching(false)
-        }
-    }, [query, filters])
-
-    const clearSearch = useCallback(() => {
-        setQuery("")
-        setFilters({})
-        setResults([])
-    }, [])
-
-    return (
-        <SearchContext.Provider
-            value={{
-                query,
-                filters,
-                results,
-                isSearching,
-                setQuery,
-                setFilters,
-                search,
-                clearSearch,
-            }}
-        >
-            {children}
-        </SearchContext.Provider>
-    )
+  return (
+    <SearchContext.Provider value={{ query, filters, results, total, page, isSearching, loadError, setFilters, search }}>
+      {children}
+    </SearchContext.Provider>
+  )
 }
 
 export function useSearch() {
-    const context = useContext(SearchContext)
-    if (context === undefined) {
-        throw new Error("useSearch must be used within a SearchProvider")
-    }
-    return context
+  const context = useContext(SearchContext)
+  if (!context) throw new Error("useSearch must be used within a SearchProvider")
+  return context
 }

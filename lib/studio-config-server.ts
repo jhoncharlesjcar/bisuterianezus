@@ -7,7 +7,7 @@ import type { StudioConfig } from "@/features/studio/types/studio.types"
 import {
   DEFAULT_STUDIO_CONFIG,
   STUDIO_CONFIG_KEYS as CONFIG_KEYS,
-  withAllSections,
+  retireSampleCampaign, withAllSections,
 } from "@/features/studio/lib/config-defaults"
 import { sanitizeObject } from "@/features/studio/lib/sanitizer"
 
@@ -41,6 +41,7 @@ const loadPublishedConfig = unstable_cache(
         ;(config as any)[key] = sanitizeObject(row.value)
       }
     }
+    config.hero = retireSampleCampaign(config.hero)
     config.sections = withAllSections(config.sections)
     return config
   },

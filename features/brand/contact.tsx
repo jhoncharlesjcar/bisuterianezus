@@ -2,15 +2,9 @@
 
 import { useState, useMemo } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
-import { useRef } from "react"
-import { useGSAP } from "@gsap/react"
-import gsap from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
 
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger, useGSAP)
-}
 import { Input } from "@/components/ui/input"
 import { useToast } from "@/hooks/use-toast"
 import { Eye, EyeOff } from "lucide-react"
@@ -21,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { peruLocations } from "@/lib/peru-locations"
 import { useAuth } from "@/lib/auth-context"
 import { createClient } from "@/lib/supabase/client"
-import { useStudioConfig } from "@/features/studio/components/shell/studio-preview-provider"
+import { useScrollReveal } from "@/hooks/use-scroll-reveal"
 import { useSection } from "@/features/studio/components/shell/use-section"
 
 export function Contact() {
@@ -118,110 +112,31 @@ export function Contact() {
     setIsSubmitting(false)
   }
 
-  const containerRef = useRef<HTMLElement>(null)
-  const { config: studioConfig } = useStudioConfig()
-  const motionConfig = studioConfig.motion
-
-  useGSAP(() => {
-    if (!motionConfig.enabled) {
-      gsap.set(".newsletter-title", { opacity: 1, clipPath: "inset(0% 0% 0% 0%)", y: 0 })
-      gsap.set(".newsletter-text", { opacity: 1 })
-      gsap.set(".newsletter-btn", { opacity: 1, clipPath: "inset(0% 0% 0% 0%)" })
-      gsap.set(".newsletter-emblem", { yPercent: 0, rotate: 45 })
-      return
-    }
-
-    // Title mask reveal
-    gsap.fromTo(
-      ".newsletter-title",
-      { opacity: 0, clipPath: "inset(100% 0 0 0)", y: 20 },
-      {
-        opacity: 1,
-        clipPath: "inset(0% 0% 0% 0%)",
-        y: 0,
-        duration: motionConfig.defaultDuration,
-        ease: motionConfig.defaultEase === 'luxury' ? "power3.out" : "power2.out",
-        scrollTrigger: motionConfig.scrollTrigger ? {
-          trigger: ".newsletter-title",
-          start: "top 85%",
-        } : undefined
-      }
-    )
-
-    // Paragraph fade in
-    gsap.fromTo(
-      ".newsletter-text",
-      { opacity: 0 },
-      {
-        opacity: 1,
-        duration: motionConfig.defaultDuration * 1.2,
-        delay: motionConfig.defaultDelay + 0.2,
-        ease: "power2.out",
-        scrollTrigger: motionConfig.scrollTrigger ? {
-          trigger: ".newsletter-title",
-          start: "top 85%",
-        } : undefined
-      }
-    )
-
-    // Button reveal
-    gsap.fromTo(
-      ".newsletter-btn",
-      { opacity: 0, clipPath: "inset(0 100% 0 0)" },
-      {
-        opacity: 1,
-        clipPath: "inset(0% 0% 0% 0%)",
-        duration: motionConfig.defaultDuration,
-        delay: motionConfig.defaultDelay + 0.4,
-        ease: motionConfig.defaultEase === 'luxury' ? "power3.out" : "power2.out",
-        scrollTrigger: motionConfig.scrollTrigger ? {
-          trigger: ".newsletter-title",
-          start: "top 85%",
-        } : undefined
-      }
-    )
-    
-    // Subtle parallax on the octagon emblem
-    gsap.fromTo(
-      ".newsletter-emblem",
-      { yPercent: 5, rotate: 45 },
-      {
-        yPercent: -5,
-        rotate: 45,
-        ease: "none",
-        scrollTrigger: motionConfig.scrollTrigger ? {
-          trigger: containerRef.current,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 1.5,
-        } : undefined
-      }
-    )
-  }, { dependencies: [motionConfig], scope: containerRef })
+  const reveal = useScrollReveal()
 
   return (
-    <section ref={containerRef} className="bg-white">
+    <section ref={reveal} className="bg-white">
 
       {/* Newsletter / Subscription Banner */}
-      <div className="w-full py-8 md:py-11 relative overflow-hidden flex items-center justify-center bg-[#FFC4CC] border-y border-black/5">
+      <div className="w-full py-[30px] lg:py-[50px] relative overflow-hidden flex items-center bg-[#f5d7db]">
 
         {/* Text Content */}
-        <div className="container mx-auto px-4 relative z-10 w-full flex flex-col items-center">
-          <div className="w-full max-w-2xl flex flex-col items-center">
+        <div className="px-[21px] relative z-10 w-full lg:w-2/3 flex flex-col items-center">
+          <div className="w-full max-w-[610px] flex flex-col items-center">
             <h3
-              className="text-black mb-6 md:mb-8 text-center tracking-wide font-medium font-serif newsletter-title opacity-0"
-              style={{ fontSize: "1.6rem" }}
+              className="text-black mb-5 text-center text-balance text-2xl leading-[1.05] lg:leading-[1.5] tracking-normal font-medium font-serif newsletter-title"
+
             >
               {title}
             </h3>
 
-            <p className="text-black font-semibold text-[15px] md:text-[18px] mb-8 md:mb-10 leading-relaxed text-center max-w-2xl newsletter-text opacity-0 whitespace-pre-line">
-              {subtitle} <Link href="/terminos" className="underline underline-offset-2 hover:text-black font-bold transition-colors">* Se aplican términos y condiciones</Link>
+            <p className="campaign-copy text-black mb-8 lg:mb-11 text-center newsletter-text whitespace-pre-line">
+              {subtitle} <Link href="/terminos" className="underline underline-offset-2 hover:text-black font-normal transition-colors">* Se aplican términos y condiciones</Link>
             </p>
 
             <Button
               onClick={() => { setIsModalOpen(true); setModalStep(1); }}
-              className="h-12 md:h-12 px-10 md:px-15 bg-black text-white hover:bg-black/90 hover:text-white border border-transparent rounded-none text-xs font-bold normal tracking-[0.2em] transition-all duration-300 shadow-none newsletter-btn opacity-0"
+              className="min-h-11 min-w-[14.5rem] px-10 bg-black text-white hover:bg-black/90 hover:text-white border border-transparent rounded-none text-base font-normal normal-case tracking-[0.025rem] transition-all duration-300 shadow-none newsletter-btn"
             >
               Únete al club
             </Button>
@@ -230,13 +145,15 @@ export function Contact() {
 
         {/* Decorative Octagon framed emblem - MASSIVE */}
         <div
-          className="absolute right-[-30%] md:right-[-20%] lg:right-[-0%] xl:right-[-5%] top-1/2 -translate-y-1/2 w-[290px] md:w-[430px] lg:w-[540px] xl:w-[630px] flex items-center justify-center pointer-events-none opacity-20 lg:opacity-100"
+          className="absolute right-0 top-1/2 -translate-y-1/2 w-1/3 hidden lg:flex items-center justify-center pointer-events-none"
         >
-          <div className="relative w-64 h-60 md:w-[340px] md:h-[340px] lg:w-[450px] lg:h-[450px] flex items-center justify-center border border-black/10 rounded-[30%] overflow-hidden newsletter-emblem">
+          <div className="relative w-64 h-60 md:w-[340px] md:h-[340px] lg:w-[450px] lg:h-[450px] flex items-center justify-center overflow-hidden rotate-45 newsletter-emblem">
             <div className="-rotate-45 flex items-center justify-center w-full h-full p-8 lg:p-16">
-              <img
+              <Image
                 src="/club-emblem.png"
-                alt="Nezus Logo"
+                width={322}
+                height={322}
+                alt="Nezus"
                 className="w-full h-full object-contain"
               />
             </div>

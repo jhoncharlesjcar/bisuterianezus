@@ -19,7 +19,8 @@ import { useConfirm } from '@/components/admin/confirm-dialog'
 const VIEWPORT_BUTTONS: { id: ViewportSize; icon: React.ElementType; label: string }[] = [
   { id: 'desktop', icon: Monitor,    label: 'Desktop (1440px)' },
   { id: 'tablet',  icon: Tablet,     label: 'Tablet (768px)'   },
-  { id: 'mobile',  icon: Smartphone, label: 'Mobile (390px)'   },
+  { id: 'mobile',  icon: Smartphone, label: 'Móvil (390 × 844)' },
+  { id: 'compact', icon: Smartphone, label: 'Móvil compacto (320 × 740)' },
 ]
 
 /** Keyboard shortcuts must not steal Ctrl+Z from the field the admin is typing in. */
@@ -245,6 +246,8 @@ export function StudioTopbar() {
             key={id}
             onClick={() => setViewport(id)}
             title={label}
+            aria-label={label}
+            aria-pressed={viewport === id}
             className={cn(
               'w-7 h-7 flex items-center justify-center rounded transition-all focus-visible:ring-1 focus-visible:ring-[#D4AF37] focus-visible:outline-none active:scale-[0.95]',
               viewport === id
@@ -252,7 +255,7 @@ export function StudioTopbar() {
                 : 'text-white/60 hover:text-white/90'
             )}
           >
-            <Icon className="w-3.5 h-3.5" />
+            <Icon className={id === 'compact' ? 'size-3' : 'size-4'} />
           </button>
         ))}
       </div>

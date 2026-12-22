@@ -50,8 +50,8 @@ export function CouponSection({
   }
 
   return (
-    <div className="border-t border-black/5 pt-6 space-y-4">
-      <h3 className="text-xs font-bold uppercase tracking-widest text-black/80 flex items-center gap-2">
+    <div className="space-y-2.5">
+      <h3 className="font-sans text-[13px] font-semibold tracking-[0.025rem] text-black flex items-center gap-2">
         <Tag className="w-3.5 h-3.5" />
         ¿Tienes un cupón de descuento?
       </h3>
@@ -65,23 +65,23 @@ export function CouponSection({
             exit={{ opacity: 0, y: -5 }}
             transition={{ duration: 0.4, ease: "easeInOut" }}
             onSubmit={handleApply}
-            className="flex gap-2"
+            className="flex min-w-0 gap-2"
           >
             <input
               type="text"
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              placeholder="Escribe tu código aquí"
+              placeholder="Código de cupón"
               aria-label="Código de cupón"
               autoComplete="off"
               autoCapitalize="characters"
               disabled={loading}
-              className="flex-1 h-11 px-4 border border-black/10 focus:border-black focus:outline-none transition-colors text-sm rounded-none bg-white uppercase tracking-wider"
+              className="min-w-0 w-full flex-1 h-11 px-2.5 border border-black/25 placeholder:text-black/60 focus:border-black focus:outline-none transition-colors text-base sm:text-sm rounded-none bg-white"
             />
             <button
               type="submit"
               disabled={loading || !code.trim()}
-              className="h-11 px-6 bg-black text-white hover:bg-black/90 transition-colors uppercase tracking-widest text-[10px] font-bold disabled:opacity-50 disabled:cursor-not-allowed rounded-none flex items-center justify-center min-w-[100px]"
+              className="h-11 px-3 border border-black hover:bg-black hover:text-white transition-colors text-[13px] font-semibold disabled:text-black/60 disabled:border-black/25 disabled:bg-white disabled:cursor-not-allowed rounded-none flex items-center justify-center min-w-20"
             >
               {loading ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -104,10 +104,10 @@ export function CouponSection({
                 <Check className="w-3 h-3 text-success" />
               </div>
               <div>
-                <p className="font-medium text-black text-xs uppercase tracking-wider">
+                <p className="font-medium text-black text-[13px] wrap-anywhere">
                   Cupón <span className="font-bold">{appliedCoupon}</span> aplicado
                 </p>
-                <p className="text-[10px] text-black/60 font-light">
+                <p className="text-xs text-black/75">
                   Descuento obtenido: -S/ {discountAmount.toFixed(2)}
                 </p>
               </div>

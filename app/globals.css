@@ -4,8 +4,6 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-sans: var(--font-novarese), "ITC Novarese Pro Medium", serif;
-  --font-serif: var(--font-novarese), "ITC Novarese Pro Medium", serif;
   --z-100: 100;
 
   /* State colors in the brand palette (gold, black, sand): calm, never neon.
@@ -18,6 +16,14 @@
 }
 
 
+
+html {
+  scroll-padding-bottom: var(--cookie-height, 0px);
+}
+
+body {
+  padding-bottom: var(--cookie-height, 0px);
+}
 
 :root {
   /* Updated color palette to match Nezus logo - gold and black elegance */
@@ -106,10 +112,9 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-novarese), "Inter", sans-serif;
-  --font-serif: var(--font-novarese), "Playfair Display", serif;
-  --font-swarovski: var(--font-novarese), "ITC Novarese Pro Medium", "system-ui", sans-serif;
-  --font-inter: "Inter", "system-ui", sans-serif;
+  --font-sans: var(--font-euclid), Arial, sans-serif;
+  --font-serif: var(--font-novarese), Georgia, serif;
+  --font-inter: var(--font-euclid), Arial, sans-serif;
   --font-mono: "Geist Mono", "Geist Mono Fallback";
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -167,6 +172,100 @@
   /* Only real controls show the hand: images are not clickable unless wrapped in one */
   button:not(:disabled), [role="button"], .cursor-pointer {
     cursor: pointer;
+  }
+}
+
+/* Storefront typography. Keep display type separate from navigation and product data. */
+@layer components {
+  .collection-title, .campaign-title, .hero-title {
+    font-family: var(--font-novarese), Georgia, serif;
+    font-weight: 500;
+    font-size: clamp(1.6875rem, 1.125rem + 2.5vw, 2.9375rem);
+    line-height: 1.2;
+    letter-spacing: normal;
+    text-wrap: balance;
+  }
+
+  .hero-title {
+    font-size: clamp(2.25rem, 1.875rem + 1.4vw, 2.9375rem);
+  }
+
+  .hero-content {
+    --hero-obstruction: max(0px, var(--cookie-height, 0px) - 105px);
+    padding: 3.5rem 15px calc(4rem + var(--hero-obstruction));
+    justify-content: flex-end;
+  }
+
+  @media (width >= 48rem) {
+    .hero-content {
+      justify-content: center;
+      padding: 5rem clamp(4rem, 4.75vw, 6rem) var(--hero-obstruction);
+    }
+  }
+
+  .campaign-title {
+    font-size: clamp(1.3125rem, 1rem + 1.25vw, 1.875rem);
+  }
+
+  .collection-caption, .campaign-copy, .campaign-link {
+    font-family: var(--font-euclid), Arial, sans-serif;
+    font-weight: 400;
+    font-size: 1rem;
+    line-height: 1.6;
+    letter-spacing: 0.025rem;
+  }
+
+  .collection-caption {
+    font-size: 1rem;
+    letter-spacing: .05em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .campaign-copy {
+    text-wrap: pretty;
+  }
+
+  .campaign-link {
+    line-height: 1.4;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-decoration: underline;
+    text-underline-offset: .35em;
+    text-decoration-thickness: 1px;
+    transition: opacity 300ms;
+  }
+
+  .campaign-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 1.25rem;
+    padding: clamp(2.25rem, 6vw, 6rem) max(6vw, calc((100% - 29.75rem) / 2));
+    text-align: left;
+  }
+
+  @media (width < 64rem) {
+    .campaign-panel {
+      padding: 2.25rem 0 3.75rem;
+    }
+
+    .campaign-copy {
+      line-height: 1.4;
+    }
+
+    .campaign-grid {
+      max-width: 42rem;
+      margin-inline: auto;
+      padding-inline: 15px;
+    }
+
+    .campaign-grid > :first-child {
+      min-height: 0;
+      aspect-ratio: 1;
+    }
   }
 }
 
@@ -238,14 +337,14 @@
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
 }
 
-/* Scroll Snap — scoped to homepage only via .homepage-snap class (SC-01) */
-@media (min-width: 1024px) {
-  html.homepage-snap {
-    scroll-snap-type: y proximity;
-  }
+/* In-page links must clear the compact header. */
+:where([data-storefront]) :is(#nosotros, #lookbook, #featured, #octagon-collection, #testimonials) {
+  scroll-margin-top: 53px;
+}
 
-  html.homepage-snap section {
-    scroll-snap-align: start;
+@media (min-width: 48rem) {
+  :where([data-storefront]) :is(#nosotros, #lookbook, #featured, #octagon-collection, #testimonials) {
+    scroll-margin-top: 65px;
   }
 }
 
@@ -292,9 +391,8 @@
 
 /* ========= IMMERSIVE LUXURY ANIMATIONS ========= */
 
-/* Smooth scroll for the whole page */
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 }
 
 /* Premium gold shimmer on hover */

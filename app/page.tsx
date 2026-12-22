@@ -3,7 +3,7 @@ import { StorefrontLayoutWrapper } from "@/components/layout/storefront-sections
 import { Hero } from "@/features/brand/hero"
 import { CategoryGrid } from "@/features/products/category-grid"
 import { FeaturedProducts } from "@/features/products/featured-products"
-import { About } from "@/features/brand/about"
+import { About, AboutIntro } from "@/features/brand/about"
 import { Lookbook } from "@/features/brand/lookbook"
 import { OctagonCollection } from "@/features/brand/octagon-collection"
 import { Testimonials } from "@/features/brand/testimonials"
@@ -11,7 +11,6 @@ import { Contact } from "@/features/brand/contact"
 import { createPublicClient } from "@/lib/supabase/server"
 import { VideoGallery } from "@/features/video-commerce/components/video-gallery"
 import { getFallbackVideos } from "@/lib/fallback-videos"
-import { HomepageSnap } from "@/components/layout/homepage-snap"
 import { getStoreContact } from "@/lib/store-contact-server"
 import { organizationJsonLd } from "@/lib/store-contact"
 import { getSiteUrl } from "@/lib/catalog-server"
@@ -87,13 +86,13 @@ export default async function Home() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
       )}
-      <HomepageSnap />
       <Header />
       <StorefrontLayoutWrapper
         hero={<Hero />}
         collections={<CategoryGrid />}
         products={<FeaturedProducts />}
-        about={<About />}
+        aboutIntro={<AboutIntro />}
+        about={<About includeIntro={false} />}
         lookbook={<Lookbook />}
         promotions={<OctagonCollection />}
         videoCommerce={formattedVideos.length > 0 ? <VideoGallery videos={formattedVideos} /> : null}

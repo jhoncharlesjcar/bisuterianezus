@@ -162,8 +162,8 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
             setImageError("Sube una imagen principal antes de guardar el producto")
             return
         }
-        const price = parseFloat(formData.price)
-        const compareAt = formData.compare_at_price ? parseFloat(formData.compare_at_price) : null
+        const price = Number(formData.price)
+        const compareAt = formData.compare_at_price ? Number(formData.compare_at_price) : null
         if (compareAt !== null && !(compareAt > price)) {
             setSubmitError("El precio antes de la oferta debe ser mayor que el precio actual.")
             return
@@ -193,8 +193,8 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                 slug: formData.slug.trim() || undefined,
                 price,
                 compare_at_price: compareAt,
-                stock_quantity: parseInt(formData.stock_quantity),
-                low_stock_threshold: parseInt(formData.low_stock_threshold || "5"),
+                stock_quantity: Number(variantStock ?? formData.stock_quantity),
+                low_stock_threshold: Number(formData.low_stock_threshold || "5"),
                 collection_id: formData.collection_id || null,
                 gallery: formData.gallery.filter((g) => g.url),
                 details: normalizeSpecs(formData.details),
@@ -617,7 +617,12 @@ export function ProductModal({ product, isOpen, onClose, onSave }: ProductModalP
                     {/* Ficha técnica — shown on the product page */}
                     <fieldset className="space-y-5 pt-6 border-t border-black/5">
                         <legend className="text-[9px] uppercase tracking-[0.3em] text-black/60 font-bold">Ficha técnica</legend>
-                        <p className={hintClass}>Se muestra en la página del producto. Deja vacío lo que no aplique.</p>
+                        <p className={hintClass}>Indica el material, las medidas y el tipo de cierre cuando corresponda. Añade fotos con fondo neutro, un detalle y una vista de uso para mostrar la escala.</p>
+                        {(!formData.details.material.trim() || !formData.details.dimensions.trim()) && (
+                            <p className="text-sm text-warning" role="status">
+                                Faltan datos para comparar esta pieza. La tienda ofrecerá consultarlos por WhatsApp.
+                            </p>
+                        )}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             {SPEC_FIELDS.map((field) => {
                                 const id = `spec-${field.key}`

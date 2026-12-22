@@ -12,6 +12,7 @@ import { CookieBanner } from "@/components/layout/cookie-banner"
 import { MiniBag } from "@/components/layout/mini-bag"
 import { DomGuard } from "@/components/layout/dom-guard"
 import "./globals.css"
+import "./storefront-motion.css"
 import { getPublishedConfig } from "@/lib/studio-config-server"
 import { generateCSSVariables } from "@/features/studio/lib/css-variables"
 import { StudioPreviewProvider } from "@/features/studio/components/shell/studio-preview-provider"
@@ -19,6 +20,20 @@ import { AnalyticsScripts } from "@/components/layout/analytics-scripts"
 import { MotionProvider } from "@/lib/motion/motion-context"
 import localFont from "next/font/local"
 import type { Viewport } from "next"
+
+const euclid = localFont({
+  src: [
+    { path: "./fonts/euclid/Light.woff2", weight: "300", style: "normal" },
+    { path: "./fonts/euclid/Regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/euclid/Italic.woff2", weight: "400", style: "italic" },
+    { path: "./fonts/euclid/Medium.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/euclid/SemiBold.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/euclid/Bold.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-euclid",
+  preload: false,
+  display: "swap",
+})
 
 const novarese = localFont({
   src: [
@@ -113,7 +128,7 @@ export default async function RootLayout({
   const cssVariables = generateCSSVariables(config)
 
   return (
-    <html lang="es" suppressHydrationWarning className={novarese.variable}>
+    <html lang="es" suppressHydrationWarning className={`${novarese.variable} ${euclid.variable}`}>
       <head>
         <style id="nezus-studio-tokens" dangerouslySetInnerHTML={{ __html: cssVariables }} />
       </head>
